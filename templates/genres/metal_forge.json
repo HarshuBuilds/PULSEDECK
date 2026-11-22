@@ -1,0 +1,126 @@
+{
+  "id": "metal-forge",
+  "title": "IRON CHOIR",
+  "style": "rock",
+  "bpm": 160,
+  "meter": "4/4",
+  "key": "F_phrygian",
+  "seed": 1312,
+  "notes": "Double-kick pattern, palm-muted power chords and a low lead in F Phrygian.",
+  "harmony": {
+    "progression": [
+      0,
+      0,
+      3,
+      1
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.55,
+      "parts": [
+        "guitar",
+        "kit"
+      ],
+      "why": "Guitar and double kick set the forge."
+    },
+    {
+      "name": "FORGE",
+      "bars": 12,
+      "energy": 0.8,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "lead"
+      ],
+      "why": "Bass and lead enter."
+    },
+    {
+      "name": "BREAK",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "guitar",
+        "bass"
+      ],
+      "why": "Drums out; the riff carries the break."
+    },
+    {
+      "name": "FORGE II",
+      "bars": 16,
+      "energy": 0.98,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "organ",
+        "lead"
+      ],
+      "why": "Everything at once."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 6,
+      "energy": 0.62,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "lead"
+      ],
+      "why": "Close on the forge riff with the lead answering."
+    }
+  ],
+  "parts": [
+    {
+      "id": "guitar",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": -1,
+      "density": 0.85
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.8
+    },
+    {
+      "id": "organ",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "density": 0.45
+    },
+    {
+      "id": "kit",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "breakbeat",
+      "density": 0.9
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "density": 0.6
+    }
+  ],
+  "mix": {
+    "space": "plate",
+    "filterHz": 13000,
+    "drive": 0.6,
+    "sidechain": 0.25,
+    "swing": 0
+  },
+  "humanize": 0.3
+}

@@ -1,0 +1,576 @@
+/**
+ * PulseDeck v1.1 — Universal Song Architecture (schema version 2).
+ *
+ * This is the canonical song document for every project PulseDeck saves from
+ * 1.1 onward. The 1.0 model (`SongProject` in `studio.ts`) is not replaced: it
+ * stays the live four-lane deck projection so every shipped studio feature,
+ * pattern, engine nuance and export path keeps working byte-for-byte. A 1.0
+ * project migrates into this document losslessly, and `projectToLegacy()`
+ * projects it back for the deck.
+ *
+ * What changed in 1.1:
+ *
+ *   • fixed four lanes        → dynamic `TrackChannel[]` (no architectural cap)
+ *   • monophonic step degree  → polyphonic `NoteEvent` chords
+ *   • one-step note gates     → sustained, variable-duration notes in ticks
+ *   • implicit 4/4            → explicit musical configuration (meter, key,
+ *                               scale, tempo, swing) and acoustic space
+ *   • no schema marker        → `schemaVersion: 2` + migration metadata
+ *
+ * Timing is tempo-independent: one quarter note is always 960 ticks, so a
+ * project sounds the same at 86 and 174 BPM and a note's length never depends
+ * on the transport. 16th-note grids remain 240 ticks, which is exactly the 1.0
+ * step grid — that is what lets the migration be lossless.
+ */
+
+import type { PersonaId, ScaleName, StepEvent, TrackId } from './studio';
+
+/* ------------------------------------------------------------------ *
+ * Schema + musical timing
+ * ------------------------------------------------------------------ */
+
+/** Bumped only by a breaking change to the document below. */
+export const PROJECT_SCHEMA_VERSION = 2 as const;
+
+/** Ticks per quarter note. Tempo-independent by design. */
+export const TICKS_PER_QUARTER = 960;
+/** One 16th note — the granularity of the 1.0 step sequencer. */
+export const TICKS_PER_STEP = TICKS_PER_QUARTER / 4;
+/** The 1.0 deck's sixteen-step bar, in ticks. */
+export const DEFAULT_LOOP_TICKS = TICKS_PER_STEP * 16;
+
+/** Supported meters. The model is extensible by construction. */
+export type TimeSignature = '4/4' | '3/4' | '6/8';
+
+export const TIME_SIGNATURES: readonly TimeSignature[] = ['4/4', '3/4', '6/8'];
+
+export const DEFAULT_TIME_SIGNATURE: TimeSignature = '4/4';
+
+/** Meter as a numerator/denominator pair, so more meters need no new type. */
+export interface Meter {
+  numerator: number;
+  denominator: number;
+}
+
+export function meterOf(signature: TimeSignature | Meter): Meter {
+  if (typeof signature !== 'string') {
+    return {
+      numerator: Math.max(1, Math.round(signature.numerator)),
+      denominator: Math.max(1, Math.round(signature.denominator)),
+    };
+  }
+
+  const [numerator, denominator] = signature.split('/').map(Number);
+  return {
+    numerator: Number.isFinite(numerator) ? Math.max(1, Math.round(numerator)) : 4,
+    denominator: Number.isFinite(denominator) ? Math.max(1, Math.round(denominator)) : 4,
+  };
+}
+
+/** Whole bar length in ticks — 3840 for 4/4, 2880 for 3/4 and 6/8. */
+export function ticksPerBar(signature: TimeSignature | Meter): number {
+  const meter = meterOf(signature);
+  return Math.round(meter.numerator * 4 * (TICKS_PER_QUARTER / meter.denominator));
+}
+
+/** Sixteenth-note steps in one bar: 16 for 4/4, 12 for 3/4 and 6/8. */
+export function stepsPerBar(signature: TimeSignature | Meter): number {
+  return Math.max(1, Math.round(ticksPerBar(signature) / TICKS_PER_STEP));
+}
+
+/** Quarter-note beats in one bar (compound meters count their beat as written). */
+export function beatsPerBar(signature: TimeSignature | Meter): number {
+  const meter = meterOf(signature);
+  return (meter.numerator * 4) / meter.denominator;
+}
+
+/** Musical bar length at a tempo, in seconds. */
+export function barDurationSec(signature: TimeSignature | Meter, bpm: number): number {
+  return (beatsPerBar(signature) * 60) / Math.max(1, bpm);
+}
+
+/** Ticks → seconds at a tempo. */
+export function ticksToSec(ticks: number, bpm: number): number {
+  return (ticks / TICKS_PER_QUARTER) * (60 / Math.max(1, bpm));
+}
+
+/** Seconds → ticks at a tempo (rounded to the tick grid). */
+export function secToTicks(seconds: number, bpm: number): number {
+  return Math.round((seconds * Math.max(1, bpm) * TICKS_PER_QUARTER) / 60);
+}
+
+/** The eight-ish meters we understand by name, else `${n}/${d}`. */
+export function meterLabel(signature: TimeSignature | Meter): string {
+  const meter = meterOf(signature);
+  return `${meter.numerator}/${meter.denominator}`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Musical configuration
+ * ------------------------------------------------------------------ */
+
+export type PitchClass = 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#' | 'A' | 'A#' | 'B';
+
+export interface MusicalConfig {
+  bpm: number;
+  timeSignature: TimeSignature;
+  /** Tonic the scale is rooted on — derived from `scale` for 1.0 projects. */
+  key: PitchClass;
+  scale: ScaleName;
+  /** 0 = straight 16ths, 1 = full triplet shuffle. */
+  swing: number;
+}
+
+/* ------------------------------------------------------------------ *
+ * Polyphonic note events
+ * ------------------------------------------------------------------ */
+
+export interface NoteExpression {
+  /** Free-form articulation tag (`accent`, `staccato`, …) for later engines. */
+  articulation?: string;
+  /** Pitch bend in semitones, -2 … 2. */
+  bendSemitones?: number;
+  /** Vibrato depth 0–1. */
+  vibratoDepth?: number;
+  /** Per-event gain trim 0–1.5. */
+  gain?: number;
+}
+
+/**
+ * One musical event. `pitch` is an array so a chord is a single event:
+ *
+ *   { tick: 0, pitch: [60, 64, 67, 71], velocity: [.8,.8,.8,.8],
+ *     durationTicks: 1920 }
+ *
+ * plays C4-E4-G4-B4 together and holds the chord for two quarter notes. A
+ * sustained cello or choir note simply carries a long `durationTicks`; nothing
+ * about the event decays like a drum trigger.
+ */
+export interface NoteEvent {
+  /** Stable id, unique within its channel. */
+  id: string;
+  /** Musical start inside the channel loop, in ticks. */
+  tick: number;
+  /** MIDI notes sounding together. */
+  pitch: number[];
+  /** One 0–1 velocity per pitch (same order as `pitch`). */
+  velocity: number[];
+  /** Sounding length in ticks, at least one 16th. */
+  durationTicks: number;
+  /** Portamento into this event (bass signature). */
+  glide?: boolean;
+  expression?: NoteExpression;
+}
+
+export const DEFAULT_NOTE_VELOCITY = 0.8;
+export const MIN_NOTE_TICKS = TICKS_PER_STEP;
+export const MAX_NOTE_TICKS = TICKS_PER_QUARTER * 64;
+
+let eventSequence = 0;
+
+/** Ids are unique per session and readable in saved JSON. */
+export function newNoteEventId(prefix = 'ev'): string {
+  eventSequence += 1;
+  return `${prefix}-${Date.now().toString(36)}-${eventSequence.toString(36)}`;
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const clamp01 = (value: number): number => clamp(Number.isFinite(value) ? value : 0, 0, 1);
+
+/** Five MIDI notes for the drum stack the 1.0 velocity bands describe. */
+export const DRUM_MIDI = {
+  kick: 36,
+  snare: 38,
+  closedHat: 42,
+  openHat: 46,
+} as const;
+
+export type DrumVoice = keyof typeof DRUM_MIDI;
+
+/** The drum voice a note drives, chosen by MIDI note. */
+export function drumVoiceForPitch(pitch: number): DrumVoice {
+  if (pitch <= 37) return 'kick';
+  if (pitch <= 40) return 'snare';
+  if (pitch === DRUM_MIDI.openHat) return 'openHat';
+  return 'closedHat';
+}
+
+/** 1.0 lane convention (velocity bands) → the drum note it represents. */
+export function drumMidiForVelocity(velocity: number, accent = false): number {
+  if (velocity > 0.75) return DRUM_MIDI.kick;
+  if (velocity >= 0.5) return DRUM_MIDI.snare;
+  return accent ? DRUM_MIDI.openHat : DRUM_MIDI.closedHat;
+}
+
+export interface NewNoteEventInput {
+  tick?: number;
+  pitch: number | number[];
+  velocity?: number | number[];
+  durationTicks?: number;
+  glide?: boolean;
+  expression?: NoteExpression;
+  id?: string;
+}
+
+export interface NormaliseNoteOptions {
+  /** Events wrap around this loop length, in ticks. */
+  loopTicks?: number;
+  /** Prefix for generated ids. */
+  idPrefix?: string;
+}
+
+/**
+ * Coerce anything note-shaped into a legal chord event. Pitches become rounded
+ * MIDI notes (0–127), velocities are matched one-per-pitch, durations are
+ * clamped to a 16th…64 quarters, and the tick is wrapped into the loop.
+ */
+export function createNoteEvent(
+  input: NewNoteEventInput,
+  options: NormaliseNoteOptions = {},
+): NoteEvent {
+  const loopTicks = Math.max(MIN_NOTE_TICKS, Math.round(options.loopTicks ?? DEFAULT_LOOP_TICKS));
+
+  const rawPitches = Array.isArray(input.pitch) ? input.pitch : [input.pitch];
+  const pitches: number[] = [];
+  for (const raw of rawPitches) {
+    const pitch = Math.round(Number(raw));
+    if (!Number.isFinite(pitch)) continue;
+    const clamped = clamp(pitch, 0, 127);
+    if (!pitches.includes(clamped)) pitches.push(clamped);
+  }
+  if (pitches.length === 0) pitches.push(60);
+
+  const rawVelocities = Array.isArray(input.velocity) ? input.velocity : [input.velocity ?? DEFAULT_NOTE_VELOCITY];
+  const velocities = pitches.map((_, index) => {
+    const value = rawVelocities[index] ?? rawVelocities[rawVelocities.length - 1];
+    return clamp01(value ?? DEFAULT_NOTE_VELOCITY);
+  });
+
+  const tick = Math.round(Number(input.tick ?? 0));
+  const wrappedTick = ((Number.isFinite(tick) ? tick : 0) % loopTicks + loopTicks) % loopTicks;
+  const durationTicks = clamp(
+    Math.round(Number(input.durationTicks ?? MIN_NOTE_TICKS)) || MIN_NOTE_TICKS,
+    MIN_NOTE_TICKS,
+    MAX_NOTE_TICKS,
+  );
+
+  const event: NoteEvent = {
+    id: input.id && input.id.trim() !== '' ? input.id.slice(0, 64) : newNoteEventId(options.idPrefix),
+    tick: wrappedTick,
+    pitch: pitches,
+    velocity: velocities,
+    durationTicks,
+  };
+  if (input.glide) event.glide = true;
+  if (input.expression) event.expression = { ...input.expression };
+
+  return event;
+}
+
+/** A chord helper: `chordEvent(0, [60,64,67,71], 1920)`. */
+export function chordEvent(
+  tick: number,
+  pitches: number[],
+  durationTicks = MIN_NOTE_TICKS,
+  velocity: number | number[] = DEFAULT_NOTE_VELOCITY,
+): NoteEvent {
+  return createNoteEvent({ tick, pitch: pitches, velocity, durationTicks });
+}
+
+/** True when one event carries more than one simultaneous pitch. */
+export function isChordEvent(event: NoteEvent): boolean {
+  return event.pitch.length > 1;
+}
+
+/** Last tick the event sounds on (exclusive end). */
+export function noteEventEndTick(event: NoteEvent): number {
+  return event.tick + Math.max(MIN_NOTE_TICKS, event.durationTicks);
+}
+
+/** Stable ordering: musical position, then lowest pitch, then id. */
+export function sortNoteEvents(events: NoteEvent[]): NoteEvent[] {
+  return [...events].sort(
+    (a, b) =>
+      a.tick - b.tick ||
+      Math.min(...a.pitch) - Math.min(...b.pitch) ||
+      a.id.localeCompare(b.id),
+  );
+}
+
+/** Normalise an arbitrary event list, dropping duplicates by id. */
+export function normalizeNoteEvents(
+  input: readonly unknown[],
+  options: NormaliseNoteOptions = {},
+): NoteEvent[] {
+  const events: NoteEvent[] = [];
+  const seen = new Set<string>();
+
+  for (const raw of input) {
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) continue;
+    const record = raw as Record<string, unknown>;
+    const pitch = record.pitch;
+    if (!Array.isArray(pitch) && typeof pitch !== 'number') continue;
+
+    const event = createNoteEvent(
+      {
+        tick: Number(record.tick ?? 0),
+        pitch: pitch as number | number[],
+        velocity: record.velocity as number | number[] | undefined,
+        durationTicks: Number(record.durationTicks ?? MIN_NOTE_TICKS),
+        glide: record.glide === true,
+        expression:
+          typeof record.expression === 'object' && record.expression !== null
+            ? (record.expression as NoteExpression)
+            : undefined,
+        id: typeof record.id === 'string' ? record.id : undefined,
+      },
+      options,
+    );
+
+    let id = event.id;
+    let suffix = 1;
+    while (seen.has(id)) {
+      suffix += 1;
+      id = `${event.id}-${suffix}`;
+    }
+    seen.add(id);
+    events.push({ ...event, id });
+  }
+
+  return sortNoteEvents(events);
+}
+
+/* ------------------------------------------------------------------ *
+ * Instruments, channels and arrangement
+ * ------------------------------------------------------------------ */
+
+export type InstrumentCategory =
+  | 'drums'
+  | 'bass'
+  | 'keys'
+  | 'melody'
+  | 'strings'
+  | 'brass'
+  | 'choir'
+  | 'pads'
+  | 'guitars'
+  | 'world'
+  | 'electronic';
+
+export type TrackRole =
+  | 'drums'
+  | 'bass'
+  | 'keys'
+  | 'melody'
+  | 'strings'
+  | 'brass'
+  | 'choir'
+  | 'pads'
+  | 'guitars'
+  | 'world'
+  | 'percussion'
+  | 'woodwinds'
+  | 'synth';
+
+export const TRACK_ROLES: readonly TrackRole[] = [
+  'drums',
+  'bass',
+  'keys',
+  'melody',
+  'strings',
+  'brass',
+  'choir',
+  'pads',
+  'guitars',
+  'world',
+  'percussion',
+  'woodwinds',
+  'synth',
+];
+
+export const INSTRUMENT_CATEGORIES: readonly InstrumentCategory[] = [
+  'drums',
+  'bass',
+  'keys',
+  'melody',
+  'strings',
+  'brass',
+  'choir',
+  'pads',
+  'guitars',
+  'world',
+  'electronic',
+];
+
+/** 1.1 targets ten simultaneous tracks; the model itself only guards abuse. */
+export const RECOMMENDED_TRACK_COUNT = 10;
+export const MAX_TRACK_CHANNELS = 64;
+
+/** Which low-level voice an instrument renders with until 1.2's sampler. */
+export type ChannelVoice = 'titan808' | 'cowbell' | 'fm' | 'saw' | 'pad' | 'drums';
+
+/** Audio backend, explicit so sampled instruments can arrive without a schema bump. */
+export type AudioBackend = 'procedural' | 'sampled';
+
+export interface InstrumentSettings {
+  backend: AudioBackend;
+  voice: ChannelVoice;
+  /** Instrument-specific settings, kept generic on purpose for 1.2/1.3. */
+  params?: Record<string, number | string | boolean>;
+}
+
+export interface TrackChannel {
+  /** Stable track id. Survives renames, reorders and reloads. */
+  id: string;
+  name: string;
+  /** PulseDeck instrument id — independent of any third-party sampler name. */
+  instrumentId: string;
+  category: InstrumentCategory;
+  role: TrackRole;
+  /** Linear fader gain, 0–1.5. */
+  volume: number;
+  /** -1 hard left … 1 hard right. */
+  pan: number;
+  /** Reverb bus send, 0–1. */
+  reverbSend: number;
+  /** How much the kick duck affects this channel, 0–1. */
+  sidechainAmount: number;
+  mute: boolean;
+  solo: boolean;
+  /** Canonical polyphonic content. */
+  notes: NoteEvent[];
+  /**
+   * The exact 1.0 sixteen-step projection. Present on channels migrated from a
+   * 1.0 lane so the shipped deck and its agents keep their byte-identical
+   * patterns; empty on tracks created in the new model.
+   */
+  steps: StepEvent[];
+  /** Loop length, in ticks. The 1.0 default is one 16-step bar. */
+  loopTicks: number;
+  instrumentSettings: InstrumentSettings;
+  /** Display/routing order, ascending. */
+  order: number;
+  /** Set when this channel is bound to one of the four 1.0 lanes. */
+  legacyTrackId?: TrackId;
+}
+
+export interface UniversalSection {
+  id: string;
+  name: string;
+  bars: number;
+  /** Channel ids audible in this block — includes dynamic tracks by id. */
+  activeTrackIds: string[];
+  filterTargetHz: number;
+  driveTarget: number;
+}
+
+export type AcousticSpaceId = 'dry' | 'studio' | 'room' | 'hall' | 'plate' | 'cathedral';
+
+export interface AcousticSpace {
+  id: AcousticSpaceId;
+  name: string;
+  /** Reverb tail in seconds. */
+  decaySec: number;
+  /** High-frequency damping, 0–1 (1 = darkest). */
+  damping: number;
+  preDelaySec: number;
+  /** Stereo width, 0–1. */
+  width: number;
+}
+
+export const ACOUSTIC_SPACES: Record<AcousticSpaceId, AcousticSpace> = {
+  dry: { id: 'dry', name: 'Dry Booth', decaySec: 0.18, damping: 0.2, preDelaySec: 0, width: 0.2 },
+  studio: { id: 'studio', name: 'Studio Room', decaySec: 0.9, damping: 0.35, preDelaySec: 0.01, width: 0.55 },
+  room: { id: 'room', name: 'Live Room', decaySec: 1.4, damping: 0.4, preDelaySec: 0.015, width: 0.7 },
+  hall: { id: 'hall', name: 'Concert Hall', decaySec: 2.6, damping: 0.45, preDelaySec: 0.03, width: 0.9 },
+  plate: { id: 'plate', name: 'Plate', decaySec: 1.8, damping: 0.25, preDelaySec: 0.005, width: 1 },
+  cathedral: { id: 'cathedral', name: 'Cathedral', decaySec: 4.2, damping: 0.55, preDelaySec: 0.045, width: 1 },
+};
+
+export const DEFAULT_ACOUSTIC_SPACE: AcousticSpaceId = 'studio';
+
+export interface MasterBusConfig {
+  drive: number;
+  sidechain: number;
+  filterHz: number;
+}
+
+export interface ProjectMetadata {
+  createdAt: number;
+  updatedAt: number;
+  persona: PersonaId;
+  /** Document version the project was migrated *from*; null for new songs. */
+  migratedFrom: number | null;
+  source: string;
+}
+
+/** The canonical v1.1 song document. */
+export interface UniversalProject {
+  schemaVersion: typeof PROJECT_SCHEMA_VERSION;
+  id: string;
+  title: string;
+  musical: MusicalConfig;
+  tracks: TrackChannel[];
+  sections: UniversalSection[];
+  acoustics: AcousticSpace;
+  master: MasterBusConfig;
+  metadata: ProjectMetadata;
+  /** 1.0 mutation seed, preserved so seeded variations keep reproducing. */
+  variationSeed?: number;
+}
+
+/* ------------------------------------------------------------------ *
+ * Channel helpers
+ * ------------------------------------------------------------------ */
+
+/** Total musical length of the arrangement, in ticks. */
+export function arrangementTicks(project: Pick<UniversalProject, 'sections' | 'musical'>): number {
+  return project.sections.reduce(
+    (total, section) => total + section.bars * ticksPerBar(project.musical.timeSignature),
+    0,
+  );
+}
+
+/** Absolute start tick of an arrangement block. */
+export function sectionStartTick(
+  project: Pick<UniversalProject, 'sections' | 'musical'>,
+  index: number,
+): number {
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  let cursor = 0;
+  for (let i = 0; i < index && i < project.sections.length; i += 1) {
+    cursor += (project.sections[i]?.bars ?? 0) * barTicks;
+  }
+  return cursor;
+}
+
+/** Loop length in 16th steps, for engines that think in steps. */
+export function channelLoopSteps(channel: TrackChannel): number {
+  return Math.max(1, Math.round(channel.loopTicks / TICKS_PER_STEP));
+}
+
+/** True when the channel should sound in this block (mute/solo/section aware). */
+export function isChannelAudible(
+  project: Pick<UniversalProject, 'tracks'>,
+  channelId: string,
+  sectionActiveTrackIds?: readonly string[],
+): boolean {
+  const channel = project.tracks.find((entry) => entry.id === channelId);
+  if (!channel || channel.mute) return false;
+  if (sectionActiveTrackIds && !sectionActiveTrackIds.includes(channelId)) return false;
+
+  const soloed = project.tracks.some((entry) => entry.solo);
+  return !soloed || channel.solo;
+}
+
+/** Tracks created in the new model (no 1.0 lane binding). */
+export function dynamicChannels(project: UniversalProject): TrackChannel[] {
+  return project.tracks.filter((channel) => !channel.legacyTrackId).sort((a, b) => a.order - b.order);
+}
+
+/** Highest tick any event starts on, inside a loop. */
+export function channelContentTicks(channel: TrackChannel): number {
+  return channel.notes.reduce((max, note) => Math.max(max, noteEventEndTick(note)), 0);
+}

@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  /* v1.1 Redline Carbon tokens — premium hardware, not a neon dashboard. */
+  --color-deck-950: #101014;
+  --color-deck-900: #151519;
+  --color-deck-850: #1b1b20;
+  --color-deck-800: #202025;
+  --color-deck-700: #2c2c32;
+  --color-deck-600: #3a3a42;
+  --color-line: #2c2c32;
+  --color-ink: #e8e8eb;
+  --color-muted: #85858f;
+  --color-accent: #f05a24;
+  --color-accent-2: #ff783d;
+  --color-ok: #65c98b;
+  --color-warn: #d8a34a;
+}
+
+/*
+ * Dynamic hardware skins (v0.5)
+ * ---------------------------------------------------------------------------
+ * `data-persona` lives on <html> and on the deck root. It swaps the deck
+ * palette tokens in place, so every existing `bg-deck-900` / `border-white/5`
+ * surface re-skins itself without a single component knowing about skins.
+ * Everything transitions over 500 ms, which is what makes the studio morph.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --accent: #f05a24;
+  --accent-alt: #ff783d;
+  --deck-page: #101014;
+  --deck-glow: rgba(240, 90, 36, 0.11);
+  --deck-texture: rgba(255, 255, 255, 0.012);
+  --footer-accent: #f05a24;
+
+  --color-deck-950: #101014;
+  --color-deck-900: #151519;
+  --color-deck-850: #1b1b20;
+  --color-deck-800: #202025;
+  --color-deck-700: #2c2c32;
+  --color-deck-600: #3a3a42;
+}
+
+:root[data-persona='phonk'] {
+  color-scheme: dark;
+
+  --accent: #f05a24;
+  --accent-alt: #ff783d;
+  --deck-page: #101014;
+  --deck-glow: rgba(240, 90, 36, 0.13);
+  --deck-texture: rgba(255, 255, 255, 0.012);
+  --footer-accent: #f05a24;
+
+  --color-deck-950: #101014;
+  --color-deck-900: #151519;
+  --color-deck-850: #1b1b20;
+  --color-deck-800: #202025;
+  --color-deck-700: #2c2c32;
+  --color-deck-600: #3a3a42;
+}
+
+:root[data-persona='lofi'] {
+  color-scheme: light;
+
+  --accent: #e89b2d;
+  --accent-alt: #2a2825;
+  --deck-page: #ede8df;
+  --deck-glow: rgba(232, 155, 45, 0.26);
+  --deck-texture: rgba(42, 40, 37, 0.045);
+  --footer-accent: #8a5b12;
+
+  /* Cream is the page, not the modules: deck-950 is an inset surface and must
+     stay dark, otherwise the sticky header, dialogs, inputs and cards render
+     light-on-light against the light text tokens. */
+  --color-deck-950: #1b1916;
+  --color-deck-900: #2a2825;
+  --color-deck-850: #322f2a;
+  --color-deck-800: #3a362f;
+  --color-deck-700: #453f36;
+  --color-deck-600: #554e42;
+}
+
+:root[data-persona='synthwave'] {
+  color-scheme: dark;
+
+  --accent: #00e5ff;
+  --accent-alt: #ff2bd1;
+  --deck-page: #090b1a;
+  --deck-glow: rgba(0, 229, 255, 0.16);
+  --deck-texture: rgba(255, 255, 255, 0.016);
+  --footer-accent: #00e5ff;
+
+  --color-deck-950: #090b1a;
+  --color-deck-900: #0c1024;
+  --color-deck-850: #111530;
+  --color-deck-800: #161b3b;
+  --color-deck-700: #1e2448;
+  --color-deck-600: #2a3159;
+}
+
+:root[data-persona='jazz'] {
+  color-scheme: dark;
+
+  --accent: #5b8def;
+  --accent-alt: #f2c14e;
+  --deck-page: #0a101c;
+  --deck-glow: rgba(91, 141, 239, 0.17);
+  --deck-texture: rgba(242, 193, 78, 0.02);
+  --footer-accent: #5b8def;
+
+  --color-deck-950: #0a101c;
+  --color-deck-900: #0e1626;
+  --color-deck-850: #131d31;
+  --color-deck-800: #18243c;
+  --color-deck-700: #213050;
+  --color-deck-600: #2c3f66;
+}
+
+:root[data-persona='orchestral'] {
+  color-scheme: dark;
+
+  --accent: #d4af37;
+  --accent-alt: #f3ede1;
+  --deck-page: #0c0a08;
+  --deck-glow: rgba(212, 175, 55, 0.15);
+  --deck-texture: rgba(243, 237, 225, 0.018);
+  --footer-accent: #d4af37;
+
+  --color-deck-950: #0c0a08;
+  --color-deck-900: #12100c;
+  --color-deck-850: #191611;
+  --color-deck-800: #211d16;
+  --color-deck-700: #2c271e;
+  --color-deck-600: #3b3428;
+}
+
+:root[data-persona='world'] {
+  color-scheme: dark;
+
+  --accent: #27c093;
+  --accent-alt: #f97316;
+  --deck-page: #07110e;
+  --deck-glow: rgba(39, 192, 147, 0.16);
+  --deck-texture: rgba(249, 115, 22, 0.02);
+  --footer-accent: #27c093;
+
+  --color-deck-950: #07110e;
+  --color-deck-900: #0a1713;
+  --color-deck-850: #0e1f19;
+  --color-deck-800: #132821;
+  --color-deck-700: #1b362c;
+  --color-deck-600: #25473a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--deck-page);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      var(--deck-texture) 0px,
+      var(--deck-texture) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(1200px 560px at 50% -10%, var(--deck-glow), transparent 72%);
+  background-attachment: fixed;
+  color: #e4e4e7;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * Only skin-carrying surfaces get the slow 500 ms morph. Pads, LEDs and
+ * transport states keep their snappy transitions so the deck still feels tactile.
+ */
+.deck-skin {
+  transition:
+    background-color 500ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 500ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 500ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * The Warm Sampler skin puts cream around anodized-aluminum modules. Translucent
+ * card surfaces would wash out over that light page, so its panels go opaque.
+ */
+:root[data-persona='lofi'] .deck-panel {
+  background-color: var(--color-deck-900);
+}
+
+/* The cream page needs darker secondary text than the dark skins. */
+:root[data-persona='lofi'] footer {
+  --color-muted: #5c554a;
+  border-color: rgba(42, 40, 37, 0.14);
+}
+
+/* The 🔥 Keep confirmation: one subtle DNA pulse on the status pill. */
+@keyframes dna-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(2.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+}
+
+.dna-pulse {
+  animation: dna-pulse 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-persona='lofi'] ::selection {
+  background: rgba(42, 40, 37, 0.22);
+}
+
+button {
+  font-family: inherit;
+}
+
+/*
+ * v1.1 — reduced motion. The studio keeps its state transitions but drops every
+ * looping/decorative animation, per the accessibility requirement.
+ */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-skin,
+  body {
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/*
+ * Hardware faders: one thumb style everywhere, so channel strips, bulk sliders
+ * and the editor all read as the same physical control.
+ */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+input[type='range']:disabled::-webkit-slider-thumb {
+  background: #55555f;
+}
+
+/* Thin hardware-style scrollbars inside scrollable panels. */
+.deck-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.deck-scroll::-webkit-scrollbar-thumb {
+  background: #2c2c32;
+  border-radius: 999px;
+}
+.deck-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent, #ff4500) 70%, white);
+  outline-offset: 2px;
+}

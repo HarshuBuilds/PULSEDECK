@@ -1,0 +1,235 @@
+/**
+ * PulseDeck v1.2 — smplr loading, caching and lifecycle (internal adapter).
+ *
+ * The rest of PulseDeck never imports smplr: this module owns the third-party
+ * API. Samples are cached in the browser (`CacheStorage`) so a successful load
+ * keeps working offline; failures are reported with retry support instead of
+ * silently falling back to silence. Instruments without a soundfont use the
+ * locally generated packs in `localSamples.ts`.
+ */
+
+import {
+  CacheStorage,
+  Soundfont,
+  type LoadProgress,
+  type Smplr,
+  type Storage as SmplrStorage,
+} from 'smplr';
+import type { InstrumentDefinition } from '../types/instruments';
+
+export type SampleStatus = 'unloaded' | 'loading' | 'ready' | 'failed';
+
+export interface SampleLoadState {
+  instrumentId: string;
+  status: SampleStatus;
+  loaded: number;
+  total: number;
+  error?: string;
+  /** True once the smplr sample set is cached for offline reuse. */
+  cached: boolean;
+}
+
+export interface SampleProgressEvent {
+  instrumentId: string;
+  loaded: number;
+  total: number;
+}
+
+type Listener = (state: SampleLoadState) => void;
+
+const CACHE_NAME = 'pulsedeck-samples-v1';
+const LOAD_TIMEOUT_MS = 25_000;
+
+function sampleCache(): SmplrStorage {
+  try {
+    return CacheStorage(CACHE_NAME);
+  } catch {
+    // Cache API is absent in some private modes; smplr still works over HTTP.
+    return {
+      fetch: (url: string) => fetch(url),
+    } as SmplrStorage;
+  }
+}
+
+export interface SmplrLoaderOptions {
+  /**
+   * v2.1 — skip soundfont downloads entirely and use the local packs. Used by
+   * the headless renderer, where network access must never gate a bounce.
+   */
+  offline?: boolean;
+}
+
+export class SmplrLoader {
+  private readonly offline: boolean;
+  private readonly instances = new WeakMap<BaseAudioContext, Map<string, Promise<Smplr | null>>>();
+  private readonly states = new Map<string, SampleLoadState>();
+  private readonly listeners = new Set<Listener>();
+  private readonly storage = sampleCache();
+
+  constructor(options: SmplrLoaderOptions = {}) {
+    this.offline = options.offline === true;
+  }
+
+  getStatus(instrumentId: string): SampleLoadState {
+    return (
+      this.states.get(instrumentId) ?? {
+        instrumentId,
+        status: 'unloaded',
+        loaded: 0,
+        total: 0,
+        cached: false,
+      }
+    );
+  }
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private emit(state: SampleLoadState): void {
+    this.states.set(state.instrumentId, state);
+    for (const listener of this.listeners) listener(state);
+  }
+
+  /**
+   * Load (or reuse) the soundfont for an instrument in this audio context.
+   * Never throws; a failed load resolves `null` and records the reason.
+   */
+  load(
+    ctx: BaseAudioContext,
+    instrument: InstrumentDefinition,
+    onProgress?: (event: SampleProgressEvent) => void,
+  ): Promise<Smplr | null> {
+    if (!instrument.soundfont) return Promise.resolve(null);
+    if (this.offline) return Promise.resolve(null);
+
+    let byContext = this.instances.get(ctx);
+    if (!byContext) {
+      byContext = new Map();
+      this.instances.set(ctx, byContext);
+    }
+
+    const existing = byContext.get(instrument.instrumentId);
+    if (existing) return existing;
+
+    this.emit({
+      instrumentId: instrument.instrumentId,
+      status: 'loading',
+      loaded: 0,
+      total: 0,
+      cached: false,
+    });
+
+    const task = new Promise<Smplr | null>((resolve) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        this.emit({
+          instrumentId: instrument.instrumentId,
+          status: 'failed',
+          loaded: 0,
+          total: 0,
+          error: 'Sample download timed out.',
+          cached: false,
+        });
+        resolve(null);
+      }, LOAD_TIMEOUT_MS);
+
+      const finish = (value: Smplr | null): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      };
+
+      try {
+        const sampler = Soundfont(ctx, {
+          instrument: instrument.soundfont ?? undefined,
+          storage: this.storage,
+          onLoadProgress: (progress: LoadProgress) => {
+            onProgress?.({
+              instrumentId: instrument.instrumentId,
+              loaded: progress.loaded,
+              total: progress.total,
+            });
+            this.emit({
+              instrumentId: instrument.instrumentId,
+              status: 'loading',
+              loaded: progress.loaded,
+              total: progress.total,
+              cached: false,
+            });
+          },
+          notesToLoad: { notes: ['C2', 'C3', 'C4', 'C5', 'C6', 'C7'] },
+          volume: 100,
+        });
+
+        void sampler.ready
+          .then(() => {
+            this.emit({
+              instrumentId: instrument.instrumentId,
+              status: 'ready',
+              loaded: 1,
+              total: 1,
+              cached: true,
+            });
+            finish(sampler);
+          })
+          .catch((error: unknown) => {
+            this.emit({
+              instrumentId: instrument.instrumentId,
+              status: 'failed',
+              loaded: 0,
+              total: 0,
+              error: error instanceof Error ? error.message : 'Samples could not be loaded.',
+              cached: false,
+            });
+            try {
+              sampler.dispose();
+            } catch {
+              // Already disposed.
+            }
+            finish(null);
+          });
+      } catch (error) {
+        this.emit({
+          instrumentId: instrument.instrumentId,
+          status: 'failed',
+          loaded: 0,
+          total: 0,
+          error: error instanceof Error ? error.message : 'Sampler could not start.',
+          cached: false,
+        });
+        finish(null);
+      }
+    });
+
+    byContext.set(instrument.instrumentId, task);
+    return task;
+  }
+
+  /** Retry a failed instrument on the next prepare. */
+  retry(ctx: BaseAudioContext, instrument: InstrumentDefinition): Promise<Smplr | null> {
+    this.instances.get(ctx)?.delete(instrument.instrumentId);
+    this.states.delete(instrument.instrumentId);
+    return this.load(ctx, instrument);
+  }
+
+  dispose(ctx: BaseAudioContext): void {
+    const byContext = this.instances.get(ctx);
+    if (!byContext) return;
+    for (const task of byContext.values()) {
+      void task.then((sampler) => {
+        if (!sampler) return;
+        try {
+          sampler.dispose();
+        } catch {
+          // Already disposed.
+        }
+      });
+    }
+    byContext.clear();
+  }
+}

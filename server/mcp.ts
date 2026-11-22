@@ -1,0 +1,393 @@
+/**
+ * PulseDeck — MCP stdio server (v2.1).
+ *
+ * Any harness that speaks the Model Context Protocol (Claude Code, Cursor,
+ * Codex, and anything else with MCP support) gets PulseDeck as a tool: compose a
+ * song from a brief, inspect it, edit it, render audio. The protocol is
+ * newline-delimited JSON-RPC 2.0 over stdin/stdout; nothing except protocol
+ * frames is written to stdout.
+ *
+ *   node dist-tool/server/mcp.js
+ *
+ * Harness config (see .mcp.json.example):
+ *   { "mcpServers": { "pulsedeck": { "command": "npm", "args": ["run", "-s", "mcp"] } } }
+ */
+
+import { createInterface } from 'node:readline';
+import {
+  compileScriptTool,
+  composeTool,
+  editTool,
+  inspectTool,
+  instrumentsTool,
+  listTool,
+  loadTool,
+  renderTool,
+  scriptGuideTool,
+  stylesTool,
+  templatesTool,
+  validateScriptTool,
+} from './tools';
+import { genreTemplate } from '../src/music/recipes';
+
+interface JsonRpcRequest {
+  jsonrpc?: string;
+  id?: number | string | null;
+  method?: string;
+  params?: Record<string, unknown>;
+}
+
+interface ToolDefinition {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+}
+
+const BRIEF_PROPERTIES = {
+  title: { type: 'string', description: 'Song title.' },
+  style: {
+    type: 'string',
+    description:
+      'Ensemble id or plain language: jazz, orchestral, classical, opera, ballad, lofi, phonk, trap, rock, world, indian.',
+  },
+  mood: { type: 'string', enum: ['dark', 'warm', 'bright', 'energetic', 'calm'] },
+  bpm: { type: 'number', minimum: 60, maximum: 200 },
+  timeSignature: { type: 'string', enum: ['4/4', '3/4', '6/8'] },
+  key: { type: 'string', description: 'Any of the 96 root_mode keys (12 roots × 8 modes) or an alias like "A minor".' },
+  bars: { type: 'number', minimum: 1, maximum: 256 },
+  structure: {
+    type: 'array',
+    items: { type: 'string' },
+    description: 'Section names, e.g. ["intro","theme","solo","theme","outro"].',
+  },
+  instruments: { type: 'array', items: { type: 'string' }, description: 'Extra catalog instrument ids.' },
+  lead: {
+    oneOf: [
+      { type: 'boolean' },
+      {
+        type: 'object',
+        properties: {
+          instrumentId: { type: 'string' },
+          density: { type: 'number', minimum: 0.1, maximum: 1 },
+        },
+      },
+    ],
+    description: 'Add a generated lead line; false disables it.',
+  },
+  seed: { type: 'number', description: 'Same seed + brief = identical song.' },
+};
+
+const SONG_ARG = {
+  song: { type: 'string', description: 'Song file path (or library title).' },
+};
+
+const TOOLS: ToolDefinition[] = [
+  {
+    name: 'pulsedeck_styles',
+    description: 'List compose styles, scales, moods, meters and the song-brief schema.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'pulsedeck_instruments',
+    description: 'Search the 56-instrument catalog by text, category or genre.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string' },
+        category: { type: 'string' },
+        genre: { type: 'string' },
+        limit: { type: 'number', minimum: 1, maximum: 200 },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_compose',
+    description:
+      'Compose a complete song from a brief (style, mood, key, tempo, meter, bars, structure, lead) and save it as JSON. Set render=true to also produce a WAV.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...BRIEF_PROPERTIES,
+        out: { type: 'string', description: 'Target .json path (default .pulsedeck/songs/<title>.json).' },
+        render: { type: 'boolean', description: 'Render the WAV immediately.' },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_inspect',
+    description: 'Read a song file and report tempo, key, sections, channels and note counts.',
+    inputSchema: { type: 'object', properties: SONG_ARG, required: ['song'] },
+  },
+  {
+    name: 'pulsedeck_edit',
+    description:
+      'Edit a saved song: set_bpm, set_meter, set_key, set_title, set_space, add_instrument, swap_instrument, mute_track, remove_track, add_section, set_section_bars.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        song: { type: 'string' },
+        operations: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              op: { type: 'string' },
+              bpm: { type: 'number' },
+              timeSignature: { type: 'string' },
+              key: { type: 'string' },
+              title: { type: 'string' },
+              space: { type: 'string' },
+              instrumentId: { type: 'string' },
+              trackId: { type: 'string' },
+              name: { type: 'string' },
+              bars: { type: 'number' },
+              sectionId: { type: 'string' },
+              mute: { type: 'boolean' },
+            },
+            required: ['op'],
+          },
+        },
+      },
+      required: ['song', 'operations'],
+    },
+  },
+  {
+    name: 'pulsedeck_render',
+    description:
+      'Render a saved song to a real WAV (44.1 kHz stereo) plus a 60 fps beats.json. Returns absolute paths, duration, peak, RMS and a checksum.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...SONG_ARG,
+        out: { type: 'string', description: 'Output directory.' },
+        name: { type: 'string', description: 'Base file name.' },
+        seed: { type: 'number', description: 'Deterministic noise seed.' },
+        beats: { type: 'boolean', description: 'Write beats.json (default true).' },
+      },
+      required: ['song'],
+    },
+  },
+  {
+    name: 'pulsedeck_script_guide',
+    description:
+      'Read the Music Scripter guide: when to use a brief versus a SongScript, the eight-step workflow, pattern matrix, complete lo-fi and cinematic recipes, arrangement and mix recipes, guardrails and troubleshooting. Call this before writing a SongScript.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'pulsedeck_templates',
+    description:
+      'List the 13 complete genre templates (jazz, orchestral, opera, acoustic, lo-fi, phonk, trap, rock, metal, pop, house, blues, world) with their signature, section plan, per-section rationale and full SongScript. Pass id to read one template.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', description: 'Template id, e.g. jazz_smoke.' } },
+    },
+  },
+  {
+    name: 'pulsedeck_validate_script',
+    description:
+      'Validate a SongScript (form, harmony, parts, patterns) and return the normalized script plus warnings. Always run this before compiling.',
+    inputSchema: {
+      type: 'object',
+      properties: { script: { type: 'object', description: 'SongScript object.' } },
+      required: ['script'],
+    },
+  },
+  {
+    name: 'pulsedeck_compile_script',
+    description:
+      'Compile a SongScript into one through-composed song (chords → bass/comping/lead, section casts, energy, fills), save it as JSON, and optionally render a WAV. Run pulsedeck_validate_script first.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        script: { type: 'object', description: 'SongScript object.' },
+        out: { type: 'string', description: 'Target .json path.' },
+        render: { type: 'boolean', description: 'Render the WAV immediately.' },
+      },
+      required: ['script'],
+    },
+  },
+  {
+    name: 'pulsedeck_list_songs',
+    description: 'List songs in the local library (.pulsedeck/songs).',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'pulsedeck_load_song',
+    description: 'Load a song by path and return its full structured summary.',
+    inputSchema: { type: 'object', properties: SONG_ARG, required: ['song'] },
+  },
+];
+
+async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+  switch (name) {
+    case 'pulsedeck_styles':
+      return stylesTool();
+    case 'pulsedeck_instruments':
+      return instrumentsTool(args);
+    case 'pulsedeck_compose':
+      return composeTool(args);
+    case 'pulsedeck_script_guide':
+      return scriptGuideTool();
+    case 'pulsedeck_validate_script':
+      return validateScriptTool(args);
+    case 'pulsedeck_compile_script':
+      return compileScriptTool(args);
+    case 'pulsedeck_templates':
+      return templatesTool(args);
+    case 'pulsedeck_inspect':
+      return inspectTool(args);
+    case 'pulsedeck_edit':
+      return editTool(args);
+    case 'pulsedeck_render':
+      return renderTool(args);
+    case 'pulsedeck_list_songs':
+      return listTool();
+    case 'pulsedeck_load_song':
+      return loadTool(args);
+    default:
+      throw new Error(`Unknown tool "${name}".`);
+  }
+}
+
+function send(message: Record<string, unknown>): void {
+  process.stdout.write(`${JSON.stringify(message)}\n`);
+}
+
+function reply(id: JsonRpcRequest['id'], result: unknown): void {
+  if (id === undefined || id === null) return;
+  send({ jsonrpc: '2.0', id, result });
+}
+
+function fail(id: JsonRpcRequest['id'], code: number, message: string): void {
+  if (id === undefined || id === null) return;
+  send({ jsonrpc: '2.0', id, error: { code, message } });
+}
+
+async function handle(request: JsonRpcRequest): Promise<void> {
+  const method = request.method ?? '';
+
+  switch (method) {
+    case 'initialize': {
+      const requested = request.params?.protocolVersion;
+      reply(request.id, {
+        protocolVersion: typeof requested === 'string' ? requested : '2025-06-18',
+        capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
+        serverInfo: { name: 'pulsedeck', version: '2.1.0' },
+        instructions:
+          'PulseDeck composes and renders music locally. Fast path: pulsedeck_styles → pulsedeck_compose (style, mood, key, bpm, bars) → pulsedeck_inspect → pulsedeck_render. Precise path: pulsedeck_script_guide → write a SongScript (form + harmony + parts + patterns) → pulsedeck_validate_script → pulsedeck_compile_script → pulsedeck_render. Use the returned absolute WAV path. Prefer compose/scripts over inventing note arrays; use pulsedeck_edit for small changes.',
+      });
+      break;
+    }
+
+    case 'notifications/initialized':
+    case 'notifications/cancelled':
+      break;
+
+    case 'ping':
+      reply(request.id, {});
+      break;
+
+    case 'tools/list':
+      reply(request.id, { tools: TOOLS });
+      break;
+
+    case 'resources/list':
+      reply(request.id, {
+        resources: [
+          {
+            uri: 'pulsedeck://guide',
+            name: 'PulseDeck music guide',
+            description: 'Authoring guide: workflow, patterns, recipes, guardrails.',
+            mimeType: 'application/json',
+          },
+          {
+            uri: 'pulsedeck://templates',
+            name: 'PulseDeck genre templates',
+            description: '13 complete genre SongScripts with per-section rationale.',
+            mimeType: 'application/json',
+          },
+        ],
+      });
+      break;
+
+    case 'resources/read': {
+      const uri = String(request.params?.uri ?? '');
+      const templatePrefix = 'pulsedeck://templates/';
+      if (uri === 'pulsedeck://guide') {
+        reply(request.id, {
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(scriptGuideTool(), null, 2) }],
+        });
+      } else if (uri === 'pulsedeck://templates') {
+        reply(request.id, {
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(templatesTool(), null, 2) }],
+        });
+      } else if (uri.startsWith(templatePrefix) && genreTemplate(uri.slice(templatePrefix.length))) {
+        const template = genreTemplate(uri.slice(templatePrefix.length))!;
+        reply(request.id, {
+          contents: [
+            {
+              uri,
+              mimeType: 'application/json',
+              text: JSON.stringify({ id: template.id, name: template.name, why: template.script.form.map((section) => section.why), script: template.script }, null, 2),
+            },
+          ],
+        });
+      } else {
+        fail(request.id, -32602, `Unknown resource: ${uri}`);
+      }
+      break;
+    }
+
+    case 'tools/call': {
+      const name = String(request.params?.name ?? '');
+      const args =
+        typeof request.params?.arguments === 'object' && request.params.arguments !== null
+          ? (request.params.arguments as Record<string, unknown>)
+          : {};
+      try {
+        const result = await callTool(name, args);
+        reply(request.id, {
+          content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+          isError: false,
+        });
+      } catch (error) {
+        reply(request.id, {
+          content: [
+            {
+              type: 'text',
+              text: `PulseDeck error: ${error instanceof Error ? error.message : String(error)}`,
+            },
+          ],
+          isError: true,
+        });
+      }
+      break;
+    }
+
+    default:
+      fail(request.id, -32601, `Method not found: ${method}`);
+  }
+}
+
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+
+rl.on('line', (line) => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+
+  let request: JsonRpcRequest;
+  try {
+    request = JSON.parse(trimmed) as JsonRpcRequest;
+  } catch {
+    process.stderr.write('PulseDeck MCP: received a non-JSON line.\n');
+    return;
+  }
+
+  void handle(request).catch((error: unknown) => {
+    fail(request.id, -32603, error instanceof Error ? error.message : 'Internal error');
+  });
+});
+
+rl.on('close', () => {
+  process.exitCode = 0;
+});

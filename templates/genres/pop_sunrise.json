@@ -1,0 +1,141 @@
+{
+  "id": "pop-sunrise",
+  "title": "SUNRISE RADIO",
+  "style": "ballad",
+  "bpm": 120,
+  "meter": "4/4",
+  "key": "C_major",
+  "seed": 1999,
+  "notes": "I–V–vi–IV pop with piano, picked bass, four-on-the-floor and a trumpet hook.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.45,
+      "parts": [
+        "piano",
+        "pad"
+      ],
+      "why": "Piano and pad set the lift."
+    },
+    {
+      "name": "VERSE",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "piano",
+        "bass",
+        "pad",
+        "kit"
+      ],
+      "why": "Band enters under the verse."
+    },
+    {
+      "name": "CHORUS",
+      "bars": 8,
+      "energy": 0.88,
+      "parts": [
+        "piano",
+        "bass",
+        "pad",
+        "kit",
+        "lead"
+      ],
+      "why": "Trumpet hook enters."
+    },
+    {
+      "name": "VERSE 2",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "piano",
+        "bass",
+        "pad",
+        "kit",
+        "lead"
+      ],
+      "why": "Hook answers the vocal."
+    },
+    {
+      "name": "CHORUS 2",
+      "bars": 8,
+      "energy": 0.95,
+      "parts": [
+        "piano",
+        "bass",
+        "pad",
+        "kit",
+        "lead"
+      ],
+      "why": "Final chorus at full energy."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.5,
+      "parts": [
+        "piano",
+        "pad",
+        "lead"
+      ],
+      "why": "Piano and hook close."
+    }
+  ],
+  "parts": [
+    {
+      "id": "piano",
+      "role": "keys",
+      "instrumentId": "steinway_grand",
+      "pattern": "comp",
+      "density": 0.65
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.7
+    },
+    {
+      "id": "pad",
+      "role": "pads",
+      "instrumentId": "supersaw",
+      "pattern": "pad",
+      "density": 0.5
+    },
+    {
+      "id": "kit",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "four_on_floor",
+      "density": 0.7
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.55
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 15000,
+    "drive": 0.3,
+    "sidechain": 0.22,
+    "swing": 0
+  },
+  "humanize": 0.3
+}

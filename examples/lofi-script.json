@@ -1,0 +1,26 @@
+{
+  "id": "lofi-night-tape",
+  "title": "NIGHT TAPE",
+  "style": "lofi",
+  "bpm": 82,
+  "meter": "4/4",
+  "key": "F",
+  "seed": 831,
+  "notes": "Dusty Rhodes loop with a walking bass, shuffled brushes and a vibraphone answer.",
+  "harmony": { "progression": [0, 5, 3, 4], "chordsPerBar": 2, "seventh": true },
+  "form": [
+    { "name": "Intro", "bars": 4, "energy": 0.42, "parts": ["keys", "bass"] },
+    { "name": "A", "bars": 8, "energy": 0.62, "parts": ["keys", "bass", "drums"] },
+    { "name": "B", "bars": 8, "energy": 0.72, "parts": ["keys", "bass", "drums", "lead"] },
+    { "name": "A2", "bars": 8, "energy": 0.6, "parts": ["keys", "bass", "drums"] },
+    { "name": "Outro", "bars": 4, "energy": 0.4, "parts": ["keys", "bass"] }
+  ],
+  "parts": [
+    { "id": "keys", "name": "RHODES", "role": "keys", "instrumentId": "rhodes", "pattern": "comp", "octave": 0, "density": 0.6 },
+    { "id": "bass", "name": "UPRIGHT", "role": "bass", "instrumentId": "upright_bass", "pattern": "walking", "octave": -1, "density": 0.7 },
+    { "id": "drums", "name": "BRUSHES", "role": "drums", "instrumentId": "jazz_kit", "pattern": "shuffle", "density": 0.55 },
+    { "id": "lead", "name": "VIBES", "role": "melody", "instrumentId": "vibraphone", "pattern": "lead", "octave": 0, "density": 0.4 }
+  ],
+  "mix": { "space": "room", "filterHz": 8200, "drive": 0.3, "sidechain": 0.12, "swing": 0.24 },
+  "humanize": 0.5
+}

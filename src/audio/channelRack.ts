@@ -1,0 +1,235 @@
+/**
+ * PulseDeck v1.2 — dynamic channel rack.
+ *
+ * Owns routing for every track beyond the four shipped lanes and delegates the
+ * actual voice to `ChannelInstrument`, which selects smplr samples, the local
+ * sample pack, or the procedural DSP voices. Routing is unchanged from 1.1:
+ *
+ *   voice(s) → gain → pan ─┬→ sidechain bus (pitched)
+ *                          ├→ tape bus (drums)
+ *                          └→ reverb send → convolution bus
+ */
+
+import {
+  TICKS_PER_STEP,
+  channelLoopSteps,
+  type TrackChannel,
+} from '../types/universal';
+import { noteFallsOnStep } from '../music/groove';
+import { ChannelInstrument } from './HybridVoiceManager';
+import type { SampleLoadState, SmplrLoader } from './smplrLoader';
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+const clamp01 = (value: number): number => clamp(value, 0, 1);
+
+export interface RackRouting {
+  dry: AudioNode;
+  sidechain: AudioNode;
+  reverb: AudioNode;
+}
+
+interface ChannelNodes {
+  channel: TrackChannel;
+  gain: GainNode;
+  pan: StereoPannerNode;
+  send: GainNode;
+  instrument: ChannelInstrument;
+}
+
+/** Noise-shaped convolution tail with exponential decay and damping. */
+export function createReverbImpulse(
+  ctx: BaseAudioContext,
+  decaySec: number,
+  damping = 0.4,
+  random: () => number = Math.random,
+): AudioBuffer {
+  const length = Math.max(1, Math.floor(ctx.sampleRate * Math.max(0.15, decaySec)));
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+
+  for (let channel = 0; channel < 2; channel += 1) {
+    const data = buffer.getChannelData(channel);
+    let previous = 0;
+    for (let index = 0; index < length; index += 1) {
+      const decay = Math.exp((-3.2 * index) / length);
+      const noise = random() * 2 - 1;
+      previous = previous + (1 - damping) * (noise - previous);
+      data[index] = previous * decay;
+    }
+  }
+
+  return buffer;
+}
+
+export class ChannelRack {
+  private readonly ctx: BaseAudioContext;
+  private readonly routing: RackRouting;
+  private readonly loader: SmplrLoader;
+  private readonly onKick: ((time: number) => void) | null;
+  private nodes: ChannelNodes[] = [];
+
+  constructor(
+    ctx: BaseAudioContext,
+    routing: RackRouting,
+    channels: TrackChannel[],
+    loader: SmplrLoader,
+    onKick: ((time: number) => void) | null = null,
+  ) {
+    this.ctx = ctx;
+    this.routing = routing;
+    this.loader = loader;
+    this.onKick = onKick;
+    this.setChannels(channels);
+  }
+
+  setChannels(channels: TrackChannel[]): void {
+    for (const entry of this.nodes) {
+      entry.instrument.dispose();
+      try {
+        entry.send.disconnect();
+        entry.pan.disconnect();
+        entry.gain.disconnect();
+      } catch {
+        // Never connected / already torn down.
+      }
+    }
+    this.nodes = channels.map((channel) => this.buildChannel(channel));
+  }
+
+  get size(): number {
+    return this.nodes.length;
+  }
+
+  getChannelIds(): string[] {
+    return this.nodes.map((entry) => entry.channel.id);
+  }
+
+  /** Instrument backend state for the vault and the rack UI. */
+  getSampleState(instrumentId: string): SampleLoadState {
+    return this.loader.getStatus(instrumentId);
+  }
+
+  subscribeSamples(listener: (state: SampleLoadState) => void): () => void {
+    return this.loader.subscribe(listener);
+  }
+
+  /** Await sampled backends (export path). Bounded so export never hangs. */
+  async preload(timeoutMs = 8000): Promise<void> {
+    const pending = Promise.all(this.nodes.map((entry) => entry.instrument.prepare()));
+    await Promise.race([
+      pending,
+      new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+    ]);
+  }
+
+  private buildChannel(channel: TrackChannel): ChannelNodes {
+    const gain = this.ctx.createGain();
+    gain.gain.value = channel.volume;
+
+    const pan = this.ctx.createStereoPanner();
+    pan.pan.value = channel.pan;
+
+    const send = this.ctx.createGain();
+    send.gain.value = channel.reverbSend;
+
+    gain.connect(pan);
+    pan.connect(channel.role === 'drums' ? this.routing.dry : this.routing.sidechain);
+    pan.connect(send);
+    send.connect(this.routing.reverb);
+
+    const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
+    return { channel, gain, pan, send, instrument };
+  }
+
+  applyMix(channels: TrackChannel[]): void {
+    const anySolo = channels.some((channel) => channel.solo);
+    for (const entry of this.nodes) {
+      const next = channels.find((channel) => channel.id === entry.channel.id);
+      if (!next) continue;
+      entry.channel = next;
+      entry.instrument.setChannel(next);
+      const now = this.ctx.currentTime;
+      const audible = !next.mute && (!anySolo || next.solo);
+      entry.gain.gain.setTargetAtTime(audible ? next.volume : 0, now, 0.015);
+      entry.pan.pan.setTargetAtTime(next.pan, now, 0.02);
+      entry.send.gain.setTargetAtTime(next.reverbSend, now, 0.05);
+    }
+  }
+
+  silence(): void {
+    const now = this.ctx.currentTime;
+    for (const entry of this.nodes) {
+      entry.gain.gain.cancelScheduledValues(now);
+      entry.gain.gain.setTargetAtTime(0, now, 0.008);
+    }
+  }
+
+  wake(activeIds?: readonly string[]): void {
+    const now = this.ctx.currentTime;
+    for (const entry of this.nodes) {
+      entry.gain.gain.cancelScheduledValues(now);
+      const admitted = activeIds ? activeIds.includes(entry.channel.id) : true;
+      entry.gain.gain.setTargetAtTime(
+        entry.channel.mute || !admitted ? 0 : entry.channel.volume,
+        now,
+        0.012,
+      );
+    }
+  }
+
+  duck(time: number, projectSidechain: number): void {
+    const projectDepth = clamp01(projectSidechain);
+    if (projectDepth <= 0) return;
+
+    for (const entry of this.nodes) {
+      const amount = clamp01(entry.channel.sidechainAmount);
+      const depth = 1 - projectDepth * amount * 0.85;
+      if (depth >= 0.999) continue;
+
+      const gain = entry.gain.gain;
+      gain.cancelScheduledValues(time);
+      gain.setValueAtTime(entry.channel.volume, time);
+      gain.linearRampToValueAtTime(depth * entry.channel.volume, time + 0.004);
+      gain.linearRampToValueAtTime(entry.channel.volume, time + 0.164);
+    }
+  }
+
+  /**
+   * Schedule one 16th step of the song. `stepInSong` is absolute (bar 0 step 0
+   * is 0), not bar-local: a pattern may span several bars, so folding the step
+   * into the bar would make every loop play only its first bar.
+   */
+  scheduleStep(
+    stepInSong: number,
+    hitTime: number,
+    stepSeconds: number,
+    activeIds: readonly string[],
+  ): void {
+    for (const entry of this.nodes) {
+      const audible = !entry.channel.mute && activeIds.includes(entry.channel.id);
+      const now = this.ctx.currentTime;
+      entry.gain.gain.setTargetAtTime(
+        audible ? entry.channel.volume : 0,
+        Math.max(now, hitTime - 0.005),
+        0.012,
+      );
+      if (!audible) continue;
+
+      const loopSteps = channelLoopSteps(entry.channel);
+
+      for (const note of entry.channel.notes) {
+        if (!noteFallsOnStep(note.tick, loopSteps, stepInSong)) continue;
+
+        const fraction = (note.tick % TICKS_PER_STEP) / TICKS_PER_STEP;
+        const gateSteps = Math.max(1, note.durationTicks / TICKS_PER_STEP);
+        entry.instrument.trigger({
+          pitches: note.pitch,
+          velocities: note.velocity,
+          time: hitTime + fraction * stepSeconds,
+          durationSec: Math.max(0.02, gateSteps * stepSeconds),
+          gateSteps,
+        });
+      }
+    }
+  }
+}

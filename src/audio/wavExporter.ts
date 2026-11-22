@@ -1,0 +1,725 @@
+/**
+ * PulseDeck — master export (v1.0).
+ *
+ * The delivered file has to be the deck's arrangement, rendered faster than
+ * realtime, with zero dependencies:
+ *
+ *   1. Every lane's pattern repeats once per bar, so each lane is bounced for
+ *      exactly one bar with the *same* voice synthesisers the live engine uses
+ *      (kick/clap/hat, Titan808 + drive curve, MetallicHook, AtmosPad), tails
+ *      included.
+ *   2. The song is assembled in a second OfflineAudioContext of the exact
+ *      section length at 44100 Hz stereo: one buffer per lane per bar, each
+ *      placed at its swung bar start, through the same sidechain bus and the
+ *      same tape soft-clip → DJ filter → limiter master chain, with the
+ *      section filter/drive targets applied.
+ *   3. The mix is peak-normalised, encoded as 16-bit PCM .WAV, and the same
+ *      scheduling pass yields a Remotion-ready beats.json with kick, snare and
+ *      drop frames at 60 fps.
+ *
+ * Bouncing a bar is what keeps a full 20-bar export inside a few seconds: a
+ * dense lane costs hundreds of synthesised nodes per bar, while its periodic
+ * buffer costs one. Because every bar of a lane is identical, the tiled result
+ * is sample-identical to scheduling every hit by hand, and tails still ring
+ * past section boundaries.
+ */
+
+import { getSwingOffsetSec, noteFallsOnStep, stepDurationSec } from '../music/groove';
+import { createRng, type Rng } from '../music/random';
+import { degreeToHz } from '../music/scales';
+import {
+  TRACK_IDS,
+  trackLength,
+  type PersonaId,
+  type SongProject,
+  type StepEvent,
+  type TrackId,
+} from '../types/studio';
+import { createTapeCurve, resolveHookVoice } from './AudioEngine';
+import { AtmosPad, chordHz } from './voices/atmosPad';
+import { DRUM_BANDS, playDrumStep } from './voices/drums';
+import { MetallicHook } from './voices/metallicHook';
+import { Titan808, type Titan808Params } from './voices/titan808';
+import {
+  TICKS_PER_STEP,
+  channelLoopSteps,
+  drumVoiceForPitch,
+  stepsPerBar as stepsInMeter,
+  type TimeSignature,
+  type TrackChannel,
+} from '../types/universal';
+import { ChannelRack, createReverbImpulse } from './channelRack';
+import { SmplrLoader } from './smplrLoader';
+
+export const EXPORT_SAMPLE_RATE = 44100;
+export const BEATS_FPS = 60;
+
+const STEPS_PER_BAR = 16;
+/** Long enough for the slowest release in the deck (hook FM ≈ 1.15 s). */
+const BAR_TAIL_SEC = 1.6;
+/** Lead-in so the first transient is never clipped by frame 0. */
+const START_OFFSET_SEC = 0.03;
+const DEFAULT_PAD_HOLD_STEPS = 4;
+const CRACKLE_LEVEL = 0.11;
+const CRACKLE_SECONDS = 2;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const clamp01 = (value: number): number => clamp(value, 0, 1);
+
+const seconds = (value: number): number => Math.round(value * 1000) / 1000;
+
+export interface RemotionKick {
+  timeSec: number;
+  frame60: number;
+  velocity: number;
+}
+
+export interface RemotionSnare {
+  timeSec: number;
+  frame60: number;
+}
+
+export interface RemotionDrop {
+  section: string;
+  timeSec: number;
+  frame60: number;
+}
+
+/** `{title}_beats.json` — drop it into a Remotion composition as-is. */
+export interface RemotionBeats {
+  title: string;
+  bpm: number;
+  fps: 60;
+  durationSec: number;
+  bars: number;
+  kicks: RemotionKick[];
+  snares: RemotionSnare[];
+  drops: RemotionDrop[];
+}
+
+export interface MasterExport {
+  wav: Blob;
+  beats: RemotionBeats;
+  beatsJson: Blob;
+  /** Title slug used for `{title}.wav` / `{title}_beats.json`. */
+  baseName: string;
+  /** Musical length in seconds, excluding the release tail. */
+  durationSec: number;
+  /** Wall-clock render time, for the export receipt. */
+  renderMs: number;
+}
+
+export interface RenderExportOptions {
+  /** Deck persona — selects the hook voice and the lo-fi crackle bed. */
+  persona?: PersonaId;
+  sampleRate?: number;
+  /** Override the crackle bed; defaults to on for the lo-fi persona. */
+  crackle?: boolean;
+  /** Extra release room after the last step, in seconds. */
+  tailSec?: number;
+  /** 808 editor sound design, so the bounce matches live playback. */
+  bassParams?: Titan808Params;
+  /** 16-step 808 cutoff automation (0–1 per step), or null for none. */
+  bassAutomation?: number[] | null;
+  /** v1.4 — meter used for bar lengths and the beats.json grid. */
+  timeSignature?: TimeSignature;
+  /**
+   * v1.1 — dynamic channels (tracks beyond the four shipped lanes). They are
+   * rendered through the same procedural voices, channel gain/pan, reverb send
+   * and kick duck, so export matches the universal song.
+   */
+  dynamicChannels?: TrackChannel[];
+  /**
+   * Active channel ids per section, aligned with `project.sections`. Without
+   * it an export cannot know the arrangement's casts and plays every unmuted
+   * channel in every section, which disagrees with live playback.
+   */
+  sectionActivity?: readonly (readonly string[])[];
+  /**
+   * v2.1 — deterministic noise seed. The live deck uses `Math.random()`; a
+   * headless render passes a seed so the crackle bed and reverb tail are
+   * byte-identical between runs.
+   */
+  seed?: number;
+  /**
+   * v2.1 — render with the local sample packs only. Skips soundfont downloads,
+   * so a headless render never waits on the network or the 8 s preload bound.
+   */
+  headless?: boolean;
+}
+
+/** `MIDNIGHT PHONK` → `midnight-phonk`. */
+export function exportBaseName(title: string): string {
+  const slug = title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug === '' ? 'pulsedeck' : slug.slice(0, 48);
+}
+
+function stepsUntilNextHit(
+  pattern: StepEvent[],
+  currentStep: number,
+  length = STEPS_PER_BAR,
+): number {
+  for (let offset = 1; offset <= length; offset += 1) {
+    if (pattern[(currentStep + offset) % length]?.active) return offset;
+  }
+  return DEFAULT_PAD_HOLD_STEPS;
+}
+
+/** Last note of a bar — what a step-0 glide would have come from last bar. */
+function previousBarNote(pattern: StepEvent[], barSteps: number): number | null {
+  for (let step = barSteps - 1; step >= 0; step -= 1) {
+    const event = pattern[step];
+    if (event?.active) return event.degree ?? 0;
+  }
+  return null;
+}
+
+const driveKey = (drive: number): number => Math.round(clamp01(drive) * 100);
+
+/* ------------------------------------------------------------------ *
+ * Lane bounce
+ * ------------------------------------------------------------------ */
+
+interface BounceOptions {
+  sampleRate: number;
+  persona: PersonaId;
+  /** Titan808 drive curve for a bass bounce. */
+  drive?: number;
+  bpm: number;
+  swing: number;
+  scale: SongProject['scale'];
+  bassParams?: Titan808Params;
+  bassAutomation?: number[] | null;
+  /** 16th steps in one bar for the active meter. */
+  barSteps: number;
+}
+
+/**
+ * Render one bar of a single lane with the production voices, tails included.
+ * The destination gain is unity: the lane's own output stage is already part of
+ * the voice, and the song pass applies the bus gains.
+ */
+async function bounceLane(project: SongProject, lane: TrackId, options: BounceOptions): Promise<AudioBuffer> {
+  const stepSec = stepDurationSec(options.bpm);
+  const barSteps = Math.max(1, Math.round(options.barSteps));
+  const barSec = stepSec * barSteps;
+  const frames = Math.ceil((barSec + BAR_TAIL_SEC) * options.sampleRate);
+  const ctx = new OfflineAudioContext(2, frames, options.sampleRate);
+
+  const out = ctx.createGain();
+  out.gain.value = 1;
+  out.connect(ctx.destination);
+
+  const pattern = project.tracks[lane];
+  // Short loop lanes repeat inside the bar — the bounce must fold identically.
+  const length = trackLength(project, lane);
+  const titan =
+    lane === 'bass808' ? new Titan808(ctx, out, clamp01(options.drive ?? project.drive), 'none') : null;
+  if (titan && options.bassParams) titan.setParams(options.bassParams, 0);
+  const hook = lane === 'hook' ? new MetallicHook(ctx, out) : null;
+  const pad = lane === 'pad' ? new AtmosPad(ctx, out) : null;
+
+  let lastBassHz =
+    lane === 'bass808'
+      ? (() => {
+          const degree = previousBarNote(pattern, barSteps);
+          return degree === null ? null : degreeToHz(options.scale, degree);
+        })()
+      : null;
+
+  for (let step = 0; step < barSteps; step += 1) {
+    const event = pattern[step % length];
+    if (!event?.active) continue;
+
+    const time = step * stepSec + getSwingOffsetSec(step, options.bpm, options.swing);
+
+    if (lane === 'drums') {
+      playDrumStep(ctx, out, time, event);
+      continue;
+    }
+
+    if (lane === 'bass808' && titan) {
+      const hz = degreeToHz(options.scale, event.degree ?? 0);
+      if (options.bassAutomation) {
+        const point = options.bassAutomation[step] ?? 0.5;
+        titan.setParams({ lowpassHz: 160 + point * 3200 }, time);
+      }
+      titan.trigger({
+        time,
+        frequency: hz,
+        velocity: event.velocity,
+        glideFromHz: event.glide ? lastBassHz ?? undefined : undefined,
+        accent: event.accent,
+        gate: event.length ?? 1,
+      });
+      lastBassHz = hz;
+      continue;
+    }
+
+    if (lane === 'hook' && hook) {
+      hook.trigger({
+        time,
+        frequency: degreeToHz(options.scale, event.degree ?? 7),
+        velocity: event.velocity,
+        mode: resolveHookVoice(options.persona, options.scale),
+        accent: event.accent,
+      });
+      continue;
+    }
+
+    if (lane === 'pad' && pad) {
+      pad.trigger({
+        time,
+        frequencies: chordHz(options.scale, event.degree ?? 0, event.accent ? 4 : 3),
+        velocity: event.velocity,
+        durationSec: stepsUntilNextHit(pattern, step % length, length) * stepSec,
+      });
+    }
+  }
+
+  return ctx.startRendering();
+}
+
+/* ------------------------------------------------------------------ *
+ * Master bus
+ * ------------------------------------------------------------------ */
+
+/** The Warm Sampler tape bed, reconstructed offline. */
+function buildCrackleBed(ctx: BaseAudioContext, destination: AudioNode, random: Rng): void {
+  const length = Math.floor(ctx.sampleRate * CRACKLE_SECONDS);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let index = 0; index < length; index += 1) {
+    data[index] = (random() * 2 - 1) * 0.05;
+  }
+
+  const pops = Math.round(length / 1600);
+  for (let pop = 0; pop < pops; pop += 1) {
+    const start = Math.floor(random() * (length - 48));
+    const amplitude = (0.2 + random() * 0.8) * (random() < 0.5 ? -1 : 1);
+    for (let tap = 0; tap < 24; tap += 1) {
+      const sample = start + tap;
+      if (sample >= length) break;
+      data[sample] = (data[sample] ?? 0) + amplitude * Math.exp(-tap / 4) * 0.45;
+    }
+  }
+
+  const highpass = ctx.createBiquadFilter();
+  highpass.type = 'highpass';
+  highpass.frequency.value = 1100;
+  highpass.Q.value = 0.6;
+
+  const gain = ctx.createGain();
+  gain.gain.value = CRACKLE_LEVEL;
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.connect(highpass).connect(gain).connect(destination);
+  source.start();
+}
+
+interface MasterBus {
+  masterFilter: BiquadFilterNode;
+  sidechainGain: GainNode;
+  trackGains: Record<TrackId, GainNode>;
+  tapeShaper: WaveShaperNode;
+  reverbSend: GainNode;
+}
+
+/**
+ * Rebuild the master tape bus inside any context. Mirrors
+ * `AudioEngine.ensureGraph` node for node, minus the analyser (which has no
+ * effect on the rendered signal) and with the crackle bed optional.
+ */
+function buildMasterBus(
+  ctx: BaseAudioContext,
+  project: SongProject,
+  crackle: boolean,
+  random: Rng,
+): MasterBus {
+  const tapeShaper = ctx.createWaveShaper();
+  // The live deck oversamples 4x for realtime aliasing headroom. Offline we run
+  // the entire song through the same curve in one pass, where the extra
+  // up/downsampling filters cost seconds without changing the file.
+  tapeShaper.oversample = 'none';
+  tapeShaper.curve = createTapeCurve();
+
+  const masterFilter = ctx.createBiquadFilter();
+  masterFilter.type = 'lowpass';
+  masterFilter.frequency.value = clamp(project.filterHz, 60, 18000);
+  masterFilter.Q.value = 0.7;
+
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -12;
+  compressor.knee.value = 14;
+  compressor.ratio.value = 6;
+  compressor.attack.value = 0.003;
+  compressor.release.value = 0.18;
+
+  tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
+
+  const sidechainGain = ctx.createGain();
+  sidechainGain.gain.value = 1;
+  sidechainGain.connect(tapeShaper);
+
+  const trackGains: Record<TrackId, GainNode> = {
+    drums: ctx.createGain(),
+    bass808: ctx.createGain(),
+    hook: ctx.createGain(),
+    pad: ctx.createGain(),
+  };
+
+  trackGains.drums.connect(tapeShaper);
+  for (const trackId of ['bass808', 'hook', 'pad'] as const) {
+    trackGains[trackId].connect(sidechainGain);
+  }
+
+  if (crackle) buildCrackleBed(ctx, tapeShaper, random);
+
+  // Same acoustic send as the live engine, for dynamic channels only.
+  const reverbSend = ctx.createGain();
+  const reverb = ctx.createConvolver();
+  reverb.buffer = createReverbImpulse(ctx, 2.4, 0.45, random);
+  const reverbReturn = ctx.createGain();
+  reverbReturn.gain.value = 0.85;
+  reverbSend.connect(reverb).connect(reverbReturn).connect(tapeShaper);
+
+  return { masterFilter, sidechainGain, trackGains, tapeShaper, reverbSend };
+}
+
+/* ------------------------------------------------------------------ *
+ * WAV encoding
+ * ------------------------------------------------------------------ */
+
+/** 16-bit PCM RIFF encoder. Interleaved stereo, tiny, zero dependencies. */
+export function encodeWav(
+  left: Float32Array,
+  right: Float32Array,
+  sampleRate: number,
+  gain = 1,
+): Blob {
+  const frames = Math.max(left.length, right.length);
+  const channelCount = 2;
+  const bytesPerSample = 2;
+  const dataSize = frames * channelCount * bytesPerSample;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  const writeTag = (offset: number, tag: string) => {
+    for (let index = 0; index < tag.length; index += 1) {
+      view.setUint8(offset + index, tag.charCodeAt(index));
+    }
+  };
+
+  writeTag(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeTag(8, 'WAVE');
+  writeTag(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, channelCount, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * channelCount * bytesPerSample, true);
+  view.setUint16(32, channelCount * bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeTag(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (let frame = 0; frame < frames; frame += 1) {
+    for (const channel of [left, right]) {
+      const sample = clamp((channel[frame] ?? 0) * gain, -1, 1);
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      offset += bytesPerSample;
+    }
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+/* ------------------------------------------------------------------ *
+ * Song render
+ * ------------------------------------------------------------------ */
+
+/**
+ * Render the whole arrangement offline and return both deliverables.
+ * Never touches the live AudioContext, so the deck keeps playing untouched.
+ */
+export async function renderSongExport(
+  project: SongProject,
+  options: RenderExportOptions = {},
+): Promise<MasterExport> {
+  const startedAt = performance.now();
+  const persona = options.persona ?? 'phonk';
+  const sampleRate = options.sampleRate ?? EXPORT_SAMPLE_RATE;
+  const crackle = options.crackle ?? persona === 'lofi';
+  const random: Rng = options.seed === undefined ? Math.random : createRng(options.seed);
+
+  const stepSec = stepDurationSec(project.bpm);
+  const barSteps = stepsInMeter(options.timeSignature ?? '4/4');
+  const barSec = stepSec * barSteps;
+  const bars = project.sections.reduce((total, section) => total + section.bars, 0);
+  if (bars <= 0) throw new Error('Nothing to export: this song has no sections.');
+
+  const durationSec = bars * barSec;
+  const tailSec = Math.max(0.5, options.tailSec ?? BAR_TAIL_SEC * 1.4);
+  const ctx = new OfflineAudioContext(
+    2,
+    Math.ceil((durationSec + tailSec) * sampleRate),
+    sampleRate,
+  );
+
+  const bounceOptions: Omit<BounceOptions, 'drive'> = {
+    sampleRate,
+    persona,
+    bpm: project.bpm,
+    swing: project.swing,
+    scale: project.scale,
+    bassParams: options.bassParams,
+    bassAutomation: options.bassAutomation,
+    barSteps,
+  };
+
+  // One periodic bar per lane, and one 808 bar per distinct section drive.
+  const lanes: Partial<Record<TrackId, AudioBuffer>> = {};
+  for (const trackId of TRACK_IDS) {
+    if (trackId === 'bass808') continue;
+    if (trackId !== 'drums' && !project.tracks[trackId].some((event) => event.active)) continue;
+    lanes[trackId] = await bounceLane(project, trackId, bounceOptions);
+  }
+
+  const bassByDrive = new Map<number, AudioBuffer>();
+  const bassDrives = project.sections
+    .filter((section) => section.activeTracks.includes('bass808'))
+    .map((section) => driveKey(section.driveTarget));
+  if (bassDrives.length > 0 && project.tracks.bass808.some((event) => event.active)) {
+    for (const key of new Set(bassDrives)) {
+      bassByDrive.set(
+        key,
+        await bounceLane(project, 'bass808', { ...bounceOptions, drive: key / 100 }),
+      );
+    }
+  }
+
+  const { masterFilter, sidechainGain, trackGains, tapeShaper, reverbSend } = buildMasterBus(
+    ctx,
+    project,
+    crackle,
+    random,
+  );
+
+  // Same duck envelope as the live engine: 4 ms down, 160 ms recovery.
+  let duckUntil = 0;
+  let lastDuckDepth = 1;
+  const duck = (time: number): void => {
+    const depth = 1 - clamp01(project.sidechain) * 0.85;
+    if (depth >= 0.999) return;
+
+    const gain = sidechainGain.gain;
+    const parked = time < duckUntil;
+    gain.cancelScheduledValues(time);
+    gain.setValueAtTime(parked ? lastDuckDepth : 1, time);
+    gain.linearRampToValueAtTime(depth, time + 0.004);
+    gain.linearRampToValueAtTime(1, time + 0.164);
+
+    lastDuckDepth = depth;
+    duckUntil = time + 0.164;
+  };
+
+  const dynamicChannels = options.dynamicChannels ?? [];
+  const rack =
+    dynamicChannels.length > 0
+      ? new ChannelRack(
+          ctx,
+          { dry: tapeShaper, sidechain: sidechainGain, reverb: reverbSend },
+          dynamicChannels,
+          new SmplrLoader({ offline: options.headless === true }),
+          (time) => duck(time),
+        )
+      : null;
+  if (rack) await rack.preload();
+  const dynamicActiveIds = dynamicChannels
+    .filter((channel) => !channel.mute)
+    .map((channel) => channel.id);
+
+  const place = (buffer: AudioBuffer | undefined, destination: AudioNode, time: number): void => {
+    if (!buffer) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(destination);
+    source.start(time);
+  };
+
+  const kicks: RemotionKick[] = [];
+  const snares: RemotionSnare[] = [];
+  const drops: RemotionDrop[] = [];
+
+  let barCursor = 0;
+
+  for (const [sectionIndex, section] of project.sections.entries()) {
+    const sectionStartSec = barCursor * barSec + START_OFFSET_SEC;
+    const audible = new Set<TrackId>(section.activeTracks);
+    // Casts are optional so existing callers keep the mute-only behaviour.
+    const cast = options.sectionActivity?.[sectionIndex];
+    const activeDynamicIds = cast
+      ? dynamicChannels
+          .filter((channel) => !channel.mute && cast.includes(channel.id))
+          .map((channel) => channel.id)
+      : dynamicActiveIds;
+
+    drops.push({
+      section: section.name,
+      timeSec: seconds(sectionStartSec),
+      frame60: Math.round(sectionStartSec * BEATS_FPS),
+    });
+
+    // Section filter target with the same 0.3 s time constant as the live deck.
+    masterFilter.frequency.setTargetAtTime(
+      clamp(section.filterTargetHz, 60, 18000),
+      sectionStartSec,
+      0.3,
+    );
+
+    const bassBuffer = bassByDrive.get(driveKey(section.driveTarget));
+
+    for (let bar = 0; bar < section.bars; bar += 1) {
+      const barStart = sectionStartSec + bar * barSec;
+
+      if (audible.has('drums')) place(lanes.drums, trackGains.drums, barStart);
+      if (audible.has('bass808')) place(bassBuffer, trackGains.bass808, barStart);
+      if (audible.has('hook')) place(lanes.hook, trackGains.hook, barStart);
+      if (audible.has('pad')) place(lanes.pad, trackGains.pad, barStart);
+
+      // The beat map is read from the same pattern the bounced lanes play,
+      // including a short drums loop folded inside the bar.
+      const drumLength = Math.min(barSteps, trackLength(project, 'drums'));
+      for (let stepInBar = 0; stepInBar < barSteps; stepInBar += 1) {
+        if (!audible.has('drums')) continue;
+        const event = project.tracks.drums[stepInBar % drumLength];
+        if (!event?.active) continue;
+
+        const time =
+          barStart + stepInBar * stepSec + getSwingOffsetSec(stepInBar, project.bpm, project.swing);
+
+        if (event.velocity > DRUM_BANDS.clapMax) {
+          duck(time);
+          kicks.push({
+            timeSec: seconds(time),
+            frame60: Math.round(time * BEATS_FPS),
+            velocity: Math.round(event.velocity * 100) / 100,
+          });
+        } else if (event.velocity >= DRUM_BANDS.hatMax) {
+          snares.push({ timeSec: seconds(time), frame60: Math.round(time * BEATS_FPS) });
+        }
+      }
+
+      // v1.1 — dynamic channels share the bar grid and swing of the deck.
+      // v2.1 — their drum notes also feed the beat map. Before this, a composed
+      // song (whose four 1.0 lanes are silent) exported an empty beats.json.
+      if (rack) {
+        const songBar = barCursor + bar;
+        for (let stepInBar = 0; stepInBar < barSteps; stepInBar += 1) {
+          const time =
+            barStart + stepInBar * stepSec + getSwingOffsetSec(stepInBar, project.bpm, project.swing);
+          const stepInSong = songBar * barSteps + stepInBar;
+          rack.scheduleStep(stepInSong, time, stepSec, activeDynamicIds);
+
+          for (const channel of dynamicChannels) {
+            if (!activeDynamicIds.includes(channel.id)) continue;
+            if (channel.role !== 'drums' && channel.category !== 'drums') continue;
+
+            const loopSteps = channelLoopSteps(channel);
+            for (const note of channel.notes) {
+              if (!noteFallsOnStep(note.tick, loopSteps, stepInSong)) continue;
+
+              const fraction = (note.tick % TICKS_PER_STEP) / TICKS_PER_STEP;
+              const at = time + fraction * stepSec;
+              for (const pitch of note.pitch) {
+                const voice = drumVoiceForPitch(pitch);
+                if (voice === 'kick') {
+                  kicks.push({
+                    timeSec: seconds(at),
+                    frame60: Math.round(at * BEATS_FPS),
+                    velocity: Math.round((note.velocity[0] ?? 0.8) * 100) / 100,
+                  });
+                } else if (voice === 'snare') {
+                  snares.push({ timeSec: seconds(at), frame60: Math.round(at * BEATS_FPS) });
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    barCursor += section.bars;
+  }
+
+  const rendered = await ctx.startRendering();
+  const left = rendered.getChannelData(0);
+  const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+
+  let peak = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    const value = Math.max(Math.abs(left[index] ?? 0), Math.abs(right[index] ?? 0));
+    if (value > peak) peak = value;
+  }
+
+  // Headroom only where it is needed: never squash a quiet render upward.
+  const gain = peak > 0.95 ? 0.95 / peak : 1;
+  const wav = encodeWav(left, right, sampleRate, gain);
+
+  const beats: RemotionBeats = {
+    title: project.title,
+    bpm: project.bpm,
+    fps: BEATS_FPS,
+    durationSec: seconds(durationSec),
+    bars,
+    kicks,
+    snares,
+    drops,
+  };
+
+  return {
+    wav,
+    beats,
+    beatsJson: new Blob([`${JSON.stringify(beats, null, 2)}\n`], { type: 'application/json' }),
+    baseName: exportBaseName(project.title),
+    durationSec: seconds(durationSec),
+    renderMs: Math.round(performance.now() - startedAt),
+  };
+}
+
+/** Trigger a browser download for an in-memory blob (no server involved). */
+export function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = 'noopener';
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/** Names the two deliverables exactly once, for the import/download pair. */
+export function exportFileNames(baseName: string): { wav: string; beats: string } {
+  return { wav: `${baseName}.wav`, beats: `${baseName}_beats.json` };
+}
+
+/** True when every lane (and dynamic track) is silent, so export can refuse. */
+export function hasAudibleContent(project: SongProject, dynamicChannels: TrackChannel[] = []): boolean {
+  const laneContent = TRACK_IDS.some((trackId) =>
+    project.tracks[trackId].some((event) => event.active && event.velocity > 0),
+  );
+  return laneContent || dynamicChannels.some((channel) => channel.notes.length > 0 && !channel.mute);
+}

@@ -1,0 +1,498 @@
+/**
+ * PulseDeck — Universal Local Agent Bridge (v0.4, toolchain v2.1).
+ *
+ * Mounted at http://localhost:4400/agent, so any harness (OpenCode CLI, Claude
+ * Code, Cursor, Python, plain curl) can discover the studio, read the user's
+ * Sonic DNA and send AgentActions that the open browser receives over
+ * Server-Sent Events and performs on screen.
+ *
+ *   GET  /agent             agent handbook: live state, DNA, action schema, prompt
+ *   GET  /agent/styles      ensembles + scales + personas an agent can ask for
+ *   GET  /agent/song        the current canonical schema-2 document (JSON)
+ *   GET  /agent/stream      SSE channel pushing every applied action
+ *   POST /agent/action      validate + apply one action, a bare array, or {actions}
+ *   POST /agent/dna         browser → bridge sync of { dna, project }
+ *
+ * The validation and state machine live in `src/agent/{actions,session}.ts`, so
+ * the CLI and MCP server accept exactly the same instructions. This file is only
+ * HTTP routing, SSE fan-out and the handbook.
+ *
+ * Zero dependencies: node's HTTP server through Vite's connect middlewares.
+ */
+
+import type { Plugin } from 'vite';
+import { PERSONA_IDS, SCALE_IDS, ACTION_SCHEMA } from '../src/agent/actions';
+import {
+  actionsFromBody,
+  applyActions,
+  createSession,
+  describeChannels,
+  describeSong,
+  normalizeDna,
+  normalizeUniversalProject,
+  type SessionState,
+} from '../src/agent/session';
+import { INSTRUMENT_CATALOG, catalogSummary } from '../src/audio/instrumentCatalog';
+import { describeSonicDna } from '../src/dna/sonicDna';
+import { ENSEMBLE_IDS, GENRE_ENSEMBLES } from '../src/music/genreEnsembles';
+import { SCALES } from '../src/music/scales';
+import { projectToLegacy } from '../src/state/migrations';
+import { stepsPerBar } from '../src/types/universal';
+
+/* ------------------------------------------------------------------ *
+ * Minimal structural HTTP types (the project ships no @types/node)
+ * ------------------------------------------------------------------ */
+
+interface BridgeRequest {
+  method?: string;
+  url?: string;
+  on(event: string, listener: (...args: unknown[]) => void): unknown;
+  destroy?(): void;
+}
+
+interface BridgeResponse {
+  statusCode?: number;
+  setHeader(name: string, value: string | number | string[]): void;
+  write(chunk: string): unknown;
+  end(chunk?: string): void;
+}
+
+const MAX_BODY_BYTES = 200_000;
+
+const state: SessionState = createSession({ source: 'bridge' });
+
+/** Every open SSE response. */
+const clients = new Set<BridgeResponse>();
+
+/* ------------------------------------------------------------------ *
+ * HTTP plumbing
+ * ------------------------------------------------------------------ */
+
+function cors(res: BridgeResponse): void {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
+
+function sendJson(res: BridgeResponse, status: number, body: unknown): void {
+  cors(res);
+  res.statusCode = status;
+  if (body === null) {
+    res.end();
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(`${JSON.stringify(body, null, 2)}\n`);
+}
+
+function readJson(req: BridgeRequest, res: BridgeResponse, onBody: (body: unknown) => void): void {
+  let raw = '';
+  let settled = false;
+
+  const fail = (message: string) => {
+    if (settled) return;
+    settled = true;
+    sendJson(res, 400, { ok: false, error: message });
+  };
+
+  req.on('data', (...args: unknown[]) => {
+    raw += String(args[0] ?? '');
+    if (raw.length > MAX_BODY_BYTES) {
+      fail(`Request body is larger than ${MAX_BODY_BYTES} bytes.`);
+      req.destroy?.();
+    }
+  });
+
+  req.on('error', () => fail('Could not read the request body.'));
+
+  req.on('end', () => {
+    if (settled) return;
+    settled = true;
+
+    if (raw.trim() === '') {
+      sendJson(res, 400, { ok: false, error: 'Request body was empty — send JSON.' });
+      return;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      sendJson(res, 400, { ok: false, error: 'Request body was not valid JSON.' });
+      return;
+    }
+
+    onBody(parsed);
+  });
+}
+
+function broadcast(event: string, payload: unknown): void {
+  const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of clients) {
+    try {
+      client.write(frame);
+    } catch {
+      clients.delete(client);
+    }
+  }
+}
+
+function openStream(req: BridgeRequest, res: BridgeResponse): void {
+  cors(res);
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+
+  res.write(': PulseDeck agent stream (v2.1)\n\n');
+  res.write('retry: 1500\n\n');
+  res.write(
+    `event: hello\ndata: ${JSON.stringify({
+      ok: true,
+      studio: 'PulseDeck',
+      bridge: 'http://localhost:4400/agent',
+      seq: state.seq,
+    })}\n\n`,
+  );
+
+  clients.add(res);
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(heartbeat);
+      clients.delete(res);
+    }
+  }, 15_000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    clients.delete(res);
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Handbook
+ * ------------------------------------------------------------------ */
+
+const QUICK_START_PROMPT =
+  'Connect to PulseDeck at http://localhost:4400/agent and build a beat matching my Sonic DNA';
+
+export function buildHandbook(): Record<string, unknown> {
+  const summary = describeSong(state);
+  const dna = describeSonicDna(state.dna);
+
+  return {
+    studio: 'PulseDeck',
+    version: '2.0.0',
+    toolchain: '2.1.0',
+    schemaVersion: state.universal.schemaVersion,
+    status: 'live',
+    bridge: {
+      origin: 'http://localhost:4400',
+      transport: 'HTTP REST + Server-Sent Events',
+      cors: 'open — local scripts and agent harnesses are always allowed',
+      endpoints: {
+        'GET /agent': 'this handbook (live state + DNA + action schema)',
+        'GET /agent/instruments': 'curated catalog with genres, ranges and backend',
+        'GET /agent/ensembles': 'curated ensembles with meter, tempo and track lists',
+        'GET /agent/styles': 'compose styles (ensembles + scales + personas)',
+        'GET /agent/song': 'the current canonical schema-2 song document',
+        'GET /agent/stream': 'SSE: every applied action as event "action"',
+        'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
+        'POST /agent/dna': 'browser → bridge sync of { dna, project }',
+      },
+    },
+    now: {
+      ...summary,
+      scaleLabel: SCALES[state.project.scale].label,
+      stepCount: stepsPerBar(state.universal.musical.timeSignature),
+    },
+    sonicDna: dna,
+    actionSchema: ACTION_SCHEMA,
+    examples: [
+      { type: 'set_stage', bpm: 138, scale: 'D_phrygian', title: 'NIGHT DRIVE' },
+      { type: 'sculpt_drums', euclidean: { pulses: 6, steps: 16 }, humanize: 0.2 },
+      { type: 'lay_bassline', degrees: [0, -1, 0, 3, 0, -1, 5, 3], glideEvery: 3 },
+      { type: 'add_hook', degrees: [7, 10, 8, 12], voice: 'cowbell' },
+      { type: 'add_pad', degrees: [0, 2, 4], voices: 4 },
+      {
+        type: 'add_track',
+        role: 'strings',
+        name: 'STRING ENSEMBLE',
+        notes: [
+          { tick: 0, pitch: [60, 64, 67], velocity: [0.7, 0.7, 0.7], durationTicks: 1920 },
+        ],
+      },
+      { type: 'remove_track', trackId: 'channel-strings-5' },
+      { type: 'add_instrument', instrumentId: 'steinway_grand', name: 'GRAND PIANO' },
+      { type: 'swap_instrument', trackId: 'channel-strings-5', instrumentId: 'cello' },
+      { type: 'load_ensemble', ensembleId: 'jazz_quartet', mode: 'add' },
+      { type: 'set_meter', timeSignature: '3/4' },
+      { type: 'set_acoustics', space: 'hall' },
+      { type: 'set_macros', drive: 0.8, sidechain: 0.65, swing: 0.5, filterHz: 11000 },
+      { type: 'transport', command: 'play' },
+    ],
+    toolchainUse: {
+      cli: [
+        'npm run deck -- compose --style jazz_quartet --bars 24 --out .pulsedeck/songs/jazz.json',
+        'npm run deck -- render .pulsedeck/songs/jazz.json --wav .pulsedeck/renders/jazz.wav',
+        'npm run deck -- inspect .pulsedeck/songs/jazz.json',
+      ],
+      mcp: 'npm run mcp   # stdio MCP server: compose, render, inspect, edit, list/styles',
+      live: 'POST /agent/action with an open studio tab (900ms apart) to watch the Ghost Cursor',
+    },
+    quickStartPrompt: QUICK_START_PROMPT,
+    howToCompose: [
+      'Read GET /agent and adopt the Sonic DNA (BPM range, preferred scale, vibe) — it is learned live.',
+      'Prefer the CLI/MCP composer for a whole song: compose → inspect → render.',
+      'Send one POST /agent/action per idea — around 900 ms apart — so the user can watch the Ghost Cursor move.',
+      'Build in this order: stage → drums → 808 → hook → pad → macros → arrangement → transport play.',
+      'Every degree must stay inside −14…14; the bridge clamps anything else into the selected scale.',
+      'The studio needs no API key and no login. The browser applies each action the moment it arrives.',
+    ],
+    curl: {
+      handbook: 'curl -s http://localhost:4400/agent',
+      play: "curl -s -X POST http://localhost:4400/agent/action -H 'content-type: application/json' -d '{\"type\":\"transport\",\"command\":\"play\"}'",
+      bassline:
+        "curl -s -X POST http://localhost:4400/agent/action -H 'content-type: application/json' -d '{\"type\":\"lay_bassline\",\"degrees\":[0,-1,3,0]}'",
+    },
+    guardrails: [
+      'Tempo 60–200 BPM, bars 1–64, harmonics always resolved through the scale table.',
+      'Batches are limited to 32 actions per request.',
+      'No arbitrary code: only the documented action types are accepted.',
+      'Tracks are dynamic: add_track, add_instrument, remove_track and swap_instrument change the universal song at runtime; channel ids are stable.',
+      'Catalog ids are authoritative: GET /agent/instruments and GET /agent/ensembles before requesting sounds.',
+      'The composer never invents instrument ids; unknown ids are rejected, out-of-range notes are clamped and reported.',
+    ],
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Routes
+ * ------------------------------------------------------------------ */
+
+function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    try {
+      const incoming = actionsFromBody(body);
+      const result = applyActions(state, incoming, (action, seq) =>
+        broadcast('action', { seq, at: Date.now(), action }),
+      );
+
+      sendJson(res, 200, {
+        ok: true,
+        applied: result.applied.length === 1 ? result.applied[0] : result.applied,
+        count: result.count,
+        bpm: state.project.bpm,
+        scale: state.project.scale,
+        listeners: clients.size,
+      });
+    } catch (error) {
+      sendJson(res, 400, {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Invalid action payload.',
+      });
+    }
+  });
+}
+
+function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      sendJson(res, 400, { ok: false, error: 'Expected a JSON object.' });
+      return;
+    }
+
+    const record = body as Record<string, unknown>;
+    const synced: string[] = [];
+
+    if (record.dna !== undefined) {
+      state.dna = normalizeDna(record.dna);
+      synced.push('dna');
+    }
+    if (record.universal !== undefined || record.project !== undefined) {
+      const universal = normalizeUniversalProject(record.universal ?? record.project);
+      if (!universal) {
+        sendJson(res, 400, { ok: false, error: 'project must include a "tracks" object.' });
+        return;
+      }
+      state.universal = universal;
+      state.project = projectToLegacy(universal);
+      synced.push('project');
+    }
+
+    sendJson(res, 200, {
+      ok: true,
+      synced,
+      dna: describeSonicDna(state.dna),
+      bpm: state.project.bpm,
+      scale: state.project.scale,
+      listeners: clients.size,
+    });
+  });
+}
+
+export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
+  const method = (req.method ?? 'GET').toUpperCase();
+  const url = new URL(req.url ?? '/', 'http://localhost:4400');
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  if (method === 'OPTIONS') {
+    sendJson(res, 204, null);
+    return;
+  }
+
+  if (method === 'GET' && path === '/') {
+    sendJson(res, 200, buildHandbook());
+    return;
+  }
+
+  if (method === 'GET' && path === '/instruments') {
+    sendJson(res, 200, {
+      ok: true,
+      version: '2.0.0',
+      summary: catalogSummary(),
+      instruments: INSTRUMENT_CATALOG.map((instrument) => ({
+        instrumentId: instrument.instrumentId,
+        name: instrument.name,
+        category: instrument.category,
+        role: instrument.role,
+        genres: instrument.genres,
+        backend: instrument.backend,
+        soundfont: instrument.soundfont,
+        noteRange: instrument.noteRange,
+        description: instrument.description,
+      })),
+    });
+    return;
+  }
+
+  if (method === 'GET' && path === '/ensembles') {
+    sendJson(res, 200, {
+      ok: true,
+      version: '2.0.0',
+      ensembles: ENSEMBLE_IDS.map((id) => {
+        const ensemble = GENRE_ENSEMBLES[id];
+        return {
+          ensembleId: ensemble.id,
+          name: ensemble.name,
+          genre: ensemble.genre,
+          tagline: ensemble.tagline,
+          bpm: ensemble.bpm,
+          timeSignature: ensemble.timeSignature,
+          swing: ensemble.swing,
+          acoustics: ensemble.acoustics,
+          tracks: ensemble.tracks.map((track) => ({
+            name: track.name,
+            instrumentId: track.instrumentId,
+            role: track.role,
+            notes: track.notes.length,
+          })),
+          sections: ensemble.sections,
+        };
+      }),
+    });
+    return;
+  }
+
+  if (method === 'GET' && path === '/styles') {
+    sendJson(res, 200, {
+      ok: true,
+      toolchain: '2.1.0',
+      styles: ENSEMBLE_IDS.map((id) => {
+        const ensemble = GENRE_ENSEMBLES[id];
+        return {
+          style: ensemble.id,
+          name: ensemble.name,
+          genre: ensemble.genre,
+          tagline: ensemble.tagline,
+          bpm: ensemble.bpm,
+          timeSignature: ensemble.timeSignature,
+          swing: ensemble.swing,
+          scale: ensemble.scale,
+          acoustics: ensemble.acoustics,
+          instruments: ensemble.tracks.map((track) => track.instrumentId),
+          sections: ensemble.sections.map((section) => ({
+            name: section.name,
+            bars: section.bars,
+          })),
+        };
+      }),
+      scales: SCALE_IDS.map((id) => ({
+        id,
+        label: SCALES[id].label,
+        root: SCALES[id].rootLabel,
+      })),
+      personas: PERSONA_IDS,
+      meters: ['4/4', '3/4', '6/8'],
+      moods: ['dark', 'warm', 'bright', 'energetic', 'calm'],
+    });
+    return;
+  }
+
+  if (method === 'GET' && path === '/song') {
+    sendJson(res, 200, {
+      ok: true,
+      song: state.universal,
+      title: state.project.title,
+      bpm: state.project.bpm,
+      scale: state.project.scale,
+      channels: describeChannels(state.universal),
+    });
+    return;
+  }
+
+  if (method === 'GET' && path === '/stream') {
+    openStream(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/action') {
+    handleActionPost(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/dna') {
+    handleDnaPost(req, res);
+    return;
+  }
+
+  sendJson(res, 404, {
+    ok: false,
+    error: `Unknown bridge route ${method} ${path}`,
+    routes: [
+      'GET /agent',
+      'GET /agent/instruments',
+      'GET /agent/ensembles',
+      'GET /agent/styles',
+      'GET /agent/song',
+      'GET /agent/stream',
+      'POST /agent/action',
+      'POST /agent/dna',
+    ],
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Vite plugin
+ * ------------------------------------------------------------------ */
+
+export function agentBridge(): Plugin {
+  return {
+    name: 'pulsedeck-agent-bridge',
+    configureServer(server) {
+      server.middlewares.use('/agent', (req: unknown, res: unknown) => {
+        handleBridge(req as BridgeRequest, res as BridgeResponse);
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use('/agent', (req: unknown, res: unknown) => {
+        handleBridge(req as BridgeRequest, res as BridgeResponse);
+      });
+    },
+  };
+}

@@ -1,0 +1,117 @@
+{
+  "id": "lofi-rain",
+  "title": "RAIN ON THE TAPE",
+  "style": "lofi",
+  "bpm": 82,
+  "meter": "4/4",
+  "key": "F_minor",
+  "seed": 831,
+  "notes": "Dusty Rhodes, walking upright bass, brushed kit and a vibraphone lead.",
+  "harmony": {
+    "progression": [
+      1,
+      4,
+      0,
+      5
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "keys",
+        "bass"
+      ],
+      "why": "Keys and bass only; let the room breathe."
+    },
+    {
+      "name": "A",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Drums enter with the brushed shuffle; vibes answer."
+    },
+    {
+      "name": "B",
+      "bars": 8,
+      "energy": 0.72,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Vibraphone answer joins for the B section."
+    },
+    {
+      "name": "A2",
+      "bars": 8,
+      "energy": 0.58,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Settle back with the vibes still answering."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "keys",
+        "bass"
+      ],
+      "why": "Keys and bass fade the loop out."
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "density": 0.6
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.7
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "density": 0.55
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "vibraphone",
+      "pattern": "lead",
+      "density": 0.45
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 8200,
+    "drive": 0.3,
+    "sidechain": 0.12,
+    "swing": 0.24
+  },
+  "humanize": 0.55
+}

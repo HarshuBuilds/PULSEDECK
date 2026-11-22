@@ -1,0 +1,15 @@
+services:
+  pulsedeck:
+    build: .
+    ports:
+      - "4400:4400"
+    volumes:
+      - pulsedeck-data:/data
+    environment:
+      # Set a token before exposing this beyond your machine.
+      # PULSEDECK_TOKEN: change-me
+      PULSEDECK_HOME: /data
+    restart: unless-stopped
+
+volumes:
+  pulsedeck-data:

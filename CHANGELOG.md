@@ -1,0 +1,393 @@
+# Changelog
+
+All notable changes to PulseDeck. The app is a local-first Vite + React studio;
+the version reflects the roadmap milestone, not a package release.
+
+## [2.7.0] — Genre templates & scripter skill (P3)
+
+Thirteen complete genre songs, each with a reason for every section, plus the
+skill, guide, template surfaces and audit that make them reusable.
+
+### Added
+- **13 genre templates** — `templates/genres/*.json` (jazz, orchestral, opera,
+  acoustic, lo-fi, phonk, trap, rock, metal, pop, house, blues, world), generated
+  from `src/music/recipes/` and committed as agent-readable SongScripts. Every
+  section carries a `why` note.
+- **Template audit** — `npm run templates:audit` compiles all 13 and enforces
+  60–120 s, 200–600 pitched notes, melody coverage ≥ 70 %, energy contrast
+  ≥ 0.2, no silent bars, in-range notes; `--render` also checks peak 0.85–1.0 and
+  RMS 0.12–0.28 on real WAVs. `npm run templates:build` regenerates the JSON.
+- **Surfaces** — CLI `deck templates [id]` and `deck compile` (alias of
+  `script`), MCP `pulsedeck_templates` plus `resources/list`/`resources/read`
+  (`pulsedeck://guide`, `pulsedeck://templates`, `pulsedeck://templates/<id>`),
+  and HTTP `GET /api/templates`.
+- **Skills and docs** — `skills/pulsedeck-music-scripter/SKILL.md` (worksheet,
+  word-to-parameter mapping, template picker, three worked examples, recovery
+  table) and `skills/pulsedeck/GUIDE.md`, the long-form manual served as an MCP
+  resource.
+- **Verification** — four `[V2.7]` checks (13 templates with rationale, every
+  template warning-free and gate-clean, determinism, committed JSON matches the
+  recipe library), plus CLI/MCP/HTTP/resource checks in the toolchain gate.
+
+## [2.6.0] — Music engine (P2)
+
+The composition vocabulary the templates are built from, replacing hand-tuned
+one-offs with shared, tested modules.
+
+### Added
+- **Harmony library** (`src/music/harmony/progressions.ts`) — ten named diatonic
+  progressions (ii–V–I, pop axis, cinematic climb, Andalusian, 12-bar blues, rock
+  open, modal vamp, house loop, opera cadence, raga cell).
+- **Groove library** (`src/music/rhythm/grooves.ts`) — eight drum/bass grooves
+  with swing amounts and a kick/bass interlock flag.
+- **Melody phrasing** (`src/music/melody/phrase.ts`) — deterministic four-bar
+  phrase plans (statement, response, rest, cadence) with coverage and weight.
+- **Arrangement energy** (`src/music/arrangement/energy.ts`) — rise, arch,
+  verse/chorus and wave arcs with measured contrast.
+- **Humanisation** (`src/music/humanize.ts`) — per-genre defaults and bounded
+  deterministic jitter.
+- **Song audit** (`src/music/analysis/analyze.ts`) — duration, pitched notes,
+  drum hits, density, melody coverage, energy delta, silent bars and range
+  safety, plus the roadmap gate thresholds.
+- **Humanisation fix** — jitter can no longer drag a downbeat back before its own
+  bar line, which previously left phantom silent bars in audits.
+- **Verification** — five `[V2.6]` checks for every library contract.
+
+## [2.5.0] — Keys & polish (P4)
+
+The studio stops being limited to four hard-coded scales. Every legal key is
+now `root_mode` over the twelve chromatic roots and eight modes, with the four
+1.0 ids preserved exactly.
+
+### Added
+- **96 keys** — 12 roots × 8 modes (major, minor, dorian, phrygian,
+  mixolydian, harmonic minor, minor pentatonic, bhairav) in `src/music/scales.ts`,
+  each with a full −14…+14 degree table, tonic and mode metadata. Root MIDI is
+  `36 + pitch class`, so C2 = 36 and every key lives in the old register.
+- **Key parsing** — `resolveScaleName()` accepts exact ids (`F#_dorian`), spaced
+  or hyphenated names (`A minor`, `F# dorian`), sharps and flats (`Bb major`),
+  bare roots (`E` → E minor) and bare modes (`harmonic minor` → A harmonic
+  minor) while keeping every 1.0 alias (`dorian` → A Dorian, `C` → C minor
+  pentatonic).
+- **Theory mapping** — `theoryForLegacyScale()` now understands all eight modes;
+  the four 1.0 ids keep their original theory registers (D 50, F 53, A 57, C 60).
+- **Three new instrument roles** — `percussion` (world percussion), `woodwinds`
+  (flute) and `synth` (supersaw), with defaults, script patterns and catalog
+  instruments, so 13 roles are addressable from the studio, SongScript and the
+  agent surfaces.
+- **Verification** — six `[V2.5]` checks (all 96 keys legal and ascending,
+  legacy ids byte-identical, alias parsing, pitch classes, role wiring) and a
+  2.5 line in the roadmap gate.
+
+### Compatibility
+- The four legacy key ids resolve to the same root MIDI, intervals and labels
+  as 2.4, so 1.0–2.4 projects, share links and presets are unchanged.
+
+## [2.4.0] — Music Scripter pack (P3)
+
+Makes SongScript authoring reusable by agents instead of tribal knowledge: one
+guide, two complete starting points and a dedicated skill, reachable from every
+surface.
+
+### Added
+- **`pulsedeck-scripter` skill** — a standalone agent skill covering when to use
+  a brief versus a script, the eight-step authoring workflow, fields, pattern
+  matrix, style recipes, guardrails, troubleshooting and reporting.
+- **Guide data module** — `src/music/scriptGuide.ts` is the single source for the
+  workflow, 15-pattern matrix, four arrangement recipes, five mix recipes,
+  guardrails and QA. No surface owns a private copy.
+- **Guide surfaces** — CLI `npm run deck -- guide` (human and `--json`), MCP
+  `pulsedeck_script_guide`, and HTTP `GET /api/script/guide`.
+- **Two new complete scripts** — `examples/lofi-script.json` (NIGHT TAPE, 32
+  bars, swung, seventh chords) and `examples/cinematic-script.json` (FIRST
+  LIGHT, 34 bars of 3/4 orchestral build). Both compile with zero warnings.
+- **Verification** — six `[V2.4]` checks (guide completeness, every supported
+  pattern documented, recipes compile through-composed, casts valid,
+  determinism, payload shape), plus CLI/MCP/HTTP and skill checks in the
+  toolchain gate. The roadmap gate now includes 2.4.
+
+### Fixed
+- **Docs advertised a non-existent `tape` acoustic space.** The real ids are
+  `dry`, `studio`, `room`, `hall`, `plate` and `cathedral`; the SongScript docs,
+  lo-fi recipe and example now use `room`.
+- **The guide still recommended spaces that do not exist.** The `Wide stage`
+  mix recipe used `stage` (silently fell back on compile) and the lo-fi
+  arrangement recipe still said "tape space"; it now uses `hall` and `room`.
+  `SONG_SCRIPT_SCHEMA.spaces` now lists the real ids, and a `[V2.4]` check fails
+  if any guide recipe names a space outside `ACOUSTIC_SPACES`.
+
+## [2.3.0] — SongScript compiler (P1)
+
+A validated, human-readable song format between an agent's analysis and the
+renderer, with a compiler that derives parts from harmony instead of tiling
+loops.
+
+### Added
+- **SongScript schema** — `form` (sections, bars, energy, casts, per-section
+  progression), `harmony` (degrees, chords per bar, sevenths), `parts`
+  (instrument, role, pattern, register, density, mix), `mix`, `humanize` and
+  `seed`. Full reference in `docs/SONG-SCRIPT.md`; complete fixture in
+  `examples/rock-script.json`.
+- **Validator** — structural mistakes throw a readable `ScriptError` (unknown
+  instrument, duplicate part id, empty form/parts); recoverable problems become
+  warnings with legal fallbacks (unknown style/key/pattern/space, clamped values,
+  unknown cast ids).
+- **Compiler** — `compileSongScript()` derives bass, comping, pads, arpeggios,
+  power chords and lead from the chord grid; honours section casts and energy;
+  supports 1, 2 or 4 chord changes per bar; writes through-composed channels,
+  humanises timing/velocity, adds section fills, clamps to instrument ranges and
+  reports every substitution.
+- **Surfaces** — CLI `validate-script` and `script` (with `--out`, `--render`),
+  MCP `pulsedeck_validate_script` / `pulsedeck_compile_script`, HTTP
+  `POST /api/script/validate` and `POST /api/script/compile`, and the schema +
+  example in `pulsedeck_styles`.
+- **Verification** — six `[V2.3]` suite checks (determinism, chord-derived bass
+  and comping, real casts/energy, validation, ranges, half-bar harmony) plus CLI
+  and HTTP end-to-end checks; the roadmap gate now includes 2.3.
+
+## [2.2.0] — Through-composition (P0)
+
+Composed songs stop being looped ensembles and become one continuous
+performance with real section contrast.
+
+### Fixed
+- **Multi-bar patterns only played their first bar.** `ChannelRack.scheduleStep`
+  received a bar-local step (0–15) and folded it into the pattern loop, so any
+  ensemble loop longer than one bar silently dropped everything after bar 1 —
+  the root cause of the “everything is a 1–3 bar loop” feel. The live engine and
+  the offline exporter now pass the absolute song step, and both share the pure
+  `noteFallsOnStep()` definition (with a regression test that pins bar 2 to
+  absolute step 16).
+- **Section casts were erased.** The composer unioned every channel into every
+  section, so Verse/Chorus/Solo differed only in length and filter. It now keeps
+  each ensemble's cast list, so parts enter and leave.
+- **The generated lead was a 4-bar loop.** It now spans the whole form, enters
+  after the opening section, alternates A/B motifs, holds back in the first
+  section, lifts in the last, includes seeded rests, and is anchored so no
+  arranged section is left without it.
+- **Rock kit loop was incomplete.** It only wrote bar 1 of its 3-bar loop; with
+  the scheduler fixed that exposed two empty bars. The groove now covers all
+  three bars.
+
+### Added
+- **Through-composition pass** — parts are expanded to `loopTicks = song length`,
+  notes outside a section's cast are omitted, later passes get seeded tick and
+  velocity humanisation, off-beat notes thin occasionally, and kit channels get
+  a five-hit fill at every section boundary.
+- **Section analytics** — `sectionStats()` reports notes, notes-per-bar and cast
+  per section; `inspect` prints them and the summary carries `notesPerBar`.
+- **Edit-safe loops** — `syncSongLoops()` follows section/meter length changes,
+  with an explicit warning that newly added bars are silent until recomposed.
+- **Verification** — three `[V2.2]` suite checks plus five end-to-end CLI
+  assertions; the roadmap gate now includes 2.2.
+
+### Sample
+- `LIVE ROOM` (rock band, 24 bars, 126 BPM, seed 2026): **521 note events,
+  21.71/bar**, sections **145 / 163 / 58 / 153** notes, measured audio RMS
+  **0.144 / 0.200 / 0.178 / 0.203**; lead **37 notes**, 33 % → 99 % of the song.
+
+## [2.1.0] — Agent Toolchain (released)
+
+PulseDeck becomes a tool an agent can actually use to make music: compose from a
+brief, render a real file, no browser required.
+
+### Added
+- **Shared action core** — `src/agent/actions.ts` (validation) and
+  `src/agent/session.ts` (state machine). The HTTP bridge, CLI and MCP server all
+  run the same pipeline, so an action accepted by one is accepted by all.
+- **Headless renderer** — `server/render.ts` installs the pure-JS
+  `OfflineAudioContext`, renders the existing master chain with local sample
+  packs only (no network), writes WAV + `beats.json`, and proves the result:
+  RIFF/WAVE, stereo, 44.1 kHz, 16-bit, peak/RMS, duration and sha256. Seeded
+  noise makes the same song render byte-identically.
+- **Song files** — `server/songFiles.ts` writes `.pulsedeck/songs/*.json`
+  envelopes (schema-2 document + brief + seed), reads 1.0/schema-2/wrapped
+  documents through `migrateProject`, and lists the library.
+- **Structured composer** — `src/music/composer.ts` turns a `SongBrief`
+  (style, mood, key, tempo, meter, bars, structure, instruments, lead, seed)
+  into a complete song using the seven curated ensembles and real theory. Key
+  changes transpose and snap to the target scale; notes are clamped to catalog
+  ranges; every substitution is reported in `warnings`.
+- **CLI** — `npm run deck -- compose|render|inspect|edit|list|styles|instruments`,
+  with `--json` output for shell-driven agents.
+- **MCP stdio server** — `npm run mcp`, eight tools
+  (`pulsedeck_compose`, `pulsedeck_render`, `pulsedeck_edit`, …), handshake,
+  discovery and per-call errors that do not kill the server.
+- **Self-hosted process** — `npm run serve`: studio, `/agent` bridge, song
+  library, `/api/compose`, `/api/inspect` and `POST /agent/render` on one port,
+  files on disk, localhost by default, optional `PULSEDECK_TOKEN`.
+- **Agent skill** — `skills/pulsedeck/SKILL.md` plus `.mcp.json.example`, so a
+  harness learns the compose → inspect → render loop and never invents ids.
+- **Dockerfile / compose.yaml** for a NAS or VPS deployment.
+
+### Fixed
+- **Composed songs now fill `beats.json`.** The beat map only read the four 1.0
+  drum lanes, so a band/orchestral song (where those lanes are silent) exported
+  a WAV with an empty kick/snare grid. Dynamic drum channels are now scheduled
+  into the same 60 fps map (kick/snare classified by MIDI drum voice), with the
+  composer's own arrangement producing 72 kicks / 48 snares / 4 drops for a
+  24-bar rock sample.
+
+### Compatibility
+- No studio behavior was removed. The 1.0–2.0 surfaces, share links, saved
+  projects and four-lane deck are unchanged; the bridge handbook keeps
+  `version: 2.0.0` and reports `toolchain: 2.1.0` additively.
+
+### Verification
+- `npm test` — adds 8 tagged `[V2.1]` checks (determinism, every style,
+  in-range notes, key transposition, structure/mood, leads, action pipeline,
+  aliases). All earlier suites stay green.
+- `npm run verify:tool` — 40 end-to-end checks: CLI compose/inspect/edit/render,
+  a non-silent stereo WAV, byte-identical second render, MCP handshake and every
+  tool, and the self-hosted server's handbook/styles/compose/render/library.
+- `npm run verify` now prints an explicit `2.1` line alongside 1.0–2.0.
+- Honest limits: headless rendering uses `web-audio-engine`, which approximates
+  Chrome's compressor/convolver/pan; timbre uses local packs rather than the
+  browser's soundfont layer. No listening or pixel check is possible here.
+
+## [2.0.0] — Universal Studio (released)
+
+### Added
+- **Hybrid sampler** (v1.2): 56-instrument catalog, smplr behind an internal
+  adapter, CacheStorage caching, deterministic local packs for instant/offline
+  playback, progress/failure/retry status and shared routing for live and offline
+  rendering.
+- **Instrument Vault** (v1.3): search, genre/family filters, favourites, recents,
+  audition, add/swap, sample badges and a full dynamic InstrumentRack.
+- **Universal notation** (v1.4): MelodyStrip + PianoRoll with chords, velocity,
+  length, delete, quantise and scale-locked rows; meter-aware scheduler, playhead
+  and export for 4/4, 3/4 and 6/8.
+- **Theory and ensembles** (v1.5): 9 modes, chord/diatonic helpers, seven curated
+  ensembles with real arrangements, meter, tempo and acoustic space; acoustic
+  spaces rebuild the convolution return.
+- **Six personas** (v1.6): Blue Note (jazz) and Maestro (orchestral) join Redline
+  Phonk, Warm Sampler and Cyber-Analog, plus Global Voyager (world); each has a
+  skin, visualizer, macro labels and learned affinity. Adaptive instrument/genre
+  preferences are visible and reversible.
+- **Agent Bridge v2.0** (v1.7): add_instrument, swap_instrument, load_ensemble,
+  set_meter and set_acoustics actions; `/agent/instruments` and
+  `/agent/ensembles`; three built-in demo modes.
+- **Expanded mixer/export** (v1.8): dynamic channel strips with fader, pan, send,
+  mute/solo; export follows meter and preloads sampled voices.
+- **Second test suite** (v1.9): 12 checks for catalog, packs, theory, notation,
+  ensembles, preferences and six personas; 39 checks total.
+- **Headless UI suite** (v2.0): jsdom mounts the real App 18 times across six
+  personas × three meters, walks every workspace, exercises vault, piano roll,
+  ensembles, dynamic mixer faders and export, and fails on any React/DOM error.
+  It also asserts the top bar follows each meter (4/4, 3/4, 6/8) and its
+  steps-per-bar tooltip.
+- **2.0 UI truthfulness pass** (v2.0): the top bar now reads the live meter
+  instead of hardcoded 4/4; after a successful copy the share button says
+  “Full link” or “4 lanes” rather than a blanket “Copied”; and the export and
+  workspace copy name the dynamic tracks, meter, space and persona.
+- **Full-document share links** (v2.0): `#s=` encodes the whole schema-2
+  document — dynamic tracks, polyphonic tick notes, meter, arrangement,
+  acoustics and persona — and restores it losslessly. Links above the 32,000
+  character budget fall back to the four-lane 1.0 link with an explicit warning;
+  existing 1.0 links still decode.
+- **Headless offline render proof** (v2.0): `web-audio-engine` supplies a real
+  `OfflineAudioContext` under node, so the export test renders actual samples,
+  validates the WAV header, RMS/peak, tempo/meter duration and the 60 fps beat
+  grid for 4/4 and 3/4.
+- **Migration fidelity fixes** (v2.0): dynamic channels keep `steps: []` on
+  reload instead of gaining 16 empty slots, and jazz/orchestral/world personas
+  survive schema-2 reloads (previously they collapsed to phonk).
+
+### Compatibility
+- 1.0 and 1.1 projects, sessions, library entries and share links still open
+  losslessly. The four-lane projection is byte-identical; dynamic tracks remain
+  additive. No existing file or workflow was removed.
+
+### Verification
+- `npm run verify` — version-by-version gate, pass: typecheck, all suites,
+  production build, 20 live bridge checks on an isolated port (the app open on
+  4400 is untouched), and a green line for each of 1.0–1.8 and 2.0.
+- `npx tsc -b --pretty false` — pass.
+- `npm test` — 37 version checks (`tests/versions.test.ts` plus the 4 App-level
+  `tests/shareApp.test.ts` checks, V1.0→V2.0), 39 feature checks, plus the
+  headless UI suite pass.
+- `npm run build` — pass.
+- Dev server + bridge smoke test: handbook 2.0.0/schema 2, 56 instruments,
+  7 ensembles, ensemble load applies.
+- The offline bounce now executes for real under node: both a 4/4 and a 3/4
+  render are byte-inspected (RIFF/WAVE, stereo 44.1 kHz/16-bit, non-zero RMS and
+  peak, duration from tempo/meter) and their kicks/snares/drops match the 60 fps
+  beat grid. Listening by ear, pixel layout and real pointer gestures are still
+  not verifiable here.
+- Share links are proven lossless for a dynamic 9-track 3/4 song with a concert
+  hall space, both in the pure codec and by booting the real App from the link.
+  An oversized song (179,747-char full URL) is loaded into the App, shared via
+  the real button, and proven to write a 964-char 1.0 fallback that decodes to
+  intact four-lane content, stays inside the 32,000-char budget and surfaces the
+  explicit warning. A legacy 1.0 link still boots unchanged.
+- `npm run verify` re-checks each milestone in release order: 1.0 decks, scales,
+  groove maths, share links and export contract; lossless migration and dynamic
+  tracks; catalog and local packs; vault/rack; notation and meter defaults;
+  theory, ensembles and spaces; six personas and DNA; demo modes and the live
+  v2 actions; mixer/export; and a full 2.0 round trip for every shipped deck.
+
+## [1.1.0] — Universal Song Architecture (Foundation)
+
+### Added
+
+- **Schema 2 song document** (`UniversalProject`) with an explicit
+  `schemaVersion`, musical configuration (tempo, 4/4 · 3/4 · 6/8 meter, key,
+  scale, swing), arrangement sections addressed by channel id, acoustic space
+  and project metadata.
+- **Dynamic tracks** — `TrackChannel[]` with stable ids, instrument id,
+  category, role, volume, pan, reverb send, sidechain amount, mute, solo,
+  polyphonic events, instrument settings and display order. Tracks can be added,
+  removed, duplicated, reordered and patched at runtime, with no four-track
+  architectural limit (guard at 64; ten recommended).
+- **Polyphonic `NoteEvent`s** in tempo-independent ticks (960 per quarter):
+  multiple pitches per event, per-note velocity, variable duration, glide and
+  expression. A four-note chord is a single event; sustained notes hold for
+  their full duration.
+- **Lossless 1.0 migration** in both directions: old projects, autosaved
+  sessions, saved library entries and exported project JSON open automatically;
+  every 1.0 lane, section, track length, seed and macro is preserved, and
+  `projectToLegacy()` reproduces the shipped deck exactly. Re-migration is
+  idempotent and malformed documents fall back safely.
+- **Dynamic channel playback** — a new `ChannelRack` reuses the existing
+  procedural voices (Titan 808, MetallicHook, AtmosPad, drum stack), adds
+  per-channel gain/pan, an acoustic convolution send, per-channel sidechain
+  ducking and polyphonic/sustained scheduling on the existing lookahead grid.
+- **Dynamic channels in WAV export** — `renderSongExport` renders tracks beyond
+  the four lanes with the same voices, routing and swing.
+- **Agent Bridge v1.1** — handbook exposes schema version, meter, key,
+  acoustics and the full channel list; new validated `add_track` and
+  `remove_track` actions; `/agent/dna` accepts either a 1.0 or a schema-2
+  project and migrates it.
+- **Test suite** — 27 zero-dependency checks (`npm test`) and raw 1.0 fixtures.
+- `PLAN.md` now records the 1.1 implementation checklist, architecture,
+  migration contract and verification.
+
+### Preserved
+
+- Phonk, Lo-Fi, Synthwave and Hard Trap decks, patterns, arrangements, sequencer,
+  mixer, macros, Sonic DNA, Ghost Producer, share links and the 1.0 export
+  deliverables all behave as before. The shipped UI was not redesigned.
+
+### Not included (later milestones)
+
+- 1.2: `smplr`, sampled instruments, lazy loading, hybrid audio routing.
+- 1.3: Instrument Vault and catalog UI.
+- 1.4: melody/piano-roll editors and meter-aware sequencing/UI. (Meters are
+  stored and validated in project data in 1.1; the live deck still runs its
+  fixed 16-step 4/4 grid.)
+- Share links still encode only the four 1.0 lanes; dynamic tracks travel through
+  autosave, saved projects, project export and the Agent Bridge. (Superseded in
+  2.0 by full-document links with a warned fallback for oversized songs.)
+
+## [1.0.0] — Master Export, Remotion Sync & Hackathon Polish
+
+- Offline `.WAV` master export with the shared voice/sidechain/tape chain.
+- `{title}_beats.json` with kick, snare and drop frames at 60 fps.
+- URL share links, tactile UI micro-audio, keyboard shortcuts and hosted-mode
+  fallbacks.
+
+## [0.1.0 – 0.5.0]
+
+- Project scaffold, music theory core, procedural DSP engine and lookahead
+  sequencer, tactile studio UI and 60 fps stage, local Agent Bridge with Ghost
+  Producer, and the adaptive Sonic DNA persona engine.

@@ -1,0 +1,137 @@
+{
+  "id": "house-afterhours",
+  "title": "AFTER HOURS",
+  "style": "lofi",
+  "bpm": 124,
+  "meter": "4/4",
+  "key": "A_minor",
+  "seed": 404,
+  "notes": "Four-on-the-floor, offbeat bass, seventh-chord stabs and an acid lead.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 8,
+      "energy": 0.5,
+      "parts": [
+        "drums",
+        "pad"
+      ],
+      "why": "Kick and pad only; the filter is closed."
+    },
+    {
+      "name": "BUILD",
+      "bars": 8,
+      "energy": 0.68,
+      "parts": [
+        "drums",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "why": "Bass and lead enter as the build opens."
+    },
+    {
+      "name": "DROP",
+      "bars": 16,
+      "energy": 0.95,
+      "parts": [
+        "drums",
+        "pad",
+        "bass",
+        "stab",
+        "lead"
+      ],
+      "why": "Full drop with chord stabs."
+    },
+    {
+      "name": "BREAK",
+      "bars": 8,
+      "energy": 0.45,
+      "parts": [
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "why": "Drums out; pads and lead carry the break."
+    },
+    {
+      "name": "DROP 2",
+      "bars": 8,
+      "energy": 0.92,
+      "parts": [
+        "drums",
+        "pad",
+        "bass",
+        "stab",
+        "lead"
+      ],
+      "why": "Second drop."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.55,
+      "parts": [
+        "drums",
+        "pad"
+      ],
+      "why": "Kick and pad close the night."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "four_on_floor",
+      "density": 0.8
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.7
+    },
+    {
+      "id": "pad",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "density": 0.5
+    },
+    {
+      "id": "stab",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "density": 0.55
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "lead",
+      "density": 0.5
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 10000,
+    "drive": 0.45,
+    "sidechain": 0.45,
+    "swing": 0.03
+  },
+  "humanize": 0.2
+}

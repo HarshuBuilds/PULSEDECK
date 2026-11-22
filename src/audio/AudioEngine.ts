@@ -1,0 +1,1447 @@
+/**
+ * PulseDeck audio engine (v0.2).
+ *
+ *   lookahead scheduler (25 ms timer, 100 ms horizon)
+ *      ├── drums ─────────────────────────────┐
+ *      ├── bass808 → Titan808 (drive + 850 LPF) ─→ sidechainGain ─┤
+ *      ├── hook    → MetallicHook ─────────────→ sidechainGain ─┤
+ *      └── pad     → AtmosPad ────────────────→ sidechainGain ─┤
+ *                                                              ▼
+ *        master tape bus: warm soft-clip → DJ low-pass → limiter → analyser → out
+ *
+ * Everything is scheduled against `AudioContext.currentTime`, so UI work can
+ * never make the groove stutter. Macros are live: tempo, swing, 808 drive,
+ * sidechain depth and the master filter all update while the transport runs.
+ *
+ * Cut and drive have two writers — section automation and the user's knobs —
+ * so they carry explicit ownership. A library card's targets sweep the bus on
+ * entry; the moment a knob is moved it owns that macro, automation stops
+ * writing it, and the rack reads the effective value from the snapshot.
+ * `releaseAutomation()` hands the knob back. Loading a deck resets ownership.
+ *
+ * Snapshots are built from the last step that actually became audible — the
+ * `playhead` cursor — never from the look-ahead scheduler cursor, so the rack
+ * can never show the next block before its audio starts.
+ */
+
+import { getSwingOffsetSec, stepDurationSec } from '../music/groove';
+import { degreeToHz } from '../music/scales';
+import {
+  TRACK_IDS,
+  trackLength,
+  type PersonaId,
+  type ScaleName,
+  type SongProject,
+  type SongSection,
+  type StepEvent,
+  type TrackId,
+} from '../types/studio';
+import { AtmosPad, chordHz } from './voices/atmosPad';
+import { DRUM_BANDS, playDrumStep } from './voices/drums';
+import { MetallicHook, type HookVoice } from './voices/metallicHook';
+import { Titan808, DEFAULT_TITAN_PARAMS, type Titan808Params } from './voices/titan808';
+import {
+  stepsPerBar as stepsInMeter,
+  type AcousticSpace,
+  type TimeSignature,
+  type TrackChannel,
+} from '../types/universal';
+import { ChannelRack, createReverbImpulse } from './channelRack';
+import { ChannelInstrument } from './HybridVoiceManager';
+import { SmplrLoader, type SampleLoadState } from './smplrLoader';
+import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
+
+const LOOKAHEAD_SEC = 0.1;
+const SCHEDULER_INTERVAL_MS = 25;
+const STEPS_PER_BAR = 16;
+const DEFAULT_PAD_HOLD_STEPS = 4;
+
+/** v0.5 — the Warm Sampler skin runs a quiet vinyl bed under the beat. */
+const CRACKLE_LEVEL = 0.11;
+const CRACKLE_SECONDS = 2;
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+const clamp01 = (value: number): number => clamp(value, 0, 1);
+
+export const HOOK_VOICE_BY_PERSONA: Record<PersonaId, HookVoice> = {
+  phonk: 'cowbell',
+  lofi: 'fm',
+  synthwave: 'saw',
+  jazz: 'fm',
+  orchestral: 'cowbell',
+  world: 'cowbell',
+};
+
+const HOOK_VOICE_BY_SCALE: Partial<Record<ScaleName, HookVoice>> = {
+  D_phrygian: 'cowbell',
+  F_minor: 'fm',
+  A_dorian: 'saw',
+  C_minor_pentatonic: 'cowbell',
+};
+
+/** Lead character for a persona, falling back to the project's key. */
+export function resolveHookVoice(persona: PersonaId, scale: ScaleName): HookVoice {
+  return HOOK_VOICE_BY_PERSONA[persona] ?? HOOK_VOICE_BY_SCALE[scale] ?? 'fm';
+}
+
+/** A playhead/transport frame the UI can render without touching audio nodes. */
+export interface EngineSnapshot {
+  playing: boolean;
+  contextState: AudioContextState | 'uninitialized';
+  /** Step inside the current 16-step bar, or -1 when stopped. */
+  step: number;
+  sectionIndex: number;
+  sectionName: string;
+  /** 1-based bar inside the current section. */
+  bar: number;
+  sectionBars: number;
+  totalBars: number;
+  bpm: number;
+  swing: number;
+  sidechain: number;
+  /** Effective bus values — what is actually audible right now. */
+  filterHz: number;
+  drive: number;
+  /** What the current section's automation is asking for. */
+  sectionFilterHz: number;
+  sectionDrive: number;
+  /** True once a knob has taken ownership away from section automation. */
+  filterManual: boolean;
+  driveManual: boolean;
+  hookVoice: HookVoice;
+  /** v1.4 — 16th steps in the active meter (16 for 4/4, 12 for 3/4 and 6/8). */
+  stepsPerBar: number;
+}
+
+interface SectionLocation {
+  sectionIndex: number;
+  stepInBar: number;
+  bar: number;
+}
+
+/** Live mute/solo state owned by the deck and honoured by the scheduler. */
+export interface TrackMixState {
+  muted: boolean;
+  soloed: boolean;
+}
+
+export type TrackMix = Record<TrackId, TrackMixState>;
+
+function createEmptyTrackMix(): TrackMix {
+  return {
+    drums: { muted: false, soloed: false },
+    bass808: { muted: false, soloed: false },
+    hook: { muted: false, soloed: false },
+    pad: { muted: false, soloed: false },
+  };
+}
+
+/** Deep-enough copy so the engine can never mutate a starter preset constant. */
+function cloneProject(project: SongProject): SongProject {
+  return {
+    ...project,
+    tracks: {
+      drums: project.tracks.drums.map((event) => ({ ...event })),
+      bass808: project.tracks.bass808.map((event) => ({ ...event })),
+      hook: project.tracks.hook.map((event) => ({ ...event })),
+      pad: project.tracks.pad.map((event) => ({ ...event })),
+    },
+    sections: project.sections.map((section) => ({
+      ...section,
+      activeTracks: [...section.activeTracks],
+    })),
+  };
+}
+
+/** Shared with `wavExporter` so the offline master uses the same tape curve. */
+export function createTapeCurve(): Float32Array<ArrayBuffer> {
+  const samples = 2048;
+  const curve = new Float32Array(samples);
+  const norm = Math.tanh(1.45);
+
+  for (let i = 0; i < samples; i += 1) {
+    const x = (i / (samples - 1)) * 2 - 1;
+    curve[i] = Math.tanh(x * 1.45) / norm;
+  }
+
+  return curve;
+}
+
+export class AudioEngine {
+  private ctx: AudioContext | null = null;
+  private project: SongProject;
+  private hookVoice: HookVoice;
+  private trackMix: TrackMix = createEmptyTrackMix();
+
+  private tapeShaper!: WaveShaperNode;
+  private masterFilter!: BiquadFilterNode;
+  private compressor!: DynamicsCompressorNode;
+  private analyser!: AnalyserNode;
+  /** Reused buffer for the stage oscilloscope (no per-frame allocations). */
+  private waveBuffer: Float32Array<ArrayBuffer> | null = null;
+  private sidechainGain!: GainNode;
+  private trackGains!: Record<TrackId, GainNode>;
+  private trackPanners!: Record<TrackId, StereoPannerNode>;
+  private trackMeters!: Record<TrackId, AnalyserNode>;
+  private masterGain!: GainNode;
+  private splitter!: ChannelSplitterNode;
+  private meterL!: AnalyserNode;
+  private meterR!: AnalyserNode;
+  private meterSink!: GainNode;
+
+  /** v1.1 mixer state — per-lane level/pan and the master fader, all real nodes. */
+  private trackVolume: Record<TrackId, number> = {
+    drums: 1,
+    bass808: 1,
+    hook: 1,
+    pad: 1,
+  };
+  private trackPan: Record<TrackId, number> = { drums: 0, bass808: 0, hook: 0, pad: 0 };
+  private masterVolume = 1;
+  /** 808 editor values, kept so an offline render can mirror the live voice. */
+  private bassParams: Titan808Params = { ...DEFAULT_TITAN_PARAMS };
+  /** 16-point filter automation curve drawn in the 808 editor, 0–1. */
+  private bassAutomation: number[] | null = null;
+
+  private titan!: Titan808;
+  private hook!: MetallicHook;
+  private pad!: AtmosPad;
+
+  /** v1.1 — dynamic channels played on top of the four shipped lanes. */
+  private dynamicChannels: TrackChannel[] = [];
+  private dynamicSectionIds: string[][] | null = null;
+  private rack: ChannelRack | null = null;
+  /** Shared acoustic reverb send for dynamic channels. */
+  private reverbSend!: GainNode;
+  private reverbConvolver: ConvolverNode | null = null;
+  private reverbReturn: GainNode | null = null;
+  /** v1.5 — acoustic space applied to the convolution return. */
+  private acousticDecaySec = 2.4;
+  private acousticDamping = 0.45;
+  private acousticWidth = 0.85;
+  /** v1.2 — shared sample loader (smplr cache + progress across channels). */
+  private readonly sampleLoader = new SmplrLoader();
+  /** v1.4 — meter-aware bar length, in 16th steps. */
+  private stepsPerBar = 16;
+
+  private playing = false;
+  private timer: number | null = null;
+  private nextNoteTime = 0;
+  private absoluteStep = 0;
+  private currentSectionIndex = -1;
+  private lastBassHz: number | null = null;
+
+  private filterHz: number;
+  private drive: number;
+  /** Last block whose step became audible; null before the first hit. */
+  private playhead: SectionLocation | null = null;
+  /** A moved knob owns its macro until the deck is reloaded or released. */
+  private filterManual = false;
+  private driveManual = false;
+  /** Sidechain envelope bookkeeping, so an overlapping duck never snaps. */
+  private duckUntil = 0;
+  private lastDuckDepth = 1;
+
+  private readonly listeners = new Set<(snapshot: EngineSnapshot) => void>();
+  private readonly playheadTimers = new Set<number>();
+  private levelBuffer: Float32Array<ArrayBuffer> | null = null;
+  private meterBuffer: Float32Array<ArrayBuffer> | null = null;
+
+  /** v1.0 — mechanical switch ticks, kept off the DJ filter so they stay crisp. */
+  private uiGain!: GainNode;
+  private uiSounds = true;
+  private clickBuffer: AudioBuffer | null = null;
+
+  /** v0.5 tape character: a looping crackle/hiss bed for the lo-fi skin. */
+  private crackleSource: AudioBufferSourceNode | null = null;
+  private crackleGain: GainNode | null = null;
+  private crackleEnabled = false;
+
+  constructor(project: SongProject, persona: PersonaId) {
+    this.project = cloneProject(project);
+    this.hookVoice = resolveHookVoice(persona, project.scale);
+    this.filterHz = clamp(project.filterHz, 60, 18000);
+    this.drive = clamp01(project.drive);
+  }
+
+  get isPlaying(): boolean {
+    return this.playing;
+  }
+
+  subscribe(listener: (snapshot: EngineSnapshot) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  async start(): Promise<void> {
+    if (this.playing) return;
+
+    const ctx = this.ensureGraph();
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+
+    const now = ctx.currentTime;
+    this.playing = true;
+    this.absoluteStep = 0;
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = { sectionIndex: 0, stepInBar: 0, bar: 1 };
+    this.nextNoteTime = now + 0.06;
+
+    // Seed the block from the top; this also respects any knob the user owns.
+    this.applySection(0, this.nextNoteTime);
+    this.sidechainGain.gain.cancelScheduledValues(now);
+    this.sidechainGain.gain.setValueAtTime(1, now);
+    this.duckUntil = 0;
+    this.lastDuckDepth = 1;
+
+    for (const trackId of TRACK_IDS) {
+      this.trackGains[trackId].gain.cancelScheduledValues(now);
+      this.trackGains[trackId].gain.setTargetAtTime(1, now, 0.01);
+      this.trackPanners[trackId]?.pan.setTargetAtTime(this.trackPan[trackId], now, 0.02);
+    }
+
+    this.rack?.wake();
+    this.startScheduler();
+    this.emit(this.getSnapshot());
+  }
+
+  /**
+   * v1.1 — install the project's dynamic channels. Tracks added or removed by
+   * the new universal model become audible without touching the four lanes.
+   */
+  setDynamicChannels(channels: TrackChannel[]): void {
+    this.dynamicChannels = channels.map((channel) => ({
+      ...channel,
+      notes: channel.notes.map((note) => ({ ...note })),
+    }));
+
+    if (!this.ctx) return;
+    if (this.rack) this.rack.setChannels(this.dynamicChannels);
+  }
+
+  /**
+   * v1.3 — live mix update for dynamic channels without rebuilding voices, so
+   * dragging a fader never cuts a sustained note.
+   */
+  applyDynamicChannelMix(channels: TrackChannel[]): void {
+    this.dynamicChannels = channels.map((channel) => ({
+      ...channel,
+      notes: channel.notes.map((note) => ({ ...note })),
+    }));
+    if (!this.ctx || !this.rack) return;
+    this.rack.applyMix(this.dynamicChannels);
+  }
+
+  /** Which dynamic channel ids each arrangement block admits. */
+  setDynamicSectionActivity(sections: readonly { activeTrackIds: readonly string[] }[]): void {
+    this.dynamicSectionIds = sections.map((section) => [...section.activeTrackIds]);
+  }
+
+  stop(): void {
+    if (!this.ctx) {
+      this.emit(this.getSnapshot());
+      return;
+    }
+
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    this.playing = false;
+    this.stopScheduler();
+
+    for (const trackId of TRACK_IDS) {
+      this.trackGains[trackId].gain.cancelScheduledValues(now);
+      this.trackGains[trackId].gain.setTargetAtTime(0, now, 0.004);
+    }
+
+    window.setTimeout(() => {
+      if (!this.playing && ctx.state === 'running') {
+        void ctx.suspend();
+      }
+    }, 80);
+
+    this.absoluteStep = 0;
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = null;
+    this.rack?.silence();
+
+    this.emit(this.getSnapshot());
+  }
+
+  /** Fire an already-built project at the audio graph and re-sync the playhead. */
+  loadProject(project: SongProject, persona: PersonaId): void {
+    this.project = cloneProject(project);
+    this.trackMix = createEmptyTrackMix();
+    this.hookVoice = resolveHookVoice(persona, project.scale);
+    this.filterManual = false;
+    this.driveManual = false;
+    this.drive = clamp01(project.drive);
+    this.filterHz = clamp(project.filterHz, 60, 18000);
+    this.absoluteStep = 0;
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = null;
+
+    // Drop every emit queued by the old deck. None of them may surface after
+    // the switch with a stale block, bar or automated value.
+    this.clearPlayheadTimers();
+
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.titan.setDrive(this.drive, now);
+      this.masterFilter.frequency.cancelScheduledValues(now);
+      this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
+      if (this.playing) this.nextNoteTime = now + 0.02;
+    }
+
+    this.emit(this.getSnapshot());
+  }
+
+  /**
+   * v1.1 — apply a whole project (undo/redo, project load, recovery) without
+   * stopping the transport or losing the audio graph. Unlike `loadProject` this
+   * keeps the current playhead when the arrangement length still covers it.
+   */
+  syncProject(project: SongProject, persona?: PersonaId): void {
+    const previous = this.project;
+    this.project = cloneProject(project);
+    if (persona) this.hookVoice = resolveHookVoice(persona, project.scale);
+    this.drive = clamp01(project.drive);
+    this.filterHz = clamp(project.filterHz, 60, 18000);
+
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.titan.setDrive(this.drive, now);
+      this.masterFilter.frequency.cancelScheduledValues(now);
+      this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
+    }
+
+    const previousTotal = previous.sections.reduce((sum, section) => sum + section.bars, 0);
+    const nextTotal = this.project.sections.reduce((sum, section) => sum + section.bars, 0);
+    if (previousTotal !== nextTotal) {
+      const total = nextTotal * this.stepsPerBar;
+      if (this.absoluteStep >= Math.max(1, total)) {
+        this.absoluteStep = 0;
+        this.currentSectionIndex = -1;
+        this.playhead = this.playing ? { sectionIndex: 0, stepInBar: 0, bar: 1 } : null;
+      }
+      this.clearPlayheadTimers();
+      if (this.ctx && this.playing) {
+        this.nextNoteTime = this.ctx.currentTime + 0.02;
+      }
+    }
+
+    this.emit(this.getSnapshot());
+  }
+
+  setBpm(bpm: number): void {
+    this.project.bpm = Math.round(clamp(bpm, 60, 200));
+    this.emit(this.getSnapshot());
+  }
+
+  setSwing(swing: number): void {
+    this.project.swing = clamp01(swing);
+    this.emit(this.getSnapshot());
+  }
+
+  /** Move the 808 drive macro and hand it to the user (no more section sweeps). */
+  setDrive(drive: number): void {
+    this.driveManual = true;
+    this.drive = clamp01(drive);
+    if (this.ctx) this.titan.setDrive(this.drive);
+    this.emit(this.getSnapshot());
+  }
+
+  setSidechain(sidechain: number): void {
+    this.project.sidechain = clamp01(sidechain);
+    this.emit(this.getSnapshot());
+  }
+
+  /** Move the master cut macro and hand it to the user (no more section sweeps). */
+  setFilterHz(filterHz: number): void {
+    this.filterManual = true;
+    this.filterHz = clamp(filterHz, 60, 18000);
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.masterFilter.frequency.cancelScheduledValues(now);
+      this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.04);
+    }
+    this.emit(this.getSnapshot());
+  }
+
+  /** Hand a macro back to section automation, returning to the block's target. */
+  releaseAutomation(knob: 'filter' | 'drive'): void {
+    const targets = this.sectionTargets(this.activeSectionIndex());
+
+    if (knob === 'filter') {
+      this.filterManual = false;
+      this.filterHz = targets.filterHz;
+      if (this.ctx) {
+        const now = this.ctx.currentTime;
+        this.masterFilter.frequency.cancelScheduledValues(now);
+        this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
+      }
+    } else {
+      this.driveManual = false;
+      this.drive = targets.drive;
+      if (this.ctx) this.titan.setDrive(this.drive);
+    }
+
+    this.emit(this.getSnapshot());
+  }
+
+  /**
+   * v1.4 — change the active meter. Bar length in 16th steps follows the
+   * signature (16 / 12 / 12), so the arrangement, playhead and scheduler all
+   * agree. Patterns stay 16 slots; the meter decides how many are played.
+   */
+  setTimeSignature(signature: TimeSignature): void {
+    const next = stepsInMeter(signature);
+    if (next === this.stepsPerBar) {
+      this.emit(this.getSnapshot());
+      return;
+    }
+
+    this.stepsPerBar = next;
+    this.absoluteStep = 0;
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = this.playing ? { sectionIndex: 0, stepInBar: 0, bar: 1 } : null;
+    this.clearPlayheadTimers();
+    if (this.ctx && this.playing) this.nextNoteTime = this.ctx.currentTime + 0.02;
+    this.emit(this.getSnapshot());
+  }
+
+  getStepsPerBar(): number {
+    return this.stepsPerBar;
+  }
+
+  /** v1.5 — acoustic space controls the real convolution return. */
+  setAcousticSpace(space: AcousticSpace): void {
+    this.acousticDecaySec = space.decaySec;
+    this.acousticDamping = space.damping;
+    this.acousticWidth = 0.35 + space.width * 0.6;
+
+    if (!this.ctx) return;
+    if (this.reverbConvolver) {
+      this.reverbConvolver.buffer = createReverbImpulse(
+        this.ctx,
+        space.decaySec,
+        space.damping,
+      );
+    }
+    this.reverbReturn?.gain.setTargetAtTime(this.acousticWidth, this.ctx.currentTime, 0.08);
+  }
+
+  /** v1.2 — sample status for the vault and rack badges. */
+  getSampleStatus(instrumentId: string): SampleLoadState {
+    return this.sampleLoader.getStatus(instrumentId);
+  }
+
+  subscribeSampleStatus(listener: (state: SampleLoadState) => void): () => void {
+    return this.sampleLoader.subscribe(listener);
+  }
+
+  /**
+   * v1.2 — audition an instrument in the current master chain. Local packs are
+   * instantly playable; the smplr soundfont upgrades the same preview once loaded.
+   */
+  async previewInstrument(instrumentId: string, rootMidi = 60): Promise<boolean> {
+    const definition = getInstrument(instrumentId);
+    if (!definition) return false;
+
+    const ctx = this.ensureGraph();
+    if (ctx.state === 'suspended') await ctx.resume();
+
+    const defaults = channelDefaultsFor(definition);
+    const channel: TrackChannel = {
+      id: `preview-${instrumentId}`,
+      name: definition.name.toUpperCase(),
+      instrumentId,
+      category: definition.category,
+      role: definition.role,
+      volume: 1,
+      pan: 0,
+      reverbSend: definition.reverbSend,
+      sidechainAmount: 0,
+      mute: false,
+      solo: false,
+      notes: [],
+      steps: [],
+      loopTicks: 3840,
+      instrumentSettings: defaults.settings,
+      order: 0,
+    };
+
+    const voice = new ChannelInstrument(ctx, this.tapeShaper, channel, this.sampleLoader, null);
+    await Promise.race([
+      voice.prepare(),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
+    ]);
+
+    const now = ctx.currentTime + 0.04;
+    const phrase = [0, 4, 7, 12];
+    phrase.forEach((interval, index) => {
+      voice.trigger({
+        pitches: [rootMidi + interval],
+        velocities: [0.72],
+        time: now + index * 0.16,
+        durationSec: 0.55,
+        gateSteps: 2,
+      });
+    });
+
+    window.setTimeout(() => voice.dispose(), 4200);
+    return true;
+  }
+
+  /** Replace a lane's 16-step pattern while the transport keeps running. */
+  setTrackPattern(trackId: TrackId, steps: StepEvent[]): void {
+    this.project.tracks[trackId] = steps
+      .slice(0, STEPS_PER_BAR)
+      .map((event) => ({ ...event }));
+    this.emit(this.getSnapshot());
+  }
+
+  /** Change the key without rebuilding the deck; existing degrees transpose. */
+  setScale(scale: ScaleName): void {
+    this.project.scale = scale;
+    this.emit(this.getSnapshot());
+  }
+
+  /** Replace the arrangement (agent `arrange_timeline`) mid-performance. */
+  setSections(sections: SongSection[]): void {
+    this.project.sections = sections.map((section) => ({
+      ...section,
+      activeTracks: [...section.activeTracks],
+    }));
+
+    this.absoluteStep = 0;
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = this.playing ? { sectionIndex: 0, stepInBar: 0, bar: 1 } : null;
+    this.clearPlayheadTimers();
+
+    if (this.ctx && this.playing) {
+      this.nextNoteTime = this.ctx.currentTime + 0.02;
+      this.applySection(0, this.nextNoteTime);
+    }
+
+    this.emit(this.getSnapshot());
+  }
+
+  /** Swap the lead voice (cowbell / FM / saw) without reloading the deck. */
+  setHookVoice(voice: HookVoice): void {
+    this.hookVoice = voice;
+    this.emit(this.getSnapshot());
+  }
+
+  /**
+   * v0.5 — the Warm Sampler skin's audible tape character. A sparse crackle
+   * and hiss bed is summed into the master tape bus, so it is filtered and
+   * limited exactly like the music. Safe to call before the first play: the
+   * flag is applied when the graph is built.
+   */
+  setVinylCrackle(enabled: boolean): void {
+    this.crackleEnabled = enabled;
+    if (!this.ctx) return;
+
+    this.ensureCrackle();
+    const gain = this.crackleGain;
+    if (!gain) return;
+
+    const now = this.ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(enabled ? CRACKLE_LEVEL : 0, now, 0.3);
+  }
+
+  /**
+   * v1.0 — tactile micro-audio. A short pitched tick plus a filtered noise
+   * transient, 8 ms total, summed straight to the outputs so a closed DJ filter
+   * never swallows it. Safe before the first play; the first gesture builds the
+   * graph, just like pressing Play does.
+   */
+  playUiClick(kind: 'pad' | 'toggle' | 'section' = 'toggle'): void {
+    if (!this.uiSounds) return;
+
+    const ctx = this.ensureGraph();
+    if (ctx.state === 'suspended') void ctx.resume();
+
+    const now = ctx.currentTime + 0.004;
+    const peak = kind === 'section' ? 0.07 : kind === 'pad' ? 0.055 : 0.05;
+    const baseHz = kind === 'section' ? 1150 : kind === 'pad' ? 2400 : 1750;
+
+    const out = ctx.createGain();
+    out.connect(this.uiGain);
+
+    const body = ctx.createOscillator();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(baseHz, now);
+    body.frequency.exponentialRampToValueAtTime(baseHz * 0.55, now + 0.008);
+
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.exponentialRampToValueAtTime(peak, now + 0.0012);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.008);
+    body.connect(bodyGain).connect(out);
+
+    const tick = ctx.createBufferSource();
+    tick.buffer = this.uiClickBuffer(ctx);
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 3200;
+    highpass.Q.value = 0.7;
+
+    const tickGain = ctx.createGain();
+    tickGain.gain.setValueAtTime(peak * 2.1, now);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.006);
+    tick.connect(highpass).connect(tickGain).connect(out);
+
+    body.start(now);
+    body.stop(now + 0.014);
+    tick.start(now);
+    tick.stop(now + 0.012);
+  }
+
+  /** Clean mute toggle for the tactile layer. */
+  setUiSounds(enabled: boolean): void {
+    this.uiSounds = enabled;
+  }
+
+  get uiSoundsEnabled(): boolean {
+    return this.uiSounds;
+  }
+
+  private uiClickBuffer(ctx: BaseAudioContext): AudioBuffer {
+    if (this.clickBuffer) return this.clickBuffer;
+
+    const frames = Math.max(8, Math.round(ctx.sampleRate * 0.008));
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let index = 0; index < frames; index += 1) {
+      data[index] = (Math.random() * 2 - 1) * Math.exp(-index / (frames * 0.22));
+    }
+
+    this.clickBuffer = buffer;
+    return buffer;
+  }
+
+  /** Mute/solo is deck state, but the scheduler has to honour it step by step. */
+  setTrackMix(mix: TrackMix): void {
+    const next = createEmptyTrackMix();
+    for (const trackId of TRACK_IDS) {
+      next[trackId] = {
+        muted: Boolean(mix[trackId]?.muted),
+        soloed: Boolean(mix[trackId]?.soloed),
+      };
+    }
+    this.trackMix = next;
+    this.applyMixGains();
+    this.emit(this.getSnapshot());
+  }
+
+  /** Write the audible gain for every lane (mute/solo × fader). */
+  private applyMixGains(): void {
+    if (!this.ctx || !this.playing) return;
+    const ctx = this.ctx;
+    const section = this.project.sections[this.activeSectionIndex()];
+    for (const trackId of TRACK_IDS) {
+      const gain = this.trackGains[trackId].gain;
+      gain.cancelScheduledValues(ctx.currentTime);
+      gain.setTargetAtTime(
+        this.isTrackAudible(trackId, section) ? this.trackVolume[trackId] : 0,
+        ctx.currentTime,
+        0.01,
+      );
+    }
+  }
+
+  /** Channel fader, 0–1.5 (up to +3.5 dB of real headroom). */
+  setTrackVolume(trackId: TrackId, volume: number): void {
+    this.trackVolume[trackId] = clamp(volume, 0, 1.5);
+    this.applyMixGains();
+  }
+
+  getTrackVolume(trackId: TrackId): number {
+    return this.trackVolume[trackId];
+  }
+
+  /** Stereo position, -1 (hard left) … 1 (hard right). */
+  setTrackPan(trackId: TrackId, pan: number): void {
+    const value = clamp(pan, -1, 1);
+    this.trackPan[trackId] = value;
+    if (this.ctx) {
+      this.trackPanners[trackId]?.pan.setTargetAtTime(value, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  getTrackPan(trackId: TrackId): number {
+    return this.trackPan[trackId];
+  }
+
+  /** Master fader, 0–1.5. */
+  setMasterVolume(volume: number): void {
+    this.masterVolume = clamp(volume, 0, 1.5);
+    if (this.ctx) {
+      this.masterGain.gain.setTargetAtTime(this.masterVolume, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  getMasterVolume(): number {
+    return this.masterVolume;
+  }
+
+  /** Real per-lane RMS in dBFS, read from that lane's own analyser. */
+  getTrackLevelDb(trackId: TrackId): number {
+    const meter = this.trackMeters?.[trackId];
+    if (!meter) return -100;
+    if (!this.meterBuffer || this.meterBuffer.length !== meter.fftSize) {
+      this.meterBuffer = new Float32Array(meter.fftSize);
+    }
+    meter.getFloatTimeDomainData(this.meterBuffer);
+    let sum = 0;
+    for (let index = 0; index < this.meterBuffer.length; index += 1) {
+      const sample = this.meterBuffer[index] ?? 0;
+      sum += sample * sample;
+    }
+    const rms = Math.sqrt(sum / this.meterBuffer.length);
+    return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
+  }
+
+  /** True peak of the master bus over the current window, linear 0…n. */
+  getMasterPeak(): number {
+    if (!this.analyser) return 0;
+    if (!this.levelBuffer || this.levelBuffer.length !== this.analyser.fftSize) {
+      this.levelBuffer = new Float32Array(this.analyser.fftSize);
+    }
+    this.analyser.getFloatTimeDomainData(this.levelBuffer);
+    let peak = 0;
+    for (let index = 0; index < this.levelBuffer.length; index += 1) {
+      peak = Math.max(peak, Math.abs(this.levelBuffer[index] ?? 0));
+    }
+    return peak;
+  }
+
+  /** L/R RMS in dBFS for the master output meter. */
+  getMasterLevels(): [number, number] {
+    const read = (meter: AnalyserNode | undefined): number => {
+      if (!meter) return -100;
+      if (!this.meterBuffer || this.meterBuffer.length !== meter.fftSize) {
+        this.meterBuffer = new Float32Array(meter.fftSize);
+      }
+      meter.getFloatTimeDomainData(this.meterBuffer);
+      let sum = 0;
+      for (let index = 0; index < this.meterBuffer.length; index += 1) {
+        const sample = this.meterBuffer[index] ?? 0;
+        sum += sample * sample;
+      }
+      const rms = Math.sqrt(sum / this.meterBuffer.length);
+      return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
+    };
+
+    return [read(this.meterL), read(this.meterR)];
+  }
+
+  /** v1.1 — live 808 sound design from the instrument editor. */
+  setBassParams(patch: Partial<Titan808Params>): void {
+    this.bassParams = {
+      ...this.bassParams,
+      ...patch,
+    };
+    this.titan?.setParams(this.bassParams);
+  }
+
+  getBassParams(): Titan808Params {
+    return { ...this.bassParams };
+  }
+
+  /**
+   * Per-step 808 filter automation. `null` clears it. The curve is applied at
+   * the scheduled hit time, so it is sample-accurate and never fights a knob.
+   */
+  setBassAutomation(points: number[] | null): void {
+    this.bassAutomation = points && points.length > 0 ? points.slice(0, STEPS_PER_BAR) : null;
+  }
+
+  getBassAutomation(): number[] | null {
+    return this.bassAutomation ? [...this.bassAutomation] : null;
+  }
+
+
+  private isTrackAudible(trackId: TrackId, section: SongSection | undefined): boolean {
+    if (section && !section.activeTracks.includes(trackId)) return false;
+
+    const mix = this.trackMix[trackId];
+    if (mix.muted) return false;
+
+    const anySolo = TRACK_IDS.some((id) => this.trackMix[id].soloed);
+    return !anySolo || mix.soloed;
+  }
+
+  /** Hard-jump to an arrangement block while keeping the transport running. */
+  jumpToSection(index: number): void {
+    const sections = this.project.sections;
+    if (index < 0 || index >= sections.length) return;
+
+    this.absoluteStep = this.sectionStartStep(index);
+    this.currentSectionIndex = -1;
+    this.lastBassHz = null;
+    this.playhead = { sectionIndex: index, stepInBar: 0, bar: 1 };
+    this.clearPlayheadTimers();
+
+    if (this.ctx && this.playing) {
+      this.nextNoteTime = this.ctx.currentTime + 0.02;
+      this.applySection(index, this.nextNoteTime);
+    }
+
+    this.emit(this.getSnapshot());
+  }
+
+  getSnapshot(): EngineSnapshot {
+    const location = this.playing ? this.playhead ?? this.locate(this.absoluteStep) : null;
+    return this.buildSnapshot(location);
+  }
+
+  /**
+   * Build the frame the UI should see. While playing, every automated value is
+   * read from the block of `location` — the step being heard — so the rack
+   * cannot run ahead of the audio into the scheduler's next block.
+   */
+  private buildSnapshot(location: SectionLocation | null): EngineSnapshot {
+    const sections = this.project.sections;
+    const playing = this.playing && sections.length > 0;
+    const sectionIndex = playing
+      ? location?.sectionIndex ?? 0
+      : Math.max(0, this.currentSectionIndex);
+    const section = sections[sectionIndex];
+    const targets = this.sectionTargets(sectionIndex);
+
+    return {
+      playing,
+      contextState: this.ctx?.state ?? 'uninitialized',
+      step: playing ? location?.stepInBar ?? -1 : -1,
+      sectionIndex,
+      sectionName: section?.name ?? '—',
+      bar: playing ? location?.bar ?? 1 : 0,
+      sectionBars: section?.bars ?? 0,
+      totalBars: sections.reduce((total, entry) => total + entry.bars, 0),
+      bpm: this.project.bpm,
+      swing: this.project.swing,
+      sidechain: this.project.sidechain,
+      filterHz: this.filterManual
+        ? this.filterHz
+        : playing
+          ? targets.filterHz
+          : this.filterHz,
+      drive: this.driveManual ? this.drive : playing ? targets.drive : this.drive,
+      sectionFilterHz: targets.filterHz,
+      sectionDrive: targets.drive,
+      filterManual: this.filterManual,
+      driveManual: this.driveManual,
+      hookVoice: this.hookVoice,
+      stepsPerBar: this.stepsPerBar,
+    };
+  }
+
+  /** Index of the block whose steps are audible, not the scheduler cursor. */
+  private activeSectionIndex(): number {
+    if (this.playing && this.playhead) return this.playhead.sectionIndex;
+    return Math.max(0, this.currentSectionIndex);
+  }
+
+  /** Master bus RMS in dBFS — drives the output meter. */
+  getLevelDb(): number {
+    if (!this.analyser) return -100;
+
+    if (!this.levelBuffer || this.levelBuffer.length !== this.analyser.fftSize) {
+      this.levelBuffer = new Float32Array(this.analyser.fftSize);
+    }
+    this.analyser.getFloatTimeDomainData(this.levelBuffer);
+
+    let sum = 0;
+    for (let i = 0; i < this.levelBuffer.length; i += 1) {
+      const sample = this.levelBuffer[i] ?? 0;
+      sum += sample * sample;
+    }
+
+    const rms = Math.sqrt(sum / this.levelBuffer.length);
+    return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
+  }
+
+  /** Live FFT bins for the visual stage (v0.3). */
+  getAnalyserData(): Uint8Array | null {
+    if (!this.analyser) return null;
+    const bins = new Uint8Array(this.analyser.frequencyBinCount);
+    this.analyser.getByteFrequencyData(bins);
+    return bins;
+  }
+
+  /**
+   * v1.1 — normalised time-domain snapshot (1024 samples) for the stage
+   * oscilloscope. The buffer is reused: the canvas only reads it.
+   */
+  getWaveform(): Float32Array | null {
+    if (!this.analyser) return null;
+    if (!this.waveBuffer) this.waveBuffer = new Float32Array(1024);
+    this.analyser.getFloatTimeDomainData(this.waveBuffer);
+    return this.waveBuffer;
+  }
+
+  /** v1.1 — bass / mid / high band energy, each 0–1, read from the master FFT. */
+  getBands(): { bass: number; mid: number; high: number } | null {
+    const bins = this.getAnalyserData();
+    if (!bins || !this.ctx) return null;
+    const hzPerBin = this.ctx.sampleRate / 2 / bins.length;
+    const average = (fromHz: number, toHz: number): number => {
+      const from = Math.max(0, Math.floor(fromHz / hzPerBin));
+      const to = Math.min(bins.length - 1, Math.ceil(toHz / hzPerBin));
+      let sum = 0;
+      let count = 0;
+      for (let index = from; index <= to; index += 1) {
+        sum += bins[index] ?? 0;
+        count += 1;
+      }
+      return count > 0 ? sum / count / 255 : 0;
+    };
+    return { bass: average(30, 160), mid: average(160, 2000), high: average(2000, 12000) };
+  }
+
+  private ensureGraph(): AudioContext {
+    if (this.ctx) return this.ctx;
+
+    const ctx = new AudioContext({ latencyHint: 'interactive' });
+    this.ctx = ctx;
+
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.value = this.masterVolume;
+
+    this.tapeShaper = ctx.createWaveShaper();
+    this.tapeShaper.oversample = '4x';
+    this.tapeShaper.curve = createTapeCurve();
+
+    this.masterFilter = ctx.createBiquadFilter();
+    this.masterFilter.type = 'lowpass';
+    this.masterFilter.frequency.value = this.filterHz;
+    this.masterFilter.Q.value = 0.7;
+
+    this.compressor = ctx.createDynamicsCompressor();
+    this.compressor.threshold.value = -12;
+    this.compressor.knee.value = 14;
+    this.compressor.ratio.value = 6;
+    this.compressor.attack.value = 0.003;
+    this.compressor.release.value = 0.18;
+
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.analyser.smoothingTimeConstant = 0.8;
+
+    this.sidechainGain = ctx.createGain();
+    this.sidechainGain.gain.value = 1;
+
+    // UI ticks bypass the tape bus: they are hardware feedback, not music.
+    this.uiGain = ctx.createGain();
+    this.uiGain.gain.value = 0.55;
+    this.uiGain.connect(ctx.destination);
+
+    this.tapeShaper
+      .connect(this.masterFilter)
+      .connect(this.compressor)
+      .connect(this.analyser)
+      .connect(this.masterGain)
+      .connect(ctx.destination);
+
+    // Real stereo output metering: the master bus is split into L/R taps. The
+    // taps end in a muted gain so the browser keeps pulling them.
+    this.splitter = ctx.createChannelSplitter(2);
+    this.meterL = ctx.createAnalyser();
+    this.meterR = ctx.createAnalyser();
+    this.meterL.fftSize = 1024;
+    this.meterR.fftSize = 1024;
+    this.meterSink = ctx.createGain();
+    this.meterSink.gain.value = 0;
+    this.analyser.connect(this.splitter);
+    this.splitter.connect(this.meterL, 0);
+    this.splitter.connect(this.meterR, 1);
+    this.meterL.connect(this.meterSink);
+    this.meterR.connect(this.meterSink);
+    this.meterSink.connect(ctx.destination);
+
+    this.trackGains = {
+      drums: ctx.createGain(),
+      bass808: ctx.createGain(),
+      hook: ctx.createGain(),
+      pad: ctx.createGain(),
+    };
+    this.trackPanners = {
+      drums: ctx.createStereoPanner(),
+      bass808: ctx.createStereoPanner(),
+      hook: ctx.createStereoPanner(),
+      pad: ctx.createStereoPanner(),
+    };
+    this.trackMeters = {
+      drums: ctx.createAnalyser(),
+      bass808: ctx.createAnalyser(),
+      hook: ctx.createAnalyser(),
+      pad: ctx.createAnalyser(),
+    };
+
+    for (const trackId of TRACK_IDS) {
+      this.trackMeters[trackId].fftSize = 512;
+      this.trackMeters[trackId].smoothingTimeConstant = 0.6;
+      this.trackPanners[trackId].pan.value = this.trackPan[trackId];
+      this.trackGains[trackId]
+        .connect(this.trackPanners[trackId])
+        .connect(this.trackMeters[trackId]);
+    }
+
+    // The kick drives the duck, so the drum bus stays outside the sidechain.
+    this.trackMeters.drums.connect(this.tapeShaper);
+    for (const trackId of ['bass808', 'hook', 'pad'] as const) {
+      this.trackMeters[trackId].connect(this.sidechainGain);
+    }
+    this.sidechainGain.connect(this.tapeShaper);
+
+    // v1.1 — acoustic space for dynamic channels. The four shipped lanes keep
+    // their exact 1.0 routing; only new tracks send here.
+    this.reverbSend = ctx.createGain();
+    const reverb = ctx.createConvolver();
+    reverb.buffer = createReverbImpulse(ctx, this.acousticDecaySec, this.acousticDamping);
+    this.reverbConvolver = reverb;
+    const reverbReturn = ctx.createGain();
+    reverbReturn.gain.value = this.acousticWidth;
+    this.reverbReturn = reverbReturn;
+    this.reverbSend.connect(reverb).connect(reverbReturn).connect(this.tapeShaper);
+
+    this.titan = new Titan808(ctx, this.trackGains.bass808, this.drive);
+    this.titan.setParams(this.bassParams);
+    this.hook = new MetallicHook(ctx, this.trackGains.hook);
+    this.pad = new AtmosPad(ctx, this.trackGains.pad);
+
+    this.rack = new ChannelRack(
+      ctx,
+      { dry: this.tapeShaper, sidechain: this.sidechainGain, reverb: this.reverbSend },
+      this.dynamicChannels,
+      this.sampleLoader,
+      (time) => this.duck(time),
+    );
+
+    if (this.crackleEnabled) this.ensureCrackle();
+
+    return ctx;
+  }
+
+  /**
+   * Build the looping vinyl bed once: low hiss with sparse decaying pops,
+   * high-passed so it never muddies the 808, then summed into the tape bus.
+   */
+  private ensureCrackle(): void {
+    const ctx = this.ctx;
+    if (!ctx || this.crackleSource) return;
+
+    const length = Math.floor(ctx.sampleRate * CRACKLE_SECONDS);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let index = 0; index < length; index += 1) {
+      data[index] = (Math.random() * 2 - 1) * 0.05;
+    }
+
+    const pops = Math.round(length / 1600);
+    for (let pop = 0; pop < pops; pop += 1) {
+      const start = Math.floor(Math.random() * (length - 48));
+      const amplitude = (0.2 + Math.random() * 0.8) * (Math.random() < 0.5 ? -1 : 1);
+      for (let tap = 0; tap < 24; tap += 1) {
+        const sample = start + tap;
+        if (sample >= length) break;
+        data[sample] = (data[sample] ?? 0) + amplitude * Math.exp(-tap / 4) * 0.45;
+      }
+    }
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 1100;
+    highpass.Q.value = 0.6;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(highpass).connect(gain).connect(this.tapeShaper);
+    source.start();
+
+    this.crackleSource = source;
+    this.crackleGain = gain;
+
+    if (this.crackleEnabled) {
+      gain.gain.setTargetAtTime(CRACKLE_LEVEL, ctx.currentTime, 0.3);
+    }
+  }
+
+  private startScheduler(): void {
+    this.stopScheduler();
+    this.timer = window.setInterval(this.tick, SCHEDULER_INTERVAL_MS);
+    this.tick();
+  }
+
+  private stopScheduler(): void {
+    if (this.timer !== null) {
+      window.clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.clearPlayheadTimers();
+  }
+
+  /** Drop every playhead emit queued for a step that has not sounded yet. */
+  private clearPlayheadTimers(): void {
+    for (const id of this.playheadTimers) window.clearTimeout(id);
+    this.playheadTimers.clear();
+  }
+
+  private readonly tick = (): void => {
+    const ctx = this.ctx;
+    if (!ctx || !this.playing) return;
+
+    const horizon = ctx.currentTime + LOOKAHEAD_SEC;
+    if (this.nextNoteTime < ctx.currentTime) {
+      // The tab was throttled/paused: re-anchor instead of firing a burst of
+      // late notes.
+      this.nextNoteTime = ctx.currentTime + 0.01;
+    }
+
+    let guard = 0;
+    while (this.nextNoteTime < horizon && guard < 32) {
+      this.scheduleStep(this.absoluteStep, this.nextNoteTime);
+      this.absoluteStep += 1;
+      this.nextNoteTime += stepDurationSec(this.project.bpm);
+      guard += 1;
+    }
+  };
+
+  private scheduleStep(absoluteStep: number, time: number): void {
+    const ctx = this.ctx;
+    const sections = this.project.sections;
+    if (!ctx || sections.length === 0) return;
+
+    const location = this.locate(absoluteStep);
+    const section = sections[location.sectionIndex];
+    if (!section) return;
+
+    if (location.sectionIndex !== this.currentSectionIndex) {
+      this.applySection(location.sectionIndex, time);
+    }
+
+    const audible = new Set<TrackId>();
+    for (const trackId of TRACK_IDS) {
+      const on = this.isTrackAudible(trackId, section);
+      if (on) audible.add(trackId);
+      this.trackGains[trackId].gain.setTargetAtTime(
+        on ? this.trackVolume[trackId] : 0,
+        time,
+        0.012,
+      );
+    }
+
+    const swingOffset = getSwingOffsetSec(location.stepInBar, this.project.bpm, this.project.swing);
+    const hitTime = time + swingOffset;
+    const { tracks, scale } = this.project;
+    // A lane can loop shorter than the bar: fold its played step into the grid.
+    const stepFor = (trackId: TrackId): number =>
+      location.stepInBar % trackLength(this.project, trackId);
+
+    const drums = audible.has('drums') ? tracks.drums[stepFor('drums')] : undefined;
+    if (drums?.active) {
+      playDrumStep(ctx, this.trackGains.drums, hitTime, drums);
+      if (drums.velocity > DRUM_BANDS.clapMax) this.duck(hitTime);
+    }
+
+    const bassStep = stepFor('bass808');
+    const bass = audible.has('bass808') ? tracks.bass808[bassStep] : undefined;
+    if (bass?.active) {
+      const hz = degreeToHz(scale, bass.degree ?? 0);
+      if (this.bassAutomation) {
+        const point = this.bassAutomation[bassStep] ?? 0.5;
+        this.titan.setParams({ lowpassHz: 160 + point * 3200 }, hitTime);
+      }
+      this.titan.trigger({
+        time: hitTime,
+        frequency: hz,
+        velocity: bass.velocity,
+        glideFromHz: bass.glide ? this.lastBassHz ?? undefined : undefined,
+        accent: bass.accent,
+        gate: bass.length ?? 1,
+      });
+      this.lastBassHz = hz;
+    }
+
+    const hook = audible.has('hook') ? tracks.hook[stepFor('hook')] : undefined;
+    if (hook?.active) {
+      this.hook.trigger({
+        time: hitTime,
+        frequency: degreeToHz(scale, hook.degree ?? 7),
+        velocity: hook.velocity,
+        mode: this.hookVoice,
+        accent: hook.accent,
+      });
+    }
+
+    const padStep = stepFor('pad');
+    const pad = audible.has('pad') ? tracks.pad[padStep] : undefined;
+    if (pad?.active) {
+      const holdSteps = this.stepsUntilNextHit(tracks.pad, padStep, trackLength(this.project, 'pad'));
+      this.pad.trigger({
+        time: hitTime,
+        frequencies: chordHz(scale, pad.degree ?? 0, pad.accent ? 4 : 3),
+        velocity: pad.velocity,
+        durationSec: holdSteps * stepDurationSec(this.project.bpm),
+      });
+    }
+
+    // v1.1 — dynamic channels ride the exact same lookahead and swing grid.
+    if (this.dynamicChannels.length > 0) {
+      const sectionIds =
+        this.dynamicSectionIds?.[location.sectionIndex] ??
+        this.dynamicChannels.map((channel) => channel.id);
+      const anySolo = this.dynamicChannels.some((channel) => channel.solo);
+      const activeIds = sectionIds.filter((id) => {
+        if (!anySolo) return true;
+        return Boolean(this.dynamicChannels.find((channel) => channel.id === id)?.solo);
+      });
+      this.rack?.scheduleStep(
+        this.absoluteStep,
+        hitTime,
+        stepDurationSec(this.project.bpm),
+        activeIds,
+      );
+    }
+
+    this.emitAt(hitTime, location);
+  }
+
+  private applySection(index: number, time: number): void {
+    const ctx = this.ctx;
+    const section = this.project.sections[index];
+    if (!ctx || !section) return;
+
+    const filterTarget = clamp(section.filterTargetHz, 60, 18000);
+    const driveTarget = clamp01(section.driveTarget);
+
+    this.currentSectionIndex = index;
+
+    // Automated values only land while the user has not taken the macro over.
+    if (!this.filterManual) {
+      this.filterHz = filterTarget;
+      this.masterFilter.frequency.cancelScheduledValues(time);
+      this.masterFilter.frequency.setTargetAtTime(this.filterHz, time, 0.3);
+    }
+    if (!this.driveManual) {
+      this.drive = driveTarget;
+      this.titan.setDrive(this.drive, time);
+    }
+  }
+
+  /** Automated cut/drive for a section, clamped to their legal ranges. */
+  private sectionTargets(index: number): { filterHz: number; drive: number } {
+    const section = this.project.sections[index];
+    return {
+      filterHz: clamp(section?.filterTargetHz ?? this.project.filterHz, 60, 18000),
+      drive: clamp01(section?.driveTarget ?? this.project.drive),
+    };
+  }
+
+  /** Automated sidechain duck: 4 ms down to the depth, 160 ms recovery. */
+  private duck(time: number): void {
+    const depth = 1 - clamp01(this.project.sidechain) * 0.85;
+    if (depth >= 0.999) return;
+
+    const gain = this.sidechainGain.gain;
+    // A duck arriving before the previous recovery ends cancels that ramp and
+    // leaves the gain parked at the old depth. Re-anchor at exactly that value
+    // instead of snapping back to 1, which would step the whole bus.
+    const parked = time < this.duckUntil;
+    gain.cancelScheduledValues(time);
+    gain.setValueAtTime(parked ? this.lastDuckDepth : 1, time);
+    gain.linearRampToValueAtTime(depth, time + 0.004);
+    gain.linearRampToValueAtTime(1, time + 0.164);
+
+    this.lastDuckDepth = depth;
+    this.duckUntil = time + 0.164;
+
+    // Per-channel sidechain amounts are honoured on the dynamic rack.
+    this.rack?.duck(time, this.project.sidechain);
+  }
+
+  private sectionStartStep(index: number): number {
+    let step = 0;
+    for (let i = 0; i < index; i += 1) {
+      step += (this.project.sections[i]?.bars ?? 0) * this.stepsPerBar;
+    }
+    return step;
+  }
+
+  private locate(absoluteStep: number): SectionLocation {
+    const sections = this.project.sections;
+    const totalSteps = sections.reduce((total, section) => total + section.bars * this.stepsPerBar, 0);
+    if (totalSteps <= 0) return { sectionIndex: 0, stepInBar: 0, bar: 1 };
+
+    const wrapped = ((absoluteStep % totalSteps) + totalSteps) % totalSteps;
+    let cursor = 0;
+
+    for (let index = 0; index < sections.length; index += 1) {
+      const sectionSteps = (sections[index]?.bars ?? 0) * this.stepsPerBar;
+      if (wrapped < cursor + sectionSteps) {
+        const within = wrapped - cursor;
+        return {
+          sectionIndex: index,
+          stepInBar: within % this.stepsPerBar,
+          bar: Math.floor(within / this.stepsPerBar) + 1,
+        };
+      }
+      cursor += sectionSteps;
+    }
+
+    return { sectionIndex: 0, stepInBar: 0, bar: 1 };
+  }
+
+  private stepsUntilNextHit(
+    pattern: StepEvent[],
+    currentStep: number,
+    length = this.stepsPerBar,
+  ): number {
+    for (let offset = 1; offset <= length; offset += 1) {
+      if (pattern[(currentStep + offset) % length]?.active) return offset;
+    }
+    return DEFAULT_PAD_HOLD_STEPS;
+  }
+
+  /** Emit the playhead exactly when the step becomes audible, not when queued. */
+  private emitAt(time: number, location: SectionLocation): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const delay = Math.max(0, (time - ctx.currentTime) * 1000);
+    const id = window.setTimeout(() => {
+      this.playheadTimers.delete(id);
+      if (!this.playing) return;
+
+      // This step is audible now, so it becomes the snapshot's source of truth.
+      this.playhead = location;
+      this.emit(this.getSnapshot());
+    }, delay);
+
+    this.playheadTimers.add(id);
+  }
+
+  private emit(snapshot: EngineSnapshot): void {
+    for (const listener of this.listeners) listener(snapshot);
+  }
+}

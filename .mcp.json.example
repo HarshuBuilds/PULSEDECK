@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pulsedeck": {
+      "command": "npm",
+      "args": ["run", "-s", "mcp"],
+      "cwd": "/absolute/path/to/pulsedeck"
+    }
+  }
+}

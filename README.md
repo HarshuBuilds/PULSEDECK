@@ -1,2 +1,188 @@
 # PULSEDECK
-An adaptive, local-first Web Audio beat studio that AI agents can connect to and compose instrumental tracks in real time—with zero-sample DSP and Remotion beat-sync export.
+
+A local-first Web Audio studio that **AI agents can use as a tool**. Give it a
+brief — "smoky jazz quartet, 24 bars, F minor" — and it writes a complete
+arrangement, saves it as JSON, and renders a real WAV plus a 60 fps
+`beats.json`. Humans get the same studio in the browser.
+
+```
+npm install
+npm run deck -- compose --style jazz --mood warm --bars 24 --key F --lead tenor_sax
+npm run deck -- render .pulsedeck/songs/jazz-quartet.json
+```
+
+```
+PULSEDECK · composed JAZZ QUARTET
+  Jazz Quartet · 132 BPM · 4/4 · F_minor · 24 bars · 43.6s
+  song: /…/.pulsedeck/songs/jazz-quartet.json
+    · UPRIGHT BASS — upright_bass (8 notes)
+    · RHODES COMP — rhodes (4 notes)
+    · TENOR SAX — tenor_sax (7 notes)
+    · BRUSH KIT — jazz_kit (16 notes)
+    · TENOR SAX LEAD — tenor_sax (11 notes)
+
+PULSEDECK · rendered jazz-quartet
+  wav: /…/.pulsedeck/renders/jazz-quartet.wav
+  beats: /…/.pulsedeck/renders/jazz-quartet_beats.json
+  43.636s · 7982468 bytes · sha 7c1f…
+  peak 0.93 · rms 0.17 · 44100 Hz
+```
+
+## Three ways to use it
+
+### 1. As a human studio
+
+```bash
+npm run dev        # http://localhost:4400
+```
+
+Four drum/bass/hook/pad lanes, six persona skins, 56 instruments, seven curated
+ensembles, 96 keys (12 roots × 8 modes), piano roll, mixer, arrangement, sharing
+and export.
+
+### 2. As agent tools (MCP)
+
+Any MCP harness (Claude Code, Cursor, Codex, …) can call PulseDeck directly.
+Copy [`.mcp.json.example`](.mcp.json.example) into your harness config, or run:
+
+```bash
+npm run mcp
+```
+
+Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
+`pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
+`pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
+`pulsedeck_render`, `pulsedeck_list_songs`, `pulsedeck_load_song`.
+Resources: `pulsedeck://guide` and `pulsedeck://templates`.
+
+The dedicated music-scripter skill lives in
+[`skills/pulsedeck-music-scripter/SKILL.md`](skills/pulsedeck-music-scripter/SKILL.md);
+the full manual is [`skills/pulsedeck/GUIDE.md`](skills/pulsedeck/GUIDE.md).
+
+Instructions for the agent live in [`skills/pulsedeck/SKILL.md`](skills/pulsedeck/SKILL.md).
+
+### 3. As a command line
+
+```bash
+npm run deck -- styles
+npm run deck -- compose --style orchestral --mood dark --meter 3/4 --bars 32 --out songs/film.json
+npm run deck -- render songs/film.json --out renders
+npm run deck -- inspect songs/film.json
+npm run deck -- guide
+npm run deck -- edit songs/film.json --ops '[{"op":"set_bpm","bpm":96}]'
+npm run deck -- validate-script examples/rock-script.json
+npm run deck -- script examples/rock-script.json --out songs/signal.json --render
+npm run deck -- compile examples/rock-script.json     # alias of script
+npm run deck -- templates                             # 13 genre starting points
+npm run deck -- templates jazz_smoke
+npm run deck -- instruments --category brass
+```
+
+Add `--json` to any command for machine-readable output.
+
+## SongScript (structured songs)
+
+For precise control, write a SongScript: form + chord progression + parts +
+patterns + mix, in plain JSON. The compiler derives bass, comping and lead from
+the chord grid, respects section casts, and writes one continuous arrangement
+instead of tiling loops.
+
+```bash
+npm run deck -- validate-script examples/rock-script.json
+npm run deck -- script examples/rock-script.json --render
+```
+
+Read the full reference in [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md). For
+agent authoring, use the
+[`pulsedeck-music-scripter` skill](skills/pulsedeck-music-scripter/SKILL.md),
+the [full guide](skills/pulsedeck/GUIDE.md), or `pulsedeck_script_guide` /
+`npm run deck -- guide`; complete starters are in [`examples/`](examples) and
+[`templates/genres/`](templates/genres). The P0 listening and tuning guide is
+[`docs/P0-LISTENING.md`](docs/P0-LISTENING.md).
+
+## Genre templates
+
+Thirteen complete songs — jazz, orchestral, opera, acoustic, lo-fi, phonk, trap,
+rock, metal, pop, house, blues and world — each with a `why` note on every
+section, 60–120 s long and through-composed.
+
+```bash
+npm run templates:build     # regenerate templates/genres from the recipes
+npm run templates:audit     # gates: duration, density, melody, contrast, range
+npm run deck -- templates   # list them, with their section rationale
+npm run deck -- compile templates/genres/jazz_smoke.json --render
+```
+
+## Self-hosting
+
+One process serves the studio, the live agent bridge, the song library and the
+renderer. Files live on disk; no database, no account, no cloud.
+
+```bash
+npm run serve                    # build + http://127.0.0.1:4400
+PULSEDECK_HOST=0.0.0.0 PULSEDECK_PORT=8080 npm run serve
+```
+
+| Variable | Meaning |
+| --- | --- |
+| `PULSEDECK_HOST` | bind address (default `127.0.0.1`) |
+| `PULSEDECK_PORT` | port (default `4400`) |
+| `PULSEDECK_HOME` | data directory (default `.pulsedeck`) |
+| `PULSEDECK_TOKEN` | optional shared secret for `/agent` and `/api` |
+| `PULSEDECK_BRIDGE` | bridge origin used by `push` helpers |
+
+Docker:
+
+```bash
+docker build -t pulsedeck .
+docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
+```
+
+### HTTP surface
+
+| Route | Purpose |
+| --- | --- |
+| `GET /agent` | live handbook: state, Sonic DNA, action schema, curls |
+| `GET /agent/styles` | compose styles, scales, moods, brief schema |
+| `GET /agent/instruments` | 56-instrument catalog |
+| `GET /agent/ensembles` | 7 curated ensembles |
+| `GET /agent/song` | current schema-2 document |
+| `GET /agent/stream` | SSE stream of applied actions |
+| `POST /agent/action` | validated `AgentAction` (one, array, or `{actions}`) |
+| `POST /agent/dna` | browser → bridge sync |
+| `POST /agent/render` | `{song}` or `{project}` → WAV + beats.json |
+| `GET /api/songs`, `GET /api/song?path=` | song library |
+| `POST /api/compose`, `POST /api/inspect` | composer + analysis |
+| `GET /api/script/guide` | Music Scripter workflow, patterns and recipes |
+| `POST /api/script/validate`, `POST /api/script/compile` | SongScript validation + compilation |
+
+## How it works
+
+- **Audio**: native Web Audio in the browser; the same DSP chain rendered
+  headlessly under node via `web-audio-engine` (pure JS). One renderer, two
+  hosts.
+- **Song document**: schema 2 — dynamic tracks, polyphonic tick notes, meter,
+  sections, acoustics, persona. 1.0 documents migrate losslessly and project back
+  to the four-lane deck.
+- **Composer**: curated ensembles + real theory. Key changes transpose and snap
+  to the target scale; out-of-range notes are clamped and reported; same brief +
+  seed = same song.
+- **Guardrails**: every action is validated and clamped, instrument ids must
+  exist, and a silent song is refused instead of exporting an empty file.
+
+## Verification
+
+```bash
+npm run verify           # typecheck, suites, build, toolchain, live bridge, per-version table
+npm run verify:tool      # CLI + MCP + self-hosted server end to end
+npm run templates:audit  # the 13 templates against the quality gates
+npm test                 # version-tagged unit/integration suites
+```
+
+`npm run verify` prints an explicit PASS/FAIL line for every milestone 1.0–2.5
+and the 2.1 toolchain. The toolchain gate asserts a real non-silent WAV, a
+byte-stable second render, the MCP handshake and every tool, and the
+self-hosted server's API.
+
+Not verifiable in CI here: listening by ear, pixel layout, and real pointer
+gestures in the browser.

@@ -1,0 +1,142 @@
+{
+  "id": "rock-anthem",
+  "title": "SIGNAL FIRE",
+  "style": "rock",
+  "bpm": 140,
+  "meter": "4/4",
+  "key": "F_minor",
+  "seed": 2027,
+  "notes": "Driving rock: power chords, eighth-note bass, organ and a guitar lead.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.5,
+      "parts": [
+        "guitar",
+        "kit"
+      ],
+      "why": "Guitar and kit alone state the riff."
+    },
+    {
+      "name": "VERSE",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "guitar",
+        "bass",
+        "organ",
+        "kit",
+        "lead"
+      ],
+      "why": "Band enters; lead guitar doubles the riff."
+    },
+    {
+      "name": "CHORUS",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "guitar",
+        "bass",
+        "organ",
+        "kit",
+        "lead"
+      ],
+      "why": "Lead takes the hook."
+    },
+    {
+      "name": "VERSE 2",
+      "bars": 8,
+      "energy": 0.64,
+      "parts": [
+        "guitar",
+        "bass",
+        "organ",
+        "kit",
+        "lead"
+      ],
+      "why": "Lead answers the vocal."
+    },
+    {
+      "name": "CHORUS 2",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": [
+        "guitar",
+        "bass",
+        "organ",
+        "kit",
+        "lead"
+      ],
+      "why": "Full arrangement, highest energy."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.6,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "lead"
+      ],
+      "why": "Riff and lead close the song."
+    }
+  ],
+  "parts": [
+    {
+      "id": "guitar",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "density": 0.75
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.75
+    },
+    {
+      "id": "organ",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "density": 0.6
+    },
+    {
+      "id": "kit",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "density": 0.85
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "density": 0.55
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.5,
+    "sidechain": 0.2,
+    "swing": 0
+  },
+  "humanize": 0.35
+}

@@ -1,0 +1,6560 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-11-22T10:20:08.072Z",
+  "title": "LIVE ROOM",
+  "persona": "phonk",
+  "brief": {
+    "title": "LIVE ROOM",
+    "style": "rock",
+    "mood": "energetic",
+    "bpm": 126,
+    "key": "F",
+    "bars": 24,
+    "instruments": [],
+    "lead": {
+      "instrumentId": "distortion_guitar",
+      "density": 0.7
+    },
+    "seed": 2026
+  },
+  "seed": 2026,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-1ka-rock_band",
+    "title": "LIVE ROOM",
+    "musical": {
+      "bpm": 126,
+      "timeSignature": "4/4",
+      "key": "D",
+      "scale": "F_minor",
+      "swing": 0.08
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-guitars-5",
+        "name": "DISTORTION GUITAR",
+        "instrumentId": "distortion_guitar",
+        "category": "guitars",
+        "role": "guitars",
+        "volume": 0.9,
+        "pan": -0.24,
+        "reverbSend": 0.2,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "rgtr-44-p0",
+            "tick": 0,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.55,
+              0.53,
+              0.51
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p0",
+            "tick": 1922,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.52,
+              0.5,
+              0.48
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p0",
+            "tick": 3834,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.52,
+              0.5,
+              0.48
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p0",
+            "tick": 5766,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.51,
+              0.49,
+              0.47
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p1",
+            "tick": 11511,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.54,
+              0.52,
+              0.5
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p1",
+            "tick": 13442,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.49,
+              0.47,
+              0.45
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p1",
+            "tick": 15352,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.53,
+              0.51,
+              0.49
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p1",
+            "tick": 17277,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.49,
+              0.47,
+              0.45
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p2",
+            "tick": 23048,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.55,
+              0.53,
+              0.51
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p2",
+            "tick": 24950,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.51,
+              0.49,
+              0.47
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p2",
+            "tick": 26876,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.57,
+              0.55,
+              0.53
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p2",
+            "tick": 28809,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.56,
+              0.54,
+              0.52
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p3",
+            "tick": 34565,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.62,
+              0.6,
+              0.58
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p3",
+            "tick": 36475,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.55,
+              0.53,
+              0.51
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p3",
+            "tick": 38396,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.58,
+              0.56,
+              0.54
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p3",
+            "tick": 40327,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.56,
+              0.54,
+              0.52
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p4",
+            "tick": 46088,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.59,
+              0.57,
+              0.55
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p4",
+            "tick": 47991,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.54,
+              0.52,
+              0.5
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p4",
+            "tick": 49925,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.57,
+              0.55,
+              0.53
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p4",
+            "tick": 51838,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.56,
+              0.54,
+              0.52
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p5",
+            "tick": 57604,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.62,
+              0.6,
+              0.58
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p5",
+            "tick": 59517,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.57,
+              0.55,
+              0.53
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p5",
+            "tick": 61450,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.56,
+              0.54,
+              0.52
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p5",
+            "tick": 63369,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.54,
+              0.52,
+              0.5
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p6",
+            "tick": 69115,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.66,
+              0.64,
+              0.62
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p6",
+            "tick": 71034,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.61,
+              0.59,
+              0.57
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p6",
+            "tick": 72962,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.65,
+              0.63,
+              0.61
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p6",
+            "tick": 74885,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.61,
+              0.59,
+              0.57
+            ],
+            "durationTicks": 864
+          },
+          {
+            "id": "rgtr-44-p7",
+            "tick": 80639,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.65,
+              0.63,
+              0.61
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-45-p7",
+            "tick": 82566,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.61,
+              0.59,
+              0.57
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "rgtr-46-p7",
+            "tick": 84482,
+            "pitch": [
+              45,
+              52,
+              57
+            ],
+            "velocity": [
+              0.64,
+              0.62,
+              0.6
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "rgtr-47-p7",
+            "tick": 86409,
+            "pitch": [
+              43,
+              50,
+              55
+            ],
+            "velocity": [
+              0.61,
+              0.59,
+              0.57
+            ],
+            "durationTicks": 864
+          }
+        ],
+        "steps": [],
+        "loopTicks": 92160,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 4
+      },
+      {
+        "id": "channel-bass-6",
+        "name": "PICK BASS",
+        "instrumentId": "pick_bass",
+        "category": "bass",
+        "role": "bass",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.16,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "rbass-48-p0",
+            "tick": 0,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p0",
+            "tick": 952,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p0",
+            "tick": 1929,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p0",
+            "tick": 2873,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p0",
+            "tick": 3842,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p0",
+            "tick": 3849,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p0",
+            "tick": 4790,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p0",
+            "tick": 4802,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p0",
+            "tick": 5755,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p0",
+            "tick": 5761,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p0",
+            "tick": 6728,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p0",
+            "tick": 6729,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p0",
+            "tick": 7671,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p0",
+            "tick": 8649,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p0",
+            "tick": 9599,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p0",
+            "tick": 10555,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p1",
+            "tick": 11528,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p1",
+            "tick": 12474,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p1",
+            "tick": 13440,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p1",
+            "tick": 14407,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p1",
+            "tick": 15356,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p1",
+            "tick": 15367,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p1",
+            "tick": 16311,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p1",
+            "tick": 16322,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p1",
+            "tick": 17273,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p1",
+            "tick": 17282,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p1",
+            "tick": 18233,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p1",
+            "tick": 18235,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p1",
+            "tick": 19197,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p1",
+            "tick": 20158,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p1",
+            "tick": 21128,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p1",
+            "tick": 22083,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p2",
+            "tick": 23037,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p2",
+            "tick": 24000,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p2",
+            "tick": 24951,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p2",
+            "tick": 25929,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p2",
+            "tick": 26872,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p2",
+            "tick": 26886,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p2",
+            "tick": 27834,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p2",
+            "tick": 27848,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p2",
+            "tick": 28796,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p2",
+            "tick": 28802,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p2",
+            "tick": 29760,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p2",
+            "tick": 29770,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p2",
+            "tick": 30723,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p2",
+            "tick": 31680,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p2",
+            "tick": 32643,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p2",
+            "tick": 33593,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p3",
+            "tick": 34558,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p3",
+            "tick": 35512,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p3",
+            "tick": 36477,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p3",
+            "tick": 37439,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p3",
+            "tick": 38393,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p3",
+            "tick": 38395,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p3",
+            "tick": 39352,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p3",
+            "tick": 39364,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p3",
+            "tick": 40327,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p3",
+            "tick": 40328,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p3",
+            "tick": 41273,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p3",
+            "tick": 41278,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p3",
+            "tick": 42241,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p3",
+            "tick": 43209,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p3",
+            "tick": 44159,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p3",
+            "tick": 45126,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p4",
+            "tick": 46074,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p4",
+            "tick": 47033,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p4",
+            "tick": 47997,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p4",
+            "tick": 48953,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p4",
+            "tick": 49916,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p4",
+            "tick": 49924,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p4",
+            "tick": 50871,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p4",
+            "tick": 50871,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p4",
+            "tick": 51832,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p4",
+            "tick": 51837,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p4",
+            "tick": 52801,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p4",
+            "tick": 52807,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p5",
+            "tick": 65279,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p5",
+            "tick": 66245,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p5",
+            "tick": 67206,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p5",
+            "tick": 68156,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p6",
+            "tick": 69125,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p6",
+            "tick": 70084,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p6",
+            "tick": 71040,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p6",
+            "tick": 72010,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p6",
+            "tick": 72960,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p6",
+            "tick": 72962,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p6",
+            "tick": 73918,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p6",
+            "tick": 73929,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p6",
+            "tick": 74888,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p6",
+            "tick": 74890,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p6",
+            "tick": 75833,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p6",
+            "tick": 75849,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p6",
+            "tick": 76807,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p6",
+            "tick": 77769,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p6",
+            "tick": 78715,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p6",
+            "tick": 79684,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-48-p7",
+            "tick": 80637,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-49-p7",
+            "tick": 81598,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4a-p7",
+            "tick": 82557,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4b-p7",
+            "tick": 83524,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4g-p7",
+            "tick": 84480,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4c-p7",
+            "tick": 84485,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4d-p7",
+            "tick": 85440,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4h-p7",
+            "tick": 85446,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4e-p7",
+            "tick": 86403,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4i-p7",
+            "tick": 86409,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass-4f-p7",
+            "tick": 87358,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4j-p7",
+            "tick": 87369,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4k-p7",
+            "tick": 88320,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4l-p7",
+            "tick": 89290,
+            "pitch": [
+              40
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4m-p7",
+            "tick": 90231,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "rbass2-4n-p7",
+            "tick": 91201,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 672
+          }
+        ],
+        "steps": [],
+        "loopTicks": 92160,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 5
+      },
+      {
+        "id": "channel-keys-7",
+        "name": "ROCK ORGAN",
+        "instrumentId": "rock_organ",
+        "category": "keys",
+        "role": "keys",
+        "volume": 0.9,
+        "pan": 0.2,
+        "reverbSend": 0.3,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "rorgan-4p-p2",
+            "tick": 26872,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.31,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p2",
+            "tick": 29281,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.28,
+              0.26,
+              0.24
+            ],
+            "durationTicks": 1920
+          },
+          {
+            "id": "rorgan-4o-p3",
+            "tick": 34567,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.28
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "rorgan-4p-p3",
+            "tick": 38398,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.28
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p3",
+            "tick": 40793,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.29,
+              0.27,
+              0.25
+            ],
+            "durationTicks": 1920
+          },
+          {
+            "id": "rorgan-4o-p4",
+            "tick": 46080,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.34,
+              0.32,
+              0.3
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "rorgan-4p-p4",
+            "tick": 49926,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.34,
+              0.32,
+              0.3
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p4",
+            "tick": 52328,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.3,
+              0.28,
+              0.26
+            ],
+            "durationTicks": 1920
+          },
+          {
+            "id": "rorgan-4o-p5",
+            "tick": 57597,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.33,
+              0.31,
+              0.29
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "rorgan-4p-p5",
+            "tick": 61440,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.28
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p5",
+            "tick": 63837,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.31,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 1920
+          },
+          {
+            "id": "rorgan-4o-p6",
+            "tick": 69112,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.37,
+              0.35,
+              0.33
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "rorgan-4p-p6",
+            "tick": 72960,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.37,
+              0.35,
+              0.33
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p6",
+            "tick": 75369,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.34,
+              0.32,
+              0.3
+            ],
+            "durationTicks": 1920
+          },
+          {
+            "id": "rorgan-4o-p7",
+            "tick": 80646,
+            "pitch": [
+              40,
+              47,
+              52
+            ],
+            "velocity": [
+              0.4,
+              0.38,
+              0.36
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "rorgan-4p-p7",
+            "tick": 84482,
+            "pitch": [
+              45,
+              49,
+              52
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 2304
+          },
+          {
+            "id": "rorgan-4q-p7",
+            "tick": 86872,
+            "pitch": [
+              43,
+              47,
+              50
+            ],
+            "velocity": [
+              0.34,
+              0.32,
+              0.3
+            ],
+            "durationTicks": 1920
+          }
+        ],
+        "steps": [],
+        "loopTicks": 92160,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6
+      },
+      {
+        "id": "channel-drums-8",
+        "name": "ROCK KIT",
+        "instrumentId": "rock_kit",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.28,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "rhat-0-4w-p0",
+            "tick": 0,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p0",
+            "tick": 6,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.33
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rkick-0-4r-p0",
+            "tick": 8,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p0",
+            "tick": 488,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.12
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p0",
+            "tick": 953,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p0",
+            "tick": 967,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p0",
+            "tick": 1434,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p0",
+            "tick": 1444,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p0",
+            "tick": 1915,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p0",
+            "tick": 2391,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4t-p0",
+            "tick": 2400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p0",
+            "tick": 2878,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p0",
+            "tick": 2879,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p0",
+            "tick": 3355,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p0",
+            "tick": 3833,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p0",
+            "tick": 3838,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p0",
+            "tick": 4327,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p0",
+            "tick": 4798,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p0",
+            "tick": 4809,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p0",
+            "tick": 5277,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p0",
+            "tick": 5758,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p0",
+            "tick": 5760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p0",
+            "tick": 6245,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.12
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p0",
+            "tick": 6717,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p0",
+            "tick": 6717,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p0",
+            "tick": 7196,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p0",
+            "tick": 7682,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p0",
+            "tick": 7684,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5l-p0",
+            "tick": 7687,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5m-p0",
+            "tick": 8151,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p0",
+            "tick": 8638,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p0",
+            "tick": 8640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p0",
+            "tick": 9112,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p0",
+            "tick": 9115,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p0",
+            "tick": 9596,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p0",
+            "tick": 10071,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p0",
+            "tick": 10074,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.09
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p0",
+            "tick": 10552,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p0",
+            "tick": 10565,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p0",
+            "tick": 11049,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4w-p1",
+            "tick": 11513,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4r-p1",
+            "tick": 11518,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p1",
+            "tick": 11524,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-0-4x-p1",
+            "tick": 12010,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.09
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p1",
+            "tick": 12470,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p1",
+            "tick": 12485,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p1",
+            "tick": 12959,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p1",
+            "tick": 12965,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p1",
+            "tick": 13448,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4t-p1",
+            "tick": 13912,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p1",
+            "tick": 13918,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p1",
+            "tick": 14392,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p1",
+            "tick": 14408,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p1",
+            "tick": 14873,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p1",
+            "tick": 15358,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p1",
+            "tick": 15364,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p1",
+            "tick": 15847,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p1",
+            "tick": 16318,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p1",
+            "tick": 16325,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p1",
+            "tick": 16806,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p1",
+            "tick": 17274,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p1",
+            "tick": 17289,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p1",
+            "tick": 17768,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p1",
+            "tick": 18232,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p1",
+            "tick": 18236,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p1",
+            "tick": 18716,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.12
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p1",
+            "tick": 19194,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p1",
+            "tick": 19198,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5l-p1",
+            "tick": 19200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5m-p1",
+            "tick": 19686,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p1",
+            "tick": 20154,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p1",
+            "tick": 20158,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p1",
+            "tick": 20641,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p1",
+            "tick": 20642,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p1",
+            "tick": 21121,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p1",
+            "tick": 21609,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p1",
+            "tick": 22072,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p1",
+            "tick": 22074,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p1",
+            "tick": 22565,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.13
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4r-p2",
+            "tick": 23039,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4w-p2",
+            "tick": 23043,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p2",
+            "tick": 23045,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-0-4x-p2",
+            "tick": 23523,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p2",
+            "tick": 24003,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p2",
+            "tick": 24004,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p2",
+            "tick": 24485,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.11
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p2",
+            "tick": 24489,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p2",
+            "tick": 24964,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p2",
+            "tick": 25443,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-0-channel-drums-8",
+            "tick": 25680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-0-52-p2",
+            "tick": 25911,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p2",
+            "tick": 25918,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-1-channel-drums-8",
+            "tick": 25920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "fill-0-2-channel-drums-8",
+            "tick": 26160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-0-53-p2",
+            "tick": 26391,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-3-channel-drums-8",
+            "tick": 26400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "fill-0-4-channel-drums-8",
+            "tick": 26640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.84
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-1-58-p2",
+            "tick": 26884,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p2",
+            "tick": 26887,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.79
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p2",
+            "tick": 27369,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p2",
+            "tick": 27837,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p2",
+            "tick": 27849,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p2",
+            "tick": 28311,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p2",
+            "tick": 28800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p2",
+            "tick": 28807,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p2",
+            "tick": 29284,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p2",
+            "tick": 29769,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p2",
+            "tick": 29769,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p2",
+            "tick": 30236,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p2",
+            "tick": 30713,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5l-p2",
+            "tick": 30720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p2",
+            "tick": 30721,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p2",
+            "tick": 31676,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p2",
+            "tick": 31689,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p2",
+            "tick": 32163,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p2",
+            "tick": 32166,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p2",
+            "tick": 32635,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p2",
+            "tick": 33118,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p2",
+            "tick": 33594,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p2",
+            "tick": 33605,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4w-p3",
+            "tick": 34558,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p3",
+            "tick": 34565,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rkick-0-4r-p3",
+            "tick": 34569,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p3",
+            "tick": 35035,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p3",
+            "tick": 35518,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p3",
+            "tick": 35523,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p3",
+            "tick": 35996,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p3",
+            "tick": 36002,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p3",
+            "tick": 36472,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4t-p3",
+            "tick": 36955,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p3",
+            "tick": 36957,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p3",
+            "tick": 37433,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p3",
+            "tick": 37434,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p3",
+            "tick": 37911,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p3",
+            "tick": 38391,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p3",
+            "tick": 38399,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p3",
+            "tick": 38886,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p3",
+            "tick": 39362,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p3",
+            "tick": 39363,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p3",
+            "tick": 39837,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p3",
+            "tick": 40322,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p3",
+            "tick": 40323,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p3",
+            "tick": 40801,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p3",
+            "tick": 41287,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p3",
+            "tick": 41288,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p3",
+            "tick": 41762,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p3",
+            "tick": 42230,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p3",
+            "tick": 42234,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5l-p3",
+            "tick": 42239,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5m-p3",
+            "tick": 42729,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p3",
+            "tick": 43196,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p3",
+            "tick": 43200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p3",
+            "tick": 43675,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p3",
+            "tick": 43676,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p3",
+            "tick": 44152,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p3",
+            "tick": 44636,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p3",
+            "tick": 44637,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p3",
+            "tick": 45113,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p3",
+            "tick": 45114,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4r-p4",
+            "tick": 46074,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p4",
+            "tick": 46078,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-0-4w-p4",
+            "tick": 46080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p4",
+            "tick": 46553,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p4",
+            "tick": 47042,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p4",
+            "tick": 47043,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p4",
+            "tick": 47524,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p4",
+            "tick": 48009,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p4",
+            "tick": 48477,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p4",
+            "tick": 48967,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p4",
+            "tick": 48969,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p4",
+            "tick": 49446,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p4",
+            "tick": 49919,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p4",
+            "tick": 49922,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p4",
+            "tick": 50410,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p4",
+            "tick": 50878,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p4",
+            "tick": 50886,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p4",
+            "tick": 51366,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p4",
+            "tick": 51835,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p4",
+            "tick": 51839,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p4",
+            "tick": 52310,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-0-channel-drums-8",
+            "tick": 52560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rsnare-1b-57-p4",
+            "tick": 52795,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p4",
+            "tick": 52796,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-1-channel-drums-8",
+            "tick": 52800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "fill-1-2-channel-drums-8",
+            "tick": 53040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "fill-1-3-channel-drums-8",
+            "tick": 53280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-1-5f-p4",
+            "tick": 53281,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-4-channel-drums-8",
+            "tick": 53520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.84
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rcrash-5u-p4",
+            "tick": 53751,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rkick-2-5g-p4",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5l-p4",
+            "tick": 53765,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5m-p4",
+            "tick": 54234,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p4",
+            "tick": 54718,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p4",
+            "tick": 54724,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p4",
+            "tick": 55201,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p4",
+            "tick": 55204,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p4",
+            "tick": 55678,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p4",
+            "tick": 56165,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p4",
+            "tick": 56168,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p4",
+            "tick": 56642,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p4",
+            "tick": 56647,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p4",
+            "tick": 57115,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4w-p5",
+            "tick": 57595,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p5",
+            "tick": 57609,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rkick-0-4r-p5",
+            "tick": 57610,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p5",
+            "tick": 58075,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p5",
+            "tick": 58558,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p5",
+            "tick": 58560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p5",
+            "tick": 59034,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p5",
+            "tick": 59042,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p5",
+            "tick": 59520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p5",
+            "tick": 60006,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.14
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p5",
+            "tick": 60474,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p5",
+            "tick": 60486,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p5",
+            "tick": 60952,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p5",
+            "tick": 61431,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p5",
+            "tick": 61440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p5",
+            "tick": 61918,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p5",
+            "tick": 62402,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p5",
+            "tick": 62402,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p5",
+            "tick": 63350,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p5",
+            "tick": 63354,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p5",
+            "tick": 63841,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-0-channel-drums-8",
+            "tick": 64080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-1-5e-p5",
+            "tick": 64317,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-1-channel-drums-8",
+            "tick": 64320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rsnare-1b-57-p5",
+            "tick": 64321,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-2-channel-drums-8",
+            "tick": 64560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "fill-2-3-channel-drums-8",
+            "tick": 64800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-1-5f-p5",
+            "tick": 64807,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-4-channel-drums-8",
+            "tick": 65040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.84
+            ],
+            "durationTicks": 192
+          },
+          {
+            "id": "rhat-2-5l-p5",
+            "tick": 65270,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p5",
+            "tick": 65288,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p5",
+            "tick": 65289,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5m-p5",
+            "tick": 65755,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p5",
+            "tick": 66245,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p5",
+            "tick": 66249,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p5",
+            "tick": 66720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p5",
+            "tick": 66729,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p5",
+            "tick": 67201,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p5",
+            "tick": 67671,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p5",
+            "tick": 67673,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p5",
+            "tick": 68163,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p5",
+            "tick": 68165,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p5",
+            "tick": 68637,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4r-p6",
+            "tick": 69114,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.87
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p6",
+            "tick": 69114,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-0-4w-p6",
+            "tick": 69124,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p6",
+            "tick": 69599,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p6",
+            "tick": 70071,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p6",
+            "tick": 70076,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p6",
+            "tick": 70557,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p6",
+            "tick": 70567,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p6",
+            "tick": 71047,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4t-p6",
+            "tick": 71520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p6",
+            "tick": 71529,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p6",
+            "tick": 71996,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.33
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p6",
+            "tick": 72008,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p6",
+            "tick": 72472,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p6",
+            "tick": 72952,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.86
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p6",
+            "tick": 72954,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p6",
+            "tick": 73434,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p6",
+            "tick": 73913,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p6",
+            "tick": 73918,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p6",
+            "tick": 74406,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p6",
+            "tick": 74876,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p6",
+            "tick": 74888,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p6",
+            "tick": 75360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p6",
+            "tick": 75831,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p6",
+            "tick": 75835,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p6",
+            "tick": 76317,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p6",
+            "tick": 76791,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rkick-2-5g-p6",
+            "tick": 76803,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.86
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5l-p6",
+            "tick": 76807,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5m-p6",
+            "tick": 77290,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p6",
+            "tick": 77750,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p6",
+            "tick": 77768,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p6",
+            "tick": 78232,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p6",
+            "tick": 78712,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.33
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p6",
+            "tick": 79194,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p6",
+            "tick": 79196,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p6",
+            "tick": 79678,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p6",
+            "tick": 79683,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p6",
+            "tick": 80166,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4r-p7",
+            "tick": 80637,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.87
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5t-p7",
+            "tick": 80642,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-0-4w-p7",
+            "tick": 80650,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4x-p7",
+            "tick": 81122,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4y-p7",
+            "tick": 81599,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0a-4u-p7",
+            "tick": 81609,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-4z-p7",
+            "tick": 82074,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-0-4s-p7",
+            "tick": 82080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-50-p7",
+            "tick": 82551,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.33
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-51-p7",
+            "tick": 83045,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-0b-4v-p7",
+            "tick": 83517,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-52-p7",
+            "tick": 83521,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-0-53-p7",
+            "tick": 84002,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-58-p7",
+            "tick": 84478,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-54-p7",
+            "tick": 84484,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.87
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-59-p7",
+            "tick": 84960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1a-56-p7",
+            "tick": 85434,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5a-p7",
+            "tick": 85448,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5b-p7",
+            "tick": 85919,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5c-p7",
+            "tick": 86391,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-1-55-p7",
+            "tick": 86404,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5d-p7",
+            "tick": 86876,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-1b-57-p7",
+            "tick": 87353,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5e-p7",
+            "tick": 87357,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-1-5f-p7",
+            "tick": 87844,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5l-p7",
+            "tick": 88314,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5g-p7",
+            "tick": 88321,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.84
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rcrash-5u-p7",
+            "tick": 88328,
+            "pitch": [
+              49
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "rhat-2-5m-p7",
+            "tick": 88795,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5n-p7",
+            "tick": 89271,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.33
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2a-5j-p7",
+            "tick": 89274,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5o-p7",
+            "tick": 89752,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5h-p7",
+            "tick": 89757,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5p-p7",
+            "tick": 90235,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5q-p7",
+            "tick": 90711,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rkick-2-5i-p7",
+            "tick": 90728,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.66
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rsnare-2b-5k-p7",
+            "tick": 91194,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5r-p7",
+            "tick": 91196,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "rhat-2-5s-p7",
+            "tick": 91679,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 92160,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7
+      },
+      {
+        "id": "channel-melody-9",
+        "name": "DISTORTION GUITAR LEAD",
+        "instrumentId": "distortion_guitar",
+        "category": "guitars",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0.26,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "lead-distortion_guitar-1-1-0",
+            "tick": 30720,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-1-4",
+            "tick": 31680,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-1-1-8",
+            "tick": 32640,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-2-0",
+            "tick": 34560,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-2-8",
+            "tick": 36480,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-2-12",
+            "tick": 37440,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-1-3-0",
+            "tick": 38400,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-3-12",
+            "tick": 41280,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-1-4-0",
+            "tick": 42240,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-1-4-8",
+            "tick": 44160,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-1-4-12",
+            "tick": 45120,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-1-5-0",
+            "tick": 46080,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-5-4",
+            "tick": 47040,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-5-12",
+            "tick": 48960,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-1-6-0",
+            "tick": 49920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-1-6-8",
+            "tick": 51840,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-2-0-4",
+            "tick": 54720,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-2-0-12",
+            "tick": 56640,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-2-1-0",
+            "tick": 57600,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-2-1-4",
+            "tick": 58560,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-2-1-12",
+            "tick": 60480,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-2-2-0",
+            "tick": 61440,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-2-2-8",
+            "tick": 63360,
+            "pitch": [
+              73
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-2-2-12",
+            "tick": 64320,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-0-4",
+            "tick": 66240,
+            "pitch": [
+              68
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-3-0-8",
+            "tick": 67200,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-3-0-12",
+            "tick": 68160,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-3-1-8",
+            "tick": 71040,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-2-0",
+            "tick": 72960,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-2-8",
+            "tick": 74880,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.79
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-3-3-0",
+            "tick": 76800,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-3-8",
+            "tick": 78720,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-3-4-8",
+            "tick": 82560,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-4-12",
+            "tick": 83520,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "lead-distortion_guitar-3-5-0",
+            "tick": 84480,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "lead-distortion_guitar-3-5-8",
+            "tick": 86400,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "lead-distortion_guitar-3-6-12",
+            "tick": 91200,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 720
+          }
+        ],
+        "steps": [],
+        "loopTicks": 92160,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "Verse",
+        "bars": 7,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-drums-8"
+        ],
+        "filterTargetHz": 4200,
+        "driveTarget": 0.35
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "Chorus",
+        "bars": 7,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-keys-7",
+          "channel-drums-8",
+          "channel-melody-9"
+        ],
+        "filterTargetHz": 18000,
+        "driveTarget": 0.6
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "Solo",
+        "bars": 3,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-keys-7",
+          "channel-drums-8",
+          "channel-melody-9"
+        ],
+        "filterTargetHz": 18000,
+        "driveTarget": 0.6
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "Outro",
+        "bars": 7,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-keys-7",
+          "channel-drums-8",
+          "channel-melody-9"
+        ],
+        "filterTargetHz": 18000,
+        "driveTarget": 0.6
+      }
+    ],
+    "acoustics": {
+      "id": "studio",
+      "name": "Studio Room",
+      "decaySec": 0.9,
+      "damping": 0.35,
+      "preDelaySec": 0.01,
+      "width": 0.55
+    },
+    "master": {
+      "drive": 0.6,
+      "sidechain": 0.62,
+      "filterHz": 14000
+    },
+    "metadata": {
+      "createdAt": 1795342808056,
+      "updatedAt": 1795342808056,
+      "persona": "phonk",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

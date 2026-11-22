@@ -1,0 +1,109 @@
+{
+  "id": "jazz-smoke",
+  "title": "SMOKE & SWING",
+  "style": "jazz",
+  "bpm": 128,
+  "meter": "4/4",
+  "key": "F_minor",
+  "seed": 2026,
+  "notes": "Hard-bop quartet: walking bass, rootless Rhodes, tenor solo, shout chorus.",
+  "harmony": {
+    "progression": [
+      1,
+      4,
+      0,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "HEAD",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "bass",
+        "piano",
+        "sax",
+        "kit"
+      ],
+      "why": "State the ii–V–I theme; everyone plays, no solo."
+    },
+    {
+      "name": "SOLOS",
+      "bars": 16,
+      "energy": 0.82,
+      "parts": [
+        "bass",
+        "piano",
+        "sax",
+        "kit"
+      ],
+      "why": "Tenor takes the solo over the same changes; bass walks under it."
+    },
+    {
+      "name": "SHOUT",
+      "bars": 8,
+      "energy": 0.95,
+      "parts": [
+        "piano",
+        "sax",
+        "kit"
+      ],
+      "why": "Piano and sax shout the theme; the bass drops out for lift."
+    },
+    {
+      "name": "OUT HEAD",
+      "bars": 8,
+      "energy": 0.55,
+      "parts": [
+        "bass",
+        "piano",
+        "sax",
+        "kit"
+      ],
+      "why": "Recap the head quietly and end the tune."
+    }
+  ],
+  "parts": [
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.8
+    },
+    {
+      "id": "piano",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "density": 0.7
+    },
+    {
+      "id": "sax",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": -1,
+      "density": 0.7
+    },
+    {
+      "id": "kit",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "density": 0.75
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 12000,
+    "drive": 0.28,
+    "sidechain": 0.1,
+    "swing": 0.28
+  },
+  "humanize": 0.55
+}

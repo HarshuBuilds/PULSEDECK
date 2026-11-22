@@ -1,0 +1,121 @@
+{
+  "id": "opera-finale",
+  "title": "THE LAST DOOR",
+  "style": "opera",
+  "bpm": 84,
+  "meter": "6/8",
+  "key": "A_harmonic_minor",
+  "seed": 1810,
+  "notes": "Choir, organ and strings in 6/8, building to a soprano finale on a harmonic-minor cadence.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "OVERTURE",
+      "bars": 8,
+      "energy": 0.42,
+      "parts": [
+        "organ",
+        "strings"
+      ],
+      "why": "Organ and strings state the harmonic-minor world."
+    },
+    {
+      "name": "ARIA",
+      "bars": 12,
+      "energy": 0.64,
+      "parts": [
+        "organ",
+        "strings",
+        "choir",
+        "soprano"
+      ],
+      "why": "Choir enters under the soprano aria."
+    },
+    {
+      "name": "DUET",
+      "bars": 10,
+      "energy": 0.82,
+      "parts": [
+        "organ",
+        "strings",
+        "choir",
+        "timpani",
+        "soprano"
+      ],
+      "why": "Timpani and full choir push the duet."
+    },
+    {
+      "name": "FINALE",
+      "bars": 10,
+      "energy": 1,
+      "parts": [
+        "organ",
+        "strings",
+        "choir",
+        "timpani",
+        "soprano"
+      ],
+      "why": "Everything sounds at once for the final cadence."
+    }
+  ],
+  "parts": [
+    {
+      "id": "organ",
+      "role": "keys",
+      "instrumentId": "pipe_organ",
+      "pattern": "comp",
+      "density": 0.6,
+      "volume": 0.7
+    },
+    {
+      "id": "strings",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "density": 0.68,
+      "volume": 0.75
+    },
+    {
+      "id": "choir",
+      "role": "choir",
+      "instrumentId": "choir_aah",
+      "pattern": "sustain",
+      "density": 0.5,
+      "volume": 0.7
+    },
+    {
+      "id": "timpani",
+      "role": "drums",
+      "instrumentId": "timpani",
+      "pattern": "four_on_floor",
+      "density": 0.45,
+      "volume": 0.6
+    },
+    {
+      "id": "soprano",
+      "role": "melody",
+      "instrumentId": "soprano_lead",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.65,
+      "volume": 0.8
+    }
+  ],
+  "mix": {
+    "space": "cathedral",
+    "filterHz": 11000,
+    "drive": 0.1,
+    "sidechain": 0.03,
+    "swing": 0.06
+  },
+  "humanize": 0.4
+}

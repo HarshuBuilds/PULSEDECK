@@ -1,0 +1,140 @@
+{
+  "id": "cinematic-rise",
+  "title": "FIRST LIGHT",
+  "style": "orchestral",
+  "bpm": 72,
+  "meter": "3/4",
+  "key": "D_minor",
+  "seed": 77,
+  "notes": "Slow orchestral build from solo strings to a full theme, then a quiet coda.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "OPENING",
+      "bars": 6,
+      "energy": 0.4,
+      "parts": [
+        "strings",
+        "harp"
+      ],
+      "why": "Strings alone establish the key; no rhythm section yet."
+    },
+    {
+      "name": "THEME",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "strings",
+        "harp",
+        "horn",
+        "bass",
+        "lead"
+      ],
+      "why": "Horn, contrabass and violin enter with the theme."
+    },
+    {
+      "name": "RISE",
+      "bars": 6,
+      "energy": 0.8,
+      "parts": [
+        "strings",
+        "harp",
+        "horn",
+        "bass",
+        "timpani",
+        "lead"
+      ],
+      "why": "Timpani joins; the violin rises with the swell."
+    },
+    {
+      "name": "THEME II",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": [
+        "strings",
+        "harp",
+        "horn",
+        "bass",
+        "timpani",
+        "lead"
+      ],
+      "why": "Full orchestra with the violin lead on top."
+    },
+    {
+      "name": "CODA",
+      "bars": 6,
+      "energy": 0.44,
+      "parts": [
+        "strings",
+        "harp",
+        "bass",
+        "lead"
+      ],
+      "why": "Strip back to strings, harp and a last violin line."
+    }
+  ],
+  "parts": [
+    {
+      "id": "strings",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "density": 0.8
+    },
+    {
+      "id": "harp",
+      "role": "world",
+      "instrumentId": "concert_harp",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.55
+    },
+    {
+      "id": "horn",
+      "role": "brass",
+      "instrumentId": "french_horn",
+      "pattern": "sustain",
+      "density": 0.5
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.7
+    },
+    {
+      "id": "timpani",
+      "role": "drums",
+      "instrumentId": "timpani",
+      "pattern": "four_on_floor",
+      "density": 0.4
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.6
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 12000,
+    "drive": 0.12,
+    "sidechain": 0.05,
+    "swing": 0
+  },
+  "humanize": 0.45
+}

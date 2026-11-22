@@ -1,0 +1,130 @@
+{
+  "id": "acoustic-dusk",
+  "title": "DUSK ON THE PORCH",
+  "style": "ballad",
+  "bpm": 78,
+  "meter": "4/4",
+  "key": "G_major",
+  "seed": 505,
+  "notes": "Fingerpicked guitar, grand piano, cello counterline and a flute melody.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.36,
+      "parts": [
+        "guitar",
+        "piano"
+      ],
+      "why": "Guitar and piano alone set the porch atmosphere."
+    },
+    {
+      "name": "VERSE",
+      "bars": 8,
+      "energy": 0.55,
+      "parts": [
+        "guitar",
+        "piano",
+        "bass",
+        "cello",
+        "lead"
+      ],
+      "why": "Bass, cello and a low flute line enter; the vocal space stays open."
+    },
+    {
+      "name": "CHORUS",
+      "bars": 8,
+      "energy": 0.84,
+      "parts": [
+        "guitar",
+        "piano",
+        "bass",
+        "cello",
+        "lead"
+      ],
+      "why": "Flute doubles the hook for the chorus lift."
+    },
+    {
+      "name": "VERSE 2",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "guitar",
+        "piano",
+        "bass",
+        "cello",
+        "lead"
+      ],
+      "why": "Flute answers between phrases."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "guitar",
+        "piano",
+        "cello",
+        "lead"
+      ],
+      "why": "Drop the bass; cello and flute close."
+    }
+  ],
+  "parts": [
+    {
+      "id": "guitar",
+      "role": "guitars",
+      "instrumentId": "steel_guitar",
+      "pattern": "strum",
+      "density": 0.7
+    },
+    {
+      "id": "piano",
+      "role": "keys",
+      "instrumentId": "steinway_grand",
+      "pattern": "comp",
+      "density": 0.6
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.65
+    },
+    {
+      "id": "cello",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "counter",
+      "density": 0.5
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.5
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 11000,
+    "drive": 0.18,
+    "sidechain": 0.06,
+    "swing": 0.08
+  },
+  "humanize": 0.6
+}

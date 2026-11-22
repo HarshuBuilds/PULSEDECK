@@ -1,0 +1,117 @@
+{
+  "id": "phonk-drift",
+  "title": "NIGHT DRIFT",
+  "style": "phonk",
+  "bpm": 140,
+  "meter": "4/4",
+  "key": "D_phrygian",
+  "seed": 666,
+  "notes": "Cowbell hook, gliding 808 and trap drums in D Phrygian.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      0,
+      6
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.45,
+      "parts": [
+        "808",
+        "pad"
+      ],
+      "why": "808 and pad establish the dark key."
+    },
+    {
+      "name": "VERSE",
+      "bars": 12,
+      "energy": 0.65,
+      "parts": [
+        "808",
+        "pad",
+        "drums",
+        "hook"
+      ],
+      "why": "Drums and cowbell hook enter."
+    },
+    {
+      "name": "HOOK",
+      "bars": 12,
+      "energy": 0.92,
+      "parts": [
+        "808",
+        "pad",
+        "drums",
+        "hook"
+      ],
+      "why": "Full energy: hook on top of the 808."
+    },
+    {
+      "name": "VERSE 2",
+      "bars": 8,
+      "energy": 0.7,
+      "parts": [
+        "808",
+        "pad",
+        "drums",
+        "hook"
+      ],
+      "why": "Hold the groove but thin the pad."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.5,
+      "parts": [
+        "808",
+        "pad"
+      ],
+      "why": "Drums out; 808 and pad close."
+    }
+  ],
+  "parts": [
+    {
+      "id": "808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.55
+    },
+    {
+      "id": "pad",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "density": 0.5
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "kick_snare",
+      "density": 0.85
+    },
+    {
+      "id": "hook",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "lead",
+      "density": 0.6
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 9000,
+    "drive": 0.5,
+    "sidechain": 0.35,
+    "swing": 0.04
+  },
+  "humanize": 0.25
+}

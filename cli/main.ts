@@ -1,0 +1,448 @@
+#!/usr/bin/env node
+/**
+ * PulseDeck CLI (toolchain v2.1).
+ *
+ *   npm run deck -- compose --style jazz --mood warm --bars 24 --out songs/blue.json
+ *   npm run deck -- render songs/blue.json --out renders
+ *   npm run deck -- inspect songs/blue.json
+ *   npm run deck -- list | styles | instruments
+ *   npm run deck -- edit songs/blue.json --ops '[{"op":"set_bpm","bpm":96}]'
+ *
+ * Every command returns a JSON object with `--json`, so a shell-driven agent can
+ * parse results without scraping prose.
+ */
+
+import {
+  compileScriptTool,
+  composeTool,
+  editTool,
+  inspectTool,
+  instrumentsTool,
+  listTool,
+  renderTool,
+  scriptGuideTool,
+  stylesTool,
+  templatesTool,
+  validateScriptTool,
+} from '../server/tools';
+
+type FlagValue = string | boolean | string[];
+
+interface Parsed {
+  command: string;
+  positionals: string[];
+  flags: Record<string, FlagValue>;
+}
+
+function parseArgs(argv: string[]): Parsed {
+  const positionals: string[] = [];
+  const flags: Record<string, FlagValue> = {};
+
+  const set = (name: string, value: FlagValue): void => {
+    const previous = flags[name];
+    if (previous === undefined) {
+      flags[name] = value;
+    } else if (Array.isArray(previous)) {
+      previous.push(String(value));
+    } else {
+      flags[name] = [String(previous), String(value)];
+    }
+  };
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]!;
+    if (!arg.startsWith('--')) {
+      positionals.push(arg);
+      continue;
+    }
+
+    const body = arg.slice(2);
+    const equals = body.indexOf('=');
+    if (equals >= 0) {
+      set(body.slice(0, equals), body.slice(equals + 1));
+      continue;
+    }
+
+    const next = argv[index + 1];
+    if (next !== undefined && !next.startsWith('--')) {
+      set(body, next);
+      index += 1;
+    } else {
+      set(body, true);
+    }
+  }
+
+  return { command: positionals.shift() ?? 'help', positionals, flags };
+}
+
+function text(flags: Record<string, FlagValue>, name: string): string | undefined {
+  const value = flags[name];
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return value[value.length - 1];
+  return undefined;
+}
+
+function number(flags: Record<string, FlagValue>, name: string): number | undefined {
+  const raw = text(flags, name);
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : undefined;
+}
+
+function list(flags: Record<string, FlagValue>, name: string): string[] | undefined {
+  const value = flags[name];
+  if (value === undefined) return undefined;
+  return (Array.isArray(value) ? value : [String(value)])
+    .flatMap((entry) => entry.split(','))
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+const HELP = `
+PulseDeck — compose and render music from a command line.
+
+  compose      Build a song from a brief and save it as .pulsedeck/songs/<title>.json
+    --style <jazz|orchestral|opera|ballad|phonk|rock|world>
+    --mood <dark|warm|bright|energetic|calm>
+    --bpm <60-200>          --meter <4/4|3/4|6/8>
+    --key <D|F|A|C|minor|dorian|phrygian|pentatonic>
+    --bars <n>              --structure <intro,theme,solo,outro>
+    --instrument <id>       (repeatable, adds catalog instruments)
+    --lead <instrumentId>   --density <0.1-1>
+    --seed <n>              --title <name>
+    --out <file.json>       --render (render immediately)
+    --json
+
+  render <song.json>    Render a WAV + beats.json
+    --out <dir>  --name <base>  --seed <n>  --no-beats  --json
+
+  script <script.json> Compile a SongScript into a through-composed song
+    --out <file.json>  --render  --json
+  validate-script <script.json>
+                        Validate a SongScript without writing a song
+  inspect <song.json>   Show key, tempo, sections, channels and note counts
+  edit <song.json>      Apply structured operations
+    --ops '<json array>'  or  --ops-file <file.json>
+  list                  List .pulsedeck/songs
+  styles                Show compose styles, scales, moods, brief schema
+  guide                 Show the Music Scripter guide (workflow, patterns, recipes)
+  instruments           Search the catalog: --query --category --genre --limit
+  help
+
+Environment: PULSEDECK_HOME, PULSEDECK_BRIDGE
+`;
+
+function printHuman(command: string, result: Record<string, unknown>): void {
+  const write = (line = ''): void => {
+    process.stdout.write(`${line}\n`);
+  };
+
+  if (command === 'compose') {
+    const summary = result.summary as Record<string, unknown>;
+    write(`PULSEDECK · composed ${String(summary?.title)}`);
+    write(
+      `  ${summary?.style} · ${summary?.bpm} BPM · ${summary?.timeSignature} · ${summary?.scale} · ${summary?.bars} bars · ${summary?.durationSec}s`,
+    );
+    write(`  song: ${String(result.path)}`);
+    const tracks = summary?.tracks as Array<Record<string, unknown>> | undefined;
+    for (const track of tracks ?? []) {
+      write(`    · ${String(track.name)} — ${String(track.instrumentId)} (${String(track.notes)} notes)`);
+    }
+    const warnings = result.warnings as Array<{ message: string }> | undefined;
+    for (const warning of warnings ?? []) write(`  ! ${warning.message}`);
+    if (result.render) {
+      const render = result.render as Record<string, unknown>;
+      write(`  wav: ${String(render.wavPath)}`);
+      if (render.beatsPath) write(`  beats: ${String(render.beatsPath)}`);
+    }
+    return;
+  }
+
+  if (command === 'render') {
+    write(`PULSEDECK · rendered ${String(result.baseName)}`);
+    write(`  wav: ${String(result.wavPath)}`);
+    if (result.beatsPath) write(`  beats: ${String(result.beatsPath)}`);
+    write(`  ${String(result.durationSec)}s · ${String(result.bytes)} bytes · sha ${String(result.sha256)}`);
+    const analysis = result.analysis as Record<string, unknown>;
+    write(`  peak ${String(analysis?.peak)} · rms ${String(analysis?.rms)} · ${String(analysis?.sampleRate)} Hz`);
+    return;
+  }
+
+  if (command === 'templates') {
+    const templates = result.templates as Array<Record<string, unknown>>;
+    write(`PULSEDECK · ${templates.length} genre templates`);
+    for (const template of templates) {
+      write(
+        `  ${String(template.id)} — ${String(template.name)} · ${String(template.bpm)} BPM · ${String(template.bars)} bars`,
+      );
+      write(`    ${String(template.signature)}`);
+      for (const section of (template.sections as Array<Record<string, unknown>>) ?? []) {
+        write(`    · ${String(section.name)} (${String(section.bars)} bars) — ${String(section.why)}`);
+      }
+    }
+    return;
+  }
+
+  if (command === 'script' || command === 'compile') {
+    const summary = result.summary as Record<string, unknown>;
+    write(`PULSEDECK · compiled ${String(summary?.title)}`);
+    write(
+      `  ${summary?.style ?? 'script'} · ${summary?.bpm} BPM · ${summary?.timeSignature} · ${String(summary?.key)} · ${summary?.bars} bars · ${summary?.durationSec}s · ${String(summary?.notes)} notes · ${String(summary?.notesPerBar)}/bar`,
+    );
+    write(`  song: ${String(result.path)}`);
+    for (const section of (summary?.sections as Array<Record<string, unknown>>) ?? []) {
+      write(
+        `    ${String(section.name)} (${String(section.bars)} bars · ${String(section.notes)} notes · ${String(section.notesPerBar)}/bar)`,
+      );
+      if (Array.isArray(section.parts)) write(`      ${section.parts.join(', ')}`);
+    }
+    const warnings = result.warnings as Array<{ message: string }> | undefined;
+    for (const warning of warnings ?? []) write(`  ! ${warning.message}`);
+    if (result.render) {
+      const render = result.render as Record<string, unknown>;
+      write(`  wav: ${String(render.wavPath)}`);
+    }
+    return;
+  }
+
+  if (command === 'guide') {
+    write(`PULSEDECK · ${String(result.name)} v${String(result.version)}`);
+    write(`  ${String(result.summary)}`);
+    write('');
+    write('Workflow');
+    for (const step of (result.workflow as Array<Record<string, unknown>>) ?? []) {
+      write(`  ${String(step.step)}. ${String(step.name)} — ${String(step.detail)}`);
+    }
+    write('');
+    write('Patterns');
+    for (const entry of (result.patternMatrix as Array<Record<string, unknown>>) ?? []) {
+      write(`  ${String(entry.pattern)} (${String(entry.role)}) — ${String(entry.feel)} · ${String(entry.useFor)}`);
+    }
+    write('');
+    write('Recipes');
+    for (const recipe of (result.recipes as Array<Record<string, unknown>>) ?? []) {
+      write(`  ${String(recipe.name)} — ${String(recipe.tempo)}`);
+    }
+    write('');
+    write('Starting scripts');
+    for (const example of (result.examples as Array<Record<string, unknown>>) ?? []) {
+      write(`  ${String(example.path)} — ${String(example.title)} (${String(example.style)})`);
+    }
+    write('');
+    write(`  skill: ${String(result.skillPath)}`);
+    write(`  docs:  ${String(result.docsPath)}`);
+    return;
+  }
+
+  if (command === 'validate-script') {
+    if (result.ok === true) {
+      const script = result.script as Record<string, unknown>;
+      write(`PULSEDECK · valid SongScript: ${String(script.title)}`);
+      write(
+        `  ${(script.parts as unknown[]).length} parts · ${(script.form as unknown[]).length} sections · ${String(script.bpm)} BPM · ${String(script.key)}`,
+      );
+      for (const warning of (result.warnings as Array<{ message: string }>) ?? []) {
+        write(`  ! ${warning.message}`);
+      }
+    } else {
+      write(`PULSEDECK · invalid SongScript`);
+      write(`  ✗ ${String(result.error)}`);
+    }
+    return;
+  }
+
+  if (command === 'inspect' || command === 'load') {
+    const summary = result.summary as Record<string, unknown>;
+    write(`PULSEDECK · ${String(summary?.title)}`);
+    write(`  ${String(result.path)}`);
+    write(
+      `  ${summary?.bpm} BPM · ${summary?.timeSignature} · ${String(summary?.key)} · ${summary?.bars} bars · ${summary?.durationSec}s · ${summary?.notes} notes · ${String(summary?.notesPerBar ?? '?')}/bar`,
+    );
+    for (const section of (summary?.sections as Array<Record<string, unknown>>) ?? []) {
+      const parts = Array.isArray(section.parts) ? section.parts.join(', ') : '';
+      write(
+        `    ${String(section.name)} (${String(section.bars)} bars · ${String(section.notes ?? '?')} notes · ${String(section.notesPerBar ?? '?')}/bar)`,
+      );
+      if (parts) write(`      ${parts}`);
+    }
+    for (const channel of (summary?.channels as Array<Record<string, unknown>>) ?? []) {
+      write(`    ${String(channel.id)} · ${String(channel.name)} · ${String(channel.instrumentId)} · ${String(channel.notes)} notes`);
+    }
+    return;
+  }
+
+  if (command === 'list') {
+    const songs = result.songs as Array<Record<string, unknown>>;
+    write(`PULSEDECK · ${songs.length} song${songs.length === 1 ? '' : 's'} in the library`);
+    for (const song of songs) {
+      write(`  ${String(song.title)} — ${String(song.bpm)} BPM · ${String(song.tracks)} tracks · ${String(song.path)}`);
+    }
+    return;
+  }
+
+  if (command === 'styles') {
+    const styles = result.styles as Array<Record<string, unknown>>;
+    write('PULSEDECK · compose styles');
+    for (const style of styles) write(`  ${String(style.style)} — ${String(style.name)} · say: ${(style.aliases as string[]).join(', ')}`);
+    write(`  moods: ${(result.moods as string[]).join(', ')}`);
+    return;
+  }
+
+  if (command === 'instruments') {
+    const instruments = result.instruments as Array<Record<string, unknown>>;
+    write(`PULSEDECK · ${instruments.length} instruments`);
+    for (const instrument of instruments) {
+      write(`  ${String(instrument.instrumentId)} — ${String(instrument.name)} · ${String(instrument.category)}`);
+    }
+    return;
+  }
+
+  if (command === 'edit') {
+    write(`PULSEDECK · edited ${String(result.path)}`);
+    write(`  applied: ${(result.applied as string[]).join(', ') || 'none'}`);
+    for (const warning of (result.warnings as Array<{ message: string }>) ?? []) write(`  ! ${warning.message}`);
+    return;
+  }
+
+  process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+}
+
+async function main(): Promise<void> {
+  const { command, positionals, flags } = parseArgs(process.argv.slice(2));
+  const json = flags.json === true;
+
+  let result: Record<string, unknown>;
+
+  switch (command) {
+    case 'compose':
+      result = await composeTool({
+        title: text(flags, 'title'),
+        style: text(flags, 'style'),
+        mood: text(flags, 'mood'),
+        bpm: number(flags, 'bpm'),
+        timeSignature: text(flags, 'meter') ?? text(flags, 'time'),
+        key: text(flags, 'key') ?? text(flags, 'scale'),
+        bars: number(flags, 'bars'),
+        structure: text(flags, 'structure'),
+        instruments: list(flags, 'instrument') ?? list(flags, 'instruments'),
+        lead: text(flags, 'lead'),
+        density: number(flags, 'density'),
+        seed: number(flags, 'seed'),
+        persona: text(flags, 'persona'),
+        out: text(flags, 'out'),
+        render: flags.render === true,
+      });
+      break;
+
+    case 'templates':
+      result = templatesTool({ id: positionals[0] ?? text(flags, 'id') });
+      break;
+
+    case 'script':
+    case 'compile': {
+      const file = positionals[0] ?? text(flags, 'script') ?? text(flags, 'file');
+      if (!file) throw new Error('script needs a SongScript .json file.');
+      const { readFile } = await import('node:fs/promises');
+      const raw = JSON.parse(await readFile(file, 'utf8'));
+      result = await compileScriptTool({
+        script: raw,
+        out: text(flags, 'out'),
+        render: flags.render === true,
+      });
+      break;
+    }
+
+    case 'validate-script': {
+      const file = positionals[0] ?? text(flags, 'script') ?? text(flags, 'file');
+      if (!file) throw new Error('validate-script needs a SongScript .json file.');
+      const { readFile } = await import('node:fs/promises');
+      const raw = JSON.parse(await readFile(file, 'utf8'));
+      result = validateScriptTool({ script: raw });
+      break;
+    }
+
+    case 'render': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('render needs a song path: npm run deck -- render <song.json>');
+      result = await renderTool({
+        song,
+        out: text(flags, 'out'),
+        name: text(flags, 'name'),
+        seed: number(flags, 'seed'),
+        beats: flags['no-beats'] !== true,
+      });
+      break;
+    }
+
+    case 'inspect':
+    case 'load': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('inspect needs a song path.');
+      result = await inspectTool({ song });
+      break;
+    }
+
+    case 'edit': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('edit needs a song path.');
+      let operations: unknown;
+      const inline = text(flags, 'ops');
+      const file = text(flags, 'ops-file');
+      if (inline) {
+        operations = JSON.parse(inline);
+      } else if (file) {
+        const { readFile } = await import('node:fs/promises');
+        operations = JSON.parse(await readFile(file, 'utf8'));
+      } else {
+        throw new Error('edit needs --ops \'[...]\' or --ops-file <file>.');
+      }
+      result = await editTool({ song, operations });
+      break;
+    }
+
+    case 'list':
+      result = await listTool();
+      break;
+
+    case 'styles':
+      result = stylesTool();
+      break;
+
+    case 'guide':
+      result = scriptGuideTool();
+      break;
+
+    case 'instruments':
+      result = await instrumentsTool({
+        query: text(flags, 'query') ?? positionals[0],
+        category: text(flags, 'category'),
+        genre: text(flags, 'genre'),
+        limit: number(flags, 'limit'),
+      });
+      break;
+
+    case 'help':
+    case '--help':
+    case '-h':
+      process.stdout.write(HELP);
+      return;
+
+    default:
+      process.stderr.write(`Unknown command "${command}".\n${HELP}`);
+      process.exitCode = 1;
+      return;
+  }
+
+  if (json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  } else {
+    printHuman(command === 'load' ? 'inspect' : command, result);
+  }
+
+  if (result.ok !== true) process.exitCode = 1;
+}
+
+main().catch((error: unknown) => {
+  process.stderr.write(`PulseDeck error: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 1;
+});

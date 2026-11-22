@@ -1,0 +1,126 @@
+{
+  "id": "blues-midnight",
+  "title": "MIDNIGHT CROSSROADS",
+  "style": "jazz",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "F_mixolydian",
+  "seed": 1951,
+  "notes": "12-bar blues: shuffle kit, walking bass, dominant sevenths and a tenor call-and-response.",
+  "harmony": {
+    "progression": [
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      0,
+      0,
+      4,
+      3,
+      0,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "HEAD",
+      "bars": 12,
+      "energy": 0.6,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "sax"
+      ],
+      "why": "State the 12-bar theme."
+    },
+    {
+      "name": "SOLO",
+      "bars": 12,
+      "energy": 0.8,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "sax"
+      ],
+      "why": "Sax solo over the same form."
+    },
+    {
+      "name": "SHOUT",
+      "bars": 12,
+      "energy": 0.94,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "organ",
+        "sax"
+      ],
+      "why": "Organ joins for the shout chorus."
+    },
+    {
+      "name": "OUT",
+      "bars": 8,
+      "energy": 0.55,
+      "parts": [
+        "guitar",
+        "bass",
+        "kit",
+        "sax"
+      ],
+      "why": "Turnaround and close."
+    }
+  ],
+  "parts": [
+    {
+      "id": "guitar",
+      "role": "guitars",
+      "instrumentId": "jazz_guitar",
+      "pattern": "comp",
+      "density": 0.6
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.75
+    },
+    {
+      "id": "kit",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "density": 0.7
+    },
+    {
+      "id": "organ",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "sustain",
+      "density": 0.5
+    },
+    {
+      "id": "sax",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": -1,
+      "density": 0.6
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 10000,
+    "drive": 0.35,
+    "sidechain": 0.1,
+    "swing": 0.25
+  },
+  "humanize": 0.6
+}

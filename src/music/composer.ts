@@ -1,0 +1,1014 @@
+/**
+ * PulseDeck — structured song composer (v2.1).
+ *
+ * An agent should not have to invent 300 note events to ask for "a smoky jazz
+ * quartet". It sends a `SongBrief`; this module turns that intent into a valid
+ * schema-2 song using curated ensembles, real theory and scale-locked
+ * generation. Every choice is deterministic from the seed and every clamp is
+ * reported in `warnings`, so a tool result never hides a substitution.
+ *
+ * What it is: a template + generative arranger over PulseDeck's own catalogue.
+ * What it is not: a model that composes from scratch.
+ */
+
+import { getInstrument } from '../audio/instrumentCatalog';
+import { SCALES, keyTonic } from './scales';
+import type { ScaleMode, ScaleRoot } from '../types/studio';
+import { seedFrom, createRng, type Rng } from './random';
+import { degreeToMidiTheory, snapToScale, theoryForLegacyScale } from './theory';
+import { ENSEMBLE_IDS, GENRE_ENSEMBLES, applyEnsemble, type EnsembleId } from './genreEnsembles';
+import { PERSONA_IDS, SCALE_TONIC, migrateProject, projectToLegacy } from '../state/migrations';
+import { addTrackChannel } from '../state/universalProject';
+import { STARTER_PRESETS } from './presets';
+import {
+  TICKS_PER_STEP,
+  TICKS_PER_QUARTER,
+  drumVoiceForPitch,
+  dynamicChannels,
+  ticksPerBar,
+  type NoteEvent,
+  type TimeSignature,
+  type UniversalProject,
+  type UniversalSection,
+} from '../types/universal';
+import {
+  TRACK_IDS,
+  type PersonaId,
+  type ScaleName,
+  type SongProject,
+  type StepEvent,
+} from '../types/studio';
+
+export const MOODS = ['dark', 'warm', 'bright', 'energetic', 'calm'] as const;
+export type Mood = (typeof MOODS)[number];
+
+/** Style aliases an agent may say out loud instead of the internal ensemble id. */
+export const STYLE_ALIASES: Record<string, EnsembleId> = {
+  jazz: 'jazz_quartet',
+  jazz_quartet: 'jazz_quartet',
+  jazzclub: 'jazz_quartet',
+  blues: 'jazz_quartet',
+  orchestral: 'romantic_orchestra',
+  classical: 'romantic_orchestra',
+  romantic_orchestra: 'romantic_orchestra',
+  cinematic: 'romantic_orchestra',
+  opera: 'opera_house',
+  opera_house: 'opera_house',
+  ballad: 'acoustic_ballad',
+  acoustic: 'acoustic_ballad',
+  acoustic_ballad: 'acoustic_ballad',
+  lofi: 'acoustic_ballad',
+  phonk: 'phonk_rig',
+  phonk_rig: 'phonk_rig',
+  trap: 'phonk_rig',
+  rock: 'rock_band',
+  rock_band: 'rock_band',
+  metal: 'rock_band',
+  world: 'world_ensemble',
+  world_ensemble: 'world_ensemble',
+  indian: 'world_ensemble',
+};
+
+const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
+  jazz_quartet: 'jazz',
+  romantic_orchestra: 'orchestral',
+  opera_house: 'orchestral',
+  acoustic_ballad: 'lofi',
+  phonk_rig: 'phonk',
+  rock_band: 'phonk',
+  world_ensemble: 'world',
+};
+
+export interface SongBrief {
+  title?: string;
+  /** Ensemble id or a plain-language alias ("jazz", "lofi", "classical"). */
+  style?: string;
+  mood?: string;
+  bpm?: number;
+  timeSignature?: TimeSignature;
+  /** Scale id or key alias ("F", "F minor", "dorian"). */
+  scale?: string;
+  key?: string;
+  bars?: number;
+  /** Section plan, e.g. ["intro", "theme", "solo", "outro"]. */
+  structure?: string[] | Array<{ name: string; bars?: number }>;
+  /** Extra catalog instruments to add (beyond the ensemble's own parts). */
+  instruments?: string[];
+  /** Add a generated lead line on this instrument. */
+  lead?: { instrumentId?: string; density?: number } | false;
+  seed?: number;
+  persona?: PersonaId;
+}
+
+export interface ComposerWarning {
+  field: string;
+  message: string;
+}
+
+export interface ComposeResult {
+  project: UniversalProject;
+  legacy: SongProject;
+  style: EnsembleId;
+  seed: number;
+  warnings: ComposerWarning[];
+  summary: {
+    title: string;
+    style: string;
+    persona: PersonaId;
+    bpm: number;
+    timeSignature: TimeSignature;
+    scale: ScaleName;
+    key: string;
+    bars: number;
+    durationSec: number;
+    notesPerBar: number;
+    sections: SectionStats[];
+    tracks: Array<{ name: string; instrumentId: string; role: string; notes: number }>;
+  };
+}
+
+const SCALE_ALIASES: Record<string, ScaleName> = {
+  d: 'D_phrygian',
+  d_phrygian: 'D_phrygian',
+  dphrygian: 'D_phrygian',
+  phrygian: 'D_phrygian',
+  f: 'F_minor',
+  f_minor: 'F_minor',
+  fminor: 'F_minor',
+  minor: 'F_minor',
+  a: 'A_dorian',
+  a_dorian: 'A_dorian',
+  adorian: 'A_dorian',
+  dorian: 'A_dorian',
+  c: 'C_minor_pentatonic',
+  c_minor_pentatonic: 'C_minor_pentatonic',
+  cminorpentatonic: 'C_minor_pentatonic',
+  pentatonic: 'C_minor_pentatonic',
+};
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+
+/** An empty four-lane deck: every lane silent, all four in the timeline. */
+export function createSilentProject(): SongProject {
+  const source = STARTER_PRESETS[0]!.project;
+  const tracks = {} as SongProject['tracks'];
+  for (const trackId of TRACK_IDS) {
+    tracks[trackId] = source.tracks[trackId].map((event): StepEvent => ({
+      step: event.step,
+      active: false,
+      velocity: 0,
+    }));
+  }
+  return {
+    ...source,
+    title: 'UNTITLED',
+    tracks,
+    sections: source.sections.map((section) => ({
+      ...section,
+      activeTracks: [...TRACK_IDS],
+    })),
+  };
+}
+
+function resolveStyle(raw: string | undefined, warnings: ComposerWarning[]): EnsembleId {
+  if (!raw) return 'jazz_quartet';
+  const key = raw.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const direct = (ENSEMBLE_IDS as string[]).includes(key) ? (key as EnsembleId) : undefined;
+  if (direct) return direct;
+  const alias = STYLE_ALIASES[key];
+  if (alias) return alias;
+  warnings.push({
+    field: 'style',
+    message: `Unknown style "${raw}" — composing a jazz quartet instead. Known: ${ENSEMBLE_IDS.join(', ')}.`,
+  });
+  return 'jazz_quartet';
+}
+
+const ROOT_ALIASES: Record<string, ScaleRoot> = {
+  c: 'C',
+  'c#': 'C#',
+  db: 'C#',
+  d: 'D',
+  'd#': 'D#',
+  eb: 'D#',
+  e: 'E',
+  f: 'F',
+  'f#': 'F#',
+  gb: 'F#',
+  g: 'G',
+  'g#': 'G#',
+  ab: 'G#',
+  a: 'A',
+  'a#': 'A#',
+  bb: 'A#',
+  b: 'B',
+};
+
+const MODE_ALIASES: Record<string, ScaleMode> = {
+  major: 'major',
+  maj: 'major',
+  ionian: 'major',
+  minor: 'minor',
+  min: 'minor',
+  aeolian: 'minor',
+  natural_minor: 'minor',
+  dorian: 'dorian',
+  phrygian: 'phrygian',
+  mixolydian: 'mixolydian',
+  harmonic_minor: 'harmonic_minor',
+  harmonicminor: 'harmonic_minor',
+  pentatonic: 'minor_pentatonic',
+  minor_pentatonic: 'minor_pentatonic',
+  bhairav: 'bhairav',
+};
+
+/** Where a bare mode word points when the caller names no root. */
+const MODE_ANCHORS: Record<ScaleMode, ScaleRoot> = {
+  major: 'C',
+  minor: 'F',
+  dorian: 'A',
+  phrygian: 'D',
+  mixolydian: 'G',
+  harmonic_minor: 'A',
+  minor_pentatonic: 'C',
+  bhairav: 'D',
+};
+
+/** Resolve a key/scale the way a human or an agent would say it. */
+export function resolveScaleName(raw: string): ScaleName | undefined {
+  const key = raw
+    .trim()
+    .toLowerCase()
+    .replace(/♯/g, '#')
+    .replace(/♭/g, 'b')
+    .replace(/[\s-]+/g, '_')
+    .replace(/[^a-z0-9#_]+/g, '')
+    .replace(/^_+|_+$/g, '');
+  if (!key) return undefined;
+
+  // An exact id ("a_minor", "f#_dorian") wins over the legacy aliases.
+  if ((SCALES as Record<string, unknown>)[key]) return key as ScaleName;
+
+  const legacy = SCALE_ALIASES[key];
+  if (legacy) return legacy;
+
+  const tokens = key.split('_').filter(Boolean);
+  const compact = tokens.join('');
+  const rootToken = tokens.find((token) => ROOT_ALIASES[token]);
+  const modeToken = tokens.find((token) => MODE_ALIASES[token]);
+  // "harmonic minor" and "minor pentatonic" are two words for one mode.
+  const compoundMode: ScaleMode | undefined = compact.includes('harmonicminor')
+    ? 'harmonic_minor'
+    : compact.includes('pentatonic')
+      ? 'minor_pentatonic'
+      : undefined;
+  const mode: ScaleMode | undefined =
+    compoundMode ?? (modeToken ? MODE_ALIASES[modeToken] : undefined);
+
+  if (rootToken) {
+    const root = ROOT_ALIASES[rootToken]!;
+    const chosen = mode ?? (root === 'C' ? 'minor_pentatonic' : 'minor');
+    const id = `${root}_${chosen}` as ScaleName;
+    return (SCALES as Record<string, unknown>)[id] ? id : undefined;
+  }
+
+  if (mode) {
+    const id = `${MODE_ANCHORS[mode]}_${mode}` as ScaleName;
+    return (SCALES as Record<string, unknown>)[id] ? id : undefined;
+  }
+
+  return undefined;
+}
+
+function resolveScale(
+  brief: SongBrief,
+  fallback: ScaleName,
+  warnings: ComposerWarning[],
+): ScaleName {
+  const raw = (brief.scale ?? brief.key ?? '').toString();
+  if (!raw.trim()) return fallback;
+  const match = resolveScaleName(raw);
+  if (match) return match;
+  warnings.push({
+    field: 'scale',
+    message: `Unknown key/scale "${raw}" — keeping ${fallback}. Use any of the 96 root_mode keys or an alias like "A minor".`,
+  });
+  return fallback;
+}
+
+/** Spread `total` bars across the ensemble's section shapes, each at least 1. */
+function rescaleSections(
+  sections: UniversalSection[],
+  total: number,
+  warnings: ComposerWarning[],
+): UniversalSection[] {
+  const wanted = clamp(Math.round(total), 1, 256);
+  let kept = [...sections];
+  if (wanted < kept.length) {
+    warnings.push({
+      field: 'bars',
+      message: `${wanted} bars cannot fit ${kept.length} sections — keeping the first ${wanted}.`,
+    });
+    kept = kept.slice(0, wanted);
+  }
+
+  const weights = kept.map((section) => Math.max(1, section.bars));
+  const weightSum = weights.reduce((sum, value) => sum + value, 0);
+  let remaining = wanted;
+
+  return kept.map((section, index) => {
+    const isLast = index === kept.length - 1;
+    const bars = isLast
+      ? Math.max(1, remaining)
+      : Math.max(1, Math.min(wanted - (kept.length - index - 1), Math.round((wanted * weights[index]!) / weightSum)));
+    remaining -= bars;
+    return { ...section, bars };
+  });
+}
+
+function structureSections(
+  structure: NonNullable<SongBrief['structure']>,
+  total: number,
+  template: UniversalProject,
+): UniversalSection[] {
+  const entries = structure.map((entry, index) =>
+    typeof entry === 'string'
+      ? { name: entry, bars: undefined as number | undefined, index }
+      : { name: entry.name, bars: entry.bars, index },
+  );
+  const weights = entries.map((entry) => Math.max(1, entry.bars ?? 1));
+  const weightSum = weights.reduce((sum, value) => sum + value, 0);
+  let remaining = total;
+
+  return entries.map((entry, index) => {
+    const isLast = index === entries.length - 1;
+    const bars = isLast
+      ? Math.max(1, remaining)
+      : Math.max(1, Math.round((total * weights[index]!) / weightSum));
+    remaining -= bars;
+    const source = template.sections[index % Math.max(1, template.sections.length)];
+    return {
+      id: `compose-section-${index + 1}`,
+      name: entry.name.toUpperCase().slice(0, 24),
+      bars,
+      activeTrackIds: [...(source?.activeTrackIds ?? [])],
+      filterTargetHz: index === 0 ? 6000 : 18_000,
+      driveTarget: index === 0 ? 0.35 : 0.6,
+    };
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Lead generation
+ * ------------------------------------------------------------------ */
+
+const LEAD_MOTIFS: number[][] = [
+  [0, 3, 4, 2, 0, -1, 3, 2],
+  [4, 3, 2, 0, 2, 3, 4, 5],
+  [0, 2, 4, 7, 4, 2, 0, -1],
+  [7, 4, 5, 4, 2, 0, 2, 3],
+];
+
+/**
+ * One generated lead line for the whole song — not a loop.
+ *
+ * Each section gets its own motif (A/B alternation), density weight and
+ * register energy: the first section holds back, middle sections develop, and
+ * the final section returns to the opening motif. A small seeded rest chance
+ * keeps it from sounding like a metronome, and every section after the first
+ * is guaranteed at least one note.
+ */
+function generatedLead(
+  project: UniversalProject,
+  instrumentId: string,
+  density: number,
+  rng: Rng,
+  /** First section that actually carries the lead (0 = from the top). */
+  fromSection = 0,
+): NoteEvent[] {
+  const instrument = getInstrument(instrumentId);
+  const [min, max] = instrument?.noteRange ?? [48, 84];
+  const theory = theoryForLegacyScale(project.musical.scale);
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const stepsPerBarHere = Math.round(barTicks / TICKS_PER_STEP);
+  const beatStep = Math.max(2, Math.round(stepsPerBarHere / 4));
+  const lastSection = project.sections.length - 1;
+  const notes: NoteEvent[] = [];
+  const perSection: number[] = project.sections.map(() => 0);
+
+  let barCursor = 0;
+  project.sections.forEach((section, sectionIndex) => {
+    if (sectionIndex < fromSection) {
+      barCursor += section.bars;
+      return;
+    }
+
+    const isFirst = sectionIndex === 0;
+    const isLast = sectionIndex === lastSection;
+    const weight = isFirst ? 0.55 : isLast ? 0.85 : 1;
+    // A/B development: flip motif every section, return home at the end.
+    const motif = LEAD_MOTIFS[(isLast ? 0 : sectionIndex + 1) % LEAD_MOTIFS.length]!;
+
+    for (let bar = 0; bar < section.bars; bar += 1) {
+      const absoluteBar = barCursor + bar;
+      const barStart = absoluteBar * barTicks;
+
+      // One bar of air at the top of a middle section, sometimes.
+      if (!isFirst && !isLast && bar === 0 && rng() < 0.18) continue;
+
+      for (let slot = 0; slot < stepsPerBarHere; slot += beatStep) {
+        const strong = slot % (beatStep * 2) === 0;
+        const chance = density * weight * (strong ? 1 : 0.5);
+        if (rng() > chance) continue;
+
+        const degree = motif[(absoluteBar * 2 + slot / beatStep) % motif.length] ?? 0;
+        // Melody register: one octave above the theory root used for the key.
+        const midi = degreeToMidiTheory(theory.rootMidi + 12, theory.scale, degree);
+        const snapped = snapToScale(theory.rootMidi + 12, theory.scale, midi);
+
+        notes.push({
+          id: `lead-${instrumentId}-${sectionIndex}-${bar}-${slot}`,
+          tick: barStart + slot * TICKS_PER_STEP,
+          pitch: [clamp(snapped, min, max)],
+          velocity: [
+            Number(
+              clamp(
+                (isFirst ? 0.5 : isLast ? 0.66 : 0.6) + Math.round(rng() * 16) / 100,
+                0.05,
+                1,
+              ).toFixed(2),
+            ),
+          ],
+          durationTicks: TICKS_PER_STEP * (rng() < 0.22 ? 3 : rng() < 0.5 ? 2 : 1),
+        });
+        perSection[sectionIndex] = (perSection[sectionIndex] ?? 0) + 1;
+      }
+    }
+
+    barCursor += section.bars;
+  });
+
+  // A lead must be present in every section it is arranged into, even when
+  // random rests consumed one; land on the root at the section downbeat.
+  barCursor = 0;
+  project.sections.forEach((section, sectionIndex) => {
+    if (sectionIndex >= fromSection && sectionIndex > 0 && (perSection[sectionIndex] ?? 0) === 0) {
+      const root = clamp(theory.rootMidi + 12, min, max);
+      notes.push({
+        id: `lead-${instrumentId}-${sectionIndex}-anchor`,
+        tick: barCursor * barTicks,
+        pitch: [root],
+        velocity: [0.58],
+        durationTicks: TICKS_PER_QUARTER,
+      });
+    }
+    barCursor += section.bars;
+  });
+
+  return notes.sort((a, b) => a.tick - b.tick);
+}
+
+/* ------------------------------------------------------------------ *
+ * Through-composition (v2.2)
+ * ------------------------------------------------------------------ */
+
+export interface SectionStats {
+  name: string;
+  bars: number;
+  startBar: number;
+  notes: number;
+  notesPerBar: number;
+  /** Channel names arranged into this section. */
+  parts: string[];
+}
+
+/** Note and part counts per section — the evidence that form is real. */
+export function sectionStats(project: UniversalProject): SectionStats[] {
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  let startBar = 0;
+
+  return project.sections.map((section) => {
+    const startTick = startBar * barTicks;
+    const endTick = startTick + section.bars * barTicks;
+    const active = new Set(section.activeTrackIds);
+    const parts = project.tracks.filter((channel) => active.has(channel.id)).map((channel) => channel.name);
+    let notes = 0;
+
+    for (const channel of project.tracks) {
+      if (!active.has(channel.id)) continue;
+      for (const note of channel.notes) {
+        if (note.tick >= startTick && note.tick < endTick) notes += 1;
+      }
+    }
+
+    const stats: SectionStats = {
+      name: section.name,
+      bars: section.bars,
+      startBar,
+      notes,
+      notesPerBar: Number((notes / Math.max(1, section.bars)).toFixed(2)),
+      parts,
+    };
+    startBar += section.bars;
+    return stats;
+  });
+}
+
+/** Musical length of a project in ticks (all sections, current meter). */
+export function projectSongTicks(project: UniversalProject): number {
+  const bars = project.sections.reduce((sum, section) => sum + section.bars, 0);
+  return bars * ticksPerBar(project.musical.timeSignature);
+}
+
+/**
+ * Keep through-composed songs coherent after a section or meter edit.
+ *
+ * Composed channels carry `loopTicks = song length`. If an edit makes the song
+ * longer, leaving the old loop length would replay the old song inside the new
+ * bars. Extending the loop is the honest half of the fix; the warning says the
+ * added bars still need music, because a patch operation cannot invent it.
+ */
+export function syncSongLoops(
+  project: UniversalProject,
+  previousSongTicks: number,
+  warnings: Array<{ field: string; message: string }> = [],
+): UniversalProject {
+  const nextSongTicks = projectSongTicks(project);
+  if (nextSongTicks === previousSongTicks) return project;
+
+  if (nextSongTicks > previousSongTicks) {
+    warnings.push({
+      field: 'sections',
+      message:
+        'Song length increased — existing parts stop at the old ending and the added bars are silent until the song is recomposed or notes are added.',
+    });
+  }
+
+  return {
+    ...project,
+    tracks: project.tracks.map((channel) =>
+      !channel.legacyTrackId && channel.notes.length > 0 && channel.loopTicks >= previousSongTicks
+        ? { ...channel, loopTicks: nextSongTicks }
+        : channel,
+    ),
+  };
+}
+
+/** Bars a tick belongs to, clamped to the song. */
+function sectionIndexAt(project: UniversalProject, tick: number): number {
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  let start = 0;
+  for (let index = 0; index < project.sections.length; index += 1) {
+    const bars = project.sections[index]!.bars;
+    if (tick < (start + bars) * barTicks) return index;
+    start += bars;
+  }
+  return Math.max(0, project.sections.length - 1);
+}
+
+/**
+ * Turn the ensemble's short loops into one continuous performance.
+ *
+ * Every channel is expanded to the full song length (`loopTicks = song`), so
+ * the renderer schedules each bar from its absolute tick instead of tiling the
+ * first loop. Expansion is not a plain copy:
+ *
+ *   • notes outside a section's cast are omitted, so the arrangement breathes;
+ *   • each later pass is humanised by a few ms of tick jitter and velocity
+ *     drift, and a small seeded chance removes an off-beat note;
+ *   • the first section sits back, the last lifts;
+ *   • kit channels get a five-hit fill at every section boundary.
+ */
+function throughCompose(project: UniversalProject, rng: Rng): UniversalProject {
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const barSteps = Math.round(barTicks / TICKS_PER_STEP);
+  const songBars = project.sections.reduce((sum, section) => sum + section.bars, 0);
+  const songTicks = songBars * barTicks;
+  const lastSection = project.sections.length - 1;
+  const maxJitterTicks = Math.round(TICKS_PER_STEP * 0.04); // ≈ 2–5 ms
+
+  const tracks = project.tracks.map((channel) => {
+    if (channel.legacyTrackId) return channel;
+    if (channel.notes.length === 0) {
+      return { ...channel, loopTicks: Math.max(channel.loopTicks, songTicks) };
+    }
+
+    const loopTicks = Math.max(barTicks, channel.loopTicks || barTicks);
+    const passes = Math.ceil(songTicks / loopTicks);
+    const expanded: NoteEvent[] = [];
+
+    for (let pass = 0; pass < passes; pass += 1) {
+      for (const note of channel.notes) {
+        const tick = note.tick + pass * loopTicks;
+        if (tick < 0 || tick >= songTicks) continue;
+
+        const sectionIndex = sectionIndexAt(project, tick);
+        const section = project.sections[sectionIndex];
+        if (!section?.activeTrackIds.includes(channel.id)) continue;
+
+        // Later passes shed an occasional off-beat note; downbeats stay put.
+        const onBeat = note.tick % TICKS_PER_QUARTER === 0;
+        if (pass > 0 && !onBeat && rng() < 0.1) continue;
+
+        const lift = sectionIndex === 0 ? -0.05 : sectionIndex === lastSection ? 0.05 : 0;
+        const jitter = (rng() - 0.5) * 0.04;
+        expanded.push({
+          ...note,
+          id: `${note.id}-p${pass}`,
+          tick: Math.max(0, tick + Math.round((rng() - 0.5) * 2 * maxJitterTicks)),
+          velocity: note.velocity.map((value) =>
+            Number(clamp(value + lift + jitter, 0.05, 1).toFixed(2)),
+          ),
+        });
+      }
+    }
+
+    // Section transitions: a short, rising snare fill on kit channels only.
+    if (channel.role === 'drums' && /kit|drum/.test(channel.instrumentId)) {
+      const snarePitch =
+        channel.notes.map((note) => note.pitch[0] ?? 38).find((pitch) => drumVoiceForPitch(pitch) === 'snare') ?? 38;
+      const occupied = new Set(expanded.map((note) => note.tick));
+
+      for (let sectionIndex = 0; sectionIndex < lastSection; sectionIndex += 1) {
+        const section = project.sections[sectionIndex]!;
+        if (!section.activeTrackIds.includes(channel.id)) continue;
+
+        let start = 0;
+        for (let index = 0; index < sectionIndex; index += 1) start += project.sections[index]!.bars;
+        const fillStart = (start + section.bars - 1) * barTicks;
+
+        for (let hit = 0; hit < 5; hit += 1) {
+          const step = Math.max(0, barSteps - 5 + hit);
+          const tick = fillStart + step * TICKS_PER_STEP;
+          if (occupied.has(tick)) continue;
+          occupied.add(tick);
+          expanded.push({
+            id: `fill-${sectionIndex}-${hit}-${channel.id}`,
+            tick,
+            pitch: [snarePitch],
+            velocity: [Number((0.48 + hit * 0.09).toFixed(2))],
+            durationTicks: Math.round(TICKS_PER_STEP * 0.8),
+          });
+        }
+      }
+    }
+
+    return {
+      ...channel,
+      notes: expanded.sort((a, b) => a.tick - b.tick),
+      loopTicks: songTicks,
+    };
+  });
+
+  return { ...project, tracks };
+}
+
+/* ------------------------------------------------------------------ *
+ * Compose
+ * ------------------------------------------------------------------ */
+
+export function composeSong(brief: SongBrief = {}): ComposeResult {
+  const warnings: ComposerWarning[] = [];
+  const style = resolveStyle(brief.style, warnings);
+  const ensemble = GENRE_ENSEMBLES[style];
+  const seed = brief.seed ?? seedFrom(`${brief.title ?? style}:${brief.mood ?? 'neutral'}`);
+  const rng = createRng(seed);
+
+  // 1. Start from a silent deck, then install the curated ensemble. An unknown
+  //    persona must never reach metadata: `SKINS[persona]` is dereferenced by
+  //    the library/projects workspaces without a fallback.
+  const requestedPersona = brief.persona;
+  const personaValid =
+    requestedPersona === undefined || (PERSONA_IDS as readonly string[]).includes(requestedPersona);
+  if (!personaValid) {
+    warnings.push({
+      field: 'persona',
+      message: `Unknown persona "${requestedPersona}" — using ${STYLE_PERSONA[style]} instead.`,
+    });
+  }
+  const persona = personaValid ? requestedPersona ?? STYLE_PERSONA[style] : STYLE_PERSONA[style];
+
+  let project = migrateProject(createSilentProject(), {
+    persona,
+    source: 'composer',
+  }).project;
+  project = applyEnsemble(project, style, 'replace').project;
+
+  // 2. Musical overrides, with explicit warnings instead of silent clamping.
+  const bpm = clamp(Math.round(brief.bpm ?? ensemble.bpm), 60, 200);
+  if (brief.bpm !== undefined && bpm !== Math.round(brief.bpm)) {
+    warnings.push({ field: 'bpm', message: `Tempo clamped to ${bpm} BPM (60–200).` });
+  }
+  const timeSignature = brief.timeSignature ?? ensemble.timeSignature;
+  const scale = resolveScale(brief, ensemble.scale, warnings);
+
+  const totalBars = brief.bars ?? ensemble.sections.reduce((sum, section) => sum + section.bars, 0);
+  const sections = brief.structure
+    ? structureSections(brief.structure, clamp(Math.round(totalBars), 1, 256), project)
+    : rescaleSections(project.sections, totalBars, warnings);
+
+  const channelIds = dynamicChannels(project).map((channel) => channel.id);
+  project = {
+    ...project,
+    title: (brief.title ?? ensemble.name).toUpperCase().slice(0, 48),
+    musical: {
+      ...project.musical,
+      bpm,
+      timeSignature,
+      scale,
+      key: keyTonic(scale),
+      swing: ensemble.swing,
+    },
+    sections: sections.map((section) => {
+      // Respect the ensemble's cast list: an intro may be guitar/bass/kit while
+      // the chorus adds organ. This is what creates arrangement contrast.
+      const cast = section.activeTrackIds.filter((id) => channelIds.includes(id));
+      return {
+        ...section,
+        activeTrackIds: cast.length > 0 ? cast : [...channelIds],
+      };
+    }),
+    metadata: {
+      ...project.metadata,
+      persona,
+      updatedAt: Date.now(),
+    },
+  };
+
+  // 3. Key change: transpose ensemble pitches to the new root, then snap them
+  //    to the target scale. Drums keep their mapping pitches untouched.
+  if (scale !== ensemble.scale) {
+    project = transposeToScale(project, scale, ensemble.scale, warnings);
+  }
+
+  // 4. Mood shapes the master and the mix, never the notes.
+  project = applyMood(project, brief.mood, warnings);
+
+  // 5. Through-compose: expand the ensemble loops across the whole form, honour
+  //    each section's cast, humanise repeats and add transition fills.
+  project = throughCompose(project, rng);
+
+  // 6. Extra catalog instruments requested by name.
+  for (const raw of brief.instruments ?? []) {
+    const instrument = getInstrument(raw.trim());
+    if (!instrument) {
+      warnings.push({ field: 'instruments', message: `Unknown instrument "${raw}" — skipped.` });
+      continue;
+    }
+    project = addTrackChannel(project, {
+      role: instrument.role,
+      name: instrument.name,
+      instrumentId: instrument.instrumentId,
+    });
+  }
+
+  // 7. Optional generated lead line, written across the whole form.
+  if (brief.lead) {
+    const instrumentId = brief.lead.instrumentId ?? 'tenor_sax';
+    const instrument = getInstrument(instrumentId);
+    if (!instrument) {
+      warnings.push({ field: 'lead', message: `Unknown lead instrument "${instrumentId}" — skipped.` });
+    } else {
+      const density = clamp(brief.lead.density ?? 0.55, 0.1, 1);
+      const notes = generatedLead(
+        project,
+        instrument.instrumentId,
+        density,
+        rng,
+        project.sections.length > 1 ? 1 : 0,
+      );
+      const before = new Set(project.tracks.map((channel) => channel.id));
+      const songTicks = project.sections.reduce((sum, section) => sum + section.bars, 0) * ticksPerBar(timeSignature);
+      project = addTrackChannel(project, {
+        role: 'melody',
+        name: `${instrument.name} LEAD`,
+        instrumentId: instrument.instrumentId,
+        notes,
+        loopTicks: Math.max(ticksPerBar(timeSignature), songTicks),
+      });
+      const lead = project.tracks.find((channel) => !before.has(channel.id));
+      if (lead) {
+        project = {
+          ...project,
+          sections: project.sections.map((section, index) => ({
+            ...section,
+            // The lead enters after the first section, so the arrangement has
+            // somewhere to go. A one-section song still hears it.
+            activeTrackIds:
+              index === 0 && project.sections.length > 1
+                ? section.activeTrackIds.filter((id) => id !== lead.id)
+                : [...new Set([...section.activeTrackIds, lead.id])],
+          })),
+        };
+      }
+    }
+  }
+
+  // 8. Final validation: every note must sit inside its instrument's range.
+  project = clampToInstrumentRanges(project, warnings);
+
+  // 9. A deterministic identity, so two identical compose calls produce the
+  //    same document rather than two different timestamped ids.
+  project = {
+    ...project,
+    id: `song-${seed.toString(36)}-${style}`,
+    metadata: { ...project.metadata, updatedAt: project.metadata.createdAt },
+  };
+
+  const legacy = projectToLegacy(project);
+  const bars = project.sections.reduce((sum, section) => sum + section.bars, 0);
+  const secondsPerBar = (ticksPerBar(timeSignature) / TICKS_PER_QUARTER) * (60 / bpm);
+  const stats = sectionStats(project);
+  const totalNotes = stats.reduce((sum, section) => sum + section.notes, 0);
+
+  return {
+    project,
+    legacy,
+    style,
+    seed,
+    warnings,
+    summary: {
+      title: project.title,
+      style: ensemble.name,
+      persona: project.metadata.persona,
+      bpm,
+      timeSignature,
+      scale,
+      key: SCALES[scale].rootLabel,
+      bars,
+      durationSec: Number((bars * secondsPerBar).toFixed(3)),
+      notesPerBar: Number((totalNotes / Math.max(1, bars)).toFixed(2)),
+      sections: stats,
+      tracks: project.tracks.map((channel) => ({
+        name: channel.name,
+        instrumentId: channel.instrumentId,
+        role: channel.role,
+        notes: channel.notes.length,
+      })),
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Post-processing helpers
+ * ------------------------------------------------------------------ */
+
+function transposeToScale(
+  project: UniversalProject,
+  target: ScaleName,
+  source: ScaleName,
+  warnings: ComposerWarning[],
+): UniversalProject {
+  const shift = ((((SCALES[target].rootMidi - SCALES[source].rootMidi) % 12) + 12) % 12);
+  const theory = theoryForLegacyScale(target);
+  let changed = 0;
+
+  const tracks = project.tracks.map((channel) => {
+    if (channel.legacyTrackId || channel.category === 'drums' || channel.role === 'drums') {
+      return channel;
+    }
+    const instrument = getInstrument(channel.instrumentId);
+    const [min, max] = instrument?.noteRange ?? [24, 108];
+    return {
+      ...channel,
+      notes: channel.notes.map((note) => {
+        const pitch = note.pitch.map((value) => {
+          const moved = snapToScale(theory.rootMidi, theory.scale, value + shift);
+          return clamp(moved, min, max);
+        });
+        changed += 1;
+        return { ...note, pitch };
+      }),
+    };
+  });
+
+  if (changed > 0) {
+    warnings.push({
+      field: 'scale',
+      message: `Transposed ${changed} ensemble notes to ${SCALES[target].label} and snapped them to the scale.`,
+    });
+  }
+
+  return { ...project, tracks };
+}
+
+function applyMood(
+  project: UniversalProject,
+  moodRaw: string | undefined,
+  warnings: ComposerWarning[],
+): UniversalProject {
+  if (!moodRaw) return project;
+  const mood = moodRaw.trim().toLowerCase() as Mood;
+  if (!MOODS.includes(mood)) {
+    warnings.push({
+      field: 'mood',
+      message: `Unknown mood "${moodRaw}" — leaving the mix neutral. Known: ${MOODS.join(', ')}.`,
+    });
+    return project;
+  }
+
+  const presets: Record<Mood, { filter: number; drive: number; sidechain: number; swing: number }> = {
+    dark: { filter: 6500, drive: 0.55, sidechain: 0.5, swing: 0.12 },
+    warm: { filter: 8800, drive: 0.32, sidechain: 0.4, swing: 0.24 },
+    bright: { filter: 16_500, drive: 0.3, sidechain: 0.35, swing: 0.05 },
+    energetic: { filter: 14_000, drive: 0.6, sidechain: 0.62, swing: 0.08 },
+    calm: { filter: 7200, drive: 0.2, sidechain: 0.32, swing: 0.18 },
+  };
+  const preset = presets[mood];
+
+  return {
+    ...project,
+    master: {
+      ...project.master,
+      filterHz: preset.filter,
+      drive: preset.drive,
+      sidechain: preset.sidechain,
+    },
+    musical: { ...project.musical, swing: preset.swing },
+  };
+}
+
+function clampToInstrumentRanges(
+  project: UniversalProject,
+  warnings: ComposerWarning[],
+): UniversalProject {
+  let clamped = 0;
+  const tracks = project.tracks.map((channel) => {
+    // Timpani and tuned percussion are pitched, so every catalog instrument is
+    // clamped to its declared range — including drums.
+    const instrument = getInstrument(channel.instrumentId);
+    if (!instrument) return channel;
+    const [min, max] = instrument.noteRange;
+    return {
+      ...channel,
+      notes: channel.notes.map((note) => {
+        const pitch = note.pitch.map((value) => {
+          const next = clamp(value, min, max);
+          if (next !== value) clamped += 1;
+          return next;
+        });
+        return { ...note, pitch };
+      }),
+    };
+  });
+
+  if (clamped > 0) {
+    warnings.push({
+      field: 'range',
+      message: `Moved ${clamped} notes inside their instrument's playable range.`,
+    });
+  }
+
+  return { ...project, tracks };
+}
+
+/**
+ * Retune an existing song to another key: transpose by root distance, then snap
+ * every pitched note into the target scale. Drums keep their mapping pitches.
+ */
+export function retuneProject(
+  project: UniversalProject,
+  target: ScaleName,
+): { project: UniversalProject; warnings: ComposerWarning[] } {
+  const warnings: ComposerWarning[] = [];
+  if (project.musical.scale === target) return { project, warnings };
+  const transposed = transposeToScale(project, target, project.musical.scale, warnings);
+  return {
+    project: {
+      ...transposed,
+      musical: {
+        ...transposed.musical,
+        scale: target,
+        key: SCALE_TONIC[target] ?? transposed.musical.key,
+      },
+    },
+    warnings,
+  };
+}
+
+/** Every style the composer can be asked for, in catalogue order. */
+export function availableStyles(): Array<{ style: EnsembleId; name: string; aliases: string[] }> {
+  return ENSEMBLE_IDS.map((id) => ({
+    style: id,
+    name: GENRE_ENSEMBLES[id].name,
+    aliases: Object.keys(STYLE_ALIASES).filter((alias) => STYLE_ALIASES[alias] === id),
+  }));
+}
+
+/** Used by tools to tell an agent what a valid brief looks like. */
+export const SONG_BRIEF_SCHEMA = {
+  title: 'optional string',
+  style: ENSEMBLE_IDS,
+  styleAliases: Object.keys(STYLE_ALIASES),
+  mood: MOODS,
+  bpm: 'number 60–200',
+  timeSignature: ['4/4', '3/4', '6/8'],
+  scale: ['D_phrygian', 'F_minor', 'A_dorian', 'C_minor_pentatonic'],
+  key: 'any of the 96 root_mode keys (12 roots × 8 modes) or an alias like "A minor"',
+  bars: 'number 1–256 (spread across sections)',
+  structure: 'string[] e.g. ["intro","theme","solo","theme","outro"]',
+  instruments: 'extra catalog instrument ids',
+  lead: '{ instrumentId?, density 0.1–1 } or false',
+  seed: 'number — identical seed + brief = identical song',
+} as const;

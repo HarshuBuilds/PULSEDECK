@@ -1,0 +1,127 @@
+{
+  "id": "trap-night",
+  "title": "COLD PLATE",
+  "style": "phonk",
+  "bpm": 130,
+  "meter": "4/4",
+  "key": "D_phrygian",
+  "seed": 909,
+  "notes": "Hi-hat rolls, sparse 808, dark pad and a cowbell line.",
+  "harmony": {
+    "progression": [
+      0,
+      0,
+      1,
+      6
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "808",
+        "pad"
+      ],
+      "why": "Sparse intro: 808 and pad only."
+    },
+    {
+      "name": "NIGHT",
+      "bars": 12,
+      "energy": 0.62,
+      "parts": [
+        "808",
+        "pad",
+        "stab",
+        "drums",
+        "hook"
+      ],
+      "why": "Hats, stab and hook enter."
+    },
+    {
+      "name": "DROP",
+      "bars": 12,
+      "energy": 0.94,
+      "parts": [
+        "808",
+        "pad",
+        "stab",
+        "drums",
+        "hook"
+      ],
+      "why": "All parts, highest energy."
+    },
+    {
+      "name": "NIGHT 2",
+      "bars": 8,
+      "energy": 0.66,
+      "parts": [
+        "808",
+        "pad",
+        "stab",
+        "drums",
+        "hook"
+      ],
+      "why": "Keep the hook but thin the pad for the last drop."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "808",
+        "pad"
+      ],
+      "why": "Return to the intro texture."
+    }
+  ],
+  "parts": [
+    {
+      "id": "808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.5
+    },
+    {
+      "id": "pad",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "density": 0.45
+    },
+    {
+      "id": "stab",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "density": 0.5
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "breakbeat",
+      "density": 0.8
+    },
+    {
+      "id": "hook",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "lead",
+      "density": 0.6
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 8000,
+    "drive": 0.45,
+    "sidechain": 0.4,
+    "swing": 0
+  },
+  "humanize": 0.25
+}

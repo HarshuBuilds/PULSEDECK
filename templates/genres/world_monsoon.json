@@ -1,0 +1,140 @@
+{
+  "id": "world-monsoon",
+  "title": "MONSOON GATE",
+  "style": "world",
+  "bpm": 104,
+  "meter": "4/4",
+  "key": "D_bhairav",
+  "seed": 108,
+  "notes": "Bhairav sitar and koto over tabla, pan flute and a drone bass.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      4,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "INTRO",
+      "bars": 6,
+      "energy": 0.4,
+      "parts": [
+        "sitar",
+        "bass"
+      ],
+      "why": "Sitar and drone introduce the raga cell."
+    },
+    {
+      "name": "MONSOON",
+      "bars": 10,
+      "energy": 0.65,
+      "parts": [
+        "sitar",
+        "koto",
+        "bass",
+        "tabla",
+        "flute"
+      ],
+      "why": "Tabla, koto and flute enter."
+    },
+    {
+      "name": "PEAK",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "sitar",
+        "koto",
+        "bass",
+        "tabla",
+        "flute"
+      ],
+      "why": "Pan flute takes the melody."
+    },
+    {
+      "name": "BREAK",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "sitar",
+        "bass",
+        "flute"
+      ],
+      "why": "Tabla out; sitar and flute trade phrases."
+    },
+    {
+      "name": "PEAK II",
+      "bars": 10,
+      "energy": 0.96,
+      "parts": [
+        "sitar",
+        "koto",
+        "bass",
+        "tabla",
+        "flute"
+      ],
+      "why": "Full ensemble."
+    },
+    {
+      "name": "OUTRO",
+      "bars": 4,
+      "energy": 0.45,
+      "parts": [
+        "sitar",
+        "bass"
+      ],
+      "why": "Return to sitar and drone."
+    }
+  ],
+  "parts": [
+    {
+      "id": "sitar",
+      "role": "world",
+      "instrumentId": "sitar",
+      "pattern": "comp",
+      "density": 0.6
+    },
+    {
+      "id": "koto",
+      "role": "world",
+      "instrumentId": "koto",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.55
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.65
+    },
+    {
+      "id": "tabla",
+      "role": "percussion",
+      "instrumentId": "world_percussion",
+      "pattern": "kick_snare",
+      "density": 0.7
+    },
+    {
+      "id": "flute",
+      "role": "melody",
+      "instrumentId": "pan_flute",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.55
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 11000,
+    "drive": 0.2,
+    "sidechain": 0.08,
+    "swing": 0.05
+  },
+  "humanize": 0.5
+}

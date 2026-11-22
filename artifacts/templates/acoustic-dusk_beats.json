@@ -1,0 +1,36 @@
+{
+  "title": "DUSK ON THE PORCH",
+  "bpm": 78,
+  "fps": 60,
+  "durationSec": 98.462,
+  "bars": 32,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 12.338,
+      "frame60": 740
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 36.953,
+      "frame60": 2217
+    },
+    {
+      "section": "VERSE 2",
+      "timeSec": 61.568,
+      "frame60": 3694
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 86.184,
+      "frame60": 5171
+    }
+  ]
+}

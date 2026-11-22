@@ -1,0 +1,39 @@
+{
+  "name": "pulsedeck",
+  "private": true,
+  "version": "2.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --pretty false",
+    "test": "node scripts/run-tests.mjs",
+    "verify": "node scripts/verify-versions.mjs",
+    "verify:tool": "node scripts/verify-tool.mjs",
+    "templates:build": "node scripts/build-templates.mjs",
+    "templates:audit": "node scripts/audit-templates.mjs",
+    "build:tool": "node scripts/build-tool.mjs",
+    "deck": "node scripts/deck.mjs",
+    "mcp": "node scripts/mcp.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "smplr": "^1.2.0",
+    "web-audio-engine": "^0.13.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "@types/jsdom": "^27.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "jsdom": "^27.4.0",
+    "tailwindcss": "^4.1.17",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  }
+}

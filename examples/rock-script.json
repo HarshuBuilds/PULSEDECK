@@ -1,0 +1,36 @@
+{
+  "id": "rock-signal",
+  "title": "SIGNAL FIRE",
+  "style": "rock",
+  "bpm": 132,
+  "meter": "4/4",
+  "key": "F",
+  "seed": 2027,
+  "notes": "Driving rock with a verse that holds back, a chorus lift and a guitar solo.",
+  "harmony": {
+    "progression": [0, 5, 3, 4],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    { "name": "Verse", "bars": 8, "energy": 0.55, "parts": ["guitar", "bass", "kit"] },
+    { "name": "Chorus", "bars": 8, "energy": 0.9, "parts": ["guitar", "bass", "organ", "kit", "lead"] },
+    { "name": "Solo", "bars": 8, "energy": 0.8, "parts": ["guitar", "organ", "kit", "lead"] },
+    { "name": "Outro", "bars": 8, "energy": 0.7, "parts": ["guitar", "bass", "organ", "kit"] }
+  ],
+  "parts": [
+    { "id": "guitar", "name": "RHYTHM GUITAR", "role": "guitars", "instrumentId": "distortion_guitar", "pattern": "power", "octave": 0 },
+    { "id": "bass", "name": "BASS", "role": "bass", "instrumentId": "pick_bass", "pattern": "eighths", "octave": -1 },
+    { "id": "organ", "name": "ORGAN", "role": "keys", "instrumentId": "rock_organ", "pattern": "comp", "octave": 0 },
+    { "id": "kit", "name": "DRUMS", "role": "drums", "instrumentId": "rock_kit", "pattern": "kick_snare", "density": 0.85 },
+    { "id": "lead", "name": "LEAD GUITAR", "role": "melody", "instrumentId": "distortion_guitar", "pattern": "lead", "octave": 0, "density": 0.7 }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.5,
+    "sidechain": 0.25,
+    "swing": 0
+  },
+  "humanize": 0.4
+}

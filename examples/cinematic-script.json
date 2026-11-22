@@ -1,0 +1,28 @@
+{
+  "id": "cinematic-first-light",
+  "title": "FIRST LIGHT",
+  "style": "orchestral",
+  "bpm": 72,
+  "meter": "3/4",
+  "key": "D",
+  "seed": 77,
+  "notes": "Slow orchestral build from solo strings to full theme, then a quiet coda.",
+  "harmony": { "progression": [0, 5, 3, 4], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Opening", "bars": 6, "energy": 0.38, "parts": ["strings", "harp"] },
+    { "name": "Theme", "bars": 8, "energy": 0.58, "parts": ["strings", "harp", "horn", "bass"] },
+    { "name": "Rise", "bars": 6, "energy": 0.74, "parts": ["strings", "harp", "horn", "bass", "timpani"] },
+    { "name": "Theme II", "bars": 8, "energy": 0.9, "parts": ["strings", "harp", "horn", "bass", "timpani", "lead"] },
+    { "name": "Coda", "bars": 6, "energy": 0.46, "parts": ["strings", "harp", "bass"] }
+  ],
+  "parts": [
+    { "id": "strings", "name": "STRINGS", "role": "strings", "instrumentId": "string_ensemble", "pattern": "sustain", "octave": 0, "density": 0.8 },
+    { "id": "harp", "name": "HARP", "role": "world", "instrumentId": "concert_harp", "pattern": "arp", "octave": 1, "density": 0.6 },
+    { "id": "horn", "name": "HORN", "role": "brass", "instrumentId": "french_horn", "pattern": "sustain", "octave": 0, "density": 0.5 },
+    { "id": "bass", "name": "CONTRABASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.7 },
+    { "id": "timpani", "name": "TIMPANI", "role": "drums", "instrumentId": "timpani", "pattern": "four_on_floor", "density": 0.45 },
+    { "id": "lead", "name": "SOLO VIOLIN", "role": "melody", "instrumentId": "violin", "pattern": "lead", "octave": 1, "density": 0.55 }
+  ],
+  "mix": { "space": "hall", "filterHz": 12000, "drive": 0.12, "sidechain": 0.05, "swing": 0 },
+  "humanize": 0.45
+}

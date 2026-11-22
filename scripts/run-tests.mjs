@@ -1,0 +1,38 @@
+/**
+ * Zero-dependency test runner.
+ *
+ * Compiles the TypeScript suite to CommonJS in `.tmp/test-build` (the app build
+ * itself stays no-emit), marks the output as CommonJS because package.json is
+ * `"type": "module"`, and runs it with the current node.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const build = join(root, '.tmp', 'test-build');
+
+rmSync(build, { recursive: true, force: true });
+
+execFileSync(
+  process.execPath,
+  [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.test.json'],
+  { cwd: root, stdio: 'inherit' },
+);
+
+mkdirSync(build, { recursive: true });
+writeFileSync(join(build, 'package.json'), '{\n  "type": "commonjs"\n}\n');
+
+const suites = readdirSync(join(build, 'tests'))
+  .filter((file) => file.endsWith('.test.js'))
+  .sort();
+
+for (const suite of suites) {
+  process.stdout.write(`\n${suite}\n`);
+  execFileSync(process.execPath, [join(build, 'tests', suite)], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+}
