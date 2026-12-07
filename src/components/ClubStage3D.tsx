@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -49,14 +50,23 @@ const MOTIONS = {
   spin: { src: '/stage-assets/vrma/spin.vrma', energy: 3 },
 } as const;
 
-type MotionKey = keyof typeof MOTIONS;
+const GESTURES = {
+  peace: '/stage-assets/vrma/peace.vrma',
+  clap: '/stage-assets/vrma/clap.vrma',
+  show: '/stage-assets/vrma/show.vrma',
+  wow: '/stage-assets/vrma/wow.vrma',
+  wave: '/stage-assets/vrma/wave.vrma',
+  think: '/stage-assets/vrma/think.vrma',
+} as const;
 
-const POOLS: readonly (readonly string[])[] = [
-  ['idle', 'bounce'],
-  ['bounce', 'bounceM', 'dance'],
-  ['dance', 'danceM', 'bounce', 'bounceM'],
-  ['dance', 'danceM', 'spin', 'spinM'],
-];
+type MotionKey = keyof typeof MOTIONS;
+type GestureKey = keyof typeof GESTURES;
+
+const DANCE_POOLS: Record<1 | 2 | 3, readonly string[]> = {
+  1: ['bounce', 'bounceM', 'dance'],
+  2: ['dance', 'danceM', 'bounce', 'bounceM'],
+  3: ['dance', 'danceM', 'spin', 'spinM'],
+};
 
 const HUMAN_BONES: VRMHumanBoneName[] = [
   'hips',
@@ -130,6 +140,34 @@ function mirrorClip(
   return new THREE.AnimationClip(`${clip.name}-mirror`, clip.duration, tracks);
 }
 
+/** Shift root hip XZ mean to origin so mocap offsets don't drift the DJ off-center. */
+function centreRoot(
+  clip: THREE.AnimationClip,
+  nodeOf: { bone: Map<string, VRMHumanBoneName>; node: Map<VRMHumanBoneName, string> },
+): THREE.AnimationClip {
+  const hipsNode = nodeOf.node.get('hips');
+  if (!hipsNode) return clip;
+  const track = clip.tracks.find((t) => t.name === `${hipsNode}.position`);
+  if (!track || track.times.length === 0) return clip;
+  const stride = track.values.length / track.times.length;
+  if (stride !== 3) return clip;
+
+  const n = track.times.length;
+  let sx = 0;
+  let sz = 0;
+  for (let i = 0; i < n; i += 1) {
+    sx += track.values[i * 3] ?? 0;
+    sz += track.values[i * 3 + 2] ?? 0;
+  }
+  const mx = sx / n;
+  const mz = sz / n;
+  for (let i = 0; i < n; i += 1) {
+    track.values[i * 3] = (track.values[i * 3] ?? 0) - mx;
+    track.values[i * 3 + 2] = (track.values[i * 3 + 2] ?? 0) - mz;
+  }
+  return clip;
+}
+
 function relightAvatar(root: THREE.Object3D): void {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
@@ -158,6 +196,29 @@ function relightAvatar(root: THREE.Object3D): void {
     });
     mesh.material = Array.isArray(mesh.material) ? mapped : mapped[0]!;
   });
+}
+
+function resolveExpressionNames(vrm: VRM): {
+  happy: string | null;
+  surprised: string | null;
+  relaxed: string | null;
+  blink: string | null;
+} {
+  const manager = vrm.expressionManager;
+  const names = (manager?.expressions ?? []).map((e) => e.expressionName);
+  const find = (...candidates: string[]): string | null => {
+    for (const c of candidates) {
+      const exact = names.find((n) => n === c) ?? names.find((n) => n.toLowerCase() === c.toLowerCase());
+      if (exact) return exact;
+    }
+    return null;
+  };
+  return {
+    happy: find('happy', 'joy', 'fun'),
+    surprised: find('surprised', 'Surprised'),
+    relaxed: find('relaxed', 'fun'),
+    blink: find('blink', 'blinkLeft'),
+  };
 }
 
 const GradeShader = {
@@ -301,14 +362,34 @@ const SHOTS: readonly ShotSpec[] = [
   { id: 'sweep', kind: 'sweep', x0: -2.6, x1: 2.6, y: 1.9, z: 0.4, fov: 46, bars: 4 },
 ];
 
+function snapLoopBars(clipDuration: number, bpm: number, stepsPerBar: number): { loopBars: number; timeScale: number } {
+  const beatsPerBar = Math.max(1, stepsPerBar / 4);
+  const barSec = (beatsPerBar * 60) / Math.max(60, bpm);
+  let bestBars = 1;
+  for (const candidate of [2, 4, 8, 16]) {
+    if (
+      Math.abs(Math.log(clipDuration / (candidate * barSec))) <
+      Math.abs(Math.log(clipDuration / (bestBars * barSec)))
+    ) {
+      bestBars = candidate;
+    }
+  }
+  return {
+    loopBars: bestBars,
+    timeScale: clipDuration / (bestBars * barSec),
+  };
+}
+
 /**
  * Three.js 3D Club Stage & VRM Avatar DJ (adapted from Sudo Sequencer `stage.js`,
- * `fx.js`, and `vrm.js`). Lazy-loaded inside `VisualStage` when the user toggles 3D CLUB.
+ * `fx.js`, and `vrm.js`). Syncs VRM dance loops to BPM/bars when playing and
+ * returns smoothly to the relaxed idle hand-swing animation when paused/stopped.
  */
 export default function ClubStage3D(props: ClubStage3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [avatarId, setAvatarId] = useState<string>('sudo');
   const [avatarStatus, setAvatarStatus] = useState<string>('Loading 3D DJ...');
+  const [motionBadge, setMotionBadge] = useState<string>(props.playing ? 'DANCE' : 'IDLE');
   const [webglError, setWebglError] = useState<string | null>(null);
 
   const liveRef = useRef(props);
@@ -317,6 +398,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   avatarIdRef.current = avatarId;
 
   const triggerAvatarChangeRef = useRef<((id: string) => void) | null>(null);
+  const triggerEmoteRef = useRef<((name?: GestureKey) => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -554,40 +636,140 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     let currentVrm: VRM | null = null;
     let mixer: THREE.AnimationMixer | null = null;
     let vrmWrapper: THREE.Group | null = null;
-    const actionCache = new Map<string, { clip: THREE.AnimationClip; action: THREE.AnimationAction }>();
+    let headRawBone: THREE.Object3D | null = null;
+    let exprNames = { happy: null as string | null, surprised: null as string | null, relaxed: null as string | null, blink: null as string | null };
+    const gazeTarget = new THREE.Object3D();
+    gazeTarget.position.set(0, 1.55, 1.8);
+    djGroup.add(gazeTarget);
+
+    const actionCache = new Map<string, { clip: THREE.AnimationClip; action: THREE.AnimationAction; isDance: boolean }>();
+    const gestureCache = new Map<GestureKey, { clip: THREE.AnimationClip; action: THREE.AnimationAction }>();
     let activeMotionName: string | null = null;
-    let currentMotionBar = -1;
-    let currentBpm = 120;
+    let activeLoopBars = 4;
+    let activeTimeScale = 1;
+    let startBar = 0;
+    let lastDanceSwitchBar = -1;
+    let lastResyncBar = -1;
+    let lastSectionName = '';
+    let wasPlaying = false;
+    let lastAppliedBpm = 0;
+    let lastAppliedSteps = 0;
+    const recentMoves: string[] = [];
+
+    let activeGesture: {
+      name: GestureKey;
+      action: THREE.AnimationAction;
+      base: THREE.AnimationAction | null;
+      w: number;
+      t: number;
+      done: boolean;
+    } | null = null;
+    let turnAngle = 0;
+
+    const faceState = {
+      happy: 0,
+      surprised: 0,
+      relaxed: 0,
+      blink: 0,
+      nextBlink: 1.5,
+    };
 
     const loader = new GLTFLoader();
     loader.register((parser) => new VRMLoaderPlugin(parser));
     loader.register((parser) => new VRMAnimationLoaderPlugin(parser));
 
-    const playMotion = (name: string, fade = 0.5) => {
+    const applyClipTempo = (name: string, bpm: number, stepsPerBar: number) => {
       const entry = actionCache.get(name);
-      if (!entry || !mixer || activeMotionName === name) return;
+      if (!entry) return;
+      if (!entry.isDance) {
+        activeLoopBars = 1;
+        activeTimeScale = 1;
+        entry.action.setEffectiveTimeScale(1);
+        return;
+      }
+      const { loopBars, timeScale } = snapLoopBars(entry.clip.duration, bpm, stepsPerBar);
+      activeLoopBars = loopBars;
+      activeTimeScale = timeScale;
+      entry.action.setEffectiveTimeScale(timeScale);
+      lastAppliedBpm = bpm;
+      lastAppliedSteps = stepsPerBar;
+    };
+
+    const playMotion = (name: string, fade = 0.45, barNow = 1) => {
+      const entry = actionCache.get(name);
+      if (!entry || !mixer) return;
+      if (activeMotionName === name) return;
+
       const prev = activeMotionName ? actionCache.get(activeMotionName) : null;
       entry.action.reset();
       entry.action.enabled = true;
       entry.action.setLoop(THREE.LoopRepeat, Infinity);
-      entry.action.setEffectiveWeight(1);
+      entry.action.setEffectiveWeight(activeGesture ? 1 - activeGesture.w : 1);
       entry.action.play();
       if (prev && prev.action !== entry.action) {
         prev.action.crossFadeTo(entry.action, fade, false);
       }
       activeMotionName = name;
-      // Snap clip duration to nearest 1/2/4/8/16 bar count at active BPM
-      const barSec = (4 * 60) / Math.max(60, currentBpm);
-      let bars = 1;
-      for (const b of [2, 4, 8, 16]) {
-        if (
-          Math.abs(Math.log(entry.clip.duration / (b * barSec))) <
-          Math.abs(Math.log(entry.clip.duration / (bars * barSec)))
-        ) {
-          bars = b;
-        }
+      startBar = Math.max(0, barNow - 1);
+      const cur = liveRef.current;
+      applyClipTempo(name, cur.bpm, cur.stepsPerBar);
+
+      if (entry.isDance) {
+        const cleanLabel = name.replace(/M$/, '').toUpperCase();
+        setMotionBadge(`${cleanLabel} · ${cur.bpm} BPM`);
+      } else {
+        setMotionBadge('IDLE · HAND SWAY');
       }
-      entry.action.setEffectiveTimeScale(entry.clip.duration / (bars * barSec));
+    };
+
+    const resyncDancePhase = (barNow: number, stepNow: number, bpm: number, stepsPerBar: number) => {
+      if (!activeMotionName) return;
+      const entry = actionCache.get(activeMotionName);
+      if (!entry || !entry.isDance || activeGesture) return;
+
+      const beatsPerBar = Math.max(1, stepsPerBar / 4);
+      const barSec = (beatsPerBar * 60) / Math.max(60, bpm);
+      const barOffset = (((Math.max(0, barNow - 1) - startBar) % activeLoopBars) + activeLoopBars) % activeLoopBars;
+      const stepFrac = Math.max(0, stepNow) / Math.max(1, stepsPerBar);
+      const targetTime = (barOffset + stepFrac) * barSec * activeTimeScale;
+      const diff = Math.abs(entry.action.time - targetTime);
+      if (diff > 0.18 && diff < entry.clip.duration - 0.18) {
+        entry.action.time = targetTime;
+      }
+    };
+
+    const playGesture = (gestureName: GestureKey) => {
+      const entry = gestureCache.get(gestureName);
+      if (!entry || activeGesture || !mixer) return;
+      const base = activeMotionName ? actionCache.get(activeMotionName)?.action ?? null : null;
+      entry.action.reset();
+      entry.action.enabled = true;
+      entry.action.setLoop(THREE.LoopOnce, 1);
+      entry.action.clampWhenFinished = true;
+      entry.action.setEffectiveTimeScale(1.25);
+      entry.action.setEffectiveWeight(0);
+      entry.action.play();
+      activeGesture = {
+        name: gestureName,
+        action: entry.action,
+        base,
+        w: 0,
+        t: 0,
+        done: false,
+      };
+    };
+
+    const pickDanceMove = (energyBand: 1 | 2 | 3): string => {
+      const pool = DANCE_POOLS[energyBand];
+      const available = pool.filter((m) => actionCache.has(m));
+      const candidates = available.length > 0 ? available : ['dance', 'bounce'].filter((m) => actionCache.has(m));
+      if (candidates.length === 0) return 'idle';
+      const fresh = candidates.filter((m) => m !== activeMotionName && !recentMoves.includes(m));
+      const choices = fresh.length > 0 ? fresh : candidates.filter((m) => m !== activeMotionName);
+      const chosen = (choices.length > 0 ? choices : candidates)[0]!;
+      recentMoves.push(chosen);
+      if (recentMoves.length > 4) recentMoves.shift();
+      return chosen;
     };
 
     const loadAvatar = async (id: string) => {
@@ -622,9 +804,21 @@ export default function ClubStage3D(props: ClubStage3DProps) {
 
         currentVrm = vrm;
         vrmWrapper = wrap;
-        mixer = new THREE.AnimationMixer(vrm.scene);
+        headRawBone = vrm.humanoid?.getRawBoneNode('head') ?? null;
+        exprNames = resolveExpressionNames(vrm);
+        if (vrm.lookAt) vrm.lookAt.target = gazeTarget;
+
+        const nextMixer = new THREE.AnimationMixer(vrm.scene);
+        nextMixer.addEventListener('finished', (event: { action: THREE.AnimationAction }) => {
+          if (activeGesture && event.action === activeGesture.action) {
+            activeGesture.done = true;
+          }
+        });
+        mixer = nextMixer;
         actionCache.clear();
+        gestureCache.clear();
         activeMotionName = null;
+        activeGesture = null;
 
         const nodeOf = {
           bone: new Map<string, VRMHumanBoneName>(),
@@ -638,27 +832,59 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           }
         }
 
-        // Load mocap clips + generate sagittal mirrors
+        // Load core motion loops (idle + dance clips + sagittal mirrors for dances)
         await Promise.all(
           (Object.keys(MOTIONS) as MotionKey[]).map(async (key) => {
             try {
               const animGltf = await loader.loadAsync(MOTIONS[key].src);
-              if (disposed || !mixer) return;
+              if (disposed || mixer !== nextMixer) return;
               const vrmAnims = (animGltf.userData.vrmAnimations ?? []) as VRMAnimation[];
               const anim = vrmAnims[0];
               if (!anim) return;
-              const baseClip = createVRMAnimationClip(anim, vrm);
-              actionCache.set(key, { clip: baseClip, action: mixer.clipAction(baseClip) });
-              const mirrored = mirrorClip(baseClip, nodeOf);
-              actionCache.set(`${key}M`, { clip: mirrored, action: mixer.clipAction(mirrored) });
+              const baseClip = centreRoot(createVRMAnimationClip(anim, vrm), nodeOf);
+              const isDance = key !== 'idle';
+              actionCache.set(key, { clip: baseClip, action: nextMixer.clipAction(baseClip), isDance });
+              if (isDance) {
+                const mirrored = mirrorClip(baseClip, nodeOf);
+                actionCache.set(`${key}M`, {
+                  clip: mirrored,
+                  action: nextMixer.clipAction(mirrored),
+                  isDance: true,
+                });
+              }
             } catch {
               // Individual motion file missing — skip cleanly
             }
           }),
         );
 
-        playMotion('bounce', 0.3);
-        setAvatarStatus(`${chosen.label} · VRM active`);
+        // Preload one-shot gestures asynchronously
+        void Promise.all(
+          (Object.keys(GESTURES) as GestureKey[]).map(async (gKey) => {
+            try {
+              const animGltf = await loader.loadAsync(GESTURES[gKey]);
+              if (disposed || mixer !== nextMixer) return;
+              const vrmAnims = (animGltf.userData.vrmAnimations ?? []) as VRMAnimation[];
+              const anim = vrmAnims[0];
+              if (!anim) return;
+              const clip = centreRoot(createVRMAnimationClip(anim, vrm), nodeOf);
+              gestureCache.set(gKey, { clip, action: nextMixer.clipAction(clip) });
+            } catch {
+              // Skip missing gesture clip
+            }
+          }),
+        );
+
+        const cur = liveRef.current;
+        wasPlaying = cur.playing;
+        if (cur.playing) {
+          const initialDance = pickDanceMove(2);
+          playMotion(initialDance, 0.25, cur.bar);
+          resyncDancePhase(cur.bar, cur.step, cur.bpm, cur.stepsPerBar);
+        } else {
+          playMotion('idle', 0.25, 1);
+        }
+        setAvatarStatus(`${chosen.label} · VRM ready`);
       } catch {
         if (!disposed) {
           silhouette.visible = true;
@@ -670,6 +896,13 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     triggerAvatarChangeRef.current = (nextId: string) => {
       void loadAvatar(nextId);
     };
+    triggerEmoteRef.current = (name?: GestureKey) => {
+      const pool: GestureKey[] = ['peace', 'clap', 'show', 'wave', 'wow'];
+      const available = pool.filter((g) => gestureCache.has(g));
+      const chosen = name && gestureCache.has(name) ? name : available[Math.floor(Math.random() * available.length)];
+      if (chosen) playGesture(chosen);
+    };
+
     void loadAvatar(avatarIdRef.current);
 
     const drawLedWall = (
@@ -738,7 +971,6 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       ledCtx.textAlign = 'right';
       ledCtx.fillText((secName || 'LIVE').toUpperCase(), W - x0, 12);
 
-      // Bottom live spectrum bars
       const bands = [bassE, (bassE + midE) * 0.5, midE, highE];
       const by = H - 46;
       bands.forEach((val, i) => {
@@ -782,6 +1014,13 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     const camLook = new THREE.Vector3(0, 1.98, DJ_Z);
     let camFov = 44;
 
+    const headEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+    const headQuat = new THREE.Quaternion();
+    const camLocalVec = new THREE.Vector3();
+
+    const easeVal = (curVal: number, target: number, dt: number, rate: number) =>
+      curVal + (target - curVal) * Math.min(1, dt * rate);
+
     const frame = () => {
       raf = window.requestAnimationFrame(frame);
       const now = performance.now();
@@ -790,7 +1029,6 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       const t = now / 1000;
 
       const cur = liveRef.current;
-      currentBpm = cur.bpm;
       const bands = cur.playing ? cur.engine.getBands() : null;
       const bassE = bands?.bass ?? (cur.kickNow ? 0.85 : 0.08);
       const midE = bands?.mid ?? (cur.noteNow ? 0.6 : 0.06);
@@ -817,7 +1055,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       }
 
       // Spin turntables
-      spin += dt * ((cur.playing ? 3.49 : 0.2) + bassE * 7);
+      spin += dt * ((cur.playing ? 3.49 : 0.18) + bassE * 7);
       platters.forEach((p, idx) => {
         p.rotation.y = spin * (idx % 2 === 0 ? 1 : -1);
       });
@@ -830,15 +1068,16 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         const tz = -1.2 + Math.cos(t * 0.8 + h.phase) * 0.7;
         h.aim.lookAt(tx, ty, tz + 2.2);
         h.hazeMat.uniforms.uTime!.value = t;
-        h.hazeMat.uniforms.uStrength!.value = cur.motion === 'reduced' ? 0.12 : 0.06 + bassE * 0.38 + boost * 0.15;
+        h.hazeMat.uniforms.uStrength!.value =
+          cur.motion === 'reduced' ? 0.1 : cur.playing ? 0.06 + bassE * 0.38 + boost * 0.15 : 0.04;
       });
 
       // Booth VU bars
       vuBars.forEach((v) => {
         const active = cur.playing && cur.laneActivity[v.lane];
-        const target = active ? 0.35 + midE * 0.8 : 0.12;
+        const target = active ? 0.35 + midE * 0.8 : 0.08;
         v.bar.scale.y += (target - v.bar.scale.y) * Math.min(1, dt * 12);
-        v.mat.opacity = 0.2 + v.bar.scale.y * 0.5;
+        v.mat.opacity = 0.18 + v.bar.scale.y * 0.52;
       });
 
       // Kick floor rings
@@ -853,19 +1092,149 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         }
       });
 
-      // Update VRM dancer or silhouette bob
+      // ---- VRM Character Sync (Dance on Play, Idle Hand-Sway when Stopped) ----
       if (mixer && currentVrm) {
-        if (cur.bar !== currentMotionBar && cur.bar % 4 === 1) {
-          currentMotionBar = cur.bar;
-          const band = !cur.playing ? 0 : bassE > 0.55 ? 3 : midE > 0.3 ? 2 : 1;
-          const pool = POOLS[band] ?? POOLS[1]!;
-          const pick = pool[Math.floor((cur.bar / 4) % pool.length)] ?? 'bounce';
-          playMotion(pick, 0.55);
+        const secUpper = cur.sectionName.toUpperCase();
+        const isDrop = /DROP|PEAK|CHORUS|SHOUT|FINALE/.test(secUpper);
+        const isQuiet = /INTRO|BREAK|OUTRO|CODA/.test(secUpper);
+        const energyBand: 1 | 2 | 3 = isDrop || bassE > 0.55 ? 3 : isQuiet ? 1 : 2;
+
+        // 1. Immediate transition when Play / Stop toggles
+        if (cur.playing !== wasPlaying) {
+          wasPlaying = cur.playing;
+          if (cur.playing) {
+            const firstMove = pickDanceMove(energyBand);
+            playMotion(firstMove, 0.35, cur.bar);
+            resyncDancePhase(cur.bar, cur.step, cur.bpm, cur.stepsPerBar);
+            lastDanceSwitchBar = cur.bar;
+            lastSectionName = cur.sectionName;
+          } else {
+            // Stop any active one-shot emote and smoothly return to idle hand-sway
+            if (activeGesture) {
+              activeGesture.done = true;
+            }
+            playMotion('idle', 0.45, 1);
+            lastDanceSwitchBar = -1;
+            lastResyncBar = -1;
+          }
         }
+
+        // 2. While playing: keep BPM tempo locked, sync downbeats, and rotate dances on 4-bar/section lines
+        if (cur.playing) {
+          if (activeMotionName === 'idle' || !activeMotionName) {
+            playMotion(pickDanceMove(energyBand), 0.35, cur.bar);
+          }
+
+          if (cur.bpm !== lastAppliedBpm || cur.stepsPerBar !== lastAppliedSteps) {
+            if (activeMotionName) {
+              applyClipTempo(activeMotionName, cur.bpm, cur.stepsPerBar);
+              if (activeMotionName !== 'idle') {
+                const cleanLabel = activeMotionName.replace(/M$/, '').toUpperCase();
+                setMotionBadge(`${cleanLabel} · ${cur.bpm} BPM`);
+              }
+            }
+          }
+
+          const secChanged = cur.sectionName !== lastSectionName;
+          if (secChanged) lastSectionName = cur.sectionName;
+
+          const barChanged = cur.bar !== lastResyncBar;
+          if (barChanged) {
+            lastResyncBar = cur.bar;
+            resyncDancePhase(cur.bar, cur.step, cur.bpm, cur.stepsPerBar);
+          }
+
+          const barsHeld = cur.bar - lastDanceSwitchBar;
+          if ((secChanged || (barChanged && cur.bar % 4 === 1 && barsHeld >= 4)) && !activeGesture) {
+            const nextMove = pickDanceMove(energyBand);
+            const fadeSec = Math.min(0.9, Math.max(0.35, (2 * 60) / Math.max(60, cur.bpm)));
+            playMotion(nextMove, fadeSec, cur.bar);
+            lastDanceSwitchBar = cur.bar;
+
+            if (secChanged && isDrop && gestureCache.has('show')) {
+              playGesture('show');
+            } else if (secChanged && isQuiet && gestureCache.has('clap')) {
+              playGesture('clap');
+            }
+          }
+        } else if (activeMotionName !== 'idle' && actionCache.has('idle')) {
+          playMotion('idle', 0.45, 1);
+        }
+
+        // 3. Blend one-shot gestures smoothly over the underlying dance/idle
+        if (activeGesture) {
+          activeGesture.t += dt;
+          if (activeGesture.t >= 2.2) activeGesture.done = true;
+          activeGesture.w = activeGesture.done
+            ? Math.max(0, activeGesture.w - dt / 0.4)
+            : Math.min(1, activeGesture.w + dt / 0.22);
+          activeGesture.action.setEffectiveWeight(activeGesture.w);
+          if (activeGesture.base) {
+            activeGesture.base.setEffectiveWeight(1 - activeGesture.w);
+          }
+          if (activeGesture.done && activeGesture.w <= 0) {
+            activeGesture.action.stop();
+            activeGesture = null;
+          }
+        }
+
+        // Turn DJ smoothly toward camera during emotes, back to decks otherwise
+        let targetTurn = 0;
+        if (activeGesture && djGroup.parent) {
+          camLocalVec.copy(camera.position);
+          djGroup.parent.worldToLocal(camLocalVec);
+          const yaw = Math.atan2(camLocalVec.x - djGroup.position.x, camLocalVec.z - djGroup.position.z);
+          targetTurn = Math.max(-1.1, Math.min(1.1, yaw)) * activeGesture.w;
+        }
+        turnAngle = easeVal(turnAngle, targetTurn, dt, 7);
+        djGroup.rotation.y = turnAngle;
+
+        // Advance AnimationMixer
         mixer.update(dt);
+
+        // Facial expressions & natural blinking
+        const em = currentVrm.expressionManager;
+        if (em) {
+          faceState.happy = easeVal(faceState.happy, cur.playing ? (isDrop ? 0.45 : cur.kickNow ? 0.25 : 0.1) : 0, dt, 6);
+          faceState.surprised = easeVal(faceState.surprised, cur.playing && cur.noteNow ? 0.35 : 0, dt, 8);
+          faceState.relaxed = easeVal(faceState.relaxed, cur.playing ? 0.15 : 0.28, dt, 3);
+          faceState.nextBlink -= dt;
+          if (faceState.nextBlink <= 0) {
+            faceState.blink = 1;
+            faceState.nextBlink = (cur.playing ? 2.0 : 3.4) + Math.random() * 2.2;
+          }
+          faceState.blink = Math.max(0, faceState.blink - dt * 7);
+
+          if (exprNames.happy) em.setValue(exprNames.happy, faceState.happy);
+          if (exprNames.surprised) em.setValue(exprNames.surprised, faceState.surprised);
+          if (exprNames.relaxed) em.setValue(exprNames.relaxed, faceState.relaxed);
+          if (exprNames.blink) em.setValue(exprNames.blink, faceState.blink);
+        }
+
+        // Gaze: subtle glance toward decks when playing vs relaxed scan when idle
+        gazeTarget.position.x = easeVal(gazeTarget.position.x, cur.playing ? 0 : Math.sin(t * 0.45) * 0.35, dt, 2.5);
+        gazeTarget.position.y = easeVal(gazeTarget.position.y, cur.playing ? 1.35 : 1.55, dt, 3);
+        gazeTarget.position.z = easeVal(gazeTarget.position.z, cur.playing ? 1.6 : 2.1, dt, 3);
+
         currentVrm.update(dt);
+
+        // Additive subtle beat-locked head nod when playing
+        if (headRawBone && cur.playing) {
+          const nod = (cur.kickNow ? 0.06 : bassE * 0.045) * (cur.motion === 'reduced' ? 0.2 : 1);
+          headEuler.set(nod, Math.sin(t * 0.9) * 0.03, Math.sin(t * 1.7) * 0.02, 'YXZ');
+          headQuat.setFromEuler(headEuler);
+          headRawBone.quaternion.multiply(headQuat);
+        }
       } else {
-        silhouette.position.y = cur.playing ? Math.abs(Math.sin(t * (cur.bpm / 60) * Math.PI)) * 0.06 : 0;
+        // Fallback silhouette animation synced to playback/idle
+        if (cur.playing) {
+          const beatPhase = t * (cur.bpm / 60) * Math.PI;
+          silhouette.position.y = Math.abs(Math.sin(beatPhase)) * 0.065;
+          silhouette.rotation.z = Math.sin(beatPhase * 0.5) * 0.035;
+        } else {
+          silhouette.position.y = Math.sin(t * 1.4) * 0.01;
+          silhouette.rotation.z = Math.sin(t * 0.8) * 0.015;
+        }
       }
 
       // Camera director
@@ -965,9 +1334,9 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   }
 
   return (
-    <div className="relative h-full w-full">
-      <canvas ref={canvasRef} className="block h-full w-full" aria-label="3D club stage" />
-      <div className="pointer-events-auto absolute right-11 top-2.5 flex items-center gap-1">
+    <div className="relative h-full w-full overflow-hidden">
+      <canvas ref={canvasRef} className="block h-full w-full max-w-full" aria-label="3D club stage" />
+      <div className="pointer-events-auto absolute left-2.5 top-10 flex flex-wrap items-center gap-1">
         {AVATARS.map((av) => (
           <button
             key={av.id}
@@ -977,16 +1346,28 @@ export default function ClubStage3D(props: ClubStage3DProps) {
               triggerAvatarChangeRef.current?.(av.id);
             }}
             aria-pressed={avatarId === av.id}
-            className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur"
+            className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
             style={{
               borderColor: avatarId === av.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
-              background: avatarId === av.id ? `${props.accent}22` : 'rgba(0,0,0,0.55)',
+              background: avatarId === av.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
               color: avatarId === av.id ? '#ffffff' : '#a1a1aa',
             }}
           >
             {av.label}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => triggerEmoteRef.current?.()}
+          title="Trigger a DJ crowd emote"
+          className="flex items-center gap-1 rounded border border-white/15 bg-black/60 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-zinc-200 backdrop-blur transition-colors hover:border-white/35 hover:text-white"
+        >
+          <Sparkles size={8} style={{ color: props.accent }} />
+          Vibe
+        </button>
+        <span className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur">
+          {motionBadge}
+        </span>
         <span className="hidden rounded border border-white/10 bg-black/55 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-400 sm:inline">
           {avatarStatus}
         </span>

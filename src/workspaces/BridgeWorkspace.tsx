@@ -22,7 +22,8 @@ interface HandbookSummary {
   version?: string;
   status?: string;
   actions?: unknown;
-  studio?: { bpm?: number; title?: string; scale?: string };
+  studio?: string | { bpm?: number; title?: string; scale?: string };
+  now?: { bpm?: number; title?: string; scale?: string };
 }
 
 const TOOLS = [
@@ -174,8 +175,10 @@ export function BridgeWorkspace({
 
         <p className="mt-2 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
           {online
-            ? `Live studio state: ${handbook?.studio?.title ?? 'loading'} · ${
-                handbook?.studio?.bpm ?? '—'
+            ? `Live studio state: ${
+                handbook?.now?.title ?? (typeof handbook?.studio === 'object' ? handbook.studio?.title : undefined) ?? 'loading'
+              } · ${
+                handbook?.now?.bpm ?? (typeof handbook?.studio === 'object' ? handbook.studio?.bpm : undefined) ?? '—'
               } bpm. The bridge is the same middleware that serves this page.`
             : bridgeStatus === 'hosted'
               ? 'This is a static build: there is no middleware, so no bridge. Run npm run dev for the local endpoint — the demo producer still works here.'

@@ -105,10 +105,11 @@ function drawStepStrip(f: Frame): void {
   const { ctx, w, h } = f;
   const cells = Math.max(1, f.steps);
   const stepsPerBeat = Math.max(1, Math.round(cells / Math.max(1, f.beats)));
-  const stripWidth = Math.min(w - 48, cells * 26);
+  const narrow = w < 580;
+  const stripWidth = Math.min(w - (narrow ? 32 : 240), cells * (narrow ? 20 : 26));
   const cellWidth = stripWidth / cells;
   const stripX = (w - stripWidth) / 2;
-  const stripY = h - 22;
+  const stripY = narrow ? h - 42 : h - 22;
 
   for (let index = 0; index < cells; index += 1) {
     const active = f.playing && index === f.step;
@@ -589,6 +590,7 @@ export function VisualStage({
   }, [expanded, onToggleExpand]);
 
   useEffect(() => {
+    if (stageMode !== '2d') return;
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
@@ -731,7 +733,7 @@ export function VisualStage({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [engine]);
+  }, [engine, stageMode]);
 
   const stateLabel = agentBusy ? 'Agent working' : playing ? 'Rolling' : 'Standby';
   const stepsInBar = Math.max(1, stepsPerBar);
@@ -751,8 +753,12 @@ export function VisualStage({
       ref={wrapRef}
       data-agent-target="stage"
       data-stage-state={agentBusy ? 'agent' : playing ? 'playing' : 'idle'}
-      className={`deck-skin relative overflow-hidden border border-white/10 bg-[#05060a] ${
-        expanded ? 'fixed inset-0 z-50 h-screen w-screen rounded-none' : 'h-[196px] rounded-xl sm:h-[212px]'
+      className={`deck-skin overflow-hidden border border-white/10 bg-[#05060a] ${
+        expanded
+          ? 'fixed inset-0 z-50 rounded-none'
+          : stageMode === '3d'
+            ? 'relative h-[268px] rounded-xl transition-[height] duration-200 sm:h-[328px]'
+            : 'relative h-[196px] rounded-xl transition-[height] duration-200 sm:h-[212px]'
       }`}
     >
       {stageMode === '3d' ? (
