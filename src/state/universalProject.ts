@@ -322,6 +322,8 @@ export interface TrackChannelPatch {
   notes?: NoteEvent[];
   loopTicks?: number;
   instrumentSettings?: Partial<InstrumentSettings>;
+  /** v3.2 — the channel's mix strip. */
+  strip?: TrackChannel['strip'];
 }
 
 /** Patch one channel (mixer, instrument swap, note edits) in place. */
@@ -492,6 +494,9 @@ export function syncUniversalFromLegacy(
       },
       order: existing?.order ?? TRACK_IDS.indexOf(trackId),
       legacyTrackId: trackId,
+      // v3.2 — a lane keeps its mix strip and backend badge across a sync.
+      ...(existing?.strip ? { strip: existing.strip } : {}),
+      ...(existing?.backend ? { backend: existing.backend } : {}),
     });
   }
 

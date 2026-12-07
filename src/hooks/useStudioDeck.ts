@@ -11,7 +11,12 @@ import { ActionDispatcher, basslineFromDegrees, describeAction, drumPatternFromE
 import { demoScenarioFor } from '.././agent/demoAgent';
 import { retuneProject } from '.././music/composer';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '.././audio/AudioEngine';
-import { downloadBlob, exportBaseName, exportFileNames, hasAudibleContent, renderUniversalExport } from '.././audio/wavExporter';
+import { downloadBlob, exportBaseName, exportFileNames, hasAudibleContent, renderStemBundle, renderUniversalExport } from '.././audio/wavExporter';
+import {
+  channelStripOf,
+  type ArrangementAutomation,
+  type ChannelStrip,
+} from '.././types/universal';
 import { exportProjectToMidi, midiBlob } from '.././audio/midiExporter';
 import { evolveLanePattern } from '.././music/patternSearch';
 import type { Titan808Params } from '.././audio/voices/titan808';
@@ -331,6 +336,10 @@ export function useStudioDeck() {
       engine.setDynamicSectionActivity(next.sections);
     }
 
+    // v3.2 — the drawn envelopes are part of the document, so undo/redo, a
+    // project load and a bridge sync all hand the engine the same curves.
+    engine.setArrangementAutomation(next.automation ?? null);
+
     if (previous.musical.timeSignature !== next.musical.timeSignature) {
       engine.setTimeSignature(next.musical.timeSignature);
     }
@@ -431,6 +440,37 @@ export function useStudioDeck() {
       mixOnly: true,
       record: 'Moved a channel fader',
       coalesceKey: `dynamic-mix-${channelId}`,
+    });
+  };
+
+  /** v3.2 — draw a filter / drive / swell envelope on the bar grid. */
+  const drawAutomation = (next: ArrangementAutomation, label: string) => {
+    applyUniversalDocument(
+      { ...universalRef.current, automation: next },
+      { record: label, coalesceKey: 'draw-automation' },
+    );
+  };
+
+  /** v3.2 — per-channel EQ, filters, delay send and saturation. */
+  const changeChannelStrip = (channelId: string, patch: Partial<ChannelStrip>) => {
+    const document = universalRef.current;
+    const channel = document.tracks.find((entry) => entry.id === channelId);
+    if (!channel) return;
+    const strip = { ...channelStripOf(channel), ...patch };
+    applyUniversalDocument(updateTrackChannel(document, channelId, { strip }), {
+      mixOnly: true,
+      record: `Adjusted ${channel.name} strip`,
+      coalesceKey: `strip-${channelId}`,
+    });
+  };
+
+  /** v3.2 — retry a channel's soundfont load from the mixer badge. */
+  const retryChannelSamples = (channelId: string) => {
+    void engine.retryChannelSamples(channelId).then((retried) => {
+      pushPill(
+        retried ? '🎛 Retrying samples for that channel…' : '⚠️ That channel has no sampler to retry',
+        retried ? 'info' : 'warn',
+      );
     });
   };
 
@@ -1788,6 +1828,12 @@ export function useStudioDeck() {
       return;
     }
 
+    // v3.2 — stem mode produces one ZIP (master included), not loose files.
+    if (options.includeStems) {
+      await exportStems(options);
+      return;
+    }
+
     setExporting(true);
     setExportError(null);
 
@@ -1799,6 +1845,8 @@ export function useStudioDeck() {
         persona: deckPersona,
         bassParams,
         bassAutomation,
+        bitDepth: options.bitDepth,
+        normalizeLufs: options.normalizeLufs,
       });
       const base = exportBaseName(options.name);
       const names = exportFileNames(base);
@@ -1848,6 +1896,43 @@ export function useStudioDeck() {
       console.error('PulseDeck export failed', error);
       setExportError(error instanceof Error ? error.message : 'Export failed.');
       pushPill('⚠️ Export failed — the deck kept playing', 'warn');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  /** v3.2 — per-channel stems + master + beats + MIDI in one ZIP. */
+  const exportStems = async (options: ExportOptions) => {
+    const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    universalRef.current = document;
+
+    setExporting(true);
+    setExportError(null);
+    try {
+      const bundle = await renderStemBundle(document, {
+        persona: deckPersona,
+        bassParams,
+        bassAutomation,
+        bitDepth: options.bitDepth,
+        normalizeLufs: options.normalizeLufs,
+      });
+      downloadBlob(bundle.zip, `${bundle.baseName}-stems.zip`);
+      setLastExport({
+        name: `${bundle.baseName}-stems.zip`,
+        renderMs: bundle.renderMs,
+        kicks: bundle.stems.length,
+      });
+      pushPill(
+        `✅ ${bundle.files.length} files · ${bundle.stems.length} stems · ${bundle.bitDepth}-bit ZIP`,
+        'success',
+      );
+    } catch (error) {
+      console.error('PulseDeck stem export failed', error);
+      setExportError(error instanceof Error ? error.message : 'Stem export failed.');
+      pushPill('⚠️ Stem export failed — the deck kept playing', 'warn');
     } finally {
       setExporting(false);
     }
@@ -2102,6 +2187,7 @@ export function useStudioDeck() {
     changeAutomation,
     changeBassParams,
     changeChannel,
+    changeChannelStrip,
     changeHookVoice,
     changeMeter,
     changeMix,
@@ -2119,6 +2205,7 @@ export function useStudioDeck() {
     dna,
     dnaPulse,
     dominant,
+    drawAutomation,
     duplicateProject,
     dynamicChannels,
     editChannelNotes,
@@ -2130,6 +2217,7 @@ export function useStudioDeck() {
     exportMaster,
     exportMidiOnly,
     exportOpen,
+    exportStems,
     exporting,
     favorites,
     ghostOpen,
@@ -2168,6 +2256,7 @@ export function useStudioDeck() {
     replacePattern,
     resetDna,
     restoreSession,
+    retryChannelSamples,
     resumeAgent,
     runDemo,
     saveProject,
@@ -2207,6 +2296,7 @@ export function useStudioDeck() {
     toggleTransitions,
     toggleTransport,
     toggleUiSounds,
+    arrangementAutomation: universalRef.current.automation ?? null,
     trackMix,
     uiSounds,
     undo,

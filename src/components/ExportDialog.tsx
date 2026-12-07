@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Check, Download, FileJson, Music4, X } from 'lucide-react';
+import { Check, Download, FileJson, Layers, Music4, X } from 'lucide-react';
 
 export interface ExportOptions {
   name: string;
   includeBeats: boolean;
   includeProject: boolean;
   includeMidi: boolean;
+  /** v3.2 — PCM depth of the WAV master. */
+  bitDepth: 16 | 24;
+  /** v3.2 — normalise the master to this LUFS target (`null` = leave it). */
+  normalizeLufs: number | null;
+  /** v3.2 — render per-channel stems into one ZIP instead of loose files. */
+  includeStems: boolean;
 }
 
 export interface ExportDialogProps {
@@ -18,6 +24,8 @@ export interface ExportDialogProps {
   onClose: () => void;
   onExport: (options: ExportOptions) => void;
   onExportMidi?: (name: string) => void;
+  /** v3.2 — the stem bundle is rendered by the same exporter, separately. */
+  onExportStems?: (options: ExportOptions) => void;
 }
 
 /**
@@ -34,11 +42,15 @@ export function ExportDialog({
   onClose,
   onExport,
   onExportMidi,
+  onExportStems,
 }: ExportDialogProps) {
   const [name, setName] = useState(baseName);
   const [includeBeats, setIncludeBeats] = useState(true);
   const [includeProject, setIncludeProject] = useState(false);
   const [includeMidi, setIncludeMidi] = useState(false);
+  const [bitDepth, setBitDepth] = useState<16 | 24>(16);
+  const [normalize, setNormalize] = useState(false);
+  const [includeStems, setIncludeStems] = useState(false);
 
   useEffect(() => {
     if (open) setName(baseName);
@@ -100,9 +112,69 @@ export function ExportDialog({
               </span>
             </p>
             <p className="mt-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-              44.1 kHz · 16-bit · stereo · tape soft-clip → DJ filter → limiter · peak-normalised
+              44.1 kHz · {bitDepth}-bit · stereo · strip → tape soft-clip → DJ filter → limiter
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+              {([16, 24] as const).map((depth) => (
+                <button
+                  key={depth}
+                  type="button"
+                  onClick={() => setBitDepth(depth)}
+                  aria-pressed={bitDepth === depth}
+                  className="rounded border px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em]"
+                  style={{
+                    borderColor: bitDepth === depth ? `${accent}77` : 'rgba(255,255,255,0.1)',
+                    color: bitDepth === depth ? accent : '#a1a1aa',
+                  }}
+                >
+                  {depth}-bit
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setNormalize((value) => !value)}
+                aria-pressed={normalize}
+                className="rounded border px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em]"
+                style={{
+                  borderColor: normalize ? `${accent}77` : 'rgba(255,255,255,0.1)',
+                  color: normalize ? accent : '#a1a1aa',
+                }}
+              >
+                −14 LUFS
+              </button>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIncludeStems((value) => !value)}
+            aria-pressed={includeStems}
+            className="flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left"
+            style={{
+              borderColor: includeStems ? `${accent}55` : 'rgba(255,255,255,0.08)',
+              background: includeStems ? `${accent}0d` : 'transparent',
+            }}
+          >
+            <Layers size={11} style={{ color: includeStems ? accent : '#71717a' }} />
+            <span className="min-w-0 flex-1">
+              <span className="block font-mono text-[8px] uppercase tracking-[0.1em] text-ink">
+                Stem bundle · .zip
+              </span>
+              <span className="block font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+                dry channel stems + master + beats.json + .mid + manifest, on one bar grid
+              </span>
+            </span>
+            <span
+              className="flex h-4 w-4 items-center justify-center rounded border"
+              style={{
+                borderColor: includeStems ? accent : 'rgba(255,255,255,0.15)',
+                background: includeStems ? accent : 'transparent',
+                color: '#0b0b0e',
+              }}
+            >
+              {includeStems ? <Check size={9} strokeWidth={3} /> : null}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -198,7 +270,10 @@ export function ExportDialog({
           </button>
 
           <p className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            Destination: your browser&apos;s download folder. Per-track audio stems are not exported.
+            Destination: your browser&apos;s download folder.
+            {includeStems
+              ? ' Stem mode renders the ZIP (master included) instead of loose files.'
+              : ' Tick Stem bundle to get per-channel stems.'}
           </p>
 
           {error ? (
@@ -230,6 +305,26 @@ export function ExportDialog({
           >
             Cancel
           </button>
+          {onExportStems ? (
+            <button
+              type="button"
+              onClick={() =>
+                onExportStems({
+                  name: (name.trim() || baseName).slice(0, 48),
+                  includeBeats,
+                  includeProject,
+                  includeMidi,
+                  bitDepth,
+                  normalizeLufs: normalize ? -14 : null,
+                  includeStems: true,
+                })
+              }
+              disabled={exporting}
+              className="rounded border border-white/10 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+            >
+              Stems
+            </button>
+          ) : null}
           {onExportMidi ? (
             <button
               type="button"
@@ -248,6 +343,9 @@ export function ExportDialog({
                 includeBeats,
                 includeProject,
                 includeMidi,
+                bitDepth,
+                normalizeLufs: normalize ? -14 : null,
+                includeStems,
               })
             }
             disabled={exporting}

@@ -51,8 +51,23 @@ import {
 import { ChannelRack, createReverbImpulse } from './channelRack';
 import { SmplrLoader } from './smplrLoader';
 import { audibleDynamicIds, sectionActivity } from './sectionCasting';
-import { projectToLegacy } from '../state/migrations';
-import { dynamicChannels as projectDynamicChannels, type UniversalProject } from '../types/universal';
+import { LEGACY_CHANNEL_IDS, projectToLegacy } from '../state/migrations';
+import {
+  channelSwellAt,
+  driveAt,
+  filterHzAt,
+  lastAutomationBar,
+  masterDriveGain,
+} from './automation';
+import { normalizeToLufs, integratedLoudness } from './loudness';
+import { createZip, type ZipEntry } from './zipExport';
+import { exportProjectToMidi } from './midiExporter';
+import {
+  dynamicChannels as projectDynamicChannels,
+  meterLabel,
+  type ArrangementAutomation,
+  type UniversalProject,
+} from '../types/universal';
 import {
   planBarTransition,
   resolveDrumStepWithFill,
@@ -120,6 +135,10 @@ export interface MasterExport {
   durationSec: number;
   /** Wall-clock render time, for the export receipt. */
   renderMs: number;
+  /** v3.2 — measured integrated loudness of the file that was written. */
+  loudnessLufs?: number;
+  /** v3.2 — PCM bit depth of the file. */
+  bitDepth?: 16 | 24;
 }
 
 export interface RenderExportOptions {
@@ -161,6 +180,16 @@ export interface RenderExportOptions {
   headless?: boolean;
   /** Optional transition FX (risers, crashes, impacts) & bar fills. */
   transitions?: boolean;
+  /** v3.2 — PCM bit depth; 24-bit keeps more headroom for a DAW import. */
+  bitDepth?: 16 | 24;
+  /** v3.2 — normalise the master (or a stem) to this LUFS target. */
+  normalizeLufs?: number | null;
+  /** v3.2 — the document's drawable envelopes. */
+  automation?: ArrangementAutomation;
+  /** v3.2 — export one shipped lane only (stem bounce). */
+  onlyLegacyLane?: TrackId | null;
+  /** v3.2 — export only these dynamic channels (stem bounce). */
+  onlyChannelIds?: readonly string[] | null;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -345,6 +374,10 @@ interface MasterBus {
   trackGains: Record<TrackId, GainNode>;
   tapeShaper: WaveShaperNode;
   reverbSend: GainNode;
+  /** v3.2 — drive automation pre-gain, unity unless a drive lane is drawn. */
+  masterDrive: GainNode;
+  /** v3.2 — shared per-channel delay line, mirroring the live engine. */
+  delaySend: GainNode;
 }
 
 /**
@@ -379,9 +412,26 @@ function buildMasterBus(
 
   tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
 
+  // v3.2 — music passes one drive pre-gain before the fixed tape curve.
+  const masterDrive = ctx.createGain();
+  masterDrive.gain.value = 1;
+  masterDrive.connect(tapeShaper);
+
+  const delay = ctx.createDelay(1);
+  delay.delayTime.value = 0.28;
+  const delayFeedback = ctx.createGain();
+  delayFeedback.gain.value = 0.32;
+  const delayReturn = ctx.createGain();
+  delayReturn.gain.value = 0.5;
+  const delaySend = ctx.createGain();
+  delaySend.gain.value = 1;
+  delaySend.connect(delay);
+  delay.connect(delayFeedback).connect(delay);
+  delay.connect(delayReturn).connect(masterDrive);
+
   const sidechainGain = ctx.createGain();
   sidechainGain.gain.value = 1;
-  sidechainGain.connect(tapeShaper);
+  sidechainGain.connect(masterDrive);
 
   const trackGains: Record<TrackId, GainNode> = {
     drums: ctx.createGain(),
@@ -390,7 +440,7 @@ function buildMasterBus(
     pad: ctx.createGain(),
   };
 
-  trackGains.drums.connect(tapeShaper);
+  trackGains.drums.connect(masterDrive);
   for (const trackId of ['bass808', 'hook', 'pad'] as const) {
     trackGains[trackId].connect(sidechainGain);
   }
@@ -403,25 +453,37 @@ function buildMasterBus(
   reverb.buffer = createReverbImpulse(ctx, 2.4, 0.45, random);
   const reverbReturn = ctx.createGain();
   reverbReturn.gain.value = 0.85;
-  reverbSend.connect(reverb).connect(reverbReturn).connect(tapeShaper);
+  reverbSend.connect(reverb).connect(reverbReturn).connect(masterDrive);
 
-  return { masterFilter, sidechainGain, trackGains, tapeShaper, reverbSend };
+  return {
+    masterFilter,
+    sidechainGain,
+    trackGains,
+    tapeShaper,
+    reverbSend,
+    masterDrive,
+    delaySend,
+  };
 }
 
 /* ------------------------------------------------------------------ *
  * WAV encoding
  * ------------------------------------------------------------------ */
 
-/** 16-bit PCM RIFF encoder. Interleaved stereo, tiny, zero dependencies. */
+/**
+ * PCM RIFF encoder. Interleaved stereo, tiny, zero dependencies. 16-bit keeps
+ * every existing deliverable byte-identical; 24-bit is the v3.2 hi-res option.
+ */
 export function encodeWav(
   left: Float32Array,
   right: Float32Array,
   sampleRate: number,
   gain = 1,
+  bitDepth: 16 | 24 = 16,
 ): Blob {
   const frames = Math.max(left.length, right.length);
   const channelCount = 2;
-  const bytesPerSample = 2;
+  const bytesPerSample = bitDepth === 24 ? 3 : 2;
   const dataSize = frames * channelCount * bytesPerSample;
   const buffer = new ArrayBuffer(44 + dataSize);
   const view = new DataView(buffer);
@@ -442,7 +504,7 @@ export function encodeWav(
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * channelCount * bytesPerSample, true);
   view.setUint16(32, channelCount * bytesPerSample, true);
-  view.setUint16(34, 16, true);
+  view.setUint16(34, bitDepth, true);
   writeTag(36, 'data');
   view.setUint32(40, dataSize, true);
 
@@ -450,7 +512,16 @@ export function encodeWav(
   for (let frame = 0; frame < frames; frame += 1) {
     for (const channel of [left, right]) {
       const sample = clamp((channel[frame] ?? 0) * gain, -1, 1);
-      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      if (bitDepth === 24) {
+        // Little-endian 24-bit two's complement, full-scale 0x7fffff.
+        const value = Math.max(-0x800000, Math.min(0x7fffff, Math.round(sample * 0x7fffff)));
+        const bits = value < 0 ? value + 0x1000000 : value;
+        view.setUint8(offset, bits & 0xff);
+        view.setUint8(offset + 1, (bits >> 8) & 0xff);
+        view.setUint8(offset + 2, (bits >> 16) & 0xff);
+      } else {
+        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      }
       offset += bytesPerSample;
     }
   }
@@ -481,6 +552,7 @@ export async function renderUniversalExport(
     dynamicChannels: projectDynamicChannels(project),
     sectionActivity: sectionActivity(project),
     transitions: options.transitions ?? project.master.transitions === true,
+    automation: options.automation ?? project.automation,
   });
 }
 
@@ -537,7 +609,12 @@ export async function renderSongExport(
 
   // One periodic bar per lane, and one 808 bar per distinct section drive.
   const lanes: Partial<Record<TrackId, AudioBuffer>> = {};
+  const exportLanes: TrackId[] = options.onlyLegacyLane
+    ? [options.onlyLegacyLane]
+    : [...TRACK_IDS];
+
   for (const trackId of TRACK_IDS) {
+    if (!exportLanes.includes(trackId)) continue;
     if (trackId === 'bass808') continue;
     if (trackId !== 'drums' && !project.tracks[trackId].some((event) => event.active)) continue;
     lanes[trackId] = await bounceLane(project, trackId, bounceOptions);
@@ -547,7 +624,11 @@ export async function renderSongExport(
   const bassDrives = project.sections
     .filter((section) => section.activeTracks.includes('bass808'))
     .map((section) => driveKey(section.driveTarget));
-  if (bassDrives.length > 0 && project.tracks.bass808.some((event) => event.active)) {
+  if (
+    exportLanes.includes('bass808') &&
+    bassDrives.length > 0 &&
+    project.tracks.bass808.some((event) => event.active)
+  ) {
     for (const key of new Set(bassDrives)) {
       bassByDrive.set(
         key,
@@ -556,12 +637,24 @@ export async function renderSongExport(
     }
   }
 
-  const { masterFilter, sidechainGain, trackGains, tapeShaper, reverbSend } = buildMasterBus(
-    ctx,
-    project,
-    crackle,
-    random,
-  );
+  const {
+    masterFilter,
+    sidechainGain,
+    trackGains,
+    tapeShaper,
+    reverbSend,
+    masterDrive,
+    delaySend,
+  } = buildMasterBus(ctx, project, crackle, random);
+
+  // v3.2 — the drawn envelopes, resolved by the same module the live engine
+  // and the timeline use. An absent lane leaves the 1.0 behaviour untouched.
+  const automation = options.automation;
+  const automationSource = {
+    automation,
+    sections: project.sections,
+    master: { drive: project.drive },
+  };
 
   // Same duck envelope as the live engine: 4 ms down, 160 ms recovery.
   let duckUntil = 0;
@@ -581,12 +674,19 @@ export async function renderSongExport(
     duckUntil = time + 0.164;
   };
 
-  const dynamicChannels = options.dynamicChannels ?? [];
+  const dynamicChannels = (options.dynamicChannels ?? []).filter(
+    (channel) => !options.onlyChannelIds || options.onlyChannelIds.includes(channel.id),
+  );
   const rack =
     dynamicChannels.length > 0
       ? new ChannelRack(
           ctx,
-          { dry: tapeShaper, sidechain: sidechainGain, reverb: reverbSend },
+          {
+            dry: masterDrive,
+            sidechain: sidechainGain,
+            reverb: reverbSend,
+            delay: delaySend,
+          },
           dynamicChannels,
           new SmplrLoader({ offline: options.headless === true }),
           (time) => duck(time),
@@ -611,7 +711,11 @@ export async function renderSongExport(
 
   for (const [sectionIndex, section] of project.sections.entries()) {
     const sectionStartSec = barCursor * barSec + START_OFFSET_SEC;
-    const audible = new Set<TrackId>(section.activeTracks);
+    const audible = new Set<TrackId>(
+      options.onlyLegacyLane
+        ? section.activeTracks.filter((trackId) => trackId === options.onlyLegacyLane)
+        : section.activeTracks,
+    );
     // Casts are optional so existing callers keep the mute-only behaviour; the
     // resolution itself lives in one place (`sectionCasting.ts`).
     const activeDynamicIds = options.sectionActivity
@@ -637,6 +741,37 @@ export async function renderSongExport(
 
     for (let bar = 0; bar < section.bars; bar += 1) {
       const barStart = sectionStartSec + bar * barSec;
+      const absoluteBar = barCursor + bar;
+
+      // v3.2 — one bar of drawn automation, resolved by `audio/automation.ts`,
+      // which is the same code the live scheduler runs.
+      if (automation) {
+        const driveLane = automation.drive;
+        if (driveLane && lastAutomationBar(driveLane) >= 0) {
+          masterDrive.gain.setTargetAtTime(
+            masterDriveGain(driveAt(automationSource, absoluteBar)),
+            barStart,
+            0.05,
+          );
+        }
+        const automatedHz = filterHzAt(automationSource, absoluteBar);
+        if (automatedHz !== null) {
+          // A low-rate render must never place the cutoff above Nyquist.
+          masterFilter.frequency.setTargetAtTime(
+            Math.min(automatedHz, sampleRate * 0.49),
+            barStart,
+            0.12,
+          );
+        }
+        for (const trackId of TRACK_IDS) {
+          trackGains[trackId].gain.setValueAtTime(
+            channelSwellAt(automationSource, LEGACY_CHANNEL_IDS[trackId], absoluteBar),
+            barStart,
+          );
+        }
+        rack?.applyAutomation(automationSource, absoluteBar, barStart);
+      }
+
       const transitionPlan = transitionsOn
         ? planBarTransition(project.sections, sectionIndex, bar, barSteps)
         : null;
@@ -744,15 +879,28 @@ export async function renderSongExport(
   const left = rendered.getChannelData(0);
   const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
 
-  let peak = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    const value = Math.max(Math.abs(left[index] ?? 0), Math.abs(right[index] ?? 0));
-    if (value > peak) peak = value;
+  const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
+  let gain = 1;
+  let loudnessLufs: number;
+
+  if (typeof options.normalizeLufs === 'number') {
+    // v3.2 — the loudness normaliser applies its own gain, capped at a 0.98
+    // peak, so the peak trim below must not run as well.
+    const normalized = normalizeToLufs([left, right], sampleRate, options.normalizeLufs);
+    loudnessLufs = normalized.after;
+  } else {
+    let peak = 0;
+    for (let index = 0; index < left.length; index += 1) {
+      const value = Math.max(Math.abs(left[index] ?? 0), Math.abs(right[index] ?? 0));
+      if (value > peak) peak = value;
+    }
+
+    // Headroom only where it is needed: never squash a quiet render upward.
+    gain = peak > 0.95 ? 0.95 / peak : 1;
+    loudnessLufs = integratedLoudness([left, right], sampleRate).lufs;
   }
 
-  // Headroom only where it is needed: never squash a quiet render upward.
-  const gain = peak > 0.95 ? 0.95 / peak : 1;
-  const wav = encodeWav(left, right, sampleRate, gain);
+  const wav = encodeWav(left, right, sampleRate, gain, bitDepth);
 
   const beats: RemotionBeats = {
     title: project.title,
@@ -772,7 +920,179 @@ export async function renderSongExport(
     baseName: exportBaseName(project.title),
     durationSec: seconds(durationSec),
     renderMs: Math.round(performance.now() - startedAt),
+    loudnessLufs: Number.isFinite(loudnessLufs) ? Math.round(loudnessLufs * 10) / 10 : undefined,
+    bitDepth,
   };
+}
+
+/* ------------------------------------------------------------------ *
+ * v3.2 — multi-stem bundle
+ * ------------------------------------------------------------------ */
+
+export interface StemBundle {
+  /** Ready-to-download ZIP archive. */
+  zip: Blob;
+  /** The same bytes, for receipts and tests. */
+  bytes: Uint8Array;
+  files: string[];
+  baseName: string;
+  durationSec: number;
+  renderMs: number;
+  /** One row per rendered stem, in archive order. */
+  stems: { file: string; name: string; frames: number; loudnessLufs?: number }[];
+  bitDepth: 16 | 24;
+}
+
+/** File-safe stem name: `LEAD GUITAR` → `lead-guitar`. */
+function stemSlug(name: string, fallback: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug === '' ? fallback : slug.slice(0, 40);
+}
+
+function bytesOf(blob: Blob): Promise<Uint8Array> {
+  return blob.arrayBuffer().then((buffer) => new Uint8Array(buffer));
+}
+
+/** Sample frames in a 16/24-bit PCM WAV (header-aware, so stems can be checked). */
+export function wavFrameCount(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 44 || view.getUint32(0, true) !== 0x46464952) {
+    throw new Error('Not a RIFF WAVE file.');
+  }
+  const bits = view.getUint16(34, true);
+  const channels = view.getUint16(22, true) || 2;
+  return view.getUint32(40, true) / (channels * (bits / 8));
+}
+
+/** Bit depth recorded in a WAV header. */
+export function wavBitDepth(bytes: Uint8Array): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return view.getUint16(34, true);
+}
+
+/**
+ * v3.2 — render every channel as a dry stem plus the mastered mix, a beat map,
+ * a Format-1 MIDI file and a manifest, and pack them into one ZIP.
+ *
+ * Every stem is rendered by the same `renderSongExport` as the master, with the
+ * same lead-in offset, tempo, meter and tail, and with the channel's own strip
+ * applied — so all files share one frame count and bar 1 starts at the same
+ * sample, which is what lets a DAW import them on the grid. Stems are left at
+ * their mix level (no per-stem loudness normalisation) so the master cannot
+ * fight the balance; the master is the file that follows `normalizeLufs`.
+ */
+export async function renderStemBundle(
+  project: UniversalProject,
+  options: UniversalRenderOptions = {},
+): Promise<StemBundle> {
+  const startedAt = performance.now();
+  const baseName = exportBaseName(project.title);
+  const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
+  const dynamic = projectDynamicChannels(project).filter(
+    (channel) => !channel.mute && channel.notes.length > 0,
+  );
+
+  const stems: StemBundle['stems'] = [];
+  const entries: ZipEntry[] = [];
+
+  const addStem = async (
+    file: string,
+    name: string,
+    render: () => ReturnType<typeof renderSongExport>,
+  ): Promise<void> => {
+    const result = await render();
+    const bytes = await bytesOf(result.wav);
+    entries.push({ name: file, data: bytes });
+    stems.push({
+      file,
+      name,
+      frames: wavFrameCount(bytes),
+      loudnessLufs: result.loudnessLufs,
+    });
+  };
+
+  const stemOptions: UniversalRenderOptions = {
+    ...options,
+    bitDepth,
+    normalizeLufs: null,
+    automation: options.automation ?? project.automation,
+  };
+
+  // 1. One dry stem per dynamic channel, through its own strip.
+  for (const [index, channel] of dynamic.entries()) {
+    const file = `stems/${String(index + 1).padStart(2, '0')}-${stemSlug(channel.name, 'track')}.wav`;
+    await addStem(file, channel.name, () =>
+      renderUniversalExport(project, { ...stemOptions, onlyChannelIds: [channel.id], onlyLegacyLane: null }),
+    );
+  }
+
+  // 2. One stem per shipped lane that carries notes.
+  const legacy = projectToLegacy(project);
+  for (const trackId of TRACK_IDS) {
+    if (!legacy.tracks[trackId].some((event) => event.active)) continue;
+    const file = `stems/${String(dynamic.length + TRACK_IDS.indexOf(trackId) + 1).padStart(2, '0')}-${trackId}.wav`;
+    await addStem(file, trackId, () =>
+      renderUniversalExport(project, { ...stemOptions, onlyLegacyLane: trackId, onlyChannelIds: null }),
+    );
+  }
+
+  // 3. The mastered mix, this time at the requested loudness.
+  const master = await renderUniversalExport(project, {
+    ...options,
+    bitDepth,
+    automation: options.automation ?? project.automation,
+  });
+  const masterBytes = await bytesOf(master.wav);
+  entries.push({ name: 'master.wav', data: masterBytes });
+
+  const totalBars = project.sections.reduce((sum, section) => sum + section.bars, 0);
+  const manifest = {
+    format: 'pulsedeck/stems',
+    version: 1,
+    title: project.title,
+    bpm: project.musical.bpm,
+    meter: meterLabel(project.musical.timeSignature),
+    bars: totalBars,
+    sampleRate: masterDurationRate(master, options),
+    bitDepth,
+    leadInSec: START_OFFSET_SEC,
+    durationSec: master.durationSec,
+    loudnessLufs: master.loudnessLufs ?? null,
+    stems: stems.map((stem) => ({ file: stem.file, name: stem.name, frames: stem.frames })),
+  };
+
+  entries.push(
+    { name: 'beats.json', data: await bytesOf(master.beatsJson) },
+    { name: `${baseName}.mid`, data: exportProjectToMidi(project) },
+    {
+      name: 'manifest.json',
+      data: new TextEncoder().encode(`${JSON.stringify(manifest, null, 2)}\n`),
+    },
+  );
+
+  const bytes = createZip(entries);
+  return {
+    zip: new Blob([bytes as unknown as BlobPart], { type: 'application/zip' }),
+    bytes,
+    files: entries.map((entry) => entry.name),
+    baseName,
+    durationSec: master.durationSec,
+    renderMs: Math.round(performance.now() - startedAt),
+    stems,
+    bitDepth,
+  };
+}
+
+/** Sample rate of a finished render (the export rate unless overridden). */
+function masterDurationRate(
+  _master: MasterExport,
+  options: UniversalRenderOptions,
+): number {
+  return options.sampleRate ?? EXPORT_SAMPLE_RATE;
 }
 
 /** Trigger a browser download for an in-memory blob (no server involved). */

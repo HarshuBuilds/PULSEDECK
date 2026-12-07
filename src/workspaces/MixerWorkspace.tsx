@@ -9,8 +9,9 @@ import {
   type StudioLocks,
   type TrackId,
 } from '../types/studio';
-import type { TrackChannel } from '../types/universal';
+import { channelStripOf, type ChannelStrip, type TrackChannel } from '../types/universal';
 import { getInstrument } from '../audio/instrumentCatalog';
+import { describeStrip } from '../audio/channelStrip';
 
 export interface MixerWorkspaceProps {
   engine: AudioEngine;
@@ -35,6 +36,10 @@ export interface MixerWorkspaceProps {
     patch: Partial<Pick<TrackChannel, 'volume' | 'pan' | 'reverbSend' | 'mute' | 'solo'>>,
   ) => void;
   onDynamicRemove?: (channelId: string) => void;
+  /** v3.2 — per-channel EQ / filters / send / drive. */
+  onDynamicStrip?: (channelId: string, patch: Partial<ChannelStrip>) => void;
+  /** v3.2 — retry a failed soundfont load for one channel. */
+  onDynamicRetry?: (channelId: string) => void;
 }
 
 const STRIP_META: Record<TrackId, { code: string; name: string; color: string }> = {
@@ -63,6 +68,8 @@ export function MixerWorkspace({
   dynamicChannels = [],
   onDynamicMix,
   onDynamicRemove,
+  onDynamicStrip,
+  onDynamicRetry,
 }: MixerWorkspaceProps) {
   return (
     <section aria-label="Mixer" className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
@@ -274,7 +281,8 @@ export function MixerWorkspace({
             </span>
           </label>
           <span className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            Per-lane inserts are not implemented by the engine, so none are shown.
+            Legacy lanes keep their 1.0 chain · dynamic channels carry the v3.2 strip
+            (EQ · HPF · drive · delay), rendered by the same graph offline.
           </span>
         </div>
       </div>
@@ -292,6 +300,8 @@ export function MixerWorkspace({
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {dynamicChannels.map((channel) => {
               const instrument = getInstrument(channel.instrumentId);
+              const strip = channelStripOf(channel);
+              const backend = engine.getChannelBackend(channel.id);
               return (
                 <article
                   key={channel.id}
@@ -381,6 +391,114 @@ export function MixerWorkspace({
                       />
                     </label>
                   </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-1">
+                    <span
+                      className="rounded bg-white/[0.06] px-1 py-[1px] font-mono text-[6px] uppercase tracking-[0.1em]"
+                      style={{ color: backend === 'SMPLR' ? '#65c98b' : '#a1a1aa' }}
+                      title={`Backend · ${describeStrip(strip)}`}
+                    >
+                      {backend}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
+                      {describeStrip(strip)}
+                    </span>
+                    {onDynamicRetry && backend !== 'SMPLR' && instrument?.backend === 'sampled' ? (
+                      <button
+                        type="button"
+                        onClick={() => onDynamicRetry(channel.id)}
+                        className="rounded border border-white/10 px-1 py-[1px] font-mono text-[6px] uppercase text-muted hover:border-white/30 hover:text-ink"
+                        aria-label={`Retry samples for ${channel.name}`}
+                      >
+                        Retry
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {onDynamicStrip ? (
+                    <div className="mt-1 grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          ['lowDb', 'LOW', -18, 18],
+                          ['midDb', 'MID', -18, 18],
+                          ['highDb', 'HIGH', -18, 18],
+                        ] as const
+                      ).map(([key, label, min, max]) => (
+                        <label key={key} title={`${channel.name} ${label} EQ`}>
+                          <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
+                            {label} {strip[key] > 0 ? '+' : ''}
+                            {strip[key]}
+                          </span>
+                          <input
+                            type="range"
+                            min={min}
+                            max={max}
+                            value={strip[key]}
+                            onChange={(event) =>
+                              onDynamicStrip(channel.id, { [key]: Number(event.target.value) })
+                            }
+                            className="h-1 w-full accent-current"
+                            style={{ color: accent }}
+                            aria-label={`${channel.name} ${label} EQ`}
+                          />
+                        </label>
+                      ))}
+                      <label title={`${channel.name} drive`}>
+                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
+                          DRV {Math.round(strip.drive * 100)}
+                        </span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(strip.drive * 100)}
+                          onChange={(event) =>
+                            onDynamicStrip(channel.id, { drive: Number(event.target.value) / 100 })
+                          }
+                          className="h-1 w-full accent-current"
+                          style={{ color: accent }}
+                          aria-label={`${channel.name} drive`}
+                        />
+                      </label>
+                      <label title={`${channel.name} high-pass`}>
+                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
+                          HPF {strip.hpfHz === 0 ? 'off' : Math.round(strip.hpfHz)}
+                        </span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={800}
+                          step={20}
+                          value={strip.hpfHz}
+                          onChange={(event) =>
+                            onDynamicStrip(channel.id, { hpfHz: Number(event.target.value) })
+                          }
+                          className="h-1 w-full accent-current"
+                          style={{ color: accent }}
+                          aria-label={`${channel.name} high-pass`}
+                        />
+                      </label>
+                      <label title={`${channel.name} delay send`}>
+                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
+                          DLY {Math.round(strip.delaySend * 100)}
+                        </span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(strip.delaySend * 100)}
+                          onChange={(event) =>
+                            onDynamicStrip(channel.id, {
+                              delaySend: Number(event.target.value) / 100,
+                            })
+                          }
+                          className="h-1 w-full accent-current"
+                          style={{ color: accent }}
+                          aria-label={`${channel.name} delay send`}
+                        />
+                      </label>
+                    </div>
+                  ) : null}
 
                   <div className="mt-1 flex items-center gap-1">
                     <button

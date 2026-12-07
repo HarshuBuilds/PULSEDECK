@@ -14,8 +14,14 @@ import {
   type LoadProgress,
   type Smplr,
   type Storage as SmplrStorage,
+  type StorageResponse,
 } from 'smplr';
 import type { InstrumentDefinition } from '../types/instruments';
+import {
+  indexedDbAvailable,
+  soundfontCache,
+  type SoundfontCache,
+} from './soundfontCache';
 
 export type SampleStatus = 'unloaded' | 'loading' | 'ready' | 'failed';
 
@@ -57,6 +63,48 @@ export interface SmplrLoaderOptions {
    * the headless renderer, where network access must never gate a bounce.
    */
   offline?: boolean;
+  /**
+   * v3.2 — IndexedDB byte cache in front of (and behind) smplr's CacheStorage.
+   * Pass `null` to disable it; defaults to the shared cache when IndexedDB
+   * exists.
+   */
+  soundfontCache?: SoundfontCache | null;
+}
+
+/**
+ * v3.2 — storage adapter that reads raw soundfont bytes from IndexedDB first,
+ * then falls back to smplr's CacheStorage/network and writes what it fetches.
+ */
+function responseOf(status: number, bytes: ArrayBuffer): StorageResponse {
+  const decoder = new TextDecoder();
+  return {
+    status,
+    arrayBuffer: async () => bytes,
+    json: async () => JSON.parse(decoder.decode(bytes)),
+    text: async () => decoder.decode(bytes),
+  };
+}
+
+function hybridStorage(cache: SoundfontCache | null, fallback: SmplrStorage): SmplrStorage {
+  if (!cache) return fallback;
+  return {
+    async fetch(url: string): Promise<StorageResponse> {
+      const hit = await cache.get(url);
+      if (hit) return responseOf(200, hit.bytes.slice(0));
+
+      const response = await fallback.fetch(url);
+      let bytes: ArrayBuffer;
+      try {
+        bytes = await response.arrayBuffer();
+      } catch {
+        return response;
+      }
+      if (response.status >= 200 && response.status < 300) {
+        void cache.put(url, bytes);
+      }
+      return responseOf(response.status, bytes);
+    },
+  };
 }
 
 export class SmplrLoader {
@@ -64,10 +112,21 @@ export class SmplrLoader {
   private readonly instances = new WeakMap<BaseAudioContext, Map<string, Promise<Smplr | null>>>();
   private readonly states = new Map<string, SampleLoadState>();
   private readonly listeners = new Set<Listener>();
-  private readonly storage = sampleCache();
+  private readonly storage: SmplrStorage;
+  private readonly cache: SoundfontCache | null;
 
   constructor(options: SmplrLoaderOptions = {}) {
     this.offline = options.offline === true;
+    this.cache =
+      options.soundfontCache === null
+        ? null
+        : options.soundfontCache ?? (indexedDbAvailable() ? soundfontCache : null);
+    this.storage = hybridStorage(this.cache, sampleCache());
+  }
+
+  /** True when soundfont bytes are being kept in IndexedDB. */
+  get indexedCacheEnabled(): boolean {
+    return this.cache !== null;
   }
 
   getStatus(instrumentId: string): SampleLoadState {

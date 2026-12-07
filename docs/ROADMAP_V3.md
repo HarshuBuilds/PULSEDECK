@@ -1,7 +1,7 @@
 # PulseDeck Future-Proof Core Roadmap (`v3.0` – `v3.4`)
 
-**Status:** `v3.0` and `v3.1` meet every exit criterion below (see
-[Delivery log](#delivery-log)); `v3.2`–`v3.4` are still planned.
+**Status:** `v3.0`, `v3.1` and `v3.2` meet every exit criterion below (see
+[Delivery log](#delivery-log)); `v3.3`–`v3.4` are still planned.
 Baseline `v2.1.0` app / `v2.7.0` composition milestones + `Sudo Sequencer`
 adaptations & VRM playback-sync UI polish.
 
@@ -233,11 +233,91 @@ The v3.1 Scope items (L60–L66) are all present: refined composers in both entr
 points, `Evolve` in `TrackMixer`, thirteen ensembles, and the brief bar plus live
 audit badges.
 
-### v3.2 – v3.4
+### v3.2 — exit criteria met
 
-Not started: per-channel FX and automation, MIDI/QWERTY recording, multi-stem
-ZIP export, IndexedDB SoundFont cache, stage choreography and video capture,
-IndexedDB library with disk sync, and the headless browser regression suite.
+Both conditions this phase writes down are quoted below with the line they come
+from and the check that backs them.
+
+- **One strip builder for both audio paths** — `src/audio/channelStrip.ts`
+  (`buildChannelStrip`, `applyChannelStrip`, `softClipCurve`) builds the graph
+  `in → HPF → low shelf → mid peak → high shelf → LPF → drive pre → saturator →
+  out` (plus a shared delay send) in any `BaseAudioContext`. `ChannelRack`
+  inserts it between each voice and its pan, and `renderSongExport` builds the
+  same node in the `OfflineAudioContext`. Cutoffs are clamped under the
+  context's Nyquist, so a low-rate export is filtered rather than silent — a
+  real bug this phase found: an 8 kHz render used to come out empty because the
+  bypass LPF sat above Nyquist.
+- **Drawn automation, read by both paths** — `src/audio/automation.ts`;
+  `TrackChannel.strip` and `UniversalProject.automation`
+  (`filterHz`, `drive`, per-channel `volume`) are sanitised by
+  `migrations.sanitizeUniversalProject`, survive `syncUniversalFromLegacy`, and
+  are restored by undo/redo because they live in the canonical document.
+  `AudioEngine` applies a bar on the audio clock and
+  `renderSongExport` schedules the same bar from the same functions
+  (`filterHzAt`, `driveAt`, `channelSwellAt`). The master drive lane stays at
+  unity unless it is actually drawn, so existing 1.0 bounces are unchanged.
+- **Drawable in the timeline** — `ArrangementTimeline` gained a bar-automation
+  lane (Filter, Drive, and a Swell lane for the selected channel); dragging a
+  bar writes a point, which the deck stores, the engine applies and the exporter
+  bounces.
+- **Piano-roll ergonomics** — `src/music/noteEditing.ts` now carries the editable
+  grids (`1/4`, `1/8`, `1/16`, `1/32`, `1/8T`, `1/16T`), `selectInRect`,
+  `copySelection`/`pasteSelection`, `transposeSelection` (±semitone, ±octave),
+  `rampVelocity` and `stampChordProgression`; `PianoRoll` wires them to marquee
+  drag-select, ⌘C/⌘V, transpose buttons, a velocity ramp, the grid selector and
+  a “Stamp I–VI–IV–V” button.
+- **Live input** — `src/audio/liveInput.ts`: `attachQwertyInput` (two-row
+  chromatic keyboard, octave shift, never fires while typing in a field),
+  `requestMidiAccess` with honest `unsupported`/`denied`/`connected` status and
+  device names, `decodeMidiMessage`, and `recordStepInput`, which writes into the
+  active `TrackChannel` through the same note model as the piano roll. The
+  piano roll’s Record button drives both.
+- **Stem bundle** — `src/audio/zipExport.ts` (stored ZIP, CRC-32, central
+  directory, reader for verification) and `renderStemBundle` in
+  `wavExporter.ts`: one dry stem per dynamic channel through its own strip, one
+  per shipped lane that carries notes, plus `master.wav`, `beats.json`, a
+  Format-1 `.mid`, and a `manifest.json` that records bpm, meter, bars, bit
+  depth, the shared lead-in and every stem’s frame count. `ExportDialog` exposes
+  the 16/24-bit choice, the −14 LUFS option and the ZIP.
+- **Loudness and hi-res** — `src/audio/loudness.ts` measures K-weighted
+  integrated loudness (400 ms blocks, absolute and relative gates) and applies a
+  peak-capped gain; `encodeWav` writes 24-bit PCM as well as the shipped 16-bit.
+- **SoundFont cache** — `src/audio/soundfontCache.ts` stores raw soundfont bytes
+  in IndexedDB and `SmplrLoader` reads it in front of (and writes it behind)
+  smplr's CacheStorage; `ChannelRack.getBackend` reports `SMPLR` / `LOCAL` /
+  `DSP` per channel, the mixer shows the badge with the strip summary, and a
+  Retry button calls back into the loader. Everything is feature-detected, so a
+  browser without IndexedDB degrades to the previous behaviour.
+
+Exit criteria, quoted from this file (L91–L92):
+
+1. **L91** “Channel strip FX and automation render identically in browser
+   playback and Node/Web offline WAV exports.” → one builder and one envelope
+   module serve both paths; `[V3.2] live playback and offline export share one
+   strip and envelope contract` builds the strip and asserts every node value
+   and envelope read, and `[V3.2] channel strip and automation reach the written
+   WAV` proves the file changes, stays deterministic, and that the automated
+   filter opens the second bar (brightness 2.5×+).
+2. **L92** “Multi-track ZIP stem bundles import cleanly into external DAWs on
+   beat grid boundaries.” → `[V3.2] a stem bundle is a valid, beat-aligned ZIP`
+   verifies the archive is a real ZIP (every member stored and CRC-valid), that
+   every stem and the master share one frame count, that bar 1 begins at the same
+   documented 30 ms lead-in in all of them, that the PCM is 24-bit, that the MIDI
+   file is Format 1 and the manifest lists the stems.
+
+Honest limits: this environment has no DAW and no listening test, so “imports
+cleanly” is verified as valid RIFF/ZIP/MIDI structure and a common grid, not as
+an observed import; the live-side strip is exercised through the same
+`BaseAudioContext` builder rather than a speaker; Web MIDI is checked on its
+decode and no-device paths, with no hardware attached; and the four shipped 1.0
+lanes keep their original DSP chain — the new EQ/filter/send strip is on dynamic
+channels, while master filter/drive automation and the per-lane swell apply to
+every lane.
+
+### v3.3 – v3.4
+
+Not started: stage choreography and video capture, IndexedDB library with disk
+sync, bridge security UX, and the headless browser visual-regression suite.
 
 ## Verification Gate (Per Phase)
 

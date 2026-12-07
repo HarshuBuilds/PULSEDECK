@@ -421,6 +421,93 @@ export interface InstrumentSettings {
   params?: Record<string, number | string | boolean>;
 }
 
+/**
+ * v3.2 — one channel's mix strip. Every field is optional on the wire so a
+ * 1.0/2.0 document loads unchanged; `channelStripOf` fills the neutral values.
+ *
+ * The graph is built once, by `audio/channelStrip.ts`, for the live rack *and*
+ * the offline exporter, which is what makes playback and a bounce agree.
+ */
+export interface ChannelStrip {
+  /** Low shelf at 180 Hz, −18 … +18 dB. */
+  lowDb: number;
+  /** Peak at 1.2 kHz, −18 … +18 dB. */
+  midDb: number;
+  /** High shelf at 5 kHz, −18 … +18 dB. */
+  highDb: number;
+  /** High-pass cutoff in Hz; 0 bypasses it. */
+  hpfHz: number;
+  /** Low-pass cutoff in Hz; 0 bypasses it. */
+  lpfHz: number;
+  /** Send into the shared delay bus, 0 … 1. */
+  delaySend: number;
+  /** Soft saturation amount, 0 … 1. */
+  drive: number;
+}
+
+export const NEUTRAL_CHANNEL_STRIP: ChannelStrip = {
+  lowDb: 0,
+  midDb: 0,
+  highDb: 0,
+  hpfHz: 0,
+  lpfHz: 0,
+  delaySend: 0,
+  drive: 0,
+};
+
+/** Readable per-channel strip with every value clamped to its legal range. */
+export function channelStripOf(channel: Pick<TrackChannel, 'strip'> | undefined): ChannelStrip {
+  const raw = channel?.strip;
+  const eq = (value: unknown): number => clamp(Number(value) || 0, -18, 18);
+  const cutoff = (value: unknown, max: number): number => {
+    const numeric = Number(value) || 0;
+    return numeric <= 0 ? 0 : clamp(numeric, 20, max);
+  };
+  return {
+    lowDb: eq(raw?.lowDb),
+    midDb: eq(raw?.midDb),
+    highDb: eq(raw?.highDb),
+    hpfHz: cutoff(raw?.hpfHz, 2000),
+    lpfHz: cutoff(raw?.lpfHz, 20000),
+    delaySend: clamp01(Number(raw?.delaySend) || 0),
+    drive: clamp01(Number(raw?.drive) || 0),
+  };
+}
+
+/** True when the strip does nothing, so a render can skip its nodes. */
+export function isNeutralStrip(strip: ChannelStrip): boolean {
+  return (
+    strip.lowDb === 0 &&
+    strip.midDb === 0 &&
+    strip.highDb === 0 &&
+    strip.hpfHz === 0 &&
+    strip.lpfHz === 0 &&
+    strip.delaySend === 0 &&
+    strip.drive === 0
+  );
+}
+
+/**
+ * v3.2 — one automated value per arrangement bar, normalised 0…1. An empty lane
+ * means "no automation"; a `null` point holds the previous value (a gap in a
+ * drawn envelope).
+ */
+export type AutomationLane = (number | null)[];
+
+/**
+ * v3.2 — drawable bar/section automation: the master filter, the master drive
+ * and per-channel volume swells. Values are 0…1 so a lane is a picture a user
+ * can drag; `audio/automation.ts` maps them to Hz, gain and dB.
+ */
+export interface ArrangementAutomation {
+  /** 0 → 120 Hz, 1 → 18 kHz, logarithmic. */
+  filterHz: AutomationLane;
+  /** 0 → unity, 1 → the tape bus's full soft-clip push. */
+  drive: AutomationLane;
+  /** Per-channel swell multipliers, keyed by channel id. */
+  volume: Record<string, AutomationLane>;
+}
+
 export interface TrackChannel {
   /** Stable track id. Survives renames, reorders and reloads. */
   id: string;
@@ -454,7 +541,14 @@ export interface TrackChannel {
   order: number;
   /** Set when this channel is bound to one of the four 1.0 lanes. */
   legacyTrackId?: TrackId;
+  /** v3.2 — per-channel EQ / filter / send / saturation strip. */
+  strip?: ChannelStrip;
+  /** v3.2 — SMPLR / LOCAL / DSP backend the last note actually used. */
+  backend?: ChannelBackend;
 }
+
+/** Which engine rendered a channel's last note (shown in the mixer). */
+export type ChannelBackend = 'SMPLR' | 'LOCAL' | 'DSP';
 
 export interface UniversalSection {
   id: string;
@@ -521,6 +615,8 @@ export interface UniversalProject {
   metadata: ProjectMetadata;
   /** 1.0 mutation seed, preserved so seeded variations keep reproducing. */
   variationSeed?: number;
+  /** v3.2 — drawable filter / drive / volume automation over the bar grid. */
+  automation?: ArrangementAutomation;
 }
 
 /* ------------------------------------------------------------------ *

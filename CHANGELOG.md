@@ -3,6 +3,61 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.2.0] — Roadmap phase 3: pro DSP, automation, live input, stems
+
+Starts and lands `docs/ROADMAP_V3.md` phase 3 (L74–L92): per-channel mix strips,
+drawable bar automation, piano-roll ergonomics, Web MIDI/QWERTY step recording,
+a zero-dependency stem ZIP with 24-bit and −14 LUFS options, and an IndexedDB
+SoundFont cache.
+
+### Added
+- **`src/audio/channelStrip.ts`** — one graph builder (HPF · low shelf · mid peak
+  · high shelf · LPF · drive pre · soft saturator · delay send) used by
+  `ChannelRack` and the offline renderer. Cutoffs are clamped under the context's
+  Nyquist, which fixes silent low-sample-rate bounces.
+- **`src/audio/automation.ts`** — bar envelopes for the master filter, the master
+  drive and per-channel volume swells, plus clamping/normalising helpers.
+  `AudioEngine.setArrangementAutomation` applies them on the audio clock and
+  `renderSongExport` schedules the same values per bar.
+- **`src/audio/loudness.ts`** — K-weighted integrated loudness (400 ms blocks,
+  −70 LUFS absolute and −10 LU relative gates) and a peak-capped −14 LUFS
+  normaliser.
+- **`src/audio/zipExport.ts`** — stored ZIP writer and reader with CRC-32 and a
+  real central directory, so a bundle is valid for any extractor.
+- **`renderStemBundle`** — per-channel dry stems through their own strips, one
+  per shipped lane, plus `master.wav`, `beats.json`, a Format-1 `.mid` and a
+  `manifest.json` (bpm, meter, bars, bit depth, shared lead-in, frame counts).
+- **`src/audio/liveInput.ts`** — QWERTY note layout, Web MIDI access with honest
+  status, MIDI decoding, and step recording into the active channel.
+- **`src/audio/soundfontCache.ts`** — IndexedDB byte cache for soundfonts,
+  wired in front of smplr's CacheStorage and feature-detected everywhere.
+- **`tests/roadmapV32.test.ts`** — `[V3.2]` 8/8: strip/automation in the written
+  WAV, one contract for live and offline, −14 LUFS target, beat-aligned stem
+  ZIP, piano-roll operations, QWERTY/MIDI recording, SoundFont cache fallback,
+  and document round-trip.
+
+### Changed
+- **`TrackChannel.strip`** (3-band EQ, HPF/LPF, delay send, drive) and
+  **`UniversalProject.automation`** are part of the canonical document: they are
+  sanitised on load, preserved by deck syncs, carried by undo/redo and exported.
+- **`src/music/noteEditing.ts`** keeps every v1.4 operation and adds the editable
+  grids (with triplets), marquee selection, clipboard, transposition, velocity
+  ramps and chord-progression stamping.
+- **`PianoRoll`** gains the grid selector, marquee drag-select, copy/paste,
+  transpose buttons, ramp, progression stamp and a Record toggle; **`ArrangementTimeline`**
+  gains drawable Filter/Drive/Swell lanes; **`MixerWorkspace`** shows each
+  dynamic channel's `SMPLR`/`LOCAL`/`DSP` backend, its strip summary, six strip
+  controls and a Retry button; **`ExportDialog`** gains 16/24-bit, −14 LUFS and
+  the stem ZIP.
+
+### Verified
+- `npm run verify` — **25/25**, with `3.2 ✓ PASS 8/8 suite` and every earlier
+  version still green.
+- `npm test` — all suites plus the real-browser Chromium round-trip.
+- `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
+- Not verified here: listening by ear, a real external DAW import, MIDI hardware,
+  and pixel layout of the new controls.
+
 ## [3.1.2] — Real-browser studio check & quoted exit-criterion record
 
 Turns the v3.0 undo/redo criterion into a browser-driven check that runs in

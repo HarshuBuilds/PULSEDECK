@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Plus, SkipForward, Sparkles, Trash2, GripVertical, Lock } from 'lucide-react';
+import { Copy, Plus, SkipForward, Sparkles, Trash2, GripVertical, Lock, PenLine } from 'lucide-react';
 import type { SongSection, TrackId } from '../types/studio';
-import { stepsPerBar, type TimeSignature } from '../types/universal';
+import {
+  stepsPerBar,
+  type ArrangementAutomation,
+  type AutomationLane,
+  type TimeSignature,
+} from '../types/universal';
+import { automationValueAt, setAutomationPoint } from '../audio/automation';
 
 export interface ArrangementTimelineProps {
   sections: SongSection[];
@@ -21,6 +27,75 @@ export interface ArrangementTimelineProps {
   /** Optional toggle for automatic transition FX (risers, crashes, impacts) & bar fills. */
   transitions?: boolean;
   onToggleTransitions?: () => void;
+  /** v3.2 — drawable filter / drive / volume-swell envelopes. */
+  automation?: ArrangementAutomation;
+  onAutomationChange?: (automation: ArrangementAutomation, label: string) => void;
+  /** The channel whose volume-swell lane is drawn (the selected track). */
+  automationChannelId?: string | null;
+}
+
+/**
+ * One drawable lane: every bar is a cell, pointer-drag paints the envelope. The
+ * values are normalised 0…1 and resolved by `audio/automation.ts` in both the
+ * live engine and the exporter.
+ */
+function AutomationLaneRow({
+  label,
+  lane,
+  bars,
+  color,
+  neutral,
+  onChange,
+}: {
+  label: string;
+  lane: AutomationLane;
+  bars: number;
+  color: string;
+  neutral: number;
+  onChange: (lane: AutomationLane) => void;
+}) {
+  const paint = (bar: number, event: { clientY: number; currentTarget: HTMLButtonElement }) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const value = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
+    onChange(setAutomationPoint(lane, bar, value, bars));
+  };
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="w-12 shrink-0 font-mono text-[6px] uppercase tracking-[0.1em] text-muted">
+        {label}
+      </span>
+      <div className="flex min-w-0 flex-1 gap-[2px]">
+        {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
+          const value = automationValueAt(lane, bar, neutral);
+          return (
+            <button
+              key={bar}
+              type="button"
+              aria-label={`${label} bar ${bar + 1}`}
+              title={`${label} · bar ${bar + 1} · ${Math.round(value * 100)}%`}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+                paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
+              }}
+              onPointerMove={(event) => {
+                if (event.buttons !== 1) return;
+                paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
+              }}
+              className="relative h-7 flex-1 overflow-hidden rounded-sm border border-white/[0.08] bg-white/[0.03]"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0"
+                style={{ height: `${Math.round(value * 100)}%`, background: color, opacity: 0.5 }}
+              />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 const MIN_BARS = 1;
@@ -59,6 +134,9 @@ export function ArrangementTimeline({
   onChange,
   transitions = false,
   onToggleTransitions,
+  automation,
+  onAutomationChange,
+  automationChannelId = null,
 }: ArrangementTimelineProps) {
   const totalBars = sections.reduce((total, section) => total + section.bars, 0);
   const barSteps = stepsPerBar(meter);
@@ -410,6 +488,66 @@ export function ArrangementTimeline({
           );
         })}
       </div>
+
+      {onAutomationChange ? (
+        <div className="mt-2.5 rounded-lg border border-white/[0.07] bg-deck-950/60 p-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <PenLine size={10} style={{ color: accent }} />
+            <span className="font-mono text-[7px] uppercase tracking-[0.16em] text-ink">
+              Bar automation
+            </span>
+            <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+              drag a bar up/down · played and bounced by the same envelope
+            </span>
+          </div>
+          <div className="mt-1.5 space-y-1">
+            <AutomationLaneRow
+              label="Filter"
+              color={accent}
+              lane={automation?.filterHz ?? []}
+              bars={totalBars}
+              neutral={1}
+              onChange={(lane) =>
+                onAutomationChange(
+                  { ...(automation ?? { filterHz: [], drive: [], volume: {} }), filterHz: lane },
+                  'Drew filter automation',
+                )
+              }
+            />
+            <AutomationLaneRow
+              label="Drive"
+              color="#d8a34a"
+              lane={automation?.drive ?? []}
+              bars={totalBars}
+              neutral={0}
+              onChange={(lane) =>
+                onAutomationChange(
+                  { ...(automation ?? { filterHz: [], drive: [], volume: {} }), drive: lane },
+                  'Drew drive automation',
+                )
+              }
+            />
+            {automationChannelId ? (
+              <AutomationLaneRow
+                label="Swell"
+                color="#65c98b"
+                lane={automation?.volume[automationChannelId] ?? []}
+                bars={totalBars}
+                neutral={1}
+                onChange={(lane) =>
+                  onAutomationChange(
+                    {
+                      ...(automation ?? { filterHz: [], drive: [], volume: {} }),
+                      volume: { ...(automation?.volume ?? {}), [automationChannelId]: lane },
+                    },
+                    'Drew channel swell',
+                  )
+                }
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       {menu ? (
         <div

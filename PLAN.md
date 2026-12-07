@@ -705,6 +705,51 @@ destructures the hook and renders the workspace. Hook order and behaviour are
   checks green.
 - Dev server on `:3001` serves `/` (preview host returns 200).
 
+---
+
+# Version 3.2 — Roadmap phase 3 (exit criteria met)
+
+Phase 3 of [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) (L74–L92) is implemented and
+verified. Both of its exit criteria are quoted below with their backing.
+
+## Shipped
+
+- **One mix strip for live and offline** — `src/audio/channelStrip.ts` builds
+  the HPF → 3-band EQ → LPF → drive/saturator → delay-send graph in any
+  `BaseAudioContext`; `ChannelRack` routes every dynamic voice through it and
+  `renderSongExport` builds the identical graph. Bypass cutoffs are clamped under
+  Nyquist, fixing silent low-sample-rate exports.
+- **Drawable automation** — `src/audio/automation.ts` resolves bar envelopes for
+  the master filter, the master drive and per-channel volume swells. The lanes
+  live on `UniversalProject.automation` (sanitised on load, preserved by deck
+  syncs, restored by undo/redo), are drawn in `ArrangementTimeline`, applied by
+  `AudioEngine` on the audio clock and scheduled per bar by the exporter. Master
+  drive stays at unity unless drawn, so existing bounces are byte-identical.
+- **Piano-roll ergonomics** — editable grids (`1/4`…`1/32`, `1/8T`, `1/16T`),
+  marquee multi-select, copy/paste, transpose ±semitone/±octave, velocity-ramp
+  drag and one-click chord-progression stamping, all as pure operations in
+  `src/music/noteEditing.ts` and wired into `PianoRoll`.
+- **Live input** — `src/audio/liveInput.ts` provides QWERTY and Web MIDI input,
+  honest MIDI status, MIDI message decoding and step recording into the active
+  `TrackChannel`; the piano roll's Record button drives both.
+- **Stem bundle** — `src/audio/zipExport.ts` (stored ZIP, CRC-32, central
+  directory) and `renderStemBundle`: per-channel dry stems through their own
+  strips, one per shipped lane, plus `master.wav`, `beats.json`, a Format-1 `.mid`
+  and a manifest of bpm, meter, bars, bit depth, lead-in and frame counts.
+- **Hi-res and loudness** — 24-bit PCM in `encodeWav` and a K-weighted integrated
+  loudness meter/normaliser (`src/audio/loudness.ts`) for −14 LUFS masters.
+- **SoundFont cache** — `src/audio/soundfontCache.ts` keeps raw soundfont bytes in
+  IndexedDB ahead of smplr's CacheStorage; the mixer exposes each dynamic
+  channel's `SMPLR`/`LOCAL`/`DSP` backend, its strip summary and a Retry control.
+
+## Verification (executed)
+
+- `npm run typecheck` — pass.
+- `npm test` — pass, including `tests/roadmapV32.test.ts` `[V3.2]` 8/8 and the
+  real-browser Chromium add → undo → redo check.
+- `npm run verify` — **25/25**, `3.2 ✓ PASS 8/8 suite`, every version 1.0–3.1 green.
+- `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
+
 ## Still open
 
 - Undone **Scope** (quoted): `docs/ROADMAP_V3.md` L43–L44 name
@@ -717,6 +762,13 @@ destructures the hook and renders the workspace. Hook order and behaviour are
 - “Zero unused music modules” has no automated linter; it is asserted
   structurally — all five v2.6 libraries are imported by the default composition
   path and keep their own suites.
-- All of phases 3–5 (per-channel FX/automation, MIDI recording, stems ZIP,
-  IndexedDB SoundFonts, stage choreography, video capture, disk sync, e2e).
+- Phases 4–5 (stage choreography, custom VRM, video capture, IndexedDB library
+  with disk sync, bridge security UX, headless visual regression).
+- Phase 3 limits, stated plainly: no DAW import or listening test was possible
+  here, so the stem criterion is verified as valid RIFF/ZIP/MIDI structure and a
+  shared bar grid; Web MIDI has no hardware attached; the new EQ/filter/send
+  strip is on dynamic channels, while the four shipped 1.0 lanes keep their
+  original DSP chain (master filter/drive automation and the per-lane swell do
+  apply to them); and the new mixer/piano-roll controls were not visually
+  reviewed.
 - Not verifiable here: listening by ear, pixel layout, real pointer gestures.

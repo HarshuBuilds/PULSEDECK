@@ -39,12 +39,12 @@ export default function App() {
     PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument,
     agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
     bassParams, bridgeStatus, changeAcousticSpace, changeAutomation, changeBassParams,
-    changeChannel, changeHookVoice, changeMeter, changeMix, changeScale,
+    changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale,
     channels, commitProject, commitSections, composePrompt, currentProjectId,
     cursor, cycleTrackLength, deckPersona, deleteProject, demoRunning,
     dna, dnaPulse, dominant, duplicateProject, dynamicChannels,
-    editChannelNotes, editStep, engine, events, evolveTrack,
-    exportError, exportMaster, exportMidiOnly, exportOpen, exporting,
+    drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack,
+    exportError, exportMaster, exportMidiOnly, exportOpen, exportStems, exporting,
     favorites, ghostOpen, history, hookVoice, keepTrack,
     kickNow, knobs, laneActivity, lastExport, lastSync,
     loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack,
@@ -52,7 +52,7 @@ export default function App() {
     persona, pianoRollOpen, pills, preferences, presetIndex,
     previewDna, project, projectRef, projects, pushPill,
     queueAction, recents, redo, removeInstrument, replacePattern,
-    resetDna, restoreSession, resumeAgent, runDemo, saveProject,
+    resetDna, restoreSession, resumeAgent, retryChannelSamples, runDemo, saveProject,
     saveState, scale, selectPreset, selectedChannel, selectedChannelId,
     selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen,
     setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
@@ -60,7 +60,7 @@ export default function App() {
     skin, skinPersona, skinPreview, snapshot, stageExpanded,
     stageFeedback, stepMs, stopAgent, swapInstrument, toggleArrangementLock,
     toggleFavorite, toggleMacroLock, toggleTrackLock, toggleTransitions, toggleTransport,
-    toggleUiSounds, trackMix, uiSounds, undo, universalRef,
+    toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation,
     vault, workspace,
   } = useStudioDeck();
 
@@ -231,6 +231,9 @@ export default function App() {
                   }}
                   onSelect={setSelectedSectionId}
                   onChange={commitSections}
+                  automation={arrangementAutomation ?? undefined}
+                  onAutomationChange={drawAutomation}
+                  automationChannelId={selectedChannel?.id ?? null}
                 />
 
                 <div className="grid gap-2.5 xl:grid-cols-[minmax(0,1fr)_244px]">
@@ -340,6 +343,8 @@ export default function App() {
                 onMixChange={changeMix}
                 onChannelChange={changeChannel}
                 onToggleTrackLock={toggleTrackLock}
+                onDynamicStrip={changeChannelStrip}
+                onDynamicRetry={retryChannelSamples}
                 onDrive={(value) => {
                   engine.setDrive(value);
                   commitProject({ ...projectRef.current, drive: value }, 'Moved drive', 'macro-drive');
@@ -515,6 +520,7 @@ export default function App() {
         onClose={() => setExportOpen(false)}
         onExport={(options) => void exportMaster(options)}
         onExportMidi={exportMidiOnly}
+        onExportStems={(options) => void exportStems(options)}
       />
 
       <InstrumentVault

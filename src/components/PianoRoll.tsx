@@ -1,17 +1,46 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Music2, Plus, Trash2, Wand2, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ClipboardPaste,
+  Copy,
+  ChevronsDown,
+  ChevronsUp,
+  Music2,
+  Plus,
+  Radio,
+  Trash2,
+  TrendingUp,
+  Wand2,
+  X,
+} from 'lucide-react';
 import type { NoteEvent, TrackChannel } from '../types/universal';
 import { TICKS_PER_QUARTER, TICKS_PER_STEP } from '../types/universal';
 import type { ScaleName } from '../types/studio';
 import {
+  NOTE_GRIDS,
   addChordAt,
+  copySelection,
+  gridTicksFor,
   hasPitchAt,
+  pasteSelection,
   quantizeNotes,
-  removeEvent,
+  rampVelocity,
+  removeSelection,
+  selectInRect,
   setEventDuration,
   setEventVelocity,
+  stampChordProgression,
   toggleNoteAt,
+  transposeSelection,
+  type NoteClipboard,
 } from '../music/noteEditing';
+import {
+  attachQwertyInput,
+  isMidiSupported,
+  recordStepInput,
+  requestMidiAccess,
+  type LiveInputStatus,
+} from '../audio/liveInput';
 import {
   diatonicChord,
   midiNoteName,
@@ -38,6 +67,16 @@ const LENGTHS = [
   { label: '1 bar', ticks: TICKS_PER_STEP * 16 },
 ];
 
+/** One-click progression stamp: degrees stay inside the project's scale. */
+const STAMP_DEGREES = [0, 5, 3, 4];
+
+interface Marquee {
+  anchorStep: number;
+  anchorPitch: number;
+  step: number;
+  pitch: number;
+}
+
 export function PianoRoll({
   open,
   channel,
@@ -57,43 +96,118 @@ export function PianoRoll({
 
   const [lengthTicks, setLengthTicks] = useState(TICKS_PER_STEP);
   const [velocity, setVelocity] = useState(0.8);
-  const [selected, setSelected] = useState<{ id: string; pitch: number } | null>(null);
+  const [grid, setGrid] = useState('1/16');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [marquee, setMarquee] = useState<Marquee | null>(null);
+  const [clipboard, setClipboard] = useState<NoteClipboard | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [midiStatus, setMidiStatus] = useState<LiveInputStatus | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
+  const skipClick = useRef(false);
+  const gridTicks = gridTicksFor(grid);
 
   useEffect(() => {
-    setSelected(null);
+    setSelectedIds([]);
     setCursor(0);
+    setMarquee(null);
   }, [channel?.id]);
+
+  const selectedEvents = channel
+    ? channel.notes.filter((note) => selectedIds.includes(note.id))
+    : [];
+  const selectedEvent = selectedEvents[0] ?? null;
+
+  const copy = () => {
+    if (!channel || selectedIds.length === 0) return;
+    setClipboard(copySelection(channel.notes, selectedIds));
+  };
+
+  const paste = () => {
+    if (!channel || !clipboard) return;
+    onChange(
+      pasteSelection(channel.notes, clipboard, cursor * TICKS_PER_STEP, channel.loopTicks),
+      'Pasted notes',
+    );
+  };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selected && channel) {
+      const mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key.toLowerCase() === 'c' && selectedIds.length > 0 && channel) {
         event.preventDefault();
-        onChange(removeEvent(channel.notes, selected.id), 'Deleted note');
-        setSelected(null);
+        setClipboard(copySelection(channel.notes, selectedIds));
+        return;
+      }
+      if (mod && event.key.toLowerCase() === 'v' && clipboard && channel) {
+        event.preventDefault();
+        paste();
+        return;
+      }
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length > 0 && channel) {
+        event.preventDefault();
+        onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
+        setSelectedIds([]);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, selected, channel, onChange, onClose]);
+  });
+
+  // Live recording: QWERTY always, Web MIDI when the browser offers it.
+  useEffect(() => {
+    if (!open || !recording || !channel) return;
+    let detach = () => undefined as void;
+    let disconnect = () => undefined as void;
+
+    const record = (pitch: number) => {
+      onChange(
+        recordStepInput(channel.notes, {
+          pitch,
+          step: cursor,
+          grid,
+          velocity,
+          loopTicks: channel.loopTicks,
+        }),
+        `Recorded ${midiNoteName(pitch)}`,
+      );
+      onPreview?.(pitch);
+      setCursor((current) => current + 1);
+    };
+
+    detach = attachQwertyInput((note) => {
+      if (note.on) record(note.pitch);
+    });
+
+    void requestMidiAccess((note) => {
+      if (note.on) record(note.pitch);
+    }).then((connection) => {
+      setMidiStatus(connection.status);
+      disconnect = connection.disconnect;
+    });
+
+    return () => {
+      detach();
+      disconnect();
+    };
+  }, [open, recording, channel, cursor, grid, velocity, onChange, onPreview]);
 
   if (!open || !channel) return null;
 
-  const selectedEvent = selected
-    ? channel.notes.find((note) => note.id === selected.id) ?? null
-    : null;
-
   const handleCell = (step: number, pitch: number) => {
+    if (skipClick.current) {
+      skipClick.current = false;
+      return;
+    }
     const tick = step * TICKS_PER_STEP;
     setCursor(step);
     const existing = channel.notes.find(
       (note) => note.tick === tick && note.pitch.includes(pitch),
     );
     if (existing) {
-      setSelected({ id: existing.id, pitch });
+      setSelectedIds([existing.id]);
       onPreview?.(pitch);
       return;
     }
@@ -104,8 +218,32 @@ export function PianoRoll({
     onPreview?.(pitch);
   };
 
+  const finishMarquee = (rect: Marquee) => {
+    const sameCell = rect.anchorStep === rect.step && rect.anchorPitch === rect.pitch;
+    if (sameCell) return;
+    skipClick.current = true;
+    setSelectedIds(
+      selectInRect(channel.notes, {
+        fromTick: Math.min(rect.anchorStep, rect.step) * TICKS_PER_STEP,
+        toTick: Math.max(rect.anchorStep, rect.step) * TICKS_PER_STEP,
+        lowPitch: Math.min(rect.anchorPitch, rect.pitch),
+        highPitch: Math.max(rect.anchorPitch, rect.pitch),
+      }),
+    );
+  };
+
+  const inMarquee = (step: number, pitch: number): boolean => {
+    if (!marquee) return false;
+    return (
+      step >= Math.min(marquee.anchorStep, marquee.step) &&
+      step <= Math.max(marquee.anchorStep, marquee.step) &&
+      pitch >= Math.min(marquee.anchorPitch, marquee.pitch) &&
+      pitch <= Math.max(marquee.anchorPitch, marquee.pitch)
+    );
+  };
+
   const addChord = () => {
-    const degree = Math.max(0, Math.round((cursor % 7)));
+    const degree = Math.max(0, Math.round(cursor % 7));
     const chord = diatonicChord(theory.rootMidi, theory.scale, degree + 7);
     onChange(
       addChordAt(channel.notes, cursor * TICKS_PER_STEP, chord.notes, {
@@ -116,7 +254,23 @@ export function PianoRoll({
     );
   };
 
-  const applyToSelected = (patch: 'duration' | 'velocity', value: number) => {
+  const stampProgression = () => {
+    const chords = STAMP_DEGREES.map((degree) =>
+      diatonicChord(theory.rootMidi, theory.scale, degree + 7).notes,
+    );
+    onChange(
+      stampChordProgression(channel.notes, {
+        startTick: cursor * TICKS_PER_STEP,
+        chords,
+        chordTicks: TICKS_PER_QUARTER,
+        velocity: 0.72,
+        loopTicks: channel.loopTicks,
+      }),
+      'Stamped progression',
+    );
+  };
+
+  const applyToSelection = (patch: 'duration' | 'velocity', value: number) => {
     if (!selectedEvent) return;
     const next =
       patch === 'duration'
@@ -149,7 +303,7 @@ export function PianoRoll({
             </h2>
           </div>
           <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.16em] text-muted">
-            {channel.notes.length} notes · {steps} steps
+            {channel.notes.length} notes · {steps} steps · {grid} grid
           </span>
           <button
             type="button"
@@ -163,13 +317,29 @@ export function PianoRoll({
 
         <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2">
           <label className="flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+            Grid
+            <select
+              value={grid}
+              onChange={(event) => setGrid(event.target.value)}
+              aria-label="Note grid"
+              className="rounded border border-white/10 bg-deck-900 px-1.5 py-1 text-[9px] text-ink"
+            >
+              {NOTE_GRIDS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
             Length
             <select
               value={selectedEvent ? selectedEvent.durationTicks : lengthTicks}
               onChange={(event) => {
                 const ticks = Number(event.target.value);
                 setLengthTicks(ticks);
-                if (selectedEvent) applyToSelected('duration', ticks);
+                if (selectedEvent) applyToSelection('duration', ticks);
               }}
               className="rounded border border-white/10 bg-deck-900 px-1.5 py-1 text-[9px] text-ink"
             >
@@ -194,7 +364,7 @@ export function PianoRoll({
               onChange={(event) => {
                 const value = Number(event.target.value) / 100;
                 setVelocity(value);
-                if (selectedEvent) applyToSelected('velocity', value);
+                if (selectedEvent) applyToSelection('velocity', value);
               }}
               className="h-1 w-20 accent-current"
               style={{ color: accent }}
@@ -214,25 +384,133 @@ export function PianoRoll({
           </button>
           <button
             type="button"
-            onClick={() => onChange(quantizeNotes(channel.notes), 'Quantised notes')}
+            onClick={stampProgression}
+            title="Stamp I–VI–IV–V in the project's scale at the cursor"
             className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
           >
-            <Wand2 size={10} /> Quantise 1/16
+            <Wand2 size={10} /> Stamp I–VI–IV–V
           </button>
-          {selectedEvent ? (
+          <button
+            type="button"
+            onClick={() => onChange(quantizeNotes(channel.notes, gridTicks), `Quantised ${grid}`)}
+            className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
+          >
+            <Wand2 size={10} /> Quantise {grid}
+          </button>
+
+          <span className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => {
-                onChange(removeEvent(channel.notes, selectedEvent.id), 'Deleted note');
-                setSelected(null);
+                copy();
+              }}
+              disabled={selectedIds.length === 0}
+              aria-label="Copy selection"
+              className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              <Copy size={10} /> Copy
+            </button>
+            <button
+              type="button"
+              onClick={paste}
+              disabled={!clipboard}
+              aria-label="Paste at cursor"
+              className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              <ClipboardPaste size={10} /> Paste
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(transposeSelection(channel.notes, selectedIds, -1), 'Transposed −1')
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Transpose down a semitone"
+              className="rounded border border-white/15 px-1.5 py-1 font-mono text-[8px] uppercase text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              −1
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(transposeSelection(channel.notes, selectedIds, 1), 'Transposed +1')
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Transpose up a semitone"
+              className="rounded border border-white/15 px-1.5 py-1 font-mono text-[8px] uppercase text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              +1
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(transposeSelection(channel.notes, selectedIds, -12), 'Transposed −1 octave')
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Transpose down an octave"
+              className="rounded border border-white/15 px-1.5 py-1 text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              <ChevronsDown size={10} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(transposeSelection(channel.notes, selectedIds, 12), 'Transposed +1 octave')
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Transpose up an octave"
+              className="rounded border border-white/15 px-1.5 py-1 text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              <ChevronsUp size={10} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(rampVelocity(channel.notes, selectedIds, 0.3, 1), 'Ramped velocity')
+              }
+              disabled={selectedIds.length < 2}
+              aria-label="Ramp velocity across the selection"
+              className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:opacity-35"
+            >
+              <TrendingUp size={10} /> Ramp
+            </button>
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setRecording((value) => !value)}
+            aria-pressed={recording}
+            title={
+              midiStatus?.state === 'connected'
+                ? `${midiStatus.label} · QWERTY steps`
+                : isMidiSupported()
+                  ? 'QWERTY + Web MIDI step recording'
+                  : 'QWERTY step recording (no Web MIDI in this browser)'
+            }
+            className="flex items-center gap-1 rounded border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em]"
+            style={{
+              borderColor: recording ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.15)',
+              background: recording ? 'rgba(239,68,68,0.14)' : 'transparent',
+              color: recording ? '#fca5a5' : '#d4d4d8',
+            }}
+          >
+            <Radio size={10} /> {recording ? 'Rec' : 'Record'}
+          </button>
+
+          {selectedIds.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
+                setSelectedIds([]);
               }}
               className="flex items-center gap-1 rounded border border-red-400/30 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-red-300 hover:border-red-400/60"
             >
-              <Trash2 size={10} /> Delete
+              <Trash2 size={10} /> Delete {selectedIds.length}
             </button>
           ) : null}
           <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.12em] text-muted">
-            Click grid to draw · click a note to select
+            Drag to marquee · click to draw · ⌘C/⌘V
           </span>
         </div>
 
@@ -272,29 +550,49 @@ export function PianoRoll({
                     const active = hasPitchAt(channel.notes, tick, pitch);
                     const isSelected =
                       active &&
-                      selected?.pitch === pitch &&
                       channel.notes.some(
                         (note) =>
-                          note.id === selected.id && note.tick === tick && note.pitch.includes(pitch),
+                          selectedIds.includes(note.id) &&
+                          note.tick === tick &&
+                          note.pitch.includes(pitch),
                       );
+                    const marqueeCell = inMarquee(step, pitch);
+                    const beats = step % meterSteps === 0;
                     return (
                       <button
                         key={step}
                         type="button"
                         onClick={() => handleCell(step, pitch)}
+                        onPointerDown={(event) => {
+                          if (event.button !== 0) return;
+                          skipClick.current = false;
+                          setMarquee({ anchorStep: step, anchorPitch: pitch, step, pitch });
+                          event.currentTarget.setPointerCapture?.(event.pointerId);
+                        }}
+                        onPointerEnter={() => {
+                          if (!marquee) return;
+                          setMarquee({ ...marquee, step, pitch });
+                        }}
+                        onPointerUp={() => {
+                          if (marquee) finishMarquee(marquee);
+                          setMarquee(null);
+                        }}
                         aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
                         aria-pressed={active}
                         className="h-6 w-6 shrink-0 border-l border-t border-white/5 transition-colors hover:bg-white/10"
                         style={{
-                          backgroundColor: isSelected
-                            ? accent
-                            : active
-                              ? `${accent}99`
-                              : pitch % 12 === 0
-                                ? 'rgba(255,255,255,0.05)'
-                                : step % meterSteps === 0
-                                  ? 'rgba(255,255,255,0.03)'
-                                  : 'transparent',
+                          backgroundColor: marqueeCell
+                            ? `${accent}55`
+                            : isSelected
+                              ? accent
+                              : active
+                                ? `${accent}99`
+                                : pitch % 12 === 0
+                                  ? 'rgba(255,255,255,0.05)'
+                                  : beats
+                                    ? 'rgba(255,255,255,0.03)'
+                                    : 'transparent',
+                          outline: selectedEvent && isSelected ? `1px solid ${accent}` : undefined,
                         }}
                       />
                     );
@@ -306,12 +604,13 @@ export function PianoRoll({
         </div>
 
         <footer className="border-t border-white/10 px-4 py-2 font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          {selectedEvent
-            ? `${selectedEvent.pitch.map(midiNoteName).join(' ')} · ${Math.round((selectedEvent.tick / TICKS_PER_QUARTER) * 100) / 100} beats · ${Math.round(selectedEvent.velocity[0] * 100)}%`
-            : 'Scale-locked rows · chords are real polyphonic notes'}
+          {recording
+            ? `Recording at step ${cursor + 1} · ${midiStatus?.label ?? (isMidiSupported() ? 'MIDI ready' : 'QWERTY only')}`
+            : selectedEvent
+              ? `${selectedEvent.pitch.map(midiNoteName).join(' ')} · ${Math.round((selectedEvent.tick / TICKS_PER_QUARTER) * 100) / 100} beats · ${Math.round(selectedEvent.velocity[0] * 100)}%`
+              : 'Scale-locked rows · chords are real polyphonic notes'}
         </footer>
       </section>
     </div>
   );
 }
-

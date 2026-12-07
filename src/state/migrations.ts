@@ -25,6 +25,7 @@
 
 import { SCALES, degreeToMidi } from '../music/scales';
 import { STARTER_PRESETS } from '../music/presets';
+import { hasAutomation, normalizeAutomation } from '../audio/automation';
 import type {
   ChannelMix,
   PersonaId,
@@ -43,11 +44,14 @@ import {
   PROJECT_SCHEMA_VERSION,
   TICKS_PER_STEP,
   channelLoopSteps,
+  channelStripOf,
   createNoteEvent,
   drumMidiForVelocity,
   meterLabel,
   normalizeNoteEvents,
   type AcousticSpaceId,
+  type ChannelBackend,
+  type ChannelStrip,
   type InstrumentCategory,
   type InstrumentSettings,
   type NoteEvent,
@@ -648,6 +652,22 @@ function sanitizeUniversalProject(
         ? entry.id.trim().slice(0, 64)
         : `channel-${index + 1}`;
 
+    const strip = channelStripOf({
+      strip: isRecord(entry.strip) ? (entry.strip as unknown as ChannelStrip) : undefined,
+    });
+    const hasStrip =
+      strip.lowDb !== 0 ||
+      strip.midDb !== 0 ||
+      strip.highDb !== 0 ||
+      strip.hpfHz > 0 ||
+      strip.lpfHz > 0 ||
+      strip.delaySend > 0 ||
+      strip.drive > 0;
+    const backend: ChannelBackend | undefined =
+      entry.backend === 'SMPLR' || entry.backend === 'LOCAL' || entry.backend === 'DSP'
+        ? entry.backend
+        : undefined;
+
     tracks.push({
       id,
       name:
@@ -696,6 +716,8 @@ function sanitizeUniversalProject(
       },
       order: Math.round(Number(entry.order ?? index)),
       ...(legacyTrackId ? { legacyTrackId } : {}),
+      ...(hasStrip ? { strip } : {}),
+      ...(backend ? { backend } : {}),
     });
   });
 
@@ -708,6 +730,7 @@ function sanitizeUniversalProject(
 
   const channelIds = tracks.map((channel) => channel.id);
   const acousticsId = parseAcoustics(raw.acoustics, DEFAULT_ACOUSTIC_SPACE);
+  const automation = normalizeAutomation(raw.automation);
 
   const project: UniversalProject = {
     schemaVersion: PROJECT_SCHEMA_VERSION,
@@ -735,6 +758,7 @@ function sanitizeUniversalProject(
       filterHz: clamp(Number(masterRaw.filterHz ?? raw.filterHz), 60, 18000),
       ...(masterRaw.transitions === true || raw.transitions === true ? { transitions: true } : {}),
     },
+    ...(hasAutomation(automation) ? { automation } : {}),
     metadata: {
       createdAt: Math.round(Number(metadataRaw.createdAt ?? now)),
       updatedAt: Math.round(Number(metadataRaw.updatedAt ?? now)),

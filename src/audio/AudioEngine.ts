@@ -42,9 +42,20 @@ import { LegacyLaneUnit } from './legacyLanes';
 import {
   stepsPerBar as stepsInMeter,
   type AcousticSpace,
+  type ArrangementAutomation,
+  type ChannelBackend,
   type TimeSignature,
   type TrackChannel,
 } from '../types/universal';
+import {
+  channelSwellAt,
+  driveAt,
+  filterHzAt,
+  lastAutomationBar,
+  masterDriveGain,
+  normalizeAutomation,
+} from './automation';
+import { LEGACY_CHANNEL_IDS } from '../state/migrations';
 import { ChannelRack, createReverbImpulse } from './channelRack';
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
@@ -191,7 +202,15 @@ export class AudioEngine {
   /** Reused buffer for the stage oscilloscope (no per-frame allocations). */
   private waveBuffer: Float32Array<ArrayBuffer> | null = null;
   private sidechainGain!: GainNode;
+  /** v3.2 — master drive automation sits before the fixed tape curve. */
+  private masterDrive!: GainNode;
+  /** v3.2 — shared per-channel delay bus. */
+  private delaySend!: GainNode;
   private trackGains!: Record<TrackId, GainNode>;
+  /** v3.2 — per-lane swell from the arrangement's volume automation. */
+  private legacySwell: Record<TrackId, number> = { drums: 1, bass808: 1, hook: 1, pad: 1 };
+  /** v3.2 — drawable envelopes, mirrored from the canonical document. */
+  private automation: ArrangementAutomation | null = null;
   private trackPanners!: Record<TrackId, StereoPannerNode>;
   private trackMeters!: Record<TrackId, AnalyserNode>;
   private masterGain!: GainNode;
@@ -315,6 +334,11 @@ export class AudioEngine {
       this.trackGains[trackId].gain.setTargetAtTime(1, now, 0.01);
       this.trackPanners[trackId]?.pan.setTargetAtTime(this.trackPan[trackId], now, 0.02);
     }
+
+    this.masterDrive.gain.cancelScheduledValues(now);
+    this.masterDrive.gain.setValueAtTime(1, now);
+    this.legacySwell = { drums: 1, bass808: 1, hook: 1, pad: 1 };
+    this.applyBarAutomation({ sectionIndex: 0, stepInBar: 0, bar: 1 }, this.nextNoteTime);
 
     this.rack?.wake();
     this.startScheduler();
@@ -481,6 +505,68 @@ export class AudioEngine {
     this.emit(this.getSnapshot());
   }
 
+  /**
+   * v3.2 — mirror the document's drawn automation into the live engine. The
+   * same lanes are read by `renderSongExport`, so a sweep drawn in the timeline
+   * is heard and bounced identically.
+   */
+  setArrangementAutomation(automation: ArrangementAutomation | null): void {
+    this.automation = automation ? normalizeAutomation(automation) : null;
+    if (this.ctx && this.playing) {
+      this.applyBarAutomation(
+        this.playhead ?? { sectionIndex: 0, stepInBar: 0, bar: 1 },
+        this.ctx.currentTime,
+      );
+    }
+    this.emit(this.getSnapshot());
+  }
+
+  getArrangementAutomation(): ArrangementAutomation | null {
+    return this.automation ? normalizeAutomation(this.automation) : null;
+  }
+
+  /**
+   * v3.2 — one bar of automation, at a known audio time. Ids come from the
+   * canonical document, so legacy lanes and dynamic channels swell alike.
+   */
+  private applyBarAutomation(location: SectionLocation, time: number): void {
+    const automation = this.automation;
+    const source = {
+      automation: automation ?? undefined,
+      sections: this.project.sections,
+      master: { drive: this.project.drive },
+    };
+
+    let bar = 0;
+    for (let index = 0; index < location.sectionIndex; index += 1) {
+      bar += this.project.sections[index]?.bars ?? 0;
+    }
+    bar += Math.max(0, location.bar - 1);
+
+    this.rack?.applyAutomation(source, bar, time);
+
+    for (const trackId of TRACK_IDS) {
+      this.legacySwell[trackId] = channelSwellAt(source, LEGACY_CHANNEL_IDS[trackId], bar);
+    }
+
+    if (!this.filterManual) {
+      const hz = filterHzAt(source, bar);
+      if (hz !== null) {
+        this.filterHz = hz;
+        this.masterFilter.frequency.setTargetAtTime(hz, time, 0.12);
+      }
+    }
+
+    const driveLane = automation?.drive;
+    if (!this.driveManual && driveLane && lastAutomationBar(driveLane) >= 0) {
+      this.masterDrive.gain.setTargetAtTime(
+        masterDriveGain(driveAt(source, bar)),
+        time,
+        0.12,
+      );
+    }
+  }
+
   /** Current AudioContext time in seconds (0 before audio starts). */
   getAudioClock(): number {
     return this.ctx ? this.ctx.currentTime : 0;
@@ -585,6 +671,19 @@ export class AudioEngine {
   /** v1.2 — sample status for the vault and rack badges. */
   getSampleStatus(instrumentId: string): SampleLoadState {
     return this.sampleLoader.getStatus(instrumentId);
+  }
+
+  /** v3.2 — SMPLR / LOCAL / DSP badge for a dynamic channel. */
+  getChannelBackend(channelId: string): ChannelBackend {
+    return this.rack?.getBackend(channelId) ?? 'DSP';
+  }
+
+  /** v3.2 — retry a channel's soundfont load from the mixer strip. */
+  async retryChannelSamples(channelId: string): Promise<boolean> {
+    if (!this.ctx || !this.rack) return false;
+    const retried = await this.rack.retryChannel(channelId);
+    if (retried) this.emit(this.getSnapshot());
+    return retried;
   }
 
   subscribeSampleStatus(listener: (state: SampleLoadState) => void): () => void {
@@ -1093,6 +1192,25 @@ export class AudioEngine {
     this.sidechainGain = ctx.createGain();
     this.sidechainGain.gain.value = 1;
 
+    // v3.2 — the music bus passes one drive pre-gain before the tape curve;
+    // it stays at unity unless a drive lane is actually drawn.
+    this.masterDrive = ctx.createGain();
+    this.masterDrive.gain.value = 1;
+    this.masterDrive.connect(this.tapeShaper);
+
+    // Shared delay: short feedback line so a channel's `delaySend` is real.
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.28;
+    const delayFeedback = ctx.createGain();
+    delayFeedback.gain.value = 0.32;
+    const delayReturn = ctx.createGain();
+    delayReturn.gain.value = 0.5;
+    this.delaySend = ctx.createGain();
+    this.delaySend.gain.value = 1;
+    this.delaySend.connect(delay);
+    delay.connect(delayFeedback).connect(delay);
+    delay.connect(delayReturn).connect(this.masterDrive);
+
     // UI ticks bypass the tape bus: they are hardware feedback, not music.
     this.uiGain = ctx.createGain();
     this.uiGain.gain.value = 0.55;
@@ -1150,11 +1268,11 @@ export class AudioEngine {
     }
 
     // The kick drives the duck, so the drum bus stays outside the sidechain.
-    this.trackMeters.drums.connect(this.tapeShaper);
+    this.trackMeters.drums.connect(this.masterDrive);
     for (const trackId of ['bass808', 'hook', 'pad'] as const) {
       this.trackMeters[trackId].connect(this.sidechainGain);
     }
-    this.sidechainGain.connect(this.tapeShaper);
+    this.sidechainGain.connect(this.masterDrive);
 
     // v1.1 — acoustic space for dynamic channels. The four shipped lanes keep
     // their exact 1.0 routing; only new tracks send here.
@@ -1165,11 +1283,16 @@ export class AudioEngine {
     const reverbReturn = ctx.createGain();
     reverbReturn.gain.value = this.acousticWidth;
     this.reverbReturn = reverbReturn;
-    this.reverbSend.connect(reverb).connect(reverbReturn).connect(this.tapeShaper);
+    this.reverbSend.connect(reverb).connect(reverbReturn).connect(this.masterDrive);
 
     this.rack = new ChannelRack(
       ctx,
-      { dry: this.tapeShaper, sidechain: this.sidechainGain, reverb: this.reverbSend },
+      {
+        dry: this.masterDrive,
+        sidechain: this.sidechainGain,
+        reverb: this.reverbSend,
+        delay: this.delaySend,
+      },
       this.dynamicChannels,
       this.sampleLoader,
       (time) => this.duck(time),
@@ -1316,12 +1439,15 @@ export class AudioEngine {
       this.applySection(location.sectionIndex, time);
     }
 
+    // v3.2 — a drawn envelope is resolved once per bar, on the audio clock.
+    if (location.stepInBar === 0) this.applyBarAutomation(location, time);
+
     const audible = new Set<TrackId>();
     for (const trackId of TRACK_IDS) {
       const on = this.isTrackAudible(trackId, section);
       if (on) audible.add(trackId);
       this.trackGains[trackId].gain.setTargetAtTime(
-        on ? this.trackVolume[trackId] : 0,
+        on ? this.trackVolume[trackId] * this.legacySwell[trackId] : 0,
         time,
         0.012,
       );
