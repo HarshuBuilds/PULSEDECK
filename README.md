@@ -186,3 +186,7 @@ self-hosted server's API.
 
 Not verifiable in CI here: listening by ear, pixel layout, and real pointer
 gestures in the browser.
+
+## Future Roadmap
+
+See [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) for the `v3.0`–`v3.4` core architecture, DSP, composition engine, 3D stage, and browser-to-MCP sync plan.
