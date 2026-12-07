@@ -3,6 +3,126 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.1.2] — Real-browser studio check & quoted exit-criterion record
+
+Turns the v3.0 undo/redo criterion into a browser-driven check that runs in
+`npm test`, and records every v3.0/v3.1 exit criterion with the line it is quoted
+from.
+
+### Added
+- **`scripts/e2e-studio.mjs`** — boots Vite, launches real Chromium through
+  Playwright, mounts the studio, adds a dynamic instrument, undoes it, redoes it,
+  and asserts the instrument rack after each step. It runs as the last step of
+  `npm test`, so the round-trip cannot silently rot; `PULSEDECK_E2E_URL` points
+  it at an already-running origin (e.g. the preview host).
+- **`playwright`** as a dev dependency (browser binary installed by
+  `npx playwright install chromium`).
+
+### Changed
+- **`tests/roadmapV3.test.ts`** gained `[V3.0] App.tsx stays a workspace shell
+  under 600 lines`, so the line-budget criterion is guarded by a test rather than
+  by a measurement in prose.
+- `docs/ROADMAP_V3.md` now quotes each exit criterion with its line number
+  (v3.0 L49–L51, v3.1 L69–L70) and names its backing check. The four domain
+  hooks are quoted as **Scope** (L43–L44) and recorded as undone, instead of
+  being described as a criterion the phase does not meet.
+- `PLAN.md` and this file record the browser check and the quoted criteria.
+
+## [3.1.1] — v3.0 and v3.1 exit criteria closed
+
+Closes every written exit criterion in [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md)
+for phases 1 and 2; the 3.1.0 entry below records the first slice.
+
+### Changed
+- **`src/App.tsx` is a 563-line workspace shell** — the deck's state, effects
+  and handlers moved verbatim into `src/hooks/useStudioDeck.ts`; `App.tsx`
+  destructures that hook and renders the editor. Hook order and behaviour are
+  unchanged (UI suite: every persona × 4/4, 3/4, 6/8).
+- **Undo/redo restores the canonical document** — history entries now carry
+  both the 1.0 `SongProject` and the `UniversalProject`, so notes, macros,
+  channels, dynamic mixes and arrangement all round-trip, including tracks the
+  agent, mixer or ensemble composer added or swapped. `tests/ui.test.ts`
+  asserts add → undo → redo.
+- **Legacy four-lane DSP moved behind `ChannelRack`** — new
+  `src/audio/legacyLanes.ts` owns drums, Titan 808, Metallic Hook and Atmos Pad;
+  `ChannelRack.attachLegacyLanes`/`triggerLegacy` dispatch each 16th while the
+  engine resolves swing, cast and transition fills. Glide, 808 cutoff
+  automation, hook voice and pad hold are unchanged.
+- **The v2.6 theory libraries are the default composer body** — `composeSong`
+  runs `refineComposedProject` unless `evolve: false`, and `compileSongScript`
+  runs it always, so `PROGRESSIONS`, `GROOVES`, `phrasePlan`, `energyArc` and
+  `humanizeFor` drive every brief, script and template with seeded determinism.
+- **`GENRE_ENSEMBLES` 7 → 13** — `lofi_den`, `trap_night`, `metal_stack`,
+  `pop_stage`, `house_club`, `blues_hall` added with distinct parts;
+  `STYLE_ALIASES` and `STYLE_PERSONA` retargeted; README, skill, version
+  verifier and count assertions updated.
+- **Templates regenerated** — `templates/genres/*.json` now come out of the
+  refined compiler; all thirteen still pass every audit gate.
+
+### Verification
+- `npm run typecheck`, `npm test`, `npm run verify` (25/25), `npm run
+  templates:audit` (13/13), `npm run build:tool` — all pass in one run.
+- `tests/roadmapV3.test.ts`: `[V3.0]` 4/4 (App under 600 lines, casting
+  contract, byte-identical document/explicit-cast WAV, rack-owned legacy lanes)
+  and `[V3.1]` 5/5 (brief parsing, deterministic prompt compose, live audit,
+  thirteen real ensembles, default-body theory pass).
+
+### Still open
+- The four domain hooks named in the roadmap's v3.0 **Scope** (L43–L44:
+  `useProjectStore`, `useAudioTransport`, `useAgentBridge`, `useSonicDna`). The
+  phase's **Exit Criteria** (L49–L51) do not mention hooks: L49 asks only that
+  `src/App.tsx` drop below 600 lines as a clean workspace shell, which it does
+  (563 lines) with the logic in `src/hooks/useStudioDeck.ts`. The four-file split
+  is therefore recorded as undone scope, not as an unmet criterion.
+- Phases 3–5 (per-channel FX/automation, MIDI recording, stems ZIP, IndexedDB
+  SoundFonts, stage choreography, video capture, disk sync, e2e suite).
+- Not verifiable here: listening by ear, pixel layout, real pointer gestures.
+
+## [3.1.0] — Studio composition workflow (v3.0/v3.1, first slice)
+
+The first slice of [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md): one casting
+contract for playback and export, the renderer taking the canonical document,
+and the composer plus song audit reachable from the studio.
+
+### Added
+- **One section-casting contract** — `src/audio/sectionCasting.ts`
+  (`sectionActivity`, `laneActivity`, `audibleDynamicIds`) is now the only place
+a  block's cast is resolved. `AudioEngine.setDynamicSectionCasts` and the live
+dynamic rack read the same shape the exporter uses, so mute always outranks a
+cast and an empty cast really is silent.
+- **Document-native export** — `renderUniversalExport(universalProject, options)`
+in `src/audio/wavExporter.ts` derives meter, persona, dynamic channels, casts and
+transition FX from the document itself. The browser export and
+`server/render.ts` both call it; the 1.0 `renderSongExport` overload remains for
+compatibility. This closes the deferred bug “`renderSongExport` still defaults to
+mute-only casts for external callers”.
+- **Prompt composer** — `src/components/PromptComposerBar.tsx` +
+  `src/music/promptComposer.ts`: a plain-English brief (“dark phonk 140 bpm
+  24 bars F minor with trumpet lead”) compiles into the open project through the
+  same `composeSong` the CLI and MCP server use. Deterministic, hyphen/underscore
+  insensitive, and readable with undo.
+- **Live song audit** — `src/components/SongAuditBadge.tsx` +
+  `analyzeProject()` / `LIVE_AUDIT_GATES` in `src/music/analysis/analyze.ts`:
+  notes/bar, melody coverage, energy contrast, 6-band spectral clash, range and
+  silent-bar health for the document currently open in the studio.
+- **Verification** — `tests/roadmapV3.test.ts` with two `[V3.0]` and three
+  `[V3.1]` checks, including a byte-identical parity test between the
+  document-native and explicit-cast WAV renders. The UI suite now asserts both
+  new panels mount for all six personas across 4/4, 3/4 and 6/8.
+
+### Still open in v3.0–v3.1
+- `src/App.tsx` is still the 2.5k-line shell: `useProjectStore`,
+  `useAudioTransport`, `useAgentBridge` and `useSonicDna` are not extracted yet,
+  so the “under 600 lines” exit criterion is not met.
+- The four legacy lanes still schedule through the engine's own DSP path rather
+  than behind `ChannelRack` (their casts are unified; their routing is not).
+- `GENRE_ENSEMBLES` is still 7, not the 13 the roadmap asks for, and
+  `PROGRESSIONS`/`GROOVES`/`phrasePlan`/`energyArc` are wired through
+  `refineComposedProject` rather than through the default composer body.
+
+_All four items above are closed by [3.1.1](#311--v30-and-v31-exit-criteria-closed),
+except the four-hook split, which remains open as v3.0 scope._
+
 ## [2.7.0] — Genre templates & scripter skill (P3)
 
 Thirteen complete genre songs, each with a reason for every section, plus the

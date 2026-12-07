@@ -134,8 +134,8 @@ test('note editing adds, chords, quantises and deletes notes', () => {
  * 1.5 — ensembles and meter
  * ------------------------------------------------------------------ */
 
-test('seven curated ensembles reference real catalog instruments and have notes', () => {
-  equal(ENSEMBLE_IDS.length, 7, 'ensemble count');
+test('thirteen curated ensembles reference real catalog instruments and have notes', () => {
+  equal(ENSEMBLE_IDS.length, 13, 'ensemble count');
   for (const id of ENSEMBLE_IDS) {
     const ensemble = GENRE_ENSEMBLES[id];
     ok(ensemble.tracks.length >= 4, `${id} has a full arrangement`);

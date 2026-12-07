@@ -17,6 +17,7 @@ import {
 } from '../types/universal';
 import { noteFallsOnStep } from '../music/groove';
 import { ChannelInstrument } from './HybridVoiceManager';
+import type { LegacyLaneStep, LegacyLaneUnit } from './legacyLanes';
 import type { SampleLoadState, SmplrLoader } from './smplrLoader';
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -67,6 +68,8 @@ export class ChannelRack {
   private readonly loader: SmplrLoader;
   private readonly onKick: ((time: number) => void) | null;
   private nodes: ChannelNodes[] = [];
+  /** v3.0 — the four shipped lanes' procedural DSP, held by the rack. */
+  private legacy: LegacyLaneUnit | null = null;
 
   constructor(
     ctx: BaseAudioContext,
@@ -98,6 +101,24 @@ export class ChannelRack {
 
   get size(): number {
     return this.nodes.length;
+  }
+
+  /**
+   * v3.0 — install the legacy-lane DSP. `AudioEngine` builds the unit, the rack
+   * owns it and dispatches its steps, so the four shipped lanes and the dynamic
+   * channels share one scheduling surface.
+   */
+  attachLegacyLanes(unit: LegacyLaneUnit | null): void {
+    this.legacy = unit;
+  }
+
+  get legacyLanes(): LegacyLaneUnit | null {
+    return this.legacy;
+  }
+
+  /** Fire one 16th of the legacy lanes; true when the kick should duck. */
+  triggerLegacy(step: LegacyLaneStep): boolean {
+    return this.legacy?.trigger(step) ?? false;
   }
 
   getChannelIds(): string[] {

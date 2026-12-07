@@ -56,6 +56,10 @@ const REQUIRED_VERSIONS = [
   '2.6',
   // v2.7 is the P3 genre template library and audit.
   '2.7',
+  // v3.0 unifies state/export casting and lets the renderer take the document.
+  '3.0',
+  // v3.1 makes the composer and the song audit reachable from the studio.
+  '3.1',
 ];
 
 let passed = 0;
@@ -266,7 +270,7 @@ async function verifyBridge() {
     const instruments = await getJson('/agent/instruments');
     check('catalog endpoint returns 56 instruments', instruments.instruments?.length === 56, `${instruments.instruments?.length}`, '1.2');
     const ensembles = await getJson('/agent/ensembles');
-    check('ensemble endpoint returns 7 ensembles', ensembles.ensembles?.length === 7, `${ensembles.ensembles?.length}`, '1.5');
+    check('ensemble endpoint returns 13 ensembles', ensembles.ensembles?.length === 13, `${ensembles.ensembles?.length}`, '1.5');
 
     const before = handbook.now;
     const beforeIds = new Set((before.channels ?? []).map((channel) => channel.id));

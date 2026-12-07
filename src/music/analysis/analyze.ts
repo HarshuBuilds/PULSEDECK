@@ -7,7 +7,15 @@
  */
 
 import { getInstrument } from '../../audio/instrumentCatalog';
-import { TICKS_PER_QUARTER, ticksPerBar, type UniversalProject } from '../../types/universal';
+import {
+  TICKS_PER_QUARTER,
+  TICKS_PER_STEP,
+  channelLoopSteps,
+  ticksPerBar,
+  type TrackChannel,
+  type UniversalProject,
+} from '../../types/universal';
+import { spectralClash } from '../patternSearch';
 import type { SongScript } from '../script';
 
 export interface SongAudit {
@@ -119,3 +127,125 @@ export function auditFailures(audit: SongAudit): GateFailure[] {
   check('outOfRange', audit.outOfRange <= TEMPLATE_GATES.maxOutOfRange, audit.outOfRange, '0');
   return failures;
 }
+
+/* ------------------------------------------------------------------ *
+ * v3.1 — live audit for the open studio document
+ * ------------------------------------------------------------------ */
+
+export interface ProjectAudit extends SongAudit {
+  /** Average 6-band masking between sounding channels (0 = clear, 1 = muddy). */
+  clash: number;
+  /** Per-section energy: cast density blended with the block's drive target. */
+  energy: number[];
+}
+
+const round = (value: number, places: number): number => {
+  const factor = 10 ** places;
+  return Math.round(value * factor) / factor;
+};
+
+const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+
+/** 16th-step velocity map for a channel, folded into `steps` cells. */
+function channelStrengths(channel: TrackChannel, steps: number): number[] {
+  const strengths = new Array<number>(steps).fill(0);
+  const loop = Math.max(1, channelLoopSteps(channel));
+  for (const note of channel.notes) {
+    const cell = Math.floor(note.tick / TICKS_PER_STEP) % loop % steps;
+    const velocity = Math.max(...note.velocity.map(clamp01));
+    strengths[cell] = Math.max(strengths[cell] ?? 0, velocity);
+  }
+  return strengths;
+}
+
+/**
+ * Audit the document the studio is actually holding — no SongScript needed, so
+ * the UI can show live health after any edit. Uses the same measurements as
+ * `auditTemplate()` and adds 6-band spectral clash plus per-section energy.
+ */
+export function analyzeProject(project: UniversalProject): ProjectAudit {
+  const bars = Math.max(1, project.sections.reduce((sum, section) => sum + section.bars, 0));
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const seconds = (bars * barTicks / TICKS_PER_QUARTER) * (60 / project.musical.bpm);
+
+  const sounding = project.tracks.filter(
+    (channel) => !channel.legacyTrackId && channel.notes.length > 0,
+  );
+  let notes = 0;
+  let drumHits = 0;
+  for (const channel of sounding) {
+    if (channel.role === 'drums' || channel.role === 'percussion') drumHits += channel.notes.length;
+    else notes += channel.notes.length;
+  }
+
+  const barHasNotes = new Array<boolean>(bars).fill(false);
+  const barHasMelody = new Array<boolean>(bars).fill(false);
+  let outOfRange = 0;
+
+  for (const channel of sounding) {
+    const range = getInstrument(channel.instrumentId)?.noteRange;
+    const pitched = channel.role !== 'drums' && channel.role !== 'percussion';
+    for (const event of channel.notes) {
+      const bar = Math.min(bars - 1, Math.max(0, Math.floor(event.tick / barTicks)));
+      barHasNotes[bar] = true;
+      if (channel.role === 'melody') barHasMelody[bar] = true;
+      if (pitched && range && event.pitch.some((pitch) => pitch < range[0] || pitch > range[1])) {
+        outOfRange += 1;
+      }
+    }
+  }
+
+  const introBars = project.sections[0]?.bars ?? 0;
+  const silentBars = barHasNotes
+    .slice(introBars)
+    .reduce((count, present) => count + (present ? 0 : 1), 0);
+
+  const soundingIds = new Set(sounding.map((channel) => channel.id));
+  const energy = project.sections.map((section) => {
+    const cast = section.activeTrackIds.filter((id) => soundingIds.has(id)).length;
+    const density = sounding.length > 0 ? cast / sounding.length : 0;
+    return round(clamp01(density * 0.65 + clamp01(section.driveTarget) * 0.35), 2);
+  });
+  const energyDelta = energy.length
+    ? round(Math.max(...energy) - Math.min(...energy), 2)
+    : 0;
+
+  const stepCount = Math.max(1, Math.round(barTicks / TICKS_PER_STEP));
+  const pitched = sounding.filter(
+    (channel) => channel.role !== 'drums' && channel.role !== 'percussion',
+  );
+  let clashSum = 0;
+  let clashCount = 0;
+  for (const channel of pitched) {
+    const others = pitched
+      .filter((other) => other.id !== channel.id)
+      .map((other) => ({ role: other.role, strengths: channelStrengths(other, stepCount) }));
+    if (others.length === 0) continue;
+    clashSum += spectralClash(channel.role, channelStrengths(channel, stepCount), others);
+    clashCount += 1;
+  }
+
+  return {
+    bars,
+    seconds: round(seconds, 1),
+    notes,
+    drumHits,
+    notesPerBar: round(notes / bars, 2),
+    melodyCoverage: round(barHasMelody.filter(Boolean).length / bars, 2),
+    energyDelta,
+    silentBars,
+    parts: sounding.length,
+    outOfRange,
+    clash: clashCount > 0 ? round(clashSum / clashCount, 3) : 0,
+    energy,
+  };
+}
+
+/** Studio-side thresholds for the live audit badge (template gates are stricter). */
+export const LIVE_AUDIT_GATES = {
+  minMelodyCoverage: 0.5,
+  minEnergyDelta: 0.15,
+  maxClash: 0.45,
+  maxOutOfRange: 0,
+  maxSilentBars: 0,
+} as const;

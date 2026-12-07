@@ -36,7 +36,7 @@ PULSEDECK · rendered jazz-quartet
 npm run dev        # http://localhost:4400
 ```
 
-Four drum/bass/hook/pad lanes, six persona skins, 56 instruments, seven curated
+Four drum/bass/hook/pad lanes, six persona skins, 56 instruments, thirteen curated
 ensembles, 96 keys (12 roots × 8 modes), piano roll, mixer, arrangement, sharing
 and export.
 
@@ -145,7 +145,7 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 | `GET /agent` | live handbook: state, Sonic DNA, action schema, curls |
 | `GET /agent/styles` | compose styles, scales, moods, brief schema |
 | `GET /agent/instruments` | 56-instrument catalog |
-| `GET /agent/ensembles` | 7 curated ensembles |
+| `GET /agent/ensembles` | 13 curated ensembles |
 | `GET /agent/song` | current schema-2 document |
 | `GET /agent/stream` | SSE stream of applied actions |
 | `POST /agent/action` | validated `AgentAction` (one, array, or `{actions}`) |

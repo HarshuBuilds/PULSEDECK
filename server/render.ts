@@ -17,7 +17,7 @@ import { OfflineAudioContext as EngineOfflineAudioContext } from 'web-audio-engi
 import {
   exportBaseName,
   hasAudibleContent,
-  renderSongExport,
+  renderUniversalExport,
 } from '../src/audio/wavExporter';
 import { exportProjectToMidi } from '../src/audio/midiExporter';
 import { seedFrom } from '../src/music/random';
@@ -162,13 +162,12 @@ export async function renderProjectToFiles(
   const baseName = exportBaseName(options.name ?? project.title);
   const seed = options.seed ?? seedFrom(`${project.title}:${project.metadata.persona}`);
 
-  const exportResult = await renderSongExport(legacy, {
-    persona: project.metadata.persona,
+  // v3.0 — one document in, one arrangement out: the renderer derives every
+  // cast, the meter and the channels itself, so the headless bounce is the
+  // same contract the browser and the live engine use.
+  const exportResult = await renderUniversalExport(project, {
     seed,
     headless: true,
-    timeSignature: project.musical.timeSignature,
-    dynamicChannels: channels,
-    sectionActivity: project.sections.map((section) => section.activeTrackIds),
     tailSec: options.tailSec,
   });
 

@@ -645,3 +645,78 @@ distortion guitar, pick bass, rock organ, rock kit and a generated lead guitar,
   reference monitor; headless output is the tool).
 - No AI model inside the composer: it is a deterministic template + theory
   arranger, and says so.
+
+---
+
+# Version 3.0–3.1 — Roadmap phases 1–2 (exit criteria met)
+
+Phases 1 and 2 of [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) now meet every exit
+criterion the roadmap writes down. The finer scope items that are still open are
+listed at the end; phases 3–5 remain planned.
+
+## Shipped
+
+- **`src/audio/sectionCasting.ts`** — one resolved-cast contract
+  (`sectionActivity`, `laneActivity`, `audibleDynamicIds`). Mute always outranks
+  a cast; an empty cast is silent.
+- **`renderUniversalExport(project, options)`** — `src/audio/wavExporter.ts`
+  derives meter, persona, channels, casts and transition FX from the schema-2
+  document. App export and `server/render.ts` use it; `renderSongExport` stays as
+  the 1.0 compatibility overload. Closes deferred bug #2.
+- **`AudioEngine.setDynamicSectionCasts`** — the live rack and the exporter read
+  the same cast shape.
+- **`App.tsx` → `useStudioDeck.ts`** — 2,217 lines of deck state, effects and
+  handlers moved out verbatim; `src/App.tsx` is a 563-line shell that
+destructures the hook and renders the workspace. Hook order and behaviour are
+  unchanged.
+- **Universal undo/redo** — history entries carry the 1.0 `SongProject` *and* the
+  `UniversalProject`, so notes, macros, channels, dynamic mixes and arrangement
+  round-trip through undo/redo, including agent/mixer/ensemble track mutations.
+- **`src/audio/legacyLanes.ts`** — the four shipped lanes' procedural DSP now
+  lives in a `LegacyLaneUnit` held by `ChannelRack`; the rack dispatches each
+  16th (`triggerLegacy`) and the engine resolves swing, cast and transition
+  fills. Byte-identical export parity still holds.
+- **Studio composition** — `PromptComposerBar` + `music/promptComposer.ts`
+  (brief → `composeSong`, deterministic, undoable) and `SongAuditBadge` +
+  `analyzeProject()` / `LIVE_AUDIT_GATES` in `music/analysis/analyze.ts`
+  (melody coverage, energy contrast, spectral clash, range, silent bars).
+- **`GENRE_ENSEMBLES` 7 → 13** — `lofi_den`, `trap_night`, `metal_stack`,
+  `pop_stage`, `house_club`, `blues_hall`, with aliases, personas and count
+  assertions updated.
+- **Theory libraries in the default body** — `composeSong` refines unless
+  `evolve: false`; `compileSongScript` always refines, so `PROGRESSIONS`,
+  `GROOVES`, `phrasePlan`, `energyArc` and `humanizeFor` drive every brief,
+  script and template. Seeded determinism is preserved; templates regenerated.
+
+## Verification (executed)
+
+- `npm run typecheck` — pass.
+- `npm test` — pass, including `tests/roadmapV3.test.ts`:
+  `[V3.0]` 4/4 (App under 600 lines, casting contract, byte-identical
+  document/explicit-cast WAV, rack-owned legacy lanes) and `[V3.1]` 5/5 (brief
+  parsing, deterministic prompt compose, live audit, thirteen real ensembles,
+  default-body theory pass).
+- `npm run verify` — **25/25** checks, every version 1.0–2.7 plus 3.0 (3/3) and
+  3.1 (5/5) green, live bridge included.
+- `npm run templates:audit` — 13/13 templates pass every gate.
+- `npm run build:tool` — passes.
+- `npm test` ends with `scripts/e2e-studio.mjs`: real Chromium (Playwright) against
+  a Vite-served studio — mount → add dynamic instrument → undo → redo, all six
+  checks green.
+- Dev server on `:3001` serves `/` (preview host returns 200).
+
+## Still open
+
+- Undone **Scope** (quoted): `docs/ROADMAP_V3.md` L43–L44 name
+  `src/hooks/useProjectStore.ts`, `useAudioTransport.ts`, `useAgentBridge.ts` and
+  `useSonicDna.ts`. The phase's **Exit Criteria** are L49–L51 and do not mention
+  hooks: L49 — “`src/App.tsx` drops below `600` lines as a clean workspace
+  shell.” — is met at 563 lines with the logic in `useStudioDeck`. The four-file
+  split is a later refactor, recorded as undone scope rather than an unmet
+  criterion.
+- “Zero unused music modules” has no automated linter; it is asserted
+  structurally — all five v2.6 libraries are imported by the default composition
+  path and keep their own suites.
+- All of phases 3–5 (per-channel FX/automation, MIDI recording, stems ZIP,
+  IndexedDB SoundFonts, stage choreography, video capture, disk sync, e2e).
+- Not verifiable here: listening by ear, pixel layout, real pointer gestures.

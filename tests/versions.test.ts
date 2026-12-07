@@ -403,8 +403,8 @@ test('[V1.5] theory exposes nine modes with real chords', () => {
   equal(diatonicChord(60, 'major', 6).quality, 'diminished', 'Bdim is diatonic in C');
 });
 
-test('[V1.5] seven ensembles install notes, meter and a space', () => {
-  equal(ENSEMBLE_IDS.length, 7, 'seven curated ensembles');
+test('[V1.5] thirteen ensembles install notes, meter and a space', () => {
+  equal(ENSEMBLE_IDS.length, 13, 'thirteen curated ensembles');
   for (const id of ENSEMBLE_IDS) {
     const ensemble = GENRE_ENSEMBLES[id];
     ok(ensemble.tracks.length >= 4, `${id} is a full arrangement`);

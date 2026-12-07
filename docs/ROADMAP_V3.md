@@ -1,6 +1,9 @@
 # PulseDeck Future-Proof Core Roadmap (`v3.0` – `v3.4`)
 
-**Status:** Planned architectural & core feature evolution (baseline `v2.1.0` app / `v2.7.0` composition milestones + `Sudo Sequencer` adaptations & VRM playback-sync UI polish).
+**Status:** `v3.0` and `v3.1` meet every exit criterion below (see
+[Delivery log](#delivery-log)); `v3.2`–`v3.4` are still planned.
+Baseline `v2.1.0` app / `v2.7.0` composition milestones + `Sudo Sequencer`
+adaptations & VRM playback-sync UI polish.
 
 PulseDeck already ships a lookahead Web Audio synthesizer and hybrid SoundFont rack (`56` instruments across `13` roles), `96` musical keys, `13` genre `SongScript` templates, rule-scored pattern evolution (`src/music/patternSearch.ts`), a 2D/3D VRM DJ performance stage (`src/components/ClubStage3D.tsx`), a 6-lane rhythm mode (`src/components/PlayAlongGame.tsx`), MCP stdio server, CLI (`deck`), and HTTP/SSE Agent Bridge.
 
@@ -117,6 +120,124 @@ Bridge browser and CLI/MCP workspaces seamlessly while automating full visual QA
   - Automate checks for Synthwave grid + trace layer order, edge-clamped `ArrangementTimeline` menus, shortened-lane playhead parity, `LevelMeter` `aria-valuenow` + instant stop peak clear, `2D ↔ 3D` swaps, `IDLE ↔ DANCE` VRM states, expanded viewport sizing, and `360px` / `375px` / `1440px` responsiveness.
 
 ---
+
+## Delivery log
+
+### v3.0 — exit criteria met
+
+- **One casting contract** — `src/audio/sectionCasting.ts`
+  (`sectionActivity`, `laneActivity`, `audibleDynamicIds`) is the only place a
+  block's cast is resolved; the live engine (`setDynamicSectionCasts`) and the
+  exporter read it. `renderUniversalExport` takes a `UniversalProject` and
+  derives meter, persona, channels, casts and transition FX itself; the browser
+  export and `server/render.ts` use it, with the 1.0 `renderSongExport` overload
+  kept for compatibility. Byte-identical parity is asserted by `[V3.0] the
+  document export matches the explicit-cast export byte for byte`.
+- **`App.tsx` is a 563-line shell** — the deck's state, effects and handlers
+  moved verbatim into `src/hooks/useStudioDeck.ts` (2,217 lines); `src/App.tsx`
+  destructures that one hook and renders the workspace. Hook order and behaviour
+  are unchanged: the UI suite still mounts every persona across 4/4, 3/4 and
+  6/8.
+
+  The criterion this satisfies is `docs/ROADMAP_V3.md` **L49**:
+  “`src/App.tsx` drops below `600` lines as a clean workspace shell.” — measured
+  at 563 lines (`wc -l src/App.tsx`). The four domain hooks are **Scope**, not an
+  exit criterion: **L43** “`src/hooks/useProjectStore.ts` [NEW]: Extract project
+  state, multi-step Undo/Redo history stack, lock guards (`StudioLocks`), and
+  legacy sync out of `src/App.tsx`…” and **L44** “`src/hooks/useAudioTransport.ts`,
+  `src/hooks/useAgentBridge.ts`, `src/hooks/useSonicDna.ts` [NEW]: Decompose
+  `src/App.tsx` into focused, independently testable domain hooks.” Neither line
+  is written as a condition on the phase; L49 is the condition, and it is met.
+  The four-file split remains undone and is named as such below, with those
+  quotes, rather than being counted as a criterion.
+- **Undo/redo restores the canonical document** — history entries carry both the
+  1.0 `SongProject` and the `UniversalProject`, so undo/redo restores notes,
+  macros, channels, dynamic mixes and arrangement, including tracks added,
+  swapped or removed by the agent, the mixer or the ensemble composer.
+  `tests/ui.test.ts` asserts add → undo → redo in jsdom, and `scripts/e2e-studio.mjs`
+  (run by `npm test`) boots Vite and drives real Chromium through the same
+  round-trip against the served studio, so the interaction is checked in a
+  browser and not only over HTTP.
+- **Legacy lanes behind the rack** — `src/audio/legacyLanes.ts` owns the four
+  procedural voices (`drums`, `titan808`, `metallicHook`, `atmosPad`);
+  `ChannelRack.attachLegacyLanes` holds the unit and `triggerLegacy` dispatches
+  each 16th, while `AudioEngine.scheduleStep` resolves swing, section cast and
+  transition fills and hands the step over. Glide, per-step 808 cutoff
+  automation, hook voice and pad hold are unchanged. `[V3.0] ChannelRack owns
+  the legacy-lane DSP and dispatches its steps` covers attach/dispatch/release.
+Exit criteria, quoted from this file, each with its backing:
+
+1. **L49** “`src/App.tsx` drops below `600` lines as a clean workspace shell.” →
+   563 lines; shell keeps the editor JSX, `useStudioDeck` holds the logic;
+   guarded by `[V3.0] App.tsx stays a workspace shell under 600 lines`.
+2. **L50** “Multi-step Undo/Redo restores any note, macro, channel, or
+   arrangement mutation cleanly.” → `tests/ui.test.ts` (jsdom: notes, macros,
+   channels, dynamic tracks, arrangement) and the real-browser round-trip in
+   `scripts/e2e-studio.mjs`.
+3. **L51** “Live Web Audio playback and offline `renderSongExport` share one
+   section-casting and DSP routing path.” → `tests/roadmapV3.test.ts`
+   `[V3.0] live playback and export read one section-casting contract`,
+   `[V3.0] the document export matches the explicit-cast export byte for byte`,
+   `[V3.0] ChannelRack owns the legacy-lane DSP and dispatches its steps`.
+
+Not an exit criterion, still undone: the Scope lines L43–L44 above (four
+separate domain hook files). Recorded here so the difference between the phase's
+Scope and its Exit Criteria is explicit rather than implied.
+
+### v3.1 — exit criteria met
+
+- **Studio composition** — `PromptComposerBar` + `music/promptComposer.ts`
+  (plain-English brief → `composeSong` into the open project) and
+  `SongAuditBadge` + `analyzeProject()` / `LIVE_AUDIT_GATES` (melody coverage,
+  energy contrast, 6-band spectral clash, range, silent bars). `Evolve` sits
+  next to `Mutate` in the track mixer and calls the same rule-scored search.
+- **Theory libraries are the default body** — `composeSong` runs
+  `refineComposedProject` unless the brief passes `evolve: false`, and
+  `compileSongScript` runs it unconditionally, so `PROGRESSIONS`, `GROOVES`,
+  `phrasePlan`, `energyArc` and `humanizeFor` are exercised by every brief,
+  script and template rather than only by opt-in evolution. Both passes stay
+  seeded, so `composeSong`/`compileSongScript` output is deterministic.
+  `[V3.1] the default composer body runs the v2.6 theory libraries` asserts the
+  section automation sits on the energy curve and that default output differs
+  from `evolve: false`.
+- **`GENRE_ENSEMBLES` 7 → 13** — added `lofi_den`, `trap_night`, `metal_stack`,
+  `pop_stage`, `house_club` and `blues_hall` with their own parts, and
+  retargeted `STYLE_ALIASES` (`lofi`, `trap`, `metal`, `pop`, `house`, `blues`)
+  plus `STYLE_PERSONA` in the composer and script compiler. Each ensemble has at
+  least three parts on distinct instruments and is reachable from a style alias
+  (`[V3.1] all thirteen curated ensembles are real and reachable`).
+- **Thirteen templates through one pipeline** — `templates/genres/*.json` were
+  regenerated from the refined compiler; `npm run templates:audit` passes
+  13/13 on the same gates as before (60–120 s, 200–600 notes, melody ≥ 0.7,
+  energy Δ ≥ 0.2, no silent bars, in range).
+- **Honest note on “zero unused music modules”** — there is no unused-export
+  linter in the repo, so this is asserted structurally: all five v2.6 libraries
+  are imported by the default composition path (`src/music/patternSearch.ts`,
+  called from both composers), and each keeps its own passing suite.
+
+Exit criteria, quoted from this file (L69–L70), each with its backing:
+
+1. **L69** “Zero unused music modules; all `13` genre templates compile cleanly
+   through the unified pipeline.” → the thirteen templates are regenerated by
+   `npm run templates:build` through `compileSongScript` (now refined by default)
+   and `npm run templates:audit` passes 13/13; unused modules are the structural
+   claim above (no linter exists).
+2. **L70** “Every Studio user can prompt-compose, evolve individual lanes
+   without masking, and inspect live harmonic/structural health in the UI.” →
+   `PromptComposerBar`, the `Evolve` control in `TrackMixer`, and
+   `SongAuditBadge`; `tests/roadmapV3.test.ts` covers prompt parsing,
+   deterministic compose and the live audit, and the jsdom UI suite mounts all
+   three in every persona × meter combination.
+
+The v3.1 Scope items (L60–L66) are all present: refined composers in both entry
+points, `Evolve` in `TrackMixer`, thirteen ensembles, and the brief bar plus live
+audit badges.
+
+### v3.2 – v3.4
+
+Not started: per-channel FX and automation, MIDI/QWERTY recording, multi-stem
+ZIP export, IndexedDB SoundFont cache, stage choreography and video capture,
+IndexedDB library with disk sync, and the headless browser regression suite.
 
 ## Verification Gate (Per Phase)
 

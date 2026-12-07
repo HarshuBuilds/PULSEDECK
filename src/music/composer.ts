@@ -48,7 +48,6 @@ export const STYLE_ALIASES: Record<string, EnsembleId> = {
   jazz: 'jazz_quartet',
   jazz_quartet: 'jazz_quartet',
   jazzclub: 'jazz_quartet',
-  blues: 'jazz_quartet',
   orchestral: 'romantic_orchestra',
   classical: 'romantic_orchestra',
   romantic_orchestra: 'romantic_orchestra',
@@ -58,13 +57,22 @@ export const STYLE_ALIASES: Record<string, EnsembleId> = {
   ballad: 'acoustic_ballad',
   acoustic: 'acoustic_ballad',
   acoustic_ballad: 'acoustic_ballad',
-  lofi: 'acoustic_ballad',
+  lofi: 'lofi_den',
+  lofi_den: 'lofi_den',
   phonk: 'phonk_rig',
   phonk_rig: 'phonk_rig',
-  trap: 'phonk_rig',
+  trap: 'trap_night',
+  trap_night: 'trap_night',
   rock: 'rock_band',
   rock_band: 'rock_band',
-  metal: 'rock_band',
+  metal: 'metal_stack',
+  metal_stack: 'metal_stack',
+  pop: 'pop_stage',
+  pop_stage: 'pop_stage',
+  house: 'house_club',
+  house_club: 'house_club',
+  blues: 'blues_hall',
+  blues_hall: 'blues_hall',
   world: 'world_ensemble',
   world_ensemble: 'world_ensemble',
   indian: 'world_ensemble',
@@ -78,6 +86,12 @@ const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
   phonk_rig: 'phonk',
   rock_band: 'phonk',
   world_ensemble: 'world',
+  lofi_den: 'lofi',
+  trap_night: 'phonk',
+  metal_stack: 'phonk',
+  pop_stage: 'synthwave',
+  house_club: 'synthwave',
+  blues_hall: 'jazz',
 };
 
 export interface SongBrief {
@@ -810,8 +824,11 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
     }
   }
 
-  // 8. Optional rule-scored refinement & v2.6 phrase/energy/humanize pass.
-  if (brief.evolve === true) {
+  // 8. Rule-scored refinement & the v2.6 progression/groove/phrase/energy/
+  //    humanize pass. v3.1 runs it by default: the harmony, groove, phrase and
+  //    energy libraries are part of composition, not an opt-in extra. Pass
+  //    `evolve: false` for the raw template.
+  if (brief.evolve !== false) {
     project = refineComposedProject(project, style, seed);
   }
 

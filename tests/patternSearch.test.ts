@@ -46,22 +46,25 @@ test('evolveLanePattern is deterministic and returns rule breakdowns', () => {
   ok(a.rules.length >= 4, 'rule breakdown explains scoring');
 });
 
-test('composeSong({ evolve: true }) wires v2.6 progression/groove/phrase/energy recipes', () => {
+test('composeSong runs the v2.6 progression/groove/phrase/energy recipes by default', () => {
   const recipe = recipeForStyle('jazz_quartet');
   equal(recipe.progression.id, 'ii_v_i', 'jazz maps to ii-V-I');
   equal(recipe.groove.id, 'swing_ride', 'jazz maps to swing_ride');
 
-  const baseline = composeSong({ style: 'jazz', bars: 16, seed: 77 });
-  const evolved = composeSong({ style: 'jazz', bars: 16, seed: 77, evolve: true });
-  const evolvedRepeat = composeSong({ style: 'jazz', bars: 16, seed: 77, evolve: true });
+  // v3.1 — the pass is the default composer body; `evolve: false` opts out.
+  const byDefault = composeSong({ style: 'jazz', bars: 16, seed: 77 });
+  const again = composeSong({ style: 'jazz', bars: 16, seed: 77 });
+  const raw = composeSong({ style: 'jazz', bars: 16, seed: 77, evolve: false });
+  const explicit = composeSong({ style: 'jazz', bars: 16, seed: 77, evolve: true });
 
-  const stable = (proj: typeof evolved.project) =>
+  const stable = (proj: typeof byDefault.project) =>
     JSON.stringify({ ...proj, metadata: { ...proj.metadata, createdAt: 0, updatedAt: 0 } });
 
-  equal(stable(evolved.project), stable(evolvedRepeat.project), 'evolve mode is deterministic');
+  equal(stable(byDefault.project), stable(again.project), 'the default pass is deterministic');
+  equal(stable(explicit.project), stable(byDefault.project), 'evolve: true is the default');
   ok(
-    JSON.stringify(evolved.project.sections) !== JSON.stringify(baseline.project.sections),
-    'evolve mode shapes section automation along the v2.6 energy arc',
+    JSON.stringify(byDefault.project.sections) !== JSON.stringify(raw.project.sections),
+    'the default pass shapes section automation along the v2.6 energy arc',
   );
 });
 

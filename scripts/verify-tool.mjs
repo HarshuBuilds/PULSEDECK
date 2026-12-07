@@ -526,7 +526,7 @@ async function serverSection() {
     check('handbook advertises styles', (handbook.bridge?.endpoints ?? {})['GET /agent/styles'] !== undefined);
 
     const styles = await (await fetch(`${base}/agent/styles`)).json();
-    check('styles endpoint returns ensembles', styles.styles?.length === 7, `${styles.styles?.length}`);
+    check('styles endpoint returns ensembles', styles.styles?.length === 13, `${styles.styles?.length}`);
 
     const composeResponse = await fetch(`${base}/api/compose`, {
       method: 'POST',

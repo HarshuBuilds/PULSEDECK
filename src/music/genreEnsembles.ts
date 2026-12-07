@@ -32,7 +32,14 @@ export type EnsembleId =
   | 'acoustic_ballad'
   | 'phonk_rig'
   | 'rock_band'
-  | 'world_ensemble';
+  | 'world_ensemble'
+  // v3.1 — the remaining genre recipes, so every template has its own band.
+  | 'lofi_den'
+  | 'trap_night'
+  | 'metal_stack'
+  | 'pop_stage'
+  | 'house_club'
+  | 'blues_hall';
 
 export interface EnsembleTrackSpec {
   key: string;
@@ -636,6 +643,419 @@ const worldTracks: EnsembleTrackSpec[] = [
   },
 ];
 
+/* ------------------------------------------------------------------ *
+ * v3.1 — six more ensembles, one per remaining genre recipe
+ * ------------------------------------------------------------------ */
+
+const LOFI_ROOT = 45; // A2
+const lofiBar = ticksPerBar('4/4');
+
+const lofiTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'rhodes',
+    name: 'DUSTY RHODES',
+    instrumentId: 'rhodes',
+    role: 'keys',
+    pan: -0.12,
+    reverbSend: 0.36,
+    notes: [
+      chordEvent('lofi', 0, 57, 'minor', lofiBar * 2, 0.44),
+      chordEvent('lofi', lofiBar * 2, 53, 'major', lofiBar, 0.4),
+      chordEvent('lofi', lofiBar * 3, 55, 'minor', lofiBar, 0.38),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'UPRIGHT BASS',
+    instrumentId: 'upright_bass',
+    role: 'bass',
+    pan: 0.04,
+    reverbSend: 0.08,
+    sidechainAmount: 0.5,
+    notes: [
+      event('lofi-bass', 0, [33], Q * 1.6, 0.56),
+      event('lofi-bass', Q * 2, [36], Q * 0.9, 0.48),
+      event('lofi-bass', lofiBar, [38], Q * 1.4, 0.52),
+      event('lofi-bass', lofiBar + Q * 2, [35], Q, 0.46),
+    ],
+  },
+  {
+    key: 'kit',
+    name: 'BRUSH KIT',
+    instrumentId: 'jazz_kit',
+    role: 'drums',
+    reverbSend: 0.16,
+    notes: [
+      event('lofi-kit', 0, [36], S, 0.66),
+      event('lofi-kit', S * 4, [38], S, 0.5),
+      event('lofi-kit', S * 8, [36], S, 0.6),
+      event('lofi-kit', S * 12, [38], S, 0.48),
+      ...Array.from({ length: 8 }, (_, i) =>
+        event('lofi-hat', S * (i * 2 + 1), [42], S * 0.4, 0.24),
+      ),
+    ],
+  },
+  {
+    key: 'vibe',
+    name: 'VIBE TOP',
+    instrumentId: 'vibraphone',
+    role: 'melody',
+    pan: 0.18,
+    reverbSend: 0.4,
+    notes: [
+      event('lofi-vibe', Q * 1.5, [69], Q, 0.4),
+      event('lofi-vibe', Q * 3, [72], Q * 0.8, 0.38),
+      event('lofi-vibe', lofiBar + Q, [76], Q, 0.42),
+      event('lofi-vibe', lofiBar + Q * 3, [74], Q * 0.7, 0.36),
+    ],
+  },
+];
+
+const TRAP_ROOT = 38; // D2
+const trapBar = ticksPerBar('4/4');
+
+const trapTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'kit',
+    name: 'TRAP KIT',
+    instrumentId: 'trap_drums',
+    role: 'drums',
+    reverbSend: 0.12,
+    notes: [
+      event('trap-kit', 0, [36], S, 0.92),
+      event('trap-kit', S * 3, [36], S * 0.8, 0.7),
+      event('trap-kit', S * 6, [36], S, 0.86),
+      event('trap-kit', S * 10, [36], S * 0.8, 0.76),
+      event('trap-kit', S * 4, [38], S, 0.8),
+      event('trap-kit', S * 12, [38], S, 0.8),
+      ...Array.from({ length: 8 }, (_, i) =>
+        event('trap-hat', S * i * 2, [42], S * 0.35, 0.3 + (i % 2) * 0.12),
+      ),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'TITAN 808',
+    instrumentId: 'titan_808',
+    role: 'bass',
+    reverbSend: 0.02,
+    sidechainAmount: 1,
+    notes: [
+      event('trap-808', 0, [26], Q, 0.9),
+      event('trap-808', Q * 1.5, [26], Q * 0.6, 0.7),
+      event('trap-808', trapBar, [29], Q * 0.9, 0.82),
+      event('trap-808', trapBar + Q * 2, [24], Q, 0.75),
+    ],
+  },
+  {
+    key: 'cowbell',
+    name: 'COWBELL HOOK',
+    instrumentId: 'tr808_cowbell',
+    role: 'melody',
+    pan: 0.14,
+    reverbSend: 0.24,
+    notes: [
+      event('trap-bell', Q * 0.5, [60], S, 0.5),
+      event('trap-bell', Q * 1.5, [63], S, 0.46),
+      event('trap-bell', trapBar + Q * 0.5, [65], S, 0.48),
+      event('trap-bell', trapBar + Q * 2, [60], S * 0.8, 0.44),
+    ],
+  },
+  {
+    key: 'pad',
+    name: 'VHS PAD',
+    instrumentId: 'atmos_pad',
+    role: 'pads',
+    reverbSend: 0.42,
+    sidechainAmount: 0.6,
+    notes: [
+      chordEvent('trap-pad', 0, 50, 'minor', trapBar * 2, 0.34),
+    ],
+  },
+];
+
+const METAL_ROOT = 41; // F2
+const metalBar = ticksPerBar('4/4');
+
+const metalTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'guitar',
+    name: 'DISTORTION GUITAR',
+    instrumentId: 'distortion_guitar',
+    role: 'guitars',
+    pan: -0.24,
+    reverbSend: 0.22,
+    notes: [
+      event('metal-gtr', 0, [41, 48], Q * 0.9, 0.9),
+      event('metal-gtr', Q, [41, 48], Q * 0.9, 0.86),
+      event('metal-gtr', Q * 2, [44, 51], Q * 0.9, 0.88),
+      event('metal-gtr', Q * 3, [43, 50], Q * 0.9, 0.86),
+      event('metal-gtr', metalBar, [41, 48], Q * 0.9, 0.9),
+      event('metal-gtr', metalBar + Q * 2, [46, 53], Q * 0.9, 0.84),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'PICK BASS',
+    instrumentId: 'pick_bass',
+    role: 'bass',
+    pan: 0.06,
+    reverbSend: 0.06,
+    sidechainAmount: 0.7,
+    notes: [
+      event('metal-bass', 0, [29], Q, 0.86),
+      event('metal-bass', Q * 2, [32], Q, 0.8),
+      event('metal-bass', metalBar, [29], Q, 0.86),
+      event('metal-bass', metalBar + Q * 2, [34], Q, 0.8),
+    ],
+  },
+  {
+    key: 'kit',
+    name: 'ROCK KIT',
+    instrumentId: 'rock_kit',
+    role: 'drums',
+    reverbSend: 0.14,
+    notes: [
+      event('metal-kit', 0, [36], S, 0.98),
+      event('metal-kit', S * 4, [38], S, 0.9),
+      event('metal-kit', S * 6, [36], S, 0.88),
+      event('metal-kit', S * 8, [36], S, 0.95),
+      event('metal-kit', S * 12, [38], S, 0.9),
+      ...Array.from({ length: 8 }, (_, i) =>
+        event('metal-hat', S * i * 2, [42], S * 0.3, 0.44),
+      ),
+    ],
+  },
+  {
+    key: 'organ',
+    name: 'ROCK ORGAN',
+    instrumentId: 'rock_organ',
+    role: 'keys',
+    pan: 0.2,
+    reverbSend: 0.3,
+    notes: [
+      chordEvent('metal-organ', metalBar, 53, 'minor', metalBar, 0.4),
+    ],
+  },
+];
+
+const POP_ROOT = 48; // C3
+const popBar = ticksPerBar('4/4');
+
+const popTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'piano',
+    name: 'POP PIANO',
+    instrumentId: 'bright_piano',
+    role: 'keys',
+    pan: -0.16,
+    reverbSend: 0.3,
+    notes: [
+      chordEvent('pop-piano', 0, 60, 'major', popBar, 0.6),
+      chordEvent('pop-piano', popBar, 55, 'major', popBar, 0.58),
+      chordEvent('pop-piano', popBar * 2, 57, 'minor', popBar, 0.58),
+      chordEvent('pop-piano', popBar * 3, 53, 'major', popBar, 0.56),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'FINGER BASS',
+    instrumentId: 'finger_bass',
+    role: 'bass',
+    reverbSend: 0.04,
+    sidechainAmount: 0.8,
+    notes: [
+      event('pop-bass', 0, [36], Q, 0.8),
+      event('pop-bass', Q * 2, [43], Q * 0.7, 0.7),
+      event('pop-bass', popBar, [31], Q, 0.78),
+      event('pop-bass', popBar + Q * 2, [38], Q * 0.7, 0.7),
+    ],
+  },
+  {
+    key: 'kit',
+    name: 'POP KIT',
+    instrumentId: 'acoustic_kit',
+    role: 'drums',
+    reverbSend: 0.18,
+    notes: [
+      event('pop-kit', 0, [36], S, 0.9),
+      event('pop-kit', S * 4, [38], S, 0.8),
+      event('pop-kit', S * 8, [36], S, 0.86),
+      event('pop-kit', S * 12, [38], S, 0.82),
+      ...Array.from({ length: 16 }, (_, i) =>
+        event('pop-hat', S * i, [42], S * 0.3, 0.22 + (i % 2) * 0.1),
+      ),
+    ],
+  },
+  {
+    key: 'synth',
+    name: 'SUPERSAW TOP',
+    instrumentId: 'supersaw',
+    role: 'synth',
+    pan: 0.16,
+    reverbSend: 0.34,
+    notes: [
+      chordEvent('pop-saw', Q, 72, 'major', Q * 1.4, 0.42),
+      chordEvent('pop-saw', popBar + Q, 67, 'major', Q * 1.4, 0.4),
+    ],
+  },
+  {
+    key: 'strings',
+    name: 'STRING LIFT',
+    instrumentId: 'string_ensemble',
+    role: 'strings',
+    reverbSend: 0.44,
+    notes: [
+      chordEvent('pop-strings', popBar * 2, 60, 'minor', popBar * 2, 0.36),
+    ],
+  },
+];
+
+const HOUSE_ROOT = 45; // A2
+const houseBar = ticksPerBar('4/4');
+
+const houseTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'kit',
+    name: 'CLUB KIT',
+    instrumentId: 'acoustic_kit',
+    role: 'drums',
+    reverbSend: 0.12,
+    notes: [
+      ...Array.from({ length: 4 }, (_, i) => event('house-kick', S * i * 4, [36], S, 0.94)),
+      event('house-clap', S * 4, [38], S, 0.7),
+      event('house-clap', S * 12, [38], S, 0.7),
+      ...Array.from({ length: 8 }, (_, i) =>
+        event('house-hat', S * (i * 2 + 1), [42], S * 0.4, 0.34),
+      ),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'HOUSE BASS',
+    instrumentId: 'finger_bass',
+    role: 'bass',
+    reverbSend: 0.03,
+    sidechainAmount: 0.95,
+    notes: [
+      event('house-bass', S * 2, [33], S * 1.6, 0.8),
+      event('house-bass', S * 6, [33], S * 1.6, 0.76),
+      event('house-bass', S * 10, [36], S * 1.6, 0.8),
+      event('house-bass', S * 14, [31], S * 1.6, 0.74),
+    ],
+  },
+  {
+    key: 'keys',
+    name: 'CLUB RHODES',
+    instrumentId: 'rhodes',
+    role: 'keys',
+    pan: -0.14,
+    reverbSend: 0.32,
+    notes: [
+      chordEvent('house-keys', S * 2, 57, 'minor', S * 2.5, 0.4),
+      chordEvent('house-keys', S * 6, 53, 'major', S * 2.5, 0.38),
+      chordEvent('house-keys', S * 10, 55, 'minor', S * 2.5, 0.4),
+      chordEvent('house-keys', S * 14, 60, 'major', S * 1.8, 0.36),
+    ],
+  },
+  {
+    key: 'synth',
+    name: 'STAB SAW',
+    instrumentId: 'supersaw',
+    role: 'synth',
+    pan: 0.18,
+    reverbSend: 0.28,
+    notes: [
+      chordEvent('house-stab', S * 4, 69, 'minor', S, 0.44),
+      chordEvent('house-stab', S * 12, 69, 'minor', S, 0.44),
+    ],
+  },
+  {
+    key: 'pad',
+    name: 'WARM PAD',
+    instrumentId: 'warm_pad',
+    role: 'pads',
+    reverbSend: 0.46,
+    sidechainAmount: 0.6,
+    notes: [chordEvent('house-pad', 0, 45, 'minor', houseBar * 2, 0.28)],
+  },
+];
+
+const BLUES_ROOT = 45; // A2
+const bluesBar = ticksPerBar('4/4');
+
+const bluesTracks: EnsembleTrackSpec[] = [
+  {
+    key: 'guitar',
+    name: 'BLUES GUITAR',
+    instrumentId: 'jazz_guitar',
+    role: 'guitars',
+    pan: -0.2,
+    reverbSend: 0.3,
+    notes: [
+      chordEvent('blues-gtr', Q * 1, 45, 'major', Q * 1.2, 0.5),
+      chordEvent('blues-gtr', Q * 4, 45, 'major', Q * 1.2, 0.48),
+      chordEvent('blues-gtr', bluesBar + Q * 1, 50, 'major', Q * 1.2, 0.5),
+      chordEvent('blues-gtr', bluesBar + Q * 4, 48, 'major', Q * 1.2, 0.46),
+    ],
+  },
+  {
+    key: 'bass',
+    name: 'WALKING BASS',
+    instrumentId: 'upright_bass',
+    role: 'bass',
+    reverbSend: 0.06,
+    sidechainAmount: 0.4,
+    notes: [
+      event('blues-bass', 0, [33], Q, 0.62),
+      event('blues-bass', Q, [36], Q, 0.58),
+      event('blues-bass', Q * 2, [38], Q, 0.6),
+      event('blues-bass', Q * 3, [40], Q, 0.56),
+      event('blues-bass', bluesBar, [38], Q, 0.6),
+      event('blues-bass', bluesBar + Q * 2, [35], Q, 0.56),
+    ],
+  },
+  {
+    key: 'kit',
+    name: 'BRUSH KIT',
+    instrumentId: 'jazz_kit',
+    role: 'drums',
+    reverbSend: 0.18,
+    notes: [
+      event('blues-kit', 0, [36], S, 0.6),
+      event('blues-kit', S * 4, [38], S, 0.5),
+      event('blues-kit', S * 8, [36], S, 0.56),
+      event('blues-kit', S * 12, [38], S, 0.48),
+      ...Array.from({ length: 8 }, (_, i) =>
+        event('blues-ride', S * (i * 2 + 1), [46], S * 0.5, 0.26),
+      ),
+    ],
+  },
+  {
+    key: 'sax',
+    name: 'TENOR SAX',
+    instrumentId: 'tenor_sax',
+    role: 'melody',
+    pan: 0.12,
+    reverbSend: 0.4,
+    notes: [
+      event('blues-sax', Q * 1.5, [69], Q * 0.8, 0.56),
+      event('blues-sax', Q * 2.5, [72], Q * 0.6, 0.5),
+      event('blues-sax', bluesBar + Q, [74], Q, 0.54),
+      event('blues-sax', bluesBar + Q * 3, [71], Q * 0.8, 0.5),
+    ],
+  },
+  {
+    key: 'organ',
+    name: 'HAMMOND COMP',
+    instrumentId: 'rock_organ',
+    role: 'keys',
+    pan: 0.22,
+    reverbSend: 0.26,
+    notes: [chordEvent('blues-organ', bluesBar, 45, 'major', bluesBar, 0.32)],
+  },
+];
+
 const ensembleSection = (
   name: string,
   bars: number,
@@ -781,6 +1201,126 @@ export const GENRE_ENSEMBLES: Record<EnsembleId, GenreEnsemble> = {
       ensembleSection('Gat', 8),
       ensembleSection('Laya', 4, ['percussion', 'flute', 'marimba']),
       ensembleSection('Finale', 8),
+    ],
+  },
+  lofi_den: {
+    id: 'lofi_den',
+    name: 'Lo-Fi Den',
+    genre: 'melodic',
+    tagline: 'A-dorian dust · Rhodes, upright bass, brushes and vibes.',
+    bpm: 84,
+    timeSignature: '4/4',
+    swing: 0.18,
+    scale: 'A_dorian',
+    acoustics: 'room',
+    rootMidi: LOFI_ROOT,
+    loopBars: 2,
+    tracks: lofiTracks,
+    sections: [
+      ensembleSection('Dust', 4, ['rhodes', 'bass']),
+      ensembleSection('Groove', 8),
+      ensembleSection('Break', 4, ['vibe', 'rhodes']),
+      ensembleSection('Outro', 8),
+    ],
+  },
+  trap_night: {
+    id: 'trap_night',
+    name: 'Trap Night',
+    genre: 'phonk',
+    tagline: 'D-phrygian pressure · trap kit, Titan 808, cowbell and VHS pad.',
+    bpm: 140,
+    timeSignature: '4/4',
+    swing: 0.06,
+    scale: 'D_phrygian',
+    acoustics: 'studio',
+    rootMidi: TRAP_ROOT,
+    loopBars: 2,
+    tracks: trapTracks,
+    sections: [
+      ensembleSection('Intro', 4, ['pad', 'cowbell']),
+      ensembleSection('Drop', 8),
+      ensembleSection('Roll', 4, ['bass', 'kit']),
+      ensembleSection('Drop 2', 8),
+    ],
+  },
+  metal_stack: {
+    id: 'metal_stack',
+    name: 'Metal Stack',
+    genre: 'rock',
+    tagline: 'F-minor wall · distortion guitars, pick bass and a rock kit.',
+    bpm: 152,
+    timeSignature: '4/4',
+    swing: 0,
+    scale: 'F_minor',
+    acoustics: 'studio',
+    rootMidi: METAL_ROOT,
+    loopBars: 2,
+    tracks: metalTracks,
+    sections: [
+      ensembleSection('Intro', 4, ['guitar', 'kit']),
+      ensembleSection('Riff', 8),
+      ensembleSection('Breakdown', 4, ['guitar', 'bass']),
+      ensembleSection('Outro', 8),
+    ],
+  },
+  pop_stage: {
+    id: 'pop_stage',
+    name: 'Pop Stage',
+    genre: 'electronic',
+    tagline: 'C-major lift · bright piano, finger bass, pop kit and a supersaw top.',
+    bpm: 118,
+    timeSignature: '4/4',
+    swing: 0.02,
+    scale: 'C_minor_pentatonic',
+    acoustics: 'room',
+    rootMidi: POP_ROOT,
+    loopBars: 2,
+    tracks: popTracks,
+    sections: [
+      ensembleSection('Verse', 4, ['piano', 'bass', 'kit']),
+      ensembleSection('Chorus', 8),
+      ensembleSection('Bridge', 4, ['synth', 'strings']),
+      ensembleSection('Final Chorus', 8),
+    ],
+  },
+  house_club: {
+    id: 'house_club',
+    name: 'House Club',
+    genre: 'electronic',
+    tagline: 'A-dorian club · four-on-the-floor, offbeat bass, Rhodes stabs and a supersaw.',
+    bpm: 124,
+    timeSignature: '4/4',
+    swing: 0.05,
+    scale: 'A_dorian',
+    acoustics: 'studio',
+    rootMidi: HOUSE_ROOT,
+    loopBars: 2,
+    tracks: houseTracks,
+    sections: [
+      ensembleSection('Intro', 4, ['kit', 'pad']),
+      ensembleSection('Build', 8),
+      ensembleSection('Drop', 4),
+      ensembleSection('Outro', 8),
+    ],
+  },
+  blues_hall: {
+    id: 'blues_hall',
+    name: 'Blues Hall',
+    genre: 'jazz',
+    tagline: 'A-major shuffle · jazz guitar, walking bass, brush kit and tenor sax.',
+    bpm: 96,
+    timeSignature: '4/4',
+    swing: 0.6,
+    scale: 'A_dorian',
+    acoustics: 'room',
+    rootMidi: BLUES_ROOT,
+    loopBars: 2,
+    tracks: bluesTracks,
+    sections: [
+      ensembleSection('Head', 4, ['guitar', 'bass', 'kit']),
+      ensembleSection('Solo', 8),
+      ensembleSection('Shout', 4, ['sax', 'organ']),
+      ensembleSection('Out Head', 8),
     ],
   },
 };

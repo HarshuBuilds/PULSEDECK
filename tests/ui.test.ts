@@ -84,6 +84,14 @@ async function main(): Promise<void> {
       assert(document.querySelector('section[aria-label="Instrument tracks"]'), `${label}: legacy track mixer missing`);
       assertMeter(meter, label);
       assertTopBarMeter(meter, label);
+      assert(
+        document.querySelector('section[aria-label="Prompt composer"]'),
+        `${label}: prompt composer missing from the studio`,
+      );
+      assert(
+        document.querySelector('section[aria-label="Song audit"]'),
+        `${label}: song audit badge missing from the studio`,
+      );
 
       for (const [workspace, selector] of [
         ['Mixer', 'section[aria-label="Mixer"]'],
@@ -252,6 +260,19 @@ async function featureWalk(
   assert(!document.querySelector('section[aria-label="Instrument vault"]'), 'feature: vault did not close');
   expectText('GRAND PIANO', 'feature/rack');
   expectText('Melody', 'feature/melody strip');
+
+  // v3.0 — undo/redo covers dynamic tracks, not only the four-lane projection.
+  const undoButton = document.querySelector('button[aria-label="Undo"]');
+  assert(undoButton, 'feature: undo control missing');
+  await click(undoButton, act);
+  assert(
+    !document.body.textContent?.includes('GRAND PIANO'),
+    'feature: undo did not remove the added dynamic track',
+  );
+  const redoButton = document.querySelector('button[aria-label="Redo"]');
+  assert(redoButton, 'feature: redo control missing');
+  await click(redoButton, act);
+  expectText('GRAND PIANO', 'feature/redo');
 
   // v1.4 — notation opens and edits a chord.
   const pianoRollButton = findButton('Piano roll');

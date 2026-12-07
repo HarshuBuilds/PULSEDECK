@@ -5,7 +5,7 @@ description: Compose and render original instrumental music locally with PulseDe
 
 # PulseDeck — compose and render music
 
-PulseDeck is a local music studio with 56 instruments and 7 curated ensembles. It
+PulseDeck is a local music studio with 56 instruments and 13 curated ensembles. It
 runs on the user's machine, needs no account or API key, and writes real audio
 files. Do not invent note names, instrument ids or file paths.
 

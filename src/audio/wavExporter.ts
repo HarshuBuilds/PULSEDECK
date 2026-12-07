@@ -50,6 +50,9 @@ import {
 } from '../types/universal';
 import { ChannelRack, createReverbImpulse } from './channelRack';
 import { SmplrLoader } from './smplrLoader';
+import { audibleDynamicIds, sectionActivity } from './sectionCasting';
+import { projectToLegacy } from '../state/migrations';
+import { dynamicChannels as projectDynamicChannels, type UniversalProject } from '../types/universal';
 import {
   planBarTransition,
   resolveDrumStepWithFill,
@@ -460,6 +463,40 @@ export function encodeWav(
  * ------------------------------------------------------------------ */
 
 /**
+ * v3.0 — render a schema-2 document natively.
+ *
+ * The casts, the meter, the persona and the dynamic channels all come from the
+ * document itself, so a browser export, the headless toolchain and a third-party
+ * caller can never produce a bounce that diverges from the arrangement. The
+ * 1.0 `renderSongExport` overload below remains for compatibility.
+ */
+export async function renderUniversalExport(
+  project: UniversalProject,
+  options: UniversalRenderOptions = {},
+): Promise<MasterExport> {
+  return renderSongExport(projectToLegacy(project), {
+    ...options,
+    persona: options.persona ?? project.metadata.persona,
+    timeSignature: project.musical.timeSignature,
+    dynamicChannels: projectDynamicChannels(project),
+    sectionActivity: sectionActivity(project),
+    transitions: options.transitions ?? project.master.transitions === true,
+  });
+}
+
+/** Options for `renderUniversalExport` — the document supplies the rest. */
+export interface UniversalRenderOptions
+  extends Omit<
+    RenderExportOptions,
+    'persona' | 'timeSignature' | 'dynamicChannels' | 'sectionActivity' | 'transitions'
+  > {
+  /** Skin/persona override (the deck's preview skin). Defaults to the document. */
+  persona?: PersonaId;
+  /** Transition FX override; defaults to the document's own setting. */
+  transitions?: boolean;
+}
+
+/**
  * Render the whole arrangement offline and return both deliverables.
  * Never touches the live AudioContext, so the deck keeps playing untouched.
  */
@@ -556,9 +593,7 @@ export async function renderSongExport(
         )
       : null;
   if (rack) await rack.preload();
-  const dynamicActiveIds = dynamicChannels
-    .filter((channel) => !channel.mute)
-    .map((channel) => channel.id);
+  const dynamicActiveIds = audibleDynamicIds(dynamicChannels, undefined);
 
   const place = (buffer: AudioBuffer | undefined, destination: AudioNode, time: number): void => {
     if (!buffer) return;
@@ -577,12 +612,10 @@ export async function renderSongExport(
   for (const [sectionIndex, section] of project.sections.entries()) {
     const sectionStartSec = barCursor * barSec + START_OFFSET_SEC;
     const audible = new Set<TrackId>(section.activeTracks);
-    // Casts are optional so existing callers keep the mute-only behaviour.
-    const cast = options.sectionActivity?.[sectionIndex];
-    const activeDynamicIds = cast
-      ? dynamicChannels
-          .filter((channel) => !channel.mute && cast.includes(channel.id))
-          .map((channel) => channel.id)
+    // Casts are optional so existing callers keep the mute-only behaviour; the
+    // resolution itself lives in one place (`sectionCasting.ts`).
+    const activeDynamicIds = options.sectionActivity
+      ? audibleDynamicIds(dynamicChannels, options.sectionActivity[sectionIndex])
       : dynamicActiveIds;
 
     drops.push({

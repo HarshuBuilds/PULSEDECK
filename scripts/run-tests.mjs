@@ -1,9 +1,12 @@
 /**
- * Zero-dependency test runner.
+ * Test runner.
  *
  * Compiles the TypeScript suite to CommonJS in `.tmp/test-build` (the app build
  * itself stays no-emit), marks the output as CommonJS because package.json is
- * `"type": "module"`, and runs it with the current node.
+ * `"type": "module"`, runs every suite with the current node, then runs the
+ * real-browser studio check (`scripts/e2e-studio.mjs`), which boots Vite and
+ * drives Chromium through add-track → undo → redo. The browser step is part of
+ * `npm test` so the v3.0 round-trip cannot silently rot.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -36,3 +39,9 @@ for (const suite of suites) {
     stdio: 'inherit',
   });
 }
+
+process.stdout.write('\ne2e-studio (real browser)\n');
+execFileSync(process.execPath, [join(root, 'scripts', 'e2e-studio.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});

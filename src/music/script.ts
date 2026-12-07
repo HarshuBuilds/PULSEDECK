@@ -49,6 +49,7 @@ import {
   sectionStats,
   type SectionStats,
 } from './composer';
+import { refineComposedProject } from './patternSearch';
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
@@ -210,6 +211,12 @@ const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
   phonk_rig: 'phonk',
   rock_band: 'phonk',
   world_ensemble: 'world',
+  lofi_den: 'lofi',
+  trap_night: 'phonk',
+  metal_stack: 'phonk',
+  pop_stage: 'synthwave',
+  house_club: 'synthwave',
+  blues_hall: 'jazz',
 };
 
 const SEVENTH: Partial<Record<ChordQuality, ChordQuality>> = {
@@ -901,6 +908,11 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     id: `song-script-${seed.toString(36)}-${(script.id ?? script.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`,
     metadata: { ...project.metadata, updatedAt: project.metadata.createdAt },
   };
+
+  // v3.1 — SongScript compilation runs the same v2.6 progression/groove/phrase/
+  // energy/humanize pass as `composeSong`, so a script and a brief share one
+  // engine. The pass is seeded, so compilation stays deterministic.
+  project = refineComposedProject(project, style ?? '', seed);
 
   const stats = sectionStats(project);
   const notes = stats.reduce((sum, section) => sum + section.notes, 0);

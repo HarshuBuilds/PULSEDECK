@@ -36,10 +36,9 @@ import {
   type StepEvent,
   type TrackId,
 } from '../types/studio';
-import { AtmosPad, chordHz } from './voices/atmosPad';
-import { DRUM_BANDS, playDrumStep } from './voices/drums';
-import { MetallicHook, type HookVoice } from './voices/metallicHook';
-import { Titan808, DEFAULT_TITAN_PARAMS, type Titan808Params } from './voices/titan808';
+import type { HookVoice } from './voices/metallicHook';
+import { DEFAULT_TITAN_PARAMS, type Titan808Params } from './voices/titan808';
+import { LegacyLaneUnit } from './legacyLanes';
 import {
   stepsPerBar as stepsInMeter,
   type AcousticSpace,
@@ -215,9 +214,10 @@ export class AudioEngine {
   /** 16-point filter automation curve drawn in the 808 editor, 0–1. */
   private bassAutomation: number[] | null = null;
 
-  private titan!: Titan808;
-  private hook!: MetallicHook;
-  private pad!: AtmosPad;
+  /** v3.0 — the four shipped lanes' DSP lives on the rack, not here. */
+  private get legacy(): LegacyLaneUnit | null {
+    return this.rack?.legacyLanes ?? null;
+  }
 
   /** v1.1 — dynamic channels played on top of the four shipped lanes. */
   private dynamicChannels: TrackChannel[] = [];
@@ -242,7 +242,6 @@ export class AudioEngine {
   private nextNoteTime = 0;
   private absoluteStep = 0;
   private currentSectionIndex = -1;
-  private lastBassHz: number | null = null;
 
   private filterHz: number;
   private drive: number;
@@ -300,7 +299,7 @@ export class AudioEngine {
     this.playing = true;
     this.absoluteStep = 0;
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = { sectionIndex: 0, stepInBar: 0, bar: 1 };
     this.nextNoteTime = now + 0.06;
 
@@ -349,9 +348,17 @@ export class AudioEngine {
     this.rack.applyMix(this.dynamicChannels);
   }
 
-  /** Which dynamic channel ids each arrangement block admits. */
+  /**
+   * Which dynamic channel ids each arrangement block admits. Live playback and
+   * the offline renderer read the same cast (`sectionCasting.sectionActivity`).
+   */
+  setDynamicSectionCasts(casts: readonly (readonly string[])[]): void {
+    this.dynamicSectionIds = casts.map((cast) => [...cast]);
+  }
+
+  /** Convenience overload: take the casts straight off the document's sections. */
   setDynamicSectionActivity(sections: readonly { activeTrackIds: readonly string[] }[]): void {
-    this.dynamicSectionIds = sections.map((section) => [...section.activeTrackIds]);
+    this.setDynamicSectionCasts(sections.map((section) => section.activeTrackIds));
   }
 
   stop(): void {
@@ -378,7 +385,7 @@ export class AudioEngine {
 
     this.absoluteStep = 0;
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = null;
     this.rack?.silence();
 
@@ -390,13 +397,16 @@ export class AudioEngine {
     this.project = cloneProject(project);
     this.trackMix = createEmptyTrackMix();
     this.hookVoice = resolveHookVoice(persona, project.scale);
+    this.legacy?.setScale(project.scale);
+    this.legacy?.setHookVoice(this.hookVoice);
+    this.legacy?.resetGlide();
     this.filterManual = false;
     this.driveManual = false;
     this.drive = clamp01(project.drive);
     this.filterHz = clamp(project.filterHz, 60, 18000);
     this.absoluteStep = 0;
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = null;
 
     // Drop every emit queued by the old deck. None of them may surface after
@@ -405,7 +415,7 @@ export class AudioEngine {
 
     if (this.ctx) {
       const now = this.ctx.currentTime;
-      this.titan.setDrive(this.drive, now);
+      this.legacy?.setDrive(this.drive, now);
       this.masterFilter.frequency.cancelScheduledValues(now);
       this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
       if (this.playing) this.nextNoteTime = now + 0.02;
@@ -422,13 +432,17 @@ export class AudioEngine {
   syncProject(project: SongProject, persona?: PersonaId): void {
     const previous = this.project;
     this.project = cloneProject(project);
-    if (persona) this.hookVoice = resolveHookVoice(persona, project.scale);
+    if (persona) {
+      this.hookVoice = resolveHookVoice(persona, project.scale);
+      this.legacy?.setHookVoice(this.hookVoice);
+    }
+    this.legacy?.setScale(project.scale);
     this.drive = clamp01(project.drive);
     this.filterHz = clamp(project.filterHz, 60, 18000);
 
     if (this.ctx) {
       const now = this.ctx.currentTime;
-      this.titan.setDrive(this.drive, now);
+      this.legacy?.setDrive(this.drive, now);
       this.masterFilter.frequency.cancelScheduledValues(now);
       this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
     }
@@ -483,7 +497,7 @@ export class AudioEngine {
   setDrive(drive: number): void {
     this.driveManual = true;
     this.drive = clamp01(drive);
-    if (this.ctx) this.titan.setDrive(this.drive);
+    if (this.ctx) this.legacy?.setDrive(this.drive);
     this.emit(this.getSnapshot());
   }
 
@@ -519,7 +533,7 @@ export class AudioEngine {
     } else {
       this.driveManual = false;
       this.drive = targets.drive;
-      if (this.ctx) this.titan.setDrive(this.drive);
+      if (this.ctx) this.legacy?.setDrive(this.drive);
     }
 
     this.emit(this.getSnapshot());
@@ -540,7 +554,7 @@ export class AudioEngine {
     this.stepsPerBar = next;
     this.absoluteStep = 0;
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = this.playing ? { sectionIndex: 0, stepInBar: 0, bar: 1 } : null;
     this.clearPlayheadTimers();
     if (this.ctx && this.playing) this.nextNoteTime = this.ctx.currentTime + 0.02;
@@ -641,6 +655,8 @@ export class AudioEngine {
   /** Change the key without rebuilding the deck; existing degrees transpose. */
   setScale(scale: ScaleName): void {
     this.project.scale = scale;
+    this.legacy?.setScale(scale);
+    this.legacy?.resetGlide();
     this.emit(this.getSnapshot());
   }
 
@@ -653,7 +669,7 @@ export class AudioEngine {
 
     this.absoluteStep = 0;
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = this.playing ? { sectionIndex: 0, stepInBar: 0, bar: 1 } : null;
     this.clearPlayheadTimers();
 
@@ -668,6 +684,7 @@ export class AudioEngine {
   /** Swap the lead voice (cowbell / FM / saw) without reloading the deck. */
   setHookVoice(voice: HookVoice): void {
     this.hookVoice = voice;
+    this.legacy?.setHookVoice(voice);
     this.emit(this.getSnapshot());
   }
 
@@ -885,7 +902,7 @@ export class AudioEngine {
       ...this.bassParams,
       ...patch,
     };
-    this.titan?.setParams(this.bassParams);
+    this.legacy?.setBassParams(this.bassParams);
   }
 
   getBassParams(): Titan808Params {
@@ -898,6 +915,7 @@ export class AudioEngine {
    */
   setBassAutomation(points: number[] | null): void {
     this.bassAutomation = points && points.length > 0 ? points.slice(0, STEPS_PER_BAR) : null;
+    this.legacy?.setAutomation(this.bassAutomation);
   }
 
   getBassAutomation(): number[] | null {
@@ -922,7 +940,7 @@ export class AudioEngine {
 
     this.absoluteStep = this.sectionStartStep(index);
     this.currentSectionIndex = -1;
-    this.lastBassHz = null;
+    this.legacy?.resetGlide();
     this.playhead = { sectionIndex: index, stepInBar: 0, bar: 1 };
     this.clearPlayheadTimers();
 
@@ -1149,17 +1167,33 @@ export class AudioEngine {
     this.reverbReturn = reverbReturn;
     this.reverbSend.connect(reverb).connect(reverbReturn).connect(this.tapeShaper);
 
-    this.titan = new Titan808(ctx, this.trackGains.bass808, this.drive);
-    this.titan.setParams(this.bassParams);
-    this.hook = new MetallicHook(ctx, this.trackGains.hook);
-    this.pad = new AtmosPad(ctx, this.trackGains.pad);
-
     this.rack = new ChannelRack(
       ctx,
       { dry: this.tapeShaper, sidechain: this.sidechainGain, reverb: this.reverbSend },
       this.dynamicChannels,
       this.sampleLoader,
       (time) => this.duck(time),
+    );
+
+    // v3.0 — the rack owns the four shipped lanes' procedural DSP, so live
+    // playback and export share one dispatch surface.
+    this.rack.attachLegacyLanes(
+      new LegacyLaneUnit(
+        ctx,
+        {
+          drums: this.trackGains.drums,
+          bass808: this.trackGains.bass808,
+          hook: this.trackGains.hook,
+          pad: this.trackGains.pad,
+        },
+        {
+          scale: this.project.scale,
+          drive: this.drive,
+          bassParams: this.bassParams,
+          hookVoice: this.hookVoice,
+          automation: this.bassAutomation,
+        },
+      ),
     );
 
     if (this.crackleEnabled) this.ensureCrackle();
@@ -1333,52 +1367,25 @@ export class AudioEngine {
             transitionPlan.gapFromStep,
           )
         : rawDrums;
-    if (drums?.active) {
-      playDrumStep(ctx, this.trackGains.drums, hitTime, drums);
-      if (drums.velocity > DRUM_BANDS.clapMax) this.duck(hitTime);
-    }
-
+    // v3.0 — the legacy lanes are dispatched by the rack's LegacyLaneUnit. The
+    // engine resolves the step (swing, cast, transition fill) and hands it over.
     const bassStep = stepFor('bass808');
-    const bass = audible.has('bass808') ? tracks.bass808[bassStep] : undefined;
-    if (bass?.active) {
-      const hz = degreeToHz(scale, bass.degree ?? 0);
-      if (this.bassAutomation) {
-        const point = this.bassAutomation[bassStep] ?? 0.5;
-        this.titan.setParams({ lowpassHz: 160 + point * 3200 }, hitTime);
-      }
-      this.titan.trigger({
-        time: hitTime,
-        frequency: hz,
-        velocity: bass.velocity,
-        glideFromHz: bass.glide ? this.lastBassHz ?? undefined : undefined,
-        accent: bass.accent,
-        gate: bass.length ?? 1,
-      });
-      this.lastBassHz = hz;
-    }
-
-    const hook = audible.has('hook') ? tracks.hook[stepFor('hook')] : undefined;
-    if (hook?.active) {
-      this.hook.trigger({
-        time: hitTime,
-        frequency: degreeToHz(scale, hook.degree ?? 7),
-        velocity: hook.velocity,
-        mode: this.hookVoice,
-        accent: hook.accent,
-      });
-    }
-
     const padStep = stepFor('pad');
-    const pad = audible.has('pad') ? tracks.pad[padStep] : undefined;
-    if (pad?.active) {
-      const holdSteps = this.stepsUntilNextHit(tracks.pad, padStep, trackLength(this.project, 'pad'));
-      this.pad.trigger({
-        time: hitTime,
-        frequencies: chordHz(scale, pad.degree ?? 0, pad.accent ? 4 : 3),
-        velocity: pad.velocity,
-        durationSec: holdSteps * stepDurationSec(this.project.bpm),
-      });
-    }
+    const kick = this.rack?.triggerLegacy({
+      time: hitTime,
+      stepSeconds: stepSec,
+      bassStep,
+      drums,
+      bass: audible.has('bass808') ? tracks.bass808[bassStep] : undefined,
+      hook: audible.has('hook') ? tracks.hook[stepFor('hook')] : undefined,
+      pad: audible.has('pad') ? tracks.pad[padStep] : undefined,
+      padHoldSteps: this.stepsUntilNextHit(
+        tracks.pad,
+        padStep,
+        trackLength(this.project, 'pad'),
+      ),
+    });
+    if (kick) this.duck(hitTime);
 
     // v1.1 — dynamic channels ride the exact same lookahead and swing grid.
     if (this.dynamicChannels.length > 0) {
@@ -1419,7 +1426,7 @@ export class AudioEngine {
     }
     if (!this.driveManual) {
       this.drive = driveTarget;
-      this.titan.setDrive(this.drive, time);
+      this.legacy?.setDrive(this.drive, time);
     }
   }
 
