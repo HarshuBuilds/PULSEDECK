@@ -50,8 +50,18 @@ import { ChannelRack, createReverbImpulse } from './channelRack';
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
 import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
+import { WorkerTicker } from './workerTicker';
+import {
+  planBarTransition,
+  resolveDrumStepWithFill,
+  triggerCrash,
+  triggerDownlift,
+  triggerImpact,
+  triggerRiser,
+} from './voices/transitions';
 
 const LOOKAHEAD_SEC = 0.1;
+const LOOKAHEAD_HIDDEN_SEC = 2.5;
 const SCHEDULER_INTERVAL_MS = 25;
 const STEPS_PER_BAR = 16;
 const DEFAULT_PAD_HOLD_STEPS = 4;
@@ -227,7 +237,8 @@ export class AudioEngine {
   private stepsPerBar = 16;
 
   private playing = false;
-  private timer: number | null = null;
+  private readonly ticker = new WorkerTicker();
+  private visibilityListener: (() => void) | null = null;
   private nextNoteTime = 0;
   private absoluteStep = 0;
   private currentSectionIndex = -1;
@@ -448,6 +459,24 @@ export class AudioEngine {
   setSwing(swing: number): void {
     this.project.swing = clamp01(swing);
     this.emit(this.getSnapshot());
+  }
+
+  /** Enable or disable automatic transition FX & bar fills at runtime. */
+  setTransitions(enabled: boolean): void {
+    this.project.transitions = enabled;
+    this.emit(this.getSnapshot());
+  }
+
+  /** Current AudioContext time in seconds (0 before audio starts). */
+  getAudioClock(): number {
+    return this.ctx ? this.ctx.currentTime : 0;
+  }
+
+  /** Estimated speaker latency in seconds, for rhythm-game hit windows. */
+  getOutputLatencySec(): number {
+    if (!this.ctx) return 0;
+    const anyCtx = this.ctx as AudioContext & { outputLatency?: number; baseLatency?: number };
+    return Number(anyCtx.outputLatency ?? anyCtx.baseLatency ?? 0) || 0;
   }
 
   /** Move the 808 drive macro and hand it to the user (no more section sweeps). */
@@ -1189,14 +1218,25 @@ export class AudioEngine {
 
   private startScheduler(): void {
     this.stopScheduler();
-    this.timer = window.setInterval(this.tick, SCHEDULER_INTERVAL_MS);
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      const onVisibility = () => {
+        if (!document.hidden && this.playing) {
+          this.tick();
+          this.emit(this.getSnapshot());
+        }
+      };
+      this.visibilityListener = onVisibility;
+      document.addEventListener('visibilitychange', onVisibility);
+    }
+    this.ticker.start(SCHEDULER_INTERVAL_MS, this.tick);
     this.tick();
   }
 
   private stopScheduler(): void {
-    if (this.timer !== null) {
-      window.clearInterval(this.timer);
-      this.timer = null;
+    this.ticker.stop();
+    if (this.visibilityListener && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityListener);
+      this.visibilityListener = null;
     }
     this.clearPlayheadTimers();
   }
@@ -1211,15 +1251,17 @@ export class AudioEngine {
     const ctx = this.ctx;
     if (!ctx || !this.playing) return;
 
-    const horizon = ctx.currentTime + LOOKAHEAD_SEC;
+    const hidden = typeof document !== 'undefined' && document.hidden;
+    const horizon = ctx.currentTime + (hidden ? LOOKAHEAD_HIDDEN_SEC : LOOKAHEAD_SEC);
     if (this.nextNoteTime < ctx.currentTime) {
       // The tab was throttled/paused: re-anchor instead of firing a burst of
       // late notes.
       this.nextNoteTime = ctx.currentTime + 0.01;
     }
 
+    const maxSteps = hidden ? 256 : 32;
     let guard = 0;
-    while (this.nextNoteTime < horizon && guard < 32) {
+    while (this.nextNoteTime < horizon && guard < maxSteps) {
       this.scheduleStep(this.absoluteStep, this.nextNoteTime);
       this.absoluteStep += 1;
       this.nextNoteTime += stepDurationSec(this.project.bpm);
@@ -1254,11 +1296,43 @@ export class AudioEngine {
     const swingOffset = getSwingOffsetSec(location.stepInBar, this.project.bpm, this.project.swing);
     const hitTime = time + swingOffset;
     const { tracks, scale } = this.project;
+    const stepSec = stepDurationSec(this.project.bpm);
+    const transitionsOn = this.project.transitions === true;
+    const transitionPlan = transitionsOn
+      ? planBarTransition(sections, location.sectionIndex, location.bar - 1, this.stepsPerBar)
+      : null;
+
+    if (transitionPlan && location.stepInBar === 0) {
+      const fxDest = this.tapeShaper;
+      const rootHz = degreeToHz(scale, 0);
+      if (transitionPlan.impact) triggerImpact(ctx, fxDest, time, rootHz);
+      if (transitionPlan.crash > 0) triggerCrash(ctx, fxDest, time, transitionPlan.crash);
+      if (transitionPlan.downlift) triggerDownlift(ctx, fxDest, time, Math.min(3, stepSec * this.stepsPerBar));
+      if (transitionPlan.riser) {
+        triggerRiser(ctx, fxDest, time, stepSec * Math.max(2, transitionPlan.gapFromStep), rootHz * 4);
+      }
+    }
+
+    if (transitionPlan && location.stepInBar >= transitionPlan.gapFromStep) {
+      this.emitAt(hitTime, location);
+      return;
+    }
+
     // A lane can loop shorter than the bar: fold its played step into the grid.
     const stepFor = (trackId: TrackId): number =>
       location.stepInBar % trackLength(this.project, trackId);
 
-    const drums = audible.has('drums') ? tracks.drums[stepFor('drums')] : undefined;
+    const rawDrums = audible.has('drums') ? tracks.drums[stepFor('drums')] : undefined;
+    const drums =
+      transitionPlan && audible.has('drums')
+        ? resolveDrumStepWithFill(
+            rawDrums,
+            location.stepInBar,
+            this.stepsPerBar,
+            transitionPlan.fillKind,
+            transitionPlan.gapFromStep,
+          )
+        : rawDrums;
     if (drums?.active) {
       playDrumStep(ctx, this.trackGains.drums, hitTime, drums);
       if (drums.velocity > DRUM_BANDS.clapMax) this.duck(hitTime);
@@ -1427,6 +1501,11 @@ export class AudioEngine {
   private emitAt(time: number, location: SectionLocation): void {
     const ctx = this.ctx;
     if (!ctx) return;
+
+    if (typeof document !== 'undefined' && document.hidden) {
+      this.playhead = location;
+      return;
+    }
 
     const delay = Math.max(0, (time - ctx.currentTime) * 1000);
     const id = window.setTimeout(() => {

@@ -113,8 +113,8 @@ PulseDeck — compose and render music from a command line.
     --out <file.json>       --render (render immediately)
     --json
 
-  render <song.json>    Render a WAV + beats.json
-    --out <dir>  --name <base>  --seed <n>  --no-beats  --json
+  render <song.json>    Render a WAV + beats.json (+ optional .mid)
+    --out <dir>  --name <base>  --seed <n>  --no-beats  --midi  --json
 
   script <script.json> Compile a SongScript into a through-composed song
     --out <file.json>  --render  --json
@@ -162,6 +162,7 @@ function printHuman(command: string, result: Record<string, unknown>): void {
     write(`PULSEDECK · rendered ${String(result.baseName)}`);
     write(`  wav: ${String(result.wavPath)}`);
     if (result.beatsPath) write(`  beats: ${String(result.beatsPath)}`);
+    if (result.midiPath) write(`  mid: ${String(result.midiPath)}`);
     write(`  ${String(result.durationSec)}s · ${String(result.bytes)} bytes · sha ${String(result.sha256)}`);
     const analysis = result.analysis as Record<string, unknown>;
     write(`  peak ${String(analysis?.peak)} · rms ${String(analysis?.rms)} · ${String(analysis?.sampleRate)} Hz`);
@@ -370,6 +371,7 @@ async function main(): Promise<void> {
         name: text(flags, 'name'),
         seed: number(flags, 'seed'),
         beats: flags['no-beats'] !== true,
+        midi: flags.midi === true,
       });
       break;
     }

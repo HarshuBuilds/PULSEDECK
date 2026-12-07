@@ -25,6 +25,8 @@ import {
   hasAudibleContent,
   renderSongExport,
 } from './audio/wavExporter';
+import { exportProjectToMidi, midiBlob } from './audio/midiExporter';
+import { evolveLanePattern } from './music/patternSearch';
 import type { Titan808Params } from './audio/voices/titan808';
 import type { HookVoice } from './audio/voices/metallicHook';
 import { AppHeader } from './components/AppHeader';
@@ -1735,6 +1737,42 @@ export default function App() {
     );
   };
 
+  const evolveTrack = (trackId: TrackId = selectedTrack ?? 'drums') => {
+    const current = projectRef.current;
+    const seed = ((current.variationSeed ?? 0) + 1) >>> 0;
+    const evolved = evolveLanePattern(current, trackId, seed);
+    const next: SongProject = {
+      ...current,
+      variationSeed: seed,
+      tracks: { ...current.tracks, [trackId]: evolved.steps },
+    };
+    commitProject(next, `Evolved ${trackId}`);
+    engine.setTrackPattern(trackId, next.tracks[trackId]);
+    engine.playUiClick('pad');
+    pushPill(
+      `✨ Evolved ${trackId} · ${Math.round(evolved.score * 100)}% fit · ${getScale(current.scale).label}`,
+      'success',
+    );
+  };
+
+  const toggleTransitions = () => {
+    const current = projectRef.current;
+    const nextEnabled = !(current.transitions === true);
+    const next: SongProject = {
+      ...current,
+      transitions: nextEnabled ? true : undefined,
+    };
+    commitProject(next, nextEnabled ? 'Enabled transition FX & fills' : 'Disabled transition FX & fills');
+    engine.setTransitions(nextEnabled);
+    engine.playUiClick('toggle');
+    pushPill(
+      nextEnabled
+        ? '⚡ Transition FX & bar-4/8 fills enabled'
+        : 'Transition FX & fills disabled',
+      'info',
+    );
+  };
+
   /** Cycle a lane's loop length: 16 → 8 → 4 → 2 → 1 steps. Real playback fold. */
   const cycleTrackLength = (trackId: TrackId) => {
     const current = projectRef.current;
@@ -1785,6 +1823,12 @@ export default function App() {
         downloadBlob(result.beatsJson, names.beats);
       }
 
+      if (options.includeMidi) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
+        const bytes = exportProjectToMidi(document, { legacy: projectRef.current });
+        downloadBlob(midiBlob(bytes), `${base}.mid`);
+      }
+
       if (options.includeProject) {
         await new Promise((resolve) => window.setTimeout(resolve, 400));
         const payload = {
@@ -1809,9 +1853,9 @@ export default function App() {
         kicks: result.beats.kicks.length,
       });
       pushPill(
-        `✅ ${names.wav}${options.includeBeats ? ' + beats.json' : ''} · ${(
-          result.renderMs / 1000
-        ).toFixed(2)}s render`,
+        `✅ ${names.wav}${options.includeBeats ? ' + beats.json' : ''}${
+          options.includeMidi ? ' + .mid' : ''
+        } · ${(result.renderMs / 1000).toFixed(2)}s render`,
         'success',
       );
     } catch (error) {
@@ -1821,6 +1865,24 @@ export default function App() {
     } finally {
       setExporting(false);
     }
+  };
+
+  const exportMidiOnly = (fileName: string) => {
+    const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    universalRef.current = document;
+    const extras = selectDynamicChannels(document);
+    if (!hasAudibleContent(projectRef.current, extras)) {
+      setExportError('Nothing to export — every lane is silent.');
+      return;
+    }
+    const base = exportBaseName(fileName);
+    const bytes = exportProjectToMidi(document, { legacy: projectRef.current });
+    downloadBlob(midiBlob(bytes), `${base}.mid`);
+    engine.playUiClick('toggle');
+    pushPill(`🎹 Exported ${base}.mid`, 'success');
   };
 
   const shareProject = async (): Promise<ShareMode | null> => {
@@ -2178,6 +2240,10 @@ export default function App() {
                   visualizer={skin.visualizer}
                   title={project.title}
                   pills={pills}
+                  project={project}
+                  dynamicChannels={selectDynamicChannels(universalRef.current)}
+                  timeSignature={universalRef.current.musical.timeSignature}
+                  sectionIndex={snapshot.sectionIndex}
                 />
 
                 <ArrangementTimeline
@@ -2191,6 +2257,8 @@ export default function App() {
                   accent={persona.accent}
                   stepMs={stepMs}
                   locked={locks.arrangement}
+                  transitions={project.transitions === true}
+                  onToggleTransitions={toggleTransitions}
                   onJump={(index) => {
                     engine.playUiClick('section');
                     engine.jumpToSection(index);
@@ -2222,6 +2290,7 @@ export default function App() {
                     flash={agentFlash}
                     onStepEdit={editStep}
                     onMutate={mutateTrack}
+                    onEvolve={evolveTrack}
                     onCycleLength={cycleTrackLength}
                     onMixChange={changeMix}
                     onChannelChange={changeChannel}
@@ -2471,6 +2540,7 @@ export default function App() {
         error={exportError}
         onClose={() => setExportOpen(false)}
         onExport={(options) => void exportMaster(options)}
+        onExportMidi={exportMidiOnly}
       />
 
       <InstrumentVault

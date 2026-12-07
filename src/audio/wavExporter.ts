@@ -50,6 +50,14 @@ import {
 } from '../types/universal';
 import { ChannelRack, createReverbImpulse } from './channelRack';
 import { SmplrLoader } from './smplrLoader';
+import {
+  planBarTransition,
+  resolveDrumStepWithFill,
+  triggerCrash,
+  triggerDownlift,
+  triggerImpact,
+  triggerRiser,
+} from './voices/transitions';
 
 export const EXPORT_SAMPLE_RATE = 44100;
 export const BEATS_FPS = 60;
@@ -148,6 +156,8 @@ export interface RenderExportOptions {
    * so a headless render never waits on the network or the 8 s preload bound.
    */
   headless?: boolean;
+  /** Optional transition FX (risers, crashes, impacts) & bar fills. */
+  transitions?: boolean;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -589,11 +599,45 @@ export async function renderSongExport(
     );
 
     const bassBuffer = bassByDrive.get(driveKey(section.driveTarget));
+    const transitionsOn = options.transitions ?? project.transitions === true;
+    const rootHz = degreeToHz(project.scale, 0);
 
     for (let bar = 0; bar < section.bars; bar += 1) {
       const barStart = sectionStartSec + bar * barSec;
+      const transitionPlan = transitionsOn
+        ? planBarTransition(project.sections, sectionIndex, bar, barSteps)
+        : null;
 
-      if (audible.has('drums')) place(lanes.drums, trackGains.drums, barStart);
+      if (transitionPlan) {
+        if (transitionPlan.impact) triggerImpact(ctx, tapeShaper, barStart, rootHz);
+        if (transitionPlan.crash > 0) triggerCrash(ctx, tapeShaper, barStart, transitionPlan.crash);
+        if (transitionPlan.downlift) triggerDownlift(ctx, tapeShaper, barStart, Math.min(3, barSec));
+        if (transitionPlan.riser) {
+          triggerRiser(ctx, tapeShaper, barStart, stepSec * Math.max(2, transitionPlan.gapFromStep), rootHz * 4);
+        }
+      }
+
+      if (audible.has('drums')) {
+        if (transitionPlan && (transitionPlan.fillKind > 0 || transitionPlan.gapFromStep < barSteps)) {
+          const drumLength = Math.min(barSteps, trackLength(project, 'drums'));
+          for (let stepInBar = 0; stepInBar < barSteps; stepInBar += 1) {
+            const raw = project.tracks.drums[stepInBar % drumLength];
+            const resolved = resolveDrumStepWithFill(
+              raw,
+              stepInBar,
+              barSteps,
+              transitionPlan.fillKind,
+              transitionPlan.gapFromStep,
+            );
+            if (resolved?.active) {
+              const t = barStart + stepInBar * stepSec + getSwingOffsetSec(stepInBar, project.bpm, project.swing);
+              playDrumStep(ctx, trackGains.drums, t, resolved);
+            }
+          }
+        } else {
+          place(lanes.drums, trackGains.drums, barStart);
+        }
+      }
       if (audible.has('bass808')) place(bassBuffer, trackGains.bass808, barStart);
       if (audible.has('hook')) place(lanes.hook, trackGains.hook, barStart);
       if (audible.has('pad')) place(lanes.pad, trackGains.pad, barStart);

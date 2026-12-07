@@ -19,6 +19,9 @@ pnpm-debug.log*
 .pulsedeck/
 dist-tool/
 
+# cloned reference repo
+sudo-sequencer/
+
 # editors & OS
 .vscode/*
 !.vscode/extensions.json

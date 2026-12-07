@@ -580,6 +580,7 @@ function migrateLegacyProject(
       drive: clamp01(Number(legacy.drive)),
       sidechain: clamp01(Number(legacy.sidechain)),
       filterHz: clamp(Number(legacy.filterHz), 60, 18000),
+      ...(legacy.transitions === true ? { transitions: true } : {}),
     },
     metadata: {
       createdAt: now,
@@ -732,6 +733,7 @@ function sanitizeUniversalProject(
       drive: clamp01(Number(masterRaw.drive ?? raw.drive)),
       sidechain: clamp01(Number(masterRaw.sidechain ?? raw.sidechain)),
       filterHz: clamp(Number(masterRaw.filterHz ?? raw.filterHz), 60, 18000),
+      ...(masterRaw.transitions === true || raw.transitions === true ? { transitions: true } : {}),
     },
     metadata: {
       createdAt: Math.round(Number(metadataRaw.createdAt ?? now)),
@@ -880,6 +882,7 @@ export function projectToLegacy(project: UniversalProject): SongProject {
 
   if (Object.keys(trackLengths).length > 0) legacy.trackLengths = trackLengths;
   if (typeof project.variationSeed === 'number') legacy.variationSeed = project.variationSeed;
+  if (project.master.transitions === true) legacy.transitions = true;
 
   return legacy;
 }

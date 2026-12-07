@@ -545,6 +545,7 @@ export function syncUniversalFromLegacy(
       drive: clamp01(legacy.drive),
       sidechain: clamp01(legacy.sidechain),
       filterHz: clamp(legacy.filterHz, 60, 18000),
+      ...(legacy.transitions === true ? { transitions: true } : {}),
     },
     tracks,
     sections: sections.length > 0 ? sections : base.sections,

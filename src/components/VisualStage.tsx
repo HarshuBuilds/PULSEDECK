@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Box, Gamepad2, Maximize2, Minimize2 } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import type { StageStyle } from '../dna/sonicDna';
-import type { NarrationTone } from '../types/studio';
+import type { NarrationTone, SongProject } from '../types/studio';
+import type { TimeSignature, TrackChannel } from '../types/universal';
+import { PlayAlongGame } from './PlayAlongGame';
+
+const ClubStage3D = lazy(() => import('./ClubStage3D'));
 
 /** A plain-English agent narration pill floating over the stage. */
 export interface StagePill {
@@ -46,6 +50,11 @@ export interface VisualStageProps {
   title: string;
   /** Agent narration pills, newest last. */
   pills: StagePill[];
+  /** Optional full song context for the Play-Along rhythm game & 3D LED wall. */
+  project?: SongProject;
+  dynamicChannels?: TrackChannel[];
+  timeSignature?: TimeSignature;
+  sectionIndex?: number;
 }
 
 interface Shockwave {
@@ -520,9 +529,31 @@ export function VisualStage({
   visualizer,
   title,
   pills,
+  project,
+  dynamicChannels = [],
+  timeSignature = '4/4',
+  sectionIndex = 0,
 }: VisualStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [stageMode, setStageMode] = useState<'2d' | '3d'>('2d');
+  const [playAlongOpen, setPlayAlongOpen] = useState(false);
+  const [hypeBoost, setHypeBoost] = useState(0);
+
+  useEffect(() => {
+    if (!project) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && target.matches('input,select,textarea')) return;
+      if (event.key.toLowerCase() === 'g') {
+        event.preventDefault();
+        setPlayAlongOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [project]);
   const live = useRef({
     playing,
     step,
@@ -715,6 +746,7 @@ export function VisualStage({
   };
 
   return (
+    <div className="space-y-2">
     <div
       ref={wrapRef}
       data-agent-target="stage"
@@ -723,8 +755,37 @@ export function VisualStage({
         expanded ? 'fixed inset-0 z-50 h-screen w-screen rounded-none' : 'h-[196px] rounded-xl sm:h-[212px]'
       }`}
     >
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
-      <BandMeters engine={engine} playing={playing} accent={accent} />
+      {stageMode === '3d' ? (
+        <Suspense
+          fallback={
+            <div className="flex h-full w-full items-center justify-center font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400">
+              Loading 3D Club Stage…
+            </div>
+          }
+        >
+          <ClubStage3D
+            engine={engine}
+            playing={playing}
+            bpm={bpm}
+            sectionName={sectionName}
+            step={step}
+            stepsPerBar={stepsPerBar}
+            bar={bar}
+            laneActivity={laneActivity}
+            kickNow={kickNow}
+            noteNow={noteNow}
+            accent={accent}
+            accentAlt={accentAlt}
+            hypeBoost={hypeBoost}
+            motion={motion}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+          <BandMeters engine={engine} playing={playing} accent={accent} />
+        </>
+      )}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -771,16 +832,50 @@ export function VisualStage({
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleExpand}
-          aria-pressed={expanded}
-          aria-label={expanded ? 'Exit performance mode' : 'Open performance mode'}
-          title={expanded ? 'Exit performance mode (Esc)' : 'Expand to performance mode'}
-          className="pointer-events-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-black/55 text-zinc-400 backdrop-blur transition-colors hover:text-white"
-        >
-          {expanded ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
-        </button>
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setStageMode((m) => (m === '2d' ? '3d' : '2d'))}
+            aria-pressed={stageMode === '3d'}
+            title="Toggle 3D Club Stage (Three.js + VRM DJ)"
+            className="flex h-6 items-center gap-1 rounded-md border px-1.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
+            style={{
+              borderColor: stageMode === '3d' ? `${accent}88` : 'rgba(255,255,255,0.1)',
+              background: stageMode === '3d' ? `${accent}22` : 'rgba(0,0,0,0.55)',
+              color: stageMode === '3d' ? '#ffffff' : '#a1a1aa',
+            }}
+          >
+            <Box size={10} />
+            {stageMode === '3d' ? '3D' : '2D'}
+          </button>
+          {project ? (
+            <button
+              type="button"
+              onClick={() => setPlayAlongOpen((v) => !v)}
+              aria-pressed={playAlongOpen}
+              title="Play Along on 6 keys (G)"
+              className="flex h-6 items-center gap-1 rounded-md border px-1.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
+              style={{
+                borderColor: playAlongOpen ? `${accent}88` : 'rgba(255,255,255,0.1)',
+                background: playAlongOpen ? `${accent}22` : 'rgba(0,0,0,0.55)',
+                color: playAlongOpen ? '#ffffff' : '#a1a1aa',
+              }}
+            >
+              <Gamepad2 size={10} />
+              Play
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            aria-pressed={expanded}
+            aria-label={expanded ? 'Exit performance mode' : 'Open performance mode'}
+            title={expanded ? 'Exit performance mode (Esc)' : 'Expand to performance mode'}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-black/55 text-zinc-400 backdrop-blur transition-colors hover:text-white"
+          >
+            {expanded ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
+          </button>
+        </div>
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5">
@@ -846,6 +941,22 @@ export function VisualStage({
           })}
         </div>
       </div>
+    </div>
+    {playAlongOpen && project ? (
+      <PlayAlongGame
+        engine={engine}
+        project={project}
+        dynamicChannels={dynamicChannels}
+        timeSignature={timeSignature}
+        playing={playing}
+        step={step}
+        bar={bar}
+        sectionIndex={sectionIndex}
+        accent={accent}
+        onHypeChange={setHypeBoost}
+        onClose={() => setPlayAlongOpen(false)}
+      />
+    ) : null}
     </div>
   );
 }

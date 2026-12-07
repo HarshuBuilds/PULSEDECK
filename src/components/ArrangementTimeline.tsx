@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, Plus, SkipForward, Trash2, GripVertical, Lock } from 'lucide-react';
+import { Copy, Plus, SkipForward, Sparkles, Trash2, GripVertical, Lock } from 'lucide-react';
 import type { SongSection, TrackId } from '../types/studio';
 import { stepsPerBar, type TimeSignature } from '../types/universal';
 
@@ -18,6 +18,9 @@ export interface ArrangementTimelineProps {
   onJump: (index: number) => void;
   onSelect: (id: string) => void;
   onChange: (sections: SongSection[], label: string, coalesceKey?: string) => void;
+  /** Optional toggle for automatic transition FX (risers, crashes, impacts) & bar fills. */
+  transitions?: boolean;
+  onToggleTransitions?: () => void;
 }
 
 const MIN_BARS = 1;
@@ -54,6 +57,8 @@ export function ArrangementTimeline({
   onJump,
   onSelect,
   onChange,
+  transitions = false,
+  onToggleTransitions,
 }: ArrangementTimelineProps) {
   const totalBars = sections.reduce((total, section) => total + section.bars, 0);
   const barSteps = stepsPerBar(meter);
@@ -168,6 +173,23 @@ export function ArrangementTimeline({
         <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
           {playing ? 'click to jump · drag to reorder · edge to resize' : 'press play to jump'}
         </span>
+        {onToggleTransitions ? (
+          <button
+            type="button"
+            onClick={onToggleTransitions}
+            aria-pressed={transitions}
+            className="flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[8px] uppercase tracking-[0.12em] transition-colors"
+            style={{
+              borderColor: transitions ? `${accent}66` : 'rgba(255,255,255,0.1)',
+              background: transitions ? `${accent}18` : 'transparent',
+              color: transitions ? accent : '#a1a1aa',
+            }}
+            title="Toggle automatic risers, crashes, impacts & bar-4/8 drum fills"
+          >
+            <Sparkles size={10} />
+            FX &amp; Fills
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={() => {

@@ -19,10 +19,13 @@
     "serve": "node scripts/serve.mjs"
   },
   "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
+    "@pixiv/three-vrm-animation": "^3.6.1",
     "lucide-react": "^0.469.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "smplr": "^1.2.0",
+    "three": "^0.187.0",
     "web-audio-engine": "^0.13.4"
   },
   "devDependencies": {
@@ -30,6 +33,7 @@
     "@types/jsdom": "^27.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.0.4",
     "jsdom": "^27.4.0",
     "tailwindcss": "^4.1.17",

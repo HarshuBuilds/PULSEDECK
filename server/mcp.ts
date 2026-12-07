@@ -163,6 +163,7 @@ const TOOLS: ToolDefinition[] = [
         name: { type: 'string', description: 'Base file name.' },
         seed: { type: 'number', description: 'Deterministic noise seed.' },
         beats: { type: 'boolean', description: 'Write beats.json (default true).' },
+        midi: { type: 'boolean', description: 'Also write a Format-1 Standard MIDI (.mid) file.' },
       },
       required: ['song'],
     },

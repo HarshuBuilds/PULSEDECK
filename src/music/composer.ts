@@ -17,6 +17,7 @@ import type { ScaleMode, ScaleRoot } from '../types/studio';
 import { seedFrom, createRng, type Rng } from './random';
 import { degreeToMidiTheory, snapToScale, theoryForLegacyScale } from './theory';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES, applyEnsemble, type EnsembleId } from './genreEnsembles';
+import { refineComposedProject } from './patternSearch';
 import { PERSONA_IDS, SCALE_TONIC, migrateProject, projectToLegacy } from '../state/migrations';
 import { addTrackChannel } from '../state/universalProject';
 import { STARTER_PRESETS } from './presets';
@@ -98,6 +99,10 @@ export interface SongBrief {
   lead?: { instrumentId?: string; density?: number } | false;
   seed?: number;
   persona?: PersonaId;
+  /** Run rule-scored pattern refinement + v2.6 phrase/energy/humanize pass. */
+  evolve?: boolean;
+  /** Enable automatic transition FX (risers, crashes, impacts) & bar fills. */
+  transitions?: boolean;
 }
 
 export interface ComposerWarning {
@@ -805,14 +810,22 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
     }
   }
 
-  // 8. Final validation: every note must sit inside its instrument's range.
+  // 8. Optional rule-scored refinement & v2.6 phrase/energy/humanize pass.
+  if (brief.evolve === true) {
+    project = refineComposedProject(project, style, seed);
+  }
+
+  // 9. Final validation: every note must sit inside its instrument's range.
   project = clampToInstrumentRanges(project, warnings);
 
-  // 9. A deterministic identity, so two identical compose calls produce the
+  // 10. A deterministic identity, so two identical compose calls produce the
   //    same document rather than two different timestamped ids.
   project = {
     ...project,
     id: `song-${seed.toString(36)}-${style}`,
+    ...(brief.transitions === true
+      ? { master: { ...project.master, transitions: true } }
+      : {}),
     metadata: { ...project.metadata, updatedAt: project.metadata.createdAt },
   };
 

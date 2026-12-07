@@ -19,6 +19,7 @@ import {
   hasAudibleContent,
   renderSongExport,
 } from '../src/audio/wavExporter';
+import { exportProjectToMidi } from '../src/audio/midiExporter';
 import { seedFrom } from '../src/music/random';
 import { projectToLegacy } from '../src/state/migrations';
 import { dynamicChannels, type UniversalProject } from '../src/types/universal';
@@ -113,6 +114,8 @@ export interface RenderOptions {
   seed?: number;
   /** Also write `{name}_beats.json`. Default true. */
   beats?: boolean;
+  /** Also write `{name}.mid`. Default false. */
+  midi?: boolean;
   /** Extra release room after the last step, seconds. */
   tailSec?: number;
 }
@@ -120,6 +123,7 @@ export interface RenderOptions {
 export interface RenderResult {
   wavPath: string;
   beatsPath: string | null;
+  midiPath: string | null;
   baseName: string;
   durationSec: number;
   renderMs: number;
@@ -182,9 +186,17 @@ export async function renderProjectToFiles(
     await writeFile(beatsPath, `${JSON.stringify(exportResult.beats, null, 2)}\n`, 'utf8');
   }
 
+  let midiPath: string | null = null;
+  if (options.midi === true) {
+    midiPath = resolve(outDir, `${baseName}.mid`);
+    const midiBytes = exportProjectToMidi(project, { legacy });
+    await writeFile(midiPath, midiBytes);
+  }
+
   return {
     wavPath,
     beatsPath,
+    midiPath,
     baseName,
     durationSec: exportResult.durationSec,
     renderMs: exportResult.renderMs,

@@ -133,6 +133,8 @@ export interface SongProject {
   trackLengths?: Partial<Record<TrackId, number>>;
   /** Seed of the last generated variation, kept so it can be reproduced. */
   variationSeed?: number;
+  /** Optional automatic transition FX (risers, crashes, impacts) & bar fills. */
+  transitions?: boolean;
 }
 
 /** The grid every lane is edited on. */

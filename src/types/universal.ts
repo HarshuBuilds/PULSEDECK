@@ -495,6 +495,8 @@ export interface MasterBusConfig {
   drive: number;
   sidechain: number;
   filterHz: number;
+  /** Optional automatic transition FX (risers, crashes, impacts) & bar fills. */
+  transitions?: boolean;
 }
 
 export interface ProjectMetadata {

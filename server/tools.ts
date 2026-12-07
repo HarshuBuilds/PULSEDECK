@@ -556,6 +556,7 @@ export async function renderTool(args: Record<string, unknown> = {}): Promise<Re
     name: asString(args.name),
     seed: asNumber(args.seed) ?? loaded.meta.seed,
     beats: args.beats !== false,
+    midi: args.midi === true,
   });
 
   return {

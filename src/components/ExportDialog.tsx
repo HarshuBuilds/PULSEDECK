@@ -5,6 +5,7 @@ export interface ExportOptions {
   name: string;
   includeBeats: boolean;
   includeProject: boolean;
+  includeMidi: boolean;
 }
 
 export interface ExportDialogProps {
@@ -16,6 +17,7 @@ export interface ExportDialogProps {
   error: string | null;
   onClose: () => void;
   onExport: (options: ExportOptions) => void;
+  onExportMidi?: (name: string) => void;
 }
 
 /**
@@ -31,10 +33,12 @@ export function ExportDialog({
   error,
   onClose,
   onExport,
+  onExportMidi,
 }: ExportDialogProps) {
   const [name, setName] = useState(baseName);
   const [includeBeats, setIncludeBeats] = useState(true);
   const [includeProject, setIncludeProject] = useState(false);
+  const [includeMidi, setIncludeMidi] = useState(false);
 
   useEffect(() => {
     if (open) setName(baseName);
@@ -162,9 +166,39 @@ export function ExportDialog({
             </span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setIncludeMidi((value) => !value)}
+            aria-pressed={includeMidi}
+            className="flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left"
+            style={{
+              borderColor: includeMidi ? `${accent}55` : 'rgba(255,255,255,0.08)',
+              background: includeMidi ? `${accent}0d` : 'transparent',
+            }}
+          >
+            <Music4 size={11} style={{ color: includeMidi ? accent : '#71717a' }} />
+            <span className="min-w-0 flex-1">
+              <span className="block font-mono text-[8px] uppercase tracking-[0.1em] text-ink">
+                Standard MIDI · .mid
+              </span>
+              <span className="block font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+                multi-track 960 PPQ MIDI with tempo, meter, markers &amp; GM programs
+              </span>
+            </span>
+            <span
+              className="flex h-4 w-4 items-center justify-center rounded border"
+              style={{
+                borderColor: includeMidi ? accent : 'rgba(255,255,255,0.15)',
+                background: includeMidi ? accent : 'transparent',
+                color: '#0b0b0e',
+              }}
+            >
+              {includeMidi ? <Check size={9} strokeWidth={3} /> : null}
+            </span>
+          </button>
+
           <p className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            Destination: your browser's download folder. Stems and MIDI are not rendered by this
-            engine, so they are not offered.
+            Destination: your browser&apos;s download folder. Per-track audio stems are not exported.
           </p>
 
           {error ? (
@@ -196,6 +230,16 @@ export function ExportDialog({
           >
             Cancel
           </button>
+          {onExportMidi ? (
+            <button
+              type="button"
+              onClick={() => onExportMidi((name.trim() || baseName).slice(0, 48))}
+              disabled={exporting}
+              className="rounded border border-white/10 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+            >
+              .mid only
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() =>
@@ -203,6 +247,7 @@ export function ExportDialog({
                 name: (name.trim() || baseName).slice(0, 48),
                 includeBeats,
                 includeProject,
+                includeMidi,
               })
             }
             disabled={exporting}
