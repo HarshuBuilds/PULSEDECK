@@ -297,12 +297,12 @@ Exit criteria, quoted from this file (L91–L92):
    strip and envelope contract` builds the strip and asserts every node value
    and envelope read, and `[V3.2] channel strip and automation reach the written
    WAV` proves the file changes, stays deterministic, and that the automated
-   filter opens the second bar (brightness 2.5×+).
+   filter makes the second bar measurably brighter than the first.
 2. **L92** “Multi-track ZIP stem bundles import cleanly into external DAWs on
    beat grid boundaries.” → `[V3.2] a stem bundle is a valid, beat-aligned ZIP`
    verifies the archive is a real ZIP (every member stored and CRC-valid), that
    every stem and the master share one frame count, that bar 1 begins at the same
-   documented 30 ms lead-in in all of them, that the PCM is 24-bit, that the MIDI
+   one documented lead-in (recorded in the manifest) in all of them, that the PCM is 24-bit, that the MIDI
    file is Format 1 and the manifest lists the stems.
 
 Honest limits: this environment has no DAW and no listening test, so “imports
