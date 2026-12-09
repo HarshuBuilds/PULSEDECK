@@ -13,8 +13,10 @@
  * v3.3 adds the stage director, a real `.vrm` upload, the stage video recorder
  * and the play-along tiers with saved scores. Each part is driven through the
  * mounted app: the 3D stage must show a directed shot; the committed
- * `tests/fixtures/stage/fixture.vrm` must upload through `+ VRM`, become a
- * selectable chip, survive a reload from IndexedDB and be removable for good; a
+ * `tests/fixtures/stage/fixture.vrm` (a real VRM 1.0, rebuilt by
+ * `node scripts/stage-fixture-vrm.mjs`) must upload through `+ VRM`, load as a
+ * drawn model that replaces the silhouette DJ, become a selectable chip,
+ * survive a reload from IndexedDB and be removable for good; a
  * recording made while the transport runs must carry both a video and an audio
  * codec; and a played run must be in `localStorage` and still shown after a
  * reload.
@@ -309,10 +311,9 @@ try {
     directed,
   );
 
-  // The committed fixture is a real glTF binary (a VRM is a GLB) with an empty
-  // scene, so it passes the library's check and reaches the VRM loader, which
-  // then reports that it carries no VRM avatar. That is the honest path a bad
-  // upload takes.
+  // The committed fixture is a real VRM 1.0: a humanoid rig of box parts and a
+  // `VRMC_vrm` meta block. It must load as a model, not fall back to the
+  // silhouette, so the check reads the live scene through the canvas attributes.
   const mount3d = async () => {
     await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
     await page.waitForSelector('canvas[aria-label="3D club stage"]', { timeout: 30_000 });
@@ -329,22 +330,37 @@ try {
   check(true, 'the + VRM control turns an uploaded fixture into an avatar chip');
 
   await customChip.click();
-  await page
+  const stageCanvas = page.locator('canvas[aria-label="3D club stage"]');
+  const vrmLoaded = await page
     .waitForFunction(
       () =>
-        /VRM offline/i.test(
-          document.querySelector('[data-agent-target="stage"]')?.textContent ?? '',
+        /VRM ready/i.test(
+          document
+            .querySelector('canvas[aria-label="3D club stage"]')
+            ?.getAttribute('data-vrm-status') ?? '',
         ),
       undefined,
-      { timeout: 25_000 },
+      { timeout: 30_000 },
     )
-    .then(() => check(true, 'the uploaded avatar can be selected and reaches the VRM loader'))
-    .catch((error) =>
-      check(false, 'the uploaded avatar can be selected and reaches the VRM loader', error.message),
-    );
+    .then(() => true)
+    .catch(() => false);
+  const vrmStatus = (await stageCanvas.getAttribute('data-vrm-status')) ?? '';
+  const vrmMeshes = Number((await stageCanvas.getAttribute('data-vrm-meshes')) ?? 0);
+  const vrmHeight = Number((await stageCanvas.getAttribute('data-vrm-height')) ?? 0);
   check(
-    (await customChip.getAttribute('aria-pressed')) === 'true',
-    'the selected custom avatar is the active one',
+    vrmLoaded && /FIXTURE · VRM ready/.test(vrmStatus) && vrmMeshes >= 5,
+    'the uploaded .vrm loads as a real model instead of the silhouette',
+    `${vrmStatus} · ${vrmMeshes} meshes`,
+  );
+  check(
+    vrmHeight > 1.5 && vrmHeight < 2,
+    'the loaded model is placed on the stage at the DJ height',
+    `${vrmHeight}m`,
+  );
+  check(
+    (await customChip.getAttribute('aria-pressed')) === 'true' &&
+      !/offline/i.test(vrmStatus),
+    'the selected custom avatar is the active one and the silhouette is gone',
   );
 
   // The upload lives in IndexedDB, so a fresh page must still show it.

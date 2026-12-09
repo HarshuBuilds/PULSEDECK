@@ -417,6 +417,10 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   const [customRecords, setCustomRecords] = useState<CustomAvatarRecord[]>([]);
   const [pendingAvatarId, setPendingAvatarId] = useState<string | null>(null);
   const [avatarNote, setAvatarNote] = useState<string | null>(null);
+  /** Drawn meshes of the loaded VRM, 0 while the silhouette stands in. */
+  const [vrmMeshes, setVrmMeshes] = useState(0);
+  /** On-stage height of the loaded VRM, in metres. */
+  const [vrmHeight, setVrmHeight] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const avatarOptionsRef = useRef<AvatarOption[]>([...AVATARS]);
   const noteTimerRef = useRef<number | null>(null);
@@ -886,6 +890,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         VRMUtils.rotateVRM0(vrm);
         relightAvatar(vrm.scene);
 
+        vrm.scene.updateWorldMatrix(true, true);
         const box = new THREE.Box3().setFromObject(vrm.scene);
         const height = Math.max(0.1, box.max.y - box.min.y);
         const scale = 1.72 / height;
@@ -902,8 +907,18 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         wrap.add(vrm.scene);
         djGroup.add(wrap);
 
+        // Measure the model as the stage now holds it, not as the file declares it.
+        wrap.updateWorldMatrix(true, true);
+        const staged = new THREE.Box3().setFromObject(wrap);
+        setVrmHeight(Number((staged.max.y - staged.min.y).toFixed(2)));
+
         currentVrm = vrm;
         vrmWrapper = wrap;
+        let drawn = 0;
+        vrm.scene.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) drawn += 1;
+        });
+        setVrmMeshes(drawn);
         headRawBone = vrm.humanoid?.getRawBoneNode('head') ?? null;
         exprNames = resolveExpressionNames(vrm);
         if (vrm.lookAt) vrm.lookAt.target = gazeTarget;
@@ -988,6 +1003,8 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       } catch {
         if (!disposed) {
           silhouette.visible = true;
+          setVrmMeshes(0);
+          setVrmHeight(0);
           setAvatarStatus('Silhouette DJ (VRM offline)');
         }
       }
@@ -1473,7 +1490,14 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         if (file) void addAvatarFile(file);
       }}
     >
-      <canvas ref={canvasRef} className="block h-full w-full max-w-full" aria-label="3D club stage" />
+      <canvas
+        ref={canvasRef}
+        className="block h-full w-full max-w-full"
+        aria-label="3D club stage"
+        data-vrm-status={avatarStatus}
+        data-vrm-meshes={vrmMeshes}
+        data-vrm-height={vrmHeight}
+      />
       <div className="pointer-events-auto absolute left-2.5 top-10 flex flex-wrap items-center gap-1">
         {AVATARS.map((av) => (
           <button

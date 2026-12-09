@@ -346,8 +346,12 @@ Phase 4 has **no written Exit Criteria** section, so the four Scope items
   control. `[V3.3] custom VRM avatars are validated and stored` proves the
   validation, the stable id, the list/get/remove round trip and the in-memory
   fallback this environment uses. The real-browser check uploads the committed
-  `tests/fixtures/stage/fixture.vrm` through `+ VRM`, selects it, reloads the
-  page to show the chip come back from IndexedDB, and removes it twice over.
+  `tests/fixtures/stage/fixture.vrm` — a real VRM 1.0 with a humanoid rig of box
+  parts, rebuilt by `node scripts/stage-fixture-vrm.mjs` — through `+ VRM`,
+  selects it, and reads the live scene from the canvas: it must report
+  `FIXTURE · VRM ready` with drawn meshes and a DJ-height model, so the
+  silhouette fallback fails the check. It then reloads the page to show the chip
+  come back from IndexedDB, and removes it twice over.
 - **L103–L105** “Synced WebM Video Recorder: … `canvas.captureStream(60)` with
   a master `MediaStreamAudioDestinationNode` via `MediaRecorder`.” →
   `src/stage/stageRecorder.ts` builds exactly that stream; `VisualStage` drives

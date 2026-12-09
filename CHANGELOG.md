@@ -43,6 +43,13 @@ per-song scores.
   appear as chips beside SUDO and OPTIMUS, load from a file picker or a drop on
   the stage, and can be removed; the upload note clears after four seconds so it
   cannot hide the loader status.
+- **`tests/fixtures/stage/fixture.vrm` is a real VRM avatar.** It is a 4.7 kB
+  VRM 1.0 file — one box mesh on a 17-bone humanoid rig, with the meta block a
+  VRM needs — rebuilt by `node scripts/stage-fixture-vrm.mjs`. The browser check
+  can therefore prove the model loads and stands in as the DJ, not only that a
+  bad file reaches the loader and falls back to the silhouette. `ClubStage3D`
+  reports `data-vrm-status`, `data-vrm-meshes` and `data-vrm-height` on the 3D
+  canvas for that check.
 - **The 2D stage is directed too.** The canvas applies the same direction the
   3D club uses: the shot becomes a framing transform (`shotFraming` — the booth
   close pushes in, the crowd orbit sweeps side to side, the drop wide opens the
@@ -68,7 +75,7 @@ per-song scores.
   decisions, the 2D paint that both renderers share, authored/derived energy
   with a document round-trip, avatar validation and memory storage, recorder
   naming and refusal, tier density and hit windows, saved scores). The
-  real-browser check is now 31 checks and drives each v3.3 part through the
+  real-browser check is now 32 checks and drives each v3.3 part through the
   mounted app: the 2D canvas holds the hero shot while stopped, cuts the shot
   and starts a strobe when the arrangement reaches a drop, and its measured
   brightness swings on every flash; the 3D stage shows a directed shot and
@@ -76,7 +83,9 @@ per-song scores.
   through `+ VRM`, becomes a selectable chip, reaches the VRM loader, survives a
   reload from IndexedDB and is removed for good; a recording made while the
   transport runs carries `A_OPUS` as well as the video codec; and a played run is
-  written to `localStorage` and shown again as `BEST` after a reload.
+  written to `localStorage` and shown again as `BEST` after a reload. The
+  committed `.vrm` must load as a drawn model (`FIXTURE · VRM ready`, 15 meshes)
+  at the DJ height on the stage, so the silhouette fallback fails the check.
 - `npm run verify` — **25/25**, with `3.3 ✓ PASS 7/7 suite` and every earlier
   version still green.
 - Not verified here: watching the recorded video back, listening to the hit SFX,
