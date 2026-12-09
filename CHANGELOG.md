@@ -38,9 +38,11 @@ per-song scores.
   through the derived value.
 - **`ClubStage3D`** takes its shot, key-light temperature, ambient/rim intensity,
   strobe, bloom and dance intensity from the direction instead of a fixed shot
-  list and a section-name test. The stage header shows the current shot and
-  temperature. Custom avatars appear as chips beside SUDO and OPTIMUS, load from
-  a file picker or a drop on the stage, and can be removed.
+  list and a section-name test. The directed shot and temperature show in the
+  shared stage header, so the default 2D stage is directed too. Custom avatars
+  appear as chips beside SUDO and OPTIMUS, load from a file picker or a drop on
+  the stage, and can be removed; the upload note clears after four seconds so it
+  cannot hide the loader status.
 - **`VisualStage`** computes the direction from the playing section and gains a
   `REC` control that records the stage picture with the master audio, then
   downloads `pulsedeck-stage-<song>-<stamp>.webm`.
@@ -58,9 +60,12 @@ per-song scores.
 - `npm test` — every earlier suite still green plus `[V3.3]` 6/6 (director
   decisions, authored/derived energy with a document round-trip, avatar
   validation and memory storage, recorder naming and refusal, tier density and
-  hit windows, saved scores). The real-browser check is now 15 checks: the
-  play-along tiers and `BEST` line, the `REC` control, and a recorded file whose
-  first four bytes are a real EBML header.
+  hit windows, saved scores). The real-browser check is now 21 checks and drives
+  each v3.3 part through the mounted app: the 3D stage shows a directed shot and
+  temperature, an uploaded file becomes a chip, reaches the VRM loader and can
+  be removed, a recording made while the transport runs carries `A_OPUS` as well
+  as the video codec, and a played run is written to `localStorage` and shown
+  again as `BEST` after a reload.
 - `npm run verify` — **25/25**, with `3.3 ✓ PASS 6/6 suite` and every earlier
   version still green.
 - Not verified here: watching the recorded video back, listening to the hit SFX,

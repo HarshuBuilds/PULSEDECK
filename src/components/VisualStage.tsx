@@ -883,16 +883,26 @@ export function VisualStage({
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.16em] text-zinc-400 backdrop-blur">
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.16em] text-zinc-400 backdrop-blur">
+            <span
+              className="h-1 w-1 rounded-full"
+              style={{
+                background: agentBusy ? '#fbbf24' : playing ? accent : 'rgba(255,255,255,0.25)',
+                boxShadow: playing || agentBusy ? `0 0 8px ${agentBusy ? '#fbbf24' : accent}` : undefined,
+              }}
+            />
+            {stateLabel}
+          </span>
+          {/* v3.3 — the directed shot is visible in both stage modes. */}
           <span
-            className="h-1 w-1 rounded-full"
-            style={{
-              background: agentBusy ? '#fbbf24' : playing ? accent : 'rgba(255,255,255,0.25)',
-              boxShadow: playing || agentBusy ? `0 0 8px ${agentBusy ? '#fbbf24' : accent}` : undefined,
-            }}
-          />
-          {stateLabel}
-        </span>
+            title={`Stage director · ${direction.temperatureK}K · ${direction.strobeHz}Hz strobe`}
+            className="shrink-0 rounded-full border px-2 py-1 font-mono text-[7px] uppercase tracking-[0.14em] backdrop-blur"
+            style={{ borderColor: `${accent}55`, background: 'rgba(0,0,0,0.55)', color: '#e4e4e7' }}
+          >
+            {direction.shotLabel} · {(direction.temperatureK / 1000).toFixed(1)}k
+          </span>
+        </div>
 
         <div
           className="flex min-w-0 flex-1 flex-col items-center gap-1"

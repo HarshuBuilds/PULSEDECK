@@ -419,6 +419,14 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   const [avatarNote, setAvatarNote] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const avatarOptionsRef = useRef<AvatarOption[]>([...AVATARS]);
+  const noteTimerRef = useRef<number | null>(null);
+
+  // A short note about the last upload; it must not mask the loader status.
+  const showAvatarNote = (text: string) => {
+    setAvatarNote(text);
+    if (noteTimerRef.current !== null) window.clearTimeout(noteTimerRef.current);
+    noteTimerRef.current = window.setTimeout(() => setAvatarNote(null), 4000);
+  };
   const [motionBadge, setMotionBadge] = useState<string>(props.playing ? 'DANCE' : 'IDLE');
   const [webglError, setWebglError] = useState<string | null>(null);
 
@@ -468,7 +476,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   }, [pendingAvatarId, customRecords]);
 
   const addAvatarFile = async (file: File) => {
-    setAvatarNote(`Checking ${file.name}…`);
+    showAvatarNote(`Checking ${file.name}…`);
     try {
       const record = await avatarLibrary.add(file.name, await file.arrayBuffer());
       setCustomRecords((previous) => [
@@ -476,9 +484,9 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         record,
       ]);
       setPendingAvatarId(record.id);
-      setAvatarNote(`${record.label} saved`);
+      showAvatarNote(`${record.label} saved`);
     } catch (error) {
-      setAvatarNote(error instanceof Error ? error.message : 'That avatar could not be loaded.');
+      showAvatarNote(error instanceof Error ? error.message : 'That avatar could not be loaded.');
     }
   };
 
@@ -1547,13 +1555,6 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           <Sparkles size={8} style={{ color: props.accent }} />
           Vibe
         </button>
-        <span
-          className="rounded border px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] backdrop-blur"
-          style={{ borderColor: `${props.accent}55`, background: 'rgba(0,0,0,0.6)', color: '#e4e4e7' }}
-          title={`Stage director · ${props.direction.temperatureK}K · ${props.direction.strobeHz}Hz strobe`}
-        >
-          {props.direction.shotLabel} · {(props.direction.temperatureK / 1000).toFixed(1)}k
-        </span>
         <span className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur">
           {motionBadge}
         </span>

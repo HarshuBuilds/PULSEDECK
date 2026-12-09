@@ -10,9 +10,12 @@
  * the piano roll (which must select, not draw), the export dialog's 24-bit /
  * −14 LUFS / stems options, and a dynamic channel's mixer strip.
  *
- * v3.3 adds the play-along difficulty tiers, the saved best line and the stage
- * video recorder — the recorder is driven for real, and the file that lands is
- * checked for the EBML header a WebM must carry.
+ * v3.3 adds the stage director, a real `.vrm` upload, the stage video recorder
+ * and the play-along tiers with saved scores. Each part is driven through the
+ * mounted app: the 3D stage must show a directed shot; an uploaded file must
+ * become a chip and reach the VRM loader; a recording made while the transport
+ * runs must carry both a video and an audio codec; and a played run must be in
+ * `localStorage` and still shown after a reload.
  *
  * Run by `npm test` (after the unit suites) and directly:
  *   node scripts/e2e-studio.mjs
@@ -20,7 +23,7 @@
  * one, e.g. PULSEDECK_E2E_URL=https://<preview-host>/ node scripts/e2e-studio.mjs
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +69,10 @@ if (!url) {
   console.log(`e2e-studio · ${url}`);
 }
 
-const browser = await chromium.launch();
+// WebGL needs the software rasteriser in a headless cloud VM.
+const browser = await chromium.launch({
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
+});
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const pageErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -202,6 +208,57 @@ try {
   );
   await page.click('button[aria-label="Close play-along game"]');
 
+  // --- v3.3 stage direction, custom avatar --------------------------
+  await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
+  await page.waitForSelector('canvas[aria-label="3D club stage"]', { timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  const director = page.locator('[data-agent-target="stage"] span[title^="Stage director"]');
+  const directed = (await director.textContent().catch(() => null)) ?? '';
+  check(
+    /(HERO|BOOTH CLOSE|CROWD ORBIT|DROP WIDE) · \d\.\dk/.test(directed),
+    'the 3D stage shows the directed shot and light temperature',
+    directed,
+  );
+
+  // A file with a real glTF binary header but no model: it must become an
+  // avatar, be handed to the VRM loader, and be removable again.
+  const fakeVrm = join(root, '.tmp', 'fake.vrm');
+  mkdirSync(join(root, '.tmp'), { recursive: true });
+  const glb = Buffer.alloc(64);
+  glb.writeUInt32LE(0x46546c67, 0);
+  glb.writeUInt32LE(2, 4);
+  glb.writeUInt32LE(64, 8);
+  writeFileSync(fakeVrm, glb);
+  await page.setInputFiles('input[aria-label="Add a custom VRM avatar"]', fakeVrm);
+  const customChip = page.locator('button[title^="Custom avatar · FAKE"]');
+  await customChip.waitFor({ state: 'visible', timeout: 20_000 });
+  check(true, 'an uploaded .vrm becomes an avatar chip on the stage');
+
+  await customChip.click();
+  await page
+    .waitForFunction(
+      () =>
+        /VRM offline/i.test(
+          document.querySelector('[data-agent-target="stage"]')?.textContent ?? '',
+        ),
+      undefined,
+      { timeout: 25_000 },
+    )
+    .then(() => check(true, 'the custom avatar is handed to the VRM loader'))
+    .catch((error) => check(false, 'the custom avatar is handed to the VRM loader', error.message));
+
+  await page.click('button[aria-label="Remove FAKE"]');
+  await page
+    .waitForFunction(() => !document.querySelector('button[title^="Custom avatar"]'), undefined, {
+      timeout: 10_000,
+    })
+    .then(() => check(true, 'a custom avatar can be removed again'))
+    .catch((error) => check(false, 'a custom avatar can be removed again', error.message));
+
+  await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
+  await page.waitForTimeout(400);
+
+  // --- v3.3 stage recorder ------------------------------------------
   const recordButton = page.locator('button[aria-label="Record stage video"]');
   check(
     (await recordButton.count()) === 1 && (await recordButton.isEnabled()),
@@ -219,6 +276,59 @@ try {
       header.equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])),
     'the recorder writes a WebM file with a real EBML header',
     `${download.suggestedFilename()} · ${header.toString('hex')}`,
+  );
+
+  // --- v3.3 play-along run and saved score ---------------------------
+  await page.locator('button[title^="Play Along"]').click();
+  await page.waitForSelector('[aria-label="Play-along rhythm game"]', { timeout: 10_000 });
+  await difficulty.locator('button', { hasText: 'Club' }).click();
+  await page.click('button[aria-label="Play"]');
+  await page.waitForTimeout(1500);
+
+  // Recorded on a running stage: the file must carry both codecs.
+  const audioDownload = page.waitForEvent('download', { timeout: 45_000 });
+  await recordButton.click();
+  await page.waitForTimeout(2200);
+  await recordButton.click();
+  const audioFile = await audioDownload;
+  const audioPath = await audioFile.path();
+  const audioBytes = audioPath ? readFileSync(audioPath) : Buffer.alloc(0);
+  check(
+    audioBytes.includes('A_OPUS') &&
+      (audioBytes.includes('V_VP9') || audioBytes.includes('V_VP8')),
+    'a recording of the running stage carries the video and the master audio',
+    `${audioBytes.length} bytes · opus=${audioBytes.includes('A_OPUS')}`,
+  );
+
+  // Play a real run: spam the six keys over a few bars, then stop.
+  const runStart = Date.now();
+  while (Date.now() - runStart < 8000) {
+    for (const key of ['s', 'd', 'f', 'j', 'k', 'l']) await page.keyboard.press(key);
+    await page.waitForTimeout(30);
+  }
+  await page.click('button[aria-label="Stop"]');
+  await page.waitForTimeout(800);
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('pulsedeck-rhythm-scores') || '{}'),
+  );
+  const savedRuns = Object.values(saved);
+  check(
+    savedRuns.length > 0 && savedRuns.every((run) => typeof run.score === 'number' && run.plays >= 1),
+    'a finished play-along run is saved for the song',
+    JSON.stringify(savedRuns.slice(0, 2)).slice(0, 160),
+  );
+
+  // The saved best must be read back by a fresh page.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
+  await page.locator('button[title^="Play Along"]').click();
+  await page.waitForSelector('[aria-label="Play-along rhythm game"]', { timeout: 10_000 });
+  const reloadedGame =
+    (await page.locator('[aria-label="Play-along rhythm game"]').textContent()) ?? '';
+  check(
+    /BEST [\d,]+ · \d+%/.test(reloadedGame),
+    'the saved best is shown again after a reload',
+    reloadedGame.replace(/\s+/g, ' ').slice(0, 140),
   );
 
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));

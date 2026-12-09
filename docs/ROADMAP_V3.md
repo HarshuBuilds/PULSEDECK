@@ -326,7 +326,8 @@ Phase 4 has **no written Exit Criteria** section, so the four Scope items
   transition cues (`impact`, `riser`, `drop`).” → `src/stage/stageDirector.ts`
   returns the shot, temperature, strobe, dance intensity and bloom from the
   block's energy and cue; `ClubStage3D` cuts its camera, tints its key light and
-  drives its strobe and dance loops from that one answer. `UniversalSection`
+  drives its strobe and dance loops from that one answer, and the shared stage
+  header shows the directed shot in 2D and 3D. `UniversalSection`
   gained the optional `energy` field (`compileSongScript` writes it, the
   migration clamps it), and `sectionEnergy()` derives the value for documents
   that predate it. `[V3.3] the stage director picks shot, light and strobe from
@@ -344,8 +345,9 @@ Phase 4 has **no written Exit Criteria** section, so the four Scope items
   `src/stage/stageRecorder.ts` builds exactly that stream; `VisualStage` drives
   it from `REC` and downloads the file. `[V3.3] the stage recorder names its file
   and refuses cleanly without MediaRecorder` covers the mime choice, the name
-  and the refusal; the real-Chromium check records 1.5 s and reads the EBML
-  header of the file that lands.
+  and the refusal; the real-Chromium check records 1.5 s, reads the EBML header
+  of the file that lands, and records the running stage again to find `A_OPUS`
+  beside the video codec in the file.
 - **L106–L107** “Upgraded Rhythm Play-Along … difficulty tiers (`Chill`, `Club`,
   `Master`), quantized Web Audio hit SFX, live VRM combo/miss reactions, and
   per-song high-score/accuracy persistence.” → `RHYTHM_DIFFICULTIES` changes
@@ -358,8 +360,9 @@ Phase 4 has **no written Exit Criteria** section, so the four Scope items
 Honest limits: the recorded WebM is checked as a valid container header, not by
 watching it back; the hit SFX is checked as a spec, not by ear; a custom avatar
 is checked through the library and the node has no GPU, so an uploaded model is
-not drawn here; Vibes/dance gestures triggered by a combo are wired but not
-reviewed frame by frame.
+  not drawn here; Vibes/dance gestures triggered by a combo are wired but not
+  reviewed frame by frame. The browser check does drive a real upload, a real
+  recording and a real played run (saved score read back after a reload).
 
 ### v3.4
 
