@@ -20,13 +20,16 @@
  * Two v3.4 panels are also checked here because they are browser-only: the
  * Projects workspace must say it is on IndexedDB with no cap and offer import /
  * export / disk sync, and the Bridge workspace must show the server's real
- * security facts.
+ * security facts. The delete-undo path is driven end to end too: a synced
+ * project is deleted, its song file must leave `.pulsedeck/songs`, and the undo
+ * must bring the row and the same file back.
  *
  * Run directly:            node tests/e2e/stage-and-studio.mjs
  * Drive a running origin:  PULSEDECK_E2E_URL=https://<host>/ node tests/e2e/stage-and-studio.mjs
  */
 
-import { dirname, join } from 'node:path';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
@@ -54,7 +57,15 @@ function check(condition, label, detail = '') {
 
 let server = null;
 let url = process.env.PULSEDECK_E2E_URL;
+// The delete-undo check removes a song file, so a run that boots its own server
+// gets its own disk home and can never delete a file the developer saved.
+let diskHome = null;
 if (!url) {
+  if (!process.env.PULSEDECK_HOME) {
+    diskHome = join(root, '.tmp', 'e2e-home');
+    rmSync(diskHome, { recursive: true, force: true });
+    process.env.PULSEDECK_HOME = diskHome;
+  }
   server = await createServer({
     root,
     logLevel: 'error',
@@ -470,6 +481,108 @@ try {
     `mirror=${mirrorAtBoot === null ? 'empty' : 'present'} · row=${fromIndexedDb}`,
   );
 
+  // --- 7c. delete undo restores the row and its disk file -------------
+  // The row must leave the library and the song file must leave
+  // `.pulsedeck/songs`, read here from the disk itself. The undo then has to
+  // put back both, with the same file id.
+  const diskSongs = resolve(process.env.PULSEDECK_HOME ?? '.pulsedeck', 'songs');
+  const songFileFor = (title) => {
+    let names = [];
+    try {
+      names = readdirSync(diskSongs);
+    } catch {
+      return null;
+    }
+    for (const name of names) {
+      if (!name.toLowerCase().endsWith('.json')) continue;
+      try {
+        const envelope = JSON.parse(readFileSync(join(diskSongs, name), 'utf8'));
+        if (envelope.title === title) return { name, id: envelope.id ?? null };
+      } catch {
+        // A file this check cannot read is not the song it looks for.
+      }
+    }
+    return null;
+  };
+  const waitForSongFile = async (title, expected) => {
+    let found = songFileFor(title);
+    for (let attempt = 0; attempt < 60 && Boolean(found) !== expected; attempt += 1) {
+      await page.waitForTimeout(100);
+      found = songFileFor(title);
+    }
+    return found;
+  };
+
+  const undoName = 'UNDO PROOF';
+  const projectsSection = page.locator('section[aria-label="Projects"]');
+  const undoRow = projectsSection.locator('li', { hasText: undoName });
+  const syncButton = page.locator('button[aria-label="Sync the project library with disk"]');
+
+  await workspaceTab('Projects').click();
+  await page.fill('input[aria-label="Project name"]', undoName);
+  await projectsSection
+    .locator('button', { hasText: /Save project|Update project/ })
+    .first()
+    .click();
+  await undoRow.first().waitFor({ timeout: 15_000 });
+
+  // Write the file, then sync again so the row is bound to that file. Only a
+  // bound row can delete it, so the two syncs are the panel's real workflow.
+  await syncButton.click();
+  const written = await waitForSongFile(undoName, true);
+  check(
+    Boolean(written),
+    'sync writes the new project to .pulsedeck/songs',
+    written?.name ?? 'no file',
+  );
+  await syncButton.click();
+  const bound = await undoRow
+    .filter({ hasText: 'on disk' })
+    .first()
+    .waitFor({ timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false);
+  check(bound, 'a second sync binds the row to its song file', undoName);
+
+  await page.click(`button[aria-label="Delete ${undoName}"]`);
+  const undoBar = projectsSection.locator('[role="status"]', { hasText: `Deleted ${undoName}` });
+  const barText = await undoBar
+    .first()
+    .textContent({ timeout: 15_000 })
+    .catch(() => null);
+  check(
+    Boolean(barText) &&
+      /and its file in \.pulsedeck\/songs/.test(barText) &&
+      /Undo delete/.test(await projectsSection.locator('button', { hasText: 'Undo delete' }).first().textContent()),
+    'deleting a synced project shows an undo bar that names the removed file',
+    (barText ?? 'no bar').replace(/\s+/g, ' ').slice(0, 120),
+  );
+
+  const goneFile = await waitForSongFile(undoName, false);
+  check(
+    goneFile === null && (await undoRow.count()) === 0,
+    'the delete removes the row and its .pulsedeck/songs file',
+    goneFile ? `still on disk: ${goneFile.name}` : 'row and file gone',
+  );
+
+  await projectsSection.locator('button', { hasText: 'Undo delete' }).first().click();
+  const rowBack = await undoRow
+    .first()
+    .waitFor({ timeout: 15_000 })
+    .then(() => true)
+    .catch(() => false);
+  const restoredFile = await waitForSongFile(undoName, true);
+  check(rowBack, 'the undo puts the deleted row back in the library', undoName);
+  check(
+    Boolean(restoredFile) && restoredFile.id === written?.id,
+    'the undo writes the song file back with the same id',
+    `${restoredFile?.name ?? 'no file'} · id ${restoredFile?.id ?? 'none'}`,
+  );
+  check(
+    (await undoBar.count()) === 0,
+    'the undo bar clears once the delete has been undone',
+  );
+
   // --- 8. responsive widths ------------------------------------------
   await workspaceTab('Studio').click();
   await stage().waitFor({ state: 'visible', timeout: 15_000 });
@@ -502,6 +615,7 @@ try {
 } finally {
   await browser.close();
   if (server) await server.close();
+  if (diskHome) rmSync(diskHome, { recursive: true, force: true });
 }
 
 if (failures > 0) {
