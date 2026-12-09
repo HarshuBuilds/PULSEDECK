@@ -5,6 +5,8 @@ import {
   FolderOpen,
   HardDrive,
   HardDriveDownload,
+  Pencil,
+  Pin,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -15,9 +17,20 @@ import {
 } from 'lucide-react';
 import { SKINS } from '../dna/sonicDna';
 import { getScale } from '../music/scales';
-import type { DiskSyncState } from '../state/librarySync';
-import type { SavedProject, SavedSession } from '../state/projectLibrary';
-import { formatWhen } from '../state/projectLibrary';
+import type { DiskConflict, DiskSyncState } from '../state/librarySync';
+import type {
+  ProjectSort,
+  ProjectView,
+  SavedProject,
+  SavedSession,
+  TrashEntry,
+} from '../state/projectLibrary';
+import {
+  formatWhen,
+  loadProjectView,
+  saveProjectView,
+  sortProjects,
+} from '../state/projectLibrary';
 import type { PersonaId, WorkspaceId } from '../types/studio';
 
 export interface ProjectsWorkspaceProps {
@@ -42,6 +55,14 @@ export interface ProjectsWorkspaceProps {
   deleted: SavedProject | null;
   onRestoreDeleted: () => void;
   onDismissDeleted: () => void;
+  /** v3.6 — deleted rows that survive a reload, and what replaced the last copy. */
+  trash: TrashEntry[];
+  replacedReason: 'update' | 'import';
+  conflicts: DiskConflict[];
+  onRestoreTrashed: (id: string) => void;
+  onPurgeTrash: () => void;
+  onRename: (id: string, name: string) => void;
+  onTogglePinned: (id: string) => void;
   onSave: (name: string) => void;
   onOpen: (entry: SavedProject) => void;
   onDelete: (id: string) => void;
@@ -53,8 +74,6 @@ export interface ProjectsWorkspaceProps {
   onSyncDisk: () => void;
   onOpenWorkspace?: (workspace: WorkspaceId) => void;
 }
-
-type SortKey = 'newest' | 'oldest' | 'name';
 
 /** Last path segment, shown so a row says which file it came from. */
 function fileName(path: string): string {
@@ -89,6 +108,13 @@ export function ProjectsWorkspace({
   deleted,
   onRestoreDeleted,
   onDismissDeleted,
+  trash,
+  replacedReason,
+  conflicts,
+  onRestoreTrashed,
+  onPurgeTrash,
+  onRename,
+  onTogglePinned,
   onSave,
   onOpen,
   onDelete,
@@ -101,9 +127,17 @@ export function ProjectsWorkspace({
   onOpenWorkspace,
 }: ProjectsWorkspaceProps) {
   const [name, setName] = useState(currentTitle);
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<SortKey>('newest');
+  // v3.6 — the search and sort survive a reload; a pin sorts above both.
+  const [view, setView] = useState<ProjectView>(() => loadProjectView());
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const query = view.query;
+  const sort: ProjectSort = view.sort;
   const storedIn = storageMode === 'indexedDB' ? 'IndexedDB library' : 'browser mirror';
+
+  useEffect(() => {
+    saveProjectView(view);
+  }, [view]);
 
   // The field follows the open project, so "Update project" can never rename a
   // row the user is not looking at. Typing does not touch currentTitle, so it
@@ -112,14 +146,13 @@ export function ProjectsWorkspace({
     setName(currentTitle);
   }, [currentId, currentTitle]);
 
-  const visible = useMemo(() => {
-    const filtered = projects.filter((entry) => matchesQuery(entry, query));
-    const sorted = [...filtered];
-    if (sort === 'oldest') sorted.sort((a, b) => a.savedAt - b.savedAt);
-    else if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else sorted.sort((a, b) => b.savedAt - a.savedAt);
-    return sorted;
-  }, [projects, query, sort]);
+  const visible = useMemo(
+    () => sortProjects(projects.filter((entry) => matchesQuery(entry, query)), sort),
+    [projects, query, sort],
+  );
+  // A restored row is live again, so its tombstone is not shown as deleted.
+  const liveIds = useMemo(() => new Set(projects.map((entry) => entry.id)), [projects]);
+  const deletedRows = trash.filter((item) => !liveIds.has(item.entry.id));
 
   const showToken = Boolean(diskSync.needsToken) || token.trim().length > 0;
 
@@ -172,7 +205,7 @@ export function ProjectsWorkspace({
               />
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => setView((current) => ({ ...current, query: event.target.value }))}
                 placeholder="Search by name, 140, phonk…"
                 aria-label="Search saved projects"
                 className="w-full rounded border border-white/10 bg-deck-900 py-1.5 pl-7 pr-2 font-mono text-[10px] tracking-[0.04em] text-ink outline-none focus:border-white/25"
@@ -182,7 +215,9 @@ export function ProjectsWorkspace({
               Sort
               <select
                 value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
+                onChange={(event) =>
+                  setView((current) => ({ ...current, sort: event.target.value as ProjectSort }))
+                }
                 aria-label="Sort saved projects"
                 className="rounded border border-white/10 bg-deck-900 px-1.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink outline-none focus:border-white/25"
               >
@@ -247,7 +282,8 @@ export function ProjectsWorkspace({
             className="mt-2 flex flex-wrap items-center gap-2 rounded border border-[color:var(--color-warn)]/40 bg-[color:var(--color-warn)]/5 px-2 py-1.5"
           >
             <p className="min-w-[9rem] flex-1 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-ink">
-              Update project replaced the earlier saved copy of {overwritten.name}.
+              {replacedReason === 'import' ? 'Import' : 'Update project'} replaced the earlier
+              saved copy of {overwritten.name}.
             </p>
             <button
               type="button"
@@ -325,15 +361,66 @@ export function ProjectsWorkspace({
                       style={{ background: skin.accent }}
                     />
                     <div className="min-w-[7rem] flex-1">
-                      <p className="truncate text-[12px] font-semibold tracking-[0.04em] text-ink">
-                        {entry.name}
-                      </p>
+                      {renamingId === entry.id ? (
+                        <input
+                          autoFocus
+                          value={renameValue}
+                          aria-label={`New name for ${entry.name}`}
+                          onChange={(event) => setRenameValue(event.target.value)}
+                          onBlur={() => {
+                            onRename(entry.id, renameValue);
+                            setRenamingId(null);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                              onRename(entry.id, renameValue);
+                              setRenamingId(null);
+                            }
+                            if (event.key === 'Escape') setRenamingId(null);
+                          }}
+                          maxLength={48}
+                          className="w-full rounded border border-white/15 bg-deck-900 px-1.5 py-0.5 text-[12px] tracking-[0.04em] text-ink outline-none focus:border-white/30"
+                        />
+                      ) : (
+                        <p className="truncate text-[12px] font-semibold tracking-[0.04em] text-ink">
+                          {entry.pinned ? '★ ' : ''}
+                          {entry.name}
+                          {entry.restorePoint ? (
+                            <span className="ml-1 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                              restore point
+                            </span>
+                          ) : null}
+                        </p>
+                      )}
                       <p className="font-mono text-[9px] leading-relaxed tracking-[0.04em] text-muted">
                         {entry.project.bpm} bpm · {getScale(entry.project.scale).label} · {bars} bars
                         · {formatWhen(entry.savedAt)}
                       </p>
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onTogglePinned(entry.id)}
+                        aria-label={`${entry.pinned ? 'Unpin' : 'Pin'} ${entry.name}`}
+                        aria-pressed={Boolean(entry.pinned)}
+                        title={entry.pinned ? 'Unpin from the top' : 'Pin to the top'}
+                        className="rounded border border-white/10 p-1.5 text-muted hover:text-ink"
+                        style={entry.pinned ? { color: accent } : undefined}
+                      >
+                        <Pin size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRenamingId(entry.id);
+                          setRenameValue(entry.name);
+                        }}
+                        aria-label={`Rename ${entry.name}`}
+                        title="Rename"
+                        className="rounded border border-white/10 p-1.5 text-muted hover:text-ink"
+                      >
+                        <Pencil size={11} />
+                      </button>
                       <button
                         type="button"
                         onClick={() => onOpen(entry)}
@@ -389,6 +476,57 @@ export function ProjectsWorkspace({
           </ul>
         )}
       </section>
+
+      {deletedRows.length > 0 ? (
+        <section
+          aria-label="Recently deleted"
+          className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+        >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <Trash2 size={14} className="text-muted" />
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink">
+              Recently deleted
+            </h2>
+            <span className="font-mono text-[9px] tracking-[0.08em] text-muted">
+              {deletedRows.length} kept for 7 days
+            </span>
+            <button
+              type="button"
+              onClick={onPurgeTrash}
+              className="ml-auto rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+            >
+              Clear for good
+            </button>
+          </div>
+          <ul className="mt-2 space-y-1.5">
+            {deletedRows.map((item) => (
+              <li
+                key={item.entry.id}
+                className="flex flex-wrap items-center gap-2 rounded border border-white/[0.07] px-2 py-1.5"
+              >
+                <div className="min-w-[8rem] flex-1">
+                  <p className="truncate text-[11px] font-semibold tracking-[0.04em] text-ink">
+                    {item.entry.name}
+                  </p>
+                  <p className="font-mono text-[9px] tracking-[0.04em] text-muted">
+                    deleted {formatWhen(item.deletedAt)} ·{' '}
+                    {item.entry.diskPath ? 'file also removed from disk' : 'browser only'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onRestoreTrashed(item.entry.id)}
+                  aria-label={`Restore ${item.entry.name} from the trash`}
+                  className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink hover:border-white/30"
+                >
+                  <RotateCcw size={10} />
+                  Restore
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section
         aria-label="Disk sync"
@@ -450,9 +588,22 @@ export function ProjectsWorkspace({
         >
           {diskSync.message}
         </p>
+        {conflicts.length > 0 ? (
+          <ul aria-label="Disk conflicts" className="mt-1.5 space-y-0.5">
+            {conflicts.map((conflict) => (
+              <li
+                key={conflict.id}
+                className="font-mono text-[9px] leading-relaxed tracking-[0.03em] text-[color:var(--color-warn)]"
+              >
+                · {conflict.name} changed here and on disk ·{' '}
+                {conflict.winner === 'disk' ? 'disk copy used' : 'this browser kept'}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="mt-1.5 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-muted">
-          Sync reads the songs in .pulsedeck/songs and writes every saved project back to that
-          folder. The CLI and MCP server read those files. Import and export use the same
+          Sync reads the songs in .pulsedeck/songs and writes the projects that changed back to
+          that folder. The CLI and MCP server read those files. Import and export use the same
           .pulsedeck.json format.
         </p>
       </section>

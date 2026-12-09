@@ -50,6 +50,18 @@ export interface DiskSyncResult {
   message: string;
 }
 
+/** A song that differs on this browser and on disk, so the sync had to choose. */
+export interface DiskConflict {
+  id: string;
+  name: string;
+  browserSavedAt: number;
+  diskSavedAt: number;
+  winner: 'browser' | 'disk';
+}
+
+/** The server refuses a larger library, so the push goes out in batches. */
+export const MAX_PUSH_BATCH = 200;
+
 export interface DiskSyncState {
   status: 'idle' | 'syncing' | 'synced' | 'error' | 'unavailable';
   message: string;
@@ -111,11 +123,82 @@ export function savedProjectFromDiskSong(meta: DiskSong, now = Date.now()): Save
  *
  * Returns the merged list and how many disk songs were not already present.
  */
+/** A stable signature of a song document, to tell "same song" from "changed song". */
+function documentKey(project: UniversalProject | undefined, fallback: SavedProject): string {
+  if (project) {
+    try {
+      return JSON.stringify(projectToLegacy(project));
+    } catch {
+      // A document this app cannot project is compared by its row instead.
+    }
+  }
+  return JSON.stringify(fallback.project);
+}
+
+/**
+ * Songs that exist on both sides with different content. The merge keeps the
+ * newer copy, and this names it, so a sync never loses an edit silently.
+ */
+function findDiskConflicts(
+  browser: SavedProject[],
+  songs: DiskSong[],
+): DiskConflict[] {
+  const byId = new Map(browser.map((entry) => [entry.id, entry] as const));
+  const conflicts: DiskConflict[] = [];
+  for (const song of songs) {
+    if (!song.project) continue;
+    const id = diskProjectId(song);
+    const row = byId.get(id);
+    if (!row) continue;
+    if (documentKey(song.project, row) === documentKey(row.universal, row)) continue;
+    const diskSavedAt = song.savedAt ? Date.parse(song.savedAt) : Number.NaN;
+    const diskWins = Number.isFinite(diskSavedAt) && diskSavedAt > row.savedAt;
+    conflicts.push({
+      id,
+      name: row.name,
+      browserSavedAt: row.savedAt,
+      diskSavedAt: Number.isFinite(diskSavedAt) ? diskSavedAt : row.savedAt,
+      winner: diskWins ? 'disk' : 'browser',
+    });
+  }
+  return conflicts;
+}
+
+/**
+ * Only the rows a push can change: new rows, rows with no disk copy yet, and
+ * rows whose document differs from the file. Unchanged rows are left alone, so
+ * a sync does not rewrite every file and its timestamp.
+ */
+export function selectChangedProjects(
+  projects: SavedProject[],
+  songs: DiskSong[],
+): SavedProject[] {
+  const diskById = new Map(songs.map((song) => [diskProjectId(song), song] as const));
+  const diskByPath = new Map(
+    songs.filter((song) => song.path).map((song) => [song.path, song] as const),
+  );
+  return projects.filter((entry) => {
+    const song = diskById.get(entry.id) ?? (entry.diskPath ? diskByPath.get(entry.diskPath) : undefined);
+    if (!song) return true;
+    if (!song.project) return true;
+    return documentKey(song.project, entry) !== documentKey(entry.universal, entry);
+  });
+}
+
+/** Cut a long push into the batches the server accepts. */
+export function chunkProjects<T>(items: T[], size = MAX_PUSH_BATCH): T[][] {
+  const batches: T[][] = [];
+  for (let index = 0; index < items.length; index += size) {
+    batches.push(items.slice(index, index + size));
+  }
+  return batches;
+}
+
 export function mergeDiskLibrary(
   browser: SavedProject[],
   songs: DiskSong[],
   now = Date.now(),
-): { projects: SavedProject[]; imported: number } {
+): { projects: SavedProject[]; imported: number; conflicts: DiskConflict[] } {
   const known = new Set(browser.map((entry) => entry.id));
   // A row that already points at a file keeps its id even if the file's own id
   // drifted, so a re-sync can never add a second row for the same song.
@@ -133,7 +216,11 @@ export function mergeDiskLibrary(
     })
     .filter((entry): entry is SavedProject => entry !== null);
   const imported = fromDisk.filter((entry) => !known.has(entry.id)).length;
-  return { projects: mergeSavedProjects(browser, fromDisk), imported };
+  return {
+    projects: mergeSavedProjects(browser, fromDisk),
+    imported,
+    conflicts: findDiskConflicts(browser, songs),
+  };
 }
 
 /** Only the fields the disk route needs; the payload never carries a token. */
@@ -228,6 +315,7 @@ export async function syncLibraryWithDisk(
 ): Promise<{
   state: DiskSyncState;
   projects: SavedProject[];
+  conflicts: DiskConflict[];
 }> {
   const listing = await fetchDiskLibrary(token);
   if (!listing.ok) {
@@ -239,36 +327,57 @@ export async function syncLibraryWithDisk(
         needsToken: listing.unauthorized,
       },
       projects,
+      conflicts: [],
     };
   }
 
-  const { projects: merged, imported } = mergeDiskLibrary(projects, listing.songs);
-  const pushed = await pushLibraryToDisk(merged, token);
+  const { projects: merged, imported, conflicts } = mergeDiskLibrary(projects, listing.songs);
+  const changed = selectChangedProjects(merged, listing.songs);
+  const written: string[] = [];
+  let pushError: string | undefined;
+  let unauthorized = false;
+  for (const batch of chunkProjects(changed)) {
+    const pushed = await pushLibraryToDisk(batch, token);
+    if (!pushed.ok) {
+      pushError = pushed.error ?? 'unknown error';
+      unauthorized = Boolean(pushed.unauthorized);
+      break;
+    }
+    written.push(...pushed.written);
+  }
   // Count after the write: a written file may be new or overwritten in place.
   const onDisk = new Set(listing.songs.map((song) => song.path));
-  for (const path of pushed.written) onDisk.add(path);
+  for (const path of written) onDisk.add(path);
   const diskCount = onDisk.size;
-  if (!pushed.ok) {
+  const conflictNote = conflicts.length
+    ? ` · ${conflicts.length} changed on both sides (newest kept: ${conflicts
+        .map((conflict) => conflict.name)
+        .slice(0, 3)
+        .join(', ')})`
+    : '';
+  if (pushError !== undefined) {
     return {
       state: {
         status: 'error',
-        message: `${imported} new from disk · push failed: ${pushed.error ?? 'unknown error'}`,
+        message: `${imported} new from disk · push failed: ${pushError}${conflictNote}`,
         diskCount,
         syncedAt: Date.now(),
-        needsToken: pushed.unauthorized,
+        needsToken: unauthorized,
       },
       projects: merged,
+      conflicts,
     };
   }
 
   return {
     state: {
       status: 'synced',
-      message: `${imported} new from disk · ${pushed.written.length} written to .pulsedeck/songs`,
+      message: `${imported} new from disk · ${written.length} written to .pulsedeck/songs${conflictNote}`,
       diskCount,
       syncedAt: Date.now(),
     },
     projects: merged,
+    conflicts,
   };
 }
 
@@ -279,14 +388,16 @@ export async function syncLibraryWithDisk(
 export async function deleteDiskProject(
   path: string,
   token?: string,
-): Promise<{ ok: boolean; error?: string; unauthorized?: boolean }> {
+  id?: string,
+): Promise<{ ok: boolean; error?: string; unauthorized?: boolean; removedPath?: string }> {
   try {
-    const response = await fetch(`/api/library?path=${encodeURIComponent(path)}`, {
+    const query = `path=${encodeURIComponent(path)}${id ? `&id=${encodeURIComponent(id)}` : ''}`;
+    const response = await fetch(`/api/library?${query}`, {
       method: 'DELETE',
       headers: authHeaders(token),
     });
     const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; error?: string }
+      | { ok?: boolean; error?: string; removed?: string }
       | null;
     if (!response.ok || (payload && payload.ok === false)) {
       return {
@@ -298,7 +409,7 @@ export async function deleteDiskProject(
             : (payload?.error ?? `Disk library answered ${response.status}.`),
       };
     }
-    return { ok: true };
+    return { ok: true, removedPath: payload?.removed };
   } catch (error) {
     return { ok: false, error: bridgeError(error) };
   }

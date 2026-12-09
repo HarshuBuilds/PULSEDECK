@@ -41,6 +41,10 @@ export interface SavedProject {
   schemaVersion?: number;
   /** v3.4 — the disk file this row came from, so a sync writes it back in place. */
   diskPath?: string;
+  /** v3.6 — kept at the top of the list, above the chosen sort. */
+  pinned?: boolean;
+  /** v3.6 — a snapshot saved before an agent session, not a normal project. */
+  restorePoint?: boolean;
 }
 
 export interface SavedSession {
@@ -99,6 +103,133 @@ export function mergeSavedProjects(
   return [...byId.values()].sort((a, b) => b.savedAt - a.savedAt);
 }
 
+/* ------------------------------------------------------------------ *
+ * v3.6 — the library record, its trash and the saved view
+ * ------------------------------------------------------------------ */
+
+export interface TrashEntry {
+  entry: SavedProject;
+  deletedAt: number;
+}
+
+/** How many deleted rows stay recoverable, and for how long. */
+export const TRASH_LIMIT = 12;
+export const TRASH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface LibraryRecord {
+  projects: SavedProject[];
+  trash: TrashEntry[];
+}
+
+export type ProjectSort = 'newest' | 'oldest' | 'name';
+
+export interface ProjectView {
+  query: string;
+  sort: ProjectSort;
+}
+
+const VIEW_KEY = 'pulsedeck.projects.view';
+const LIBRARY_CHANNEL = 'pulsedeck.library';
+
+/** Newest deletion per id, then drop expired and old entries. */
+export function pruneTrash(trash: TrashEntry[], now = Date.now()): TrashEntry[] {
+  const byId = new Map<string, TrashEntry>();
+  for (const item of trash) {
+    if (!item || !isValidEntry(item.entry) || !Number.isFinite(item.deletedAt)) continue;
+    const known = byId.get(item.entry.id);
+    if (!known || item.deletedAt > known.deletedAt) byId.set(item.entry.id, item);
+  }
+  return [...byId.values()]
+    .filter((item) => now - item.deletedAt < TRASH_TTL_MS)
+    .sort((a, b) => b.deletedAt - a.deletedAt)
+    .slice(0, TRASH_LIMIT);
+}
+
+/**
+ * Fold two library records into one, so two open tabs cannot undo each other.
+ * A row saved after its deletion survives; a deleted id never comes back.
+ */
+export function mergeLibrary(
+  stored: LibraryRecord,
+  next: LibraryRecord,
+  now = Date.now(),
+): LibraryRecord {
+  const trash = pruneTrash([...(stored.trash ?? []), ...(next.trash ?? [])], now);
+  const deletedAt = new Map(trash.map((item) => [item.entry.id, item.deletedAt] as const));
+  const projects = mergeSavedProjects(stored.projects ?? [], next.projects ?? []).filter((entry) => {
+    const at = deletedAt.get(entry.id);
+    return at === undefined || entry.savedAt > at;
+  });
+  return { projects, trash };
+}
+
+/** Pinned rows first, then the chosen order. */
+export function sortProjects(projects: SavedProject[], sort: ProjectSort): SavedProject[] {
+  const sorted = [...projects];
+  if (sort === 'oldest') sorted.sort((a, b) => a.savedAt - b.savedAt);
+  else if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+  else sorted.sort((a, b) => b.savedAt - a.savedAt);
+  return [...sorted.filter((entry) => entry.pinned), ...sorted.filter((entry) => !entry.pinned)];
+}
+
+/** Search and sort survive a reload; a fresh library starts unfiltered. */
+export function loadProjectView(): ProjectView {
+  const raw =
+    typeof localStorage === 'undefined'
+      ? null
+      : parse<{ query?: unknown; sort?: unknown }>(localStorage.getItem(VIEW_KEY));
+  const sort = raw?.sort === 'oldest' || raw?.sort === 'name' ? raw.sort : 'newest';
+  return { query: typeof raw?.query === 'string' ? raw.query : '', sort };
+}
+
+export function saveProjectView(view: ProjectView): void {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+  } catch {
+    // A full quota must never break a keystroke in the search field.
+  }
+}
+
+/** One channel per page, so a send is not lost by closing it at once. */
+let sharedChannel: BroadcastChannel | null | undefined;
+
+function libraryChannel(): BroadcastChannel | null {
+  if (sharedChannel !== undefined) return sharedChannel;
+  sharedChannel = null;
+  if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return sharedChannel;
+  // jsdom ships a BroadcastChannel whose MessageEvent node rejects, so tests
+  // run without cross-tab messages instead of crashing on one.
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent ?? '')) return sharedChannel;
+  try {
+    sharedChannel = new BroadcastChannel(LIBRARY_CHANNEL);
+  } catch {
+    sharedChannel = null;
+  }
+  return sharedChannel;
+}
+
+/** Listeners in this page: a channel never delivers a message back to itself. */
+const localListeners = new Set<() => void>();
+
+/** Tell this page and the other tabs that the library moved. */
+function notifyLibrary(): void {
+  for (const listener of localListeners) listener();
+  libraryChannel()?.postMessage({ type: 'library' });
+}
+
+/** Ask to be told when the library is written here or in another tab. */
+export function subscribeLibrary(onChange: () => void): () => void {
+  localListeners.add(onChange);
+  const channel = libraryChannel();
+  if (!channel) return () => localListeners.delete(onChange);
+  const listener = () => onChange();
+  channel.addEventListener('message', listener);
+  return () => {
+    localListeners.delete(onChange);
+    channel.removeEventListener('message', listener);
+  };
+}
+
 function writeMirror(projects: SavedProject[]): void {
   for (const limit of MIRROR_LIMITS) {
     try {
@@ -116,9 +247,66 @@ function writeMirror(projects: SavedProject[]): void {
  * The IndexedDB write is asynchronous and best-effort: a private-mode refusal
  * must never block a save that the mirror already accepted.
  */
-export function persistProjects(projects: SavedProject[]): void {
+/** Save the list. A caller that changed the trash passes it in to own it. */
+export function persistProjects(projects: SavedProject[], trash?: TrashEntry[]): void {
   writeMirror(projects);
-  void writeProjectsToIndexedDb(projects);
+  void writeMergedLibrary(projects, trash);
+}
+
+/** Read one stored value as a library record; older runs stored a plain array. */
+function parseLibraryValue(value: unknown): LibraryRecord | null {
+  if (Array.isArray(value)) return { projects: value.filter(isValidEntry), trash: [] };
+  if (value && typeof value === 'object') {
+    const record = value as Partial<LibraryRecord>;
+    return {
+      projects: Array.isArray(record.projects) ? record.projects.filter(isValidEntry) : [],
+      trash: Array.isArray(record.trash)
+        ? record.trash.filter((item) => isValidEntry(item?.entry))
+        : [],
+    };
+  }
+  return null;
+}
+
+/**
+ * Merge with what the store holds, then write, inside one readwrite
+ * transaction. IndexedDB serializes those across tabs, so two saves at the
+ * same moment still land as one record with both rows. A tab that loaded an
+ * old list cannot drop rows another tab saved, and a deletion survives
+ * because the deleted id is in the trash.
+ */
+async function writeMergedLibrary(projects: SavedProject[], trash?: TrashEntry[]): Promise<void> {
+  const db = await openLibraryDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(LIBRARY_STORE, 'readwrite');
+      const store = tx.objectStore(LIBRARY_STORE);
+      const read = store.get(LIBRARY_RECORD);
+      read.onsuccess = () => {
+        const stored = parseLibraryValue(read.result);
+        const merged = mergeLibrary(stored ?? { projects: [], trash: [] }, {
+          projects,
+          trash: trash ?? stored?.trash ?? [],
+        });
+        store.put(merged, LIBRARY_RECORD);
+      };
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      const finish = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = finish;
+      tx.onabort = finish;
+    } catch {
+      db.close();
+      resolve();
+    }
+  });
+  notifyLibrary();
 }
 
 export function newProjectId(): string {
@@ -156,14 +344,14 @@ function openLibraryDb(): Promise<IDBDatabase | null> {
   });
 }
 
-/** The whole library is one record: saves are atomic, reads are one call. */
-export async function writeProjectsToIndexedDb(projects: SavedProject[]): Promise<boolean> {
+/** One atomic record holds both the library and its trash. */
+export async function writeLibraryRecord(record: LibraryRecord): Promise<boolean> {
   const db = await openLibraryDb();
   if (!db) return false;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(LIBRARY_STORE, 'readwrite');
-      tx.objectStore(LIBRARY_STORE).put(projects, LIBRARY_RECORD);
+      tx.objectStore(LIBRARY_STORE).put(record, LIBRARY_RECORD);
       tx.oncomplete = () => {
         db.close();
         resolve(true);
@@ -183,7 +371,8 @@ export async function writeProjectsToIndexedDb(projects: SavedProject[]): Promis
   });
 }
 
-export async function readProjectsFromIndexedDb(): Promise<SavedProject[] | null> {
+/** Read the record; a pre-3.6 array is read as a library with no trash. */
+export async function readLibraryRecord(): Promise<LibraryRecord | null> {
   const db = await openLibraryDb();
   if (!db) return null;
   return new Promise((resolve) => {
@@ -192,8 +381,7 @@ export async function readProjectsFromIndexedDb(): Promise<SavedProject[] | null
       const request = tx.objectStore(LIBRARY_STORE).get(LIBRARY_RECORD);
       request.onsuccess = () => {
         db.close();
-        const value = request.result as SavedProject[] | undefined;
-        resolve(Array.isArray(value) ? value.filter(isValidEntry) : null);
+        resolve(parseLibraryValue(request.result));
       };
       request.onerror = () => {
         db.close();
@@ -210,13 +398,26 @@ export async function readProjectsFromIndexedDb(): Promise<SavedProject[] | null
  * Open the full library: IndexedDB first, merged with the boot mirror, so an
  * entry saved by an older tab or the pre-3.4 build is never dropped.
  */
-export async function hydrateProjects(): Promise<SavedProject[] | null> {
-  const mirror = loadProjects();
-  const stored = await readProjectsFromIndexedDb();
-  if (stored === null && mirror.length === 0) return null;
-  const merged = mergeSavedProjects(mirror, stored ?? []);
-  if (stored !== null && merged.length !== stored.length) void writeProjectsToIndexedDb(merged);
+export async function hydrateLibrary(): Promise<LibraryRecord> {
+  const stored = await readLibraryRecord();
+  const merged = mergeLibrary({ projects: loadProjects(), trash: [] }, stored ?? {
+    projects: [],
+    trash: [],
+  });
+  if (stored !== null) {
+    const sameProjects = merged.projects.length === stored.projects.length;
+    const sameTrash = merged.trash.length === stored.trash.length;
+    if (!sameProjects || !sameTrash) void writeLibraryRecord(merged);
+  }
   return merged;
+}
+
+export async function hydrateProjects(): Promise<SavedProject[] | null> {
+  const record = await hydrateLibrary();
+  if (record.projects.length === 0 && record.trash.length === 0 && loadProjects().length === 0) {
+    return null;
+  }
+  return record.projects;
 }
 
 /* ------------------------------------------------------------------ *

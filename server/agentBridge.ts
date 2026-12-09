@@ -40,7 +40,7 @@ import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { stepsPerBar } from '../src/types/universal';
 import type { PersonaId } from '../src/types/studio';
 import { resolve, sep } from 'node:path';
-import { unlink } from 'node:fs/promises';
+import { readFile, readdir, unlink } from 'node:fs/promises';
 import { describeBridgeSecurity } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 
@@ -69,13 +69,19 @@ const state: SessionState = createSession({ source: 'bridge' });
 /** Every open SSE response. */
 const clients = new Set<BridgeResponse>();
 
+/**
+ * v3.6 — the browser's write locks, so an agent can see them before it writes.
+ * Null until the studio reports them; the locks stay authoritative in the page.
+ */
+let studioLocks: { tracks: Record<string, boolean>; arrangement: boolean } | null = null;
+
 /* ------------------------------------------------------------------ *
  * HTTP plumbing
  * ------------------------------------------------------------------ */
 
 function cors(res: BridgeResponse): void {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
@@ -196,6 +202,8 @@ export function buildHandbook(): Record<string, unknown> {
     toolchain: '2.1.0',
     schemaVersion: state.universal.schemaVersion,
     status: 'live',
+    listeners: clients.size,
+    locks: studioLocks,
     bridge: {
       origin: 'http://localhost:4400',
       transport: 'HTTP REST + Server-Sent Events',
@@ -212,6 +220,7 @@ export function buildHandbook(): Record<string, unknown> {
         'POST /api/library': 'write browser projects to the disk song library',
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
         'POST /agent/dna': 'browser → bridge sync of { dna, project }',
+        'POST /agent/locks': 'browser → bridge sync of the track and arrangement locks',
       },
     },
     now: {
@@ -305,6 +314,47 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
         error: error instanceof Error ? error.message : 'Invalid action payload.',
       });
     }
+  });
+}
+
+/**
+ * v3.6 — a file renamed on disk keeps its project id, so a delete that misses
+ * the old path still finds the file. Only called when the path is gone.
+ */
+async function songFileWithId(dir: string, id: string): Promise<string | null> {
+  try {
+    for (const name of await readdir(dir)) {
+      if (!name.toLowerCase().endsWith('.json')) continue;
+      const candidate = resolve(dir, name);
+      try {
+        const raw = JSON.parse(await readFile(candidate, 'utf8')) as { id?: unknown };
+        if (raw.id === id) return candidate;
+      } catch {
+        // A broken file cannot be the one this id names.
+      }
+    }
+  } catch {
+    // No songs directory yet: there is nothing to find.
+  }
+  return null;
+}
+
+/** v3.6 — the studio posts its locks here, so GET /agent reports them. */
+function handleLocksPost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      sendJson(res, 400, { ok: false, error: 'Expected a JSON object.' });
+      return;
+    }
+    const record = body as { tracks?: unknown; arrangement?: unknown };
+    const tracks: Record<string, boolean> = {};
+    if (record.tracks && typeof record.tracks === 'object' && !Array.isArray(record.tracks)) {
+      for (const [key, value] of Object.entries(record.tracks as Record<string, unknown>)) {
+        if (typeof value === 'boolean') tracks[key] = value;
+      }
+    }
+    studioLocks = { tracks, arrangement: record.arrangement === true };
+    sendJson(res, 200, { ok: true, locks: studioLocks, listeners: clients.size });
   });
 }
 
@@ -474,6 +524,11 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'POST' && path === '/locks') {
+    handleLocksPost(req, res);
+    return;
+  }
+
   sendJson(res, 404, {
     ok: false,
     error: `Unknown bridge route ${method} ${path}`,
@@ -487,8 +542,10 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'GET /agent/stream',
       'POST /agent/action',
       'POST /agent/dna',
+      'POST /agent/locks',
       'GET /api/library',
       'POST /api/library',
+      'DELETE /api/library',
     ],
   });
 }
@@ -617,17 +674,26 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
       try {
         await unlink(file);
         sendJson(res, 200, { ok: true, removed: file });
+        return;
       } catch (error) {
-        // Already gone is the result the caller wanted.
-        if ((error as { code?: string }).code === 'ENOENT') {
-          sendJson(res, 200, { ok: true, removed: file, missing: true });
+        if ((error as { code?: string }).code !== 'ENOENT') {
+          sendJson(res, 500, {
+            ok: false,
+            error: error instanceof Error ? error.message : 'Could not remove the song file.',
+          });
           return;
         }
-        sendJson(res, 500, {
-          ok: false,
-          error: error instanceof Error ? error.message : 'Could not remove the song file.',
-        });
       }
+      // The old path is gone; a renamed file is found by its project id.
+      const id = url.searchParams.get('id');
+      const renamed = id ? await songFileWithId(dir, id) : null;
+      if (renamed) {
+        await unlink(renamed).catch(() => undefined);
+        sendJson(res, 200, { ok: true, removed: renamed });
+        return;
+      }
+      // Already gone is the result the caller wanted.
+      sendJson(res, 200, { ok: true, removed: file, missing: true });
     })();
     return;
   }

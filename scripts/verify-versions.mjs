@@ -66,6 +66,8 @@ const REQUIRED_VERSIONS = [
   '3.3',
   // v3.4 moves the library to IndexedDB, adds disk sync and bridge security facts.
   '3.4',
+  // v3.6 keeps the library honest across tabs, reloads and disk conflicts.
+  '3.6',
 ];
 
 let passed = 0;
@@ -348,6 +350,24 @@ async function verifyBridge() {
       security.songScope?.enforced === true && typeof security.songScope.root === 'string',
       security.songScope?.root ?? '',
       '3.4',
+    );
+
+    // v3.6 — the studio posts its locks, and an agent reads them here.
+    const lockResponse = await fetch(`${BASE}/agent/locks`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ tracks: { drums: true }, arrangement: false }),
+    });
+    const lockBody = await lockResponse.json().catch(() => ({}));
+    const withLocks = await getJson('/agent');
+    check(
+      'the bridge reports the studio locks to agents',
+      lockResponse.ok &&
+        lockBody.ok === true &&
+        withLocks.locks?.tracks?.drums === true &&
+        withLocks.locks?.arrangement === false,
+      JSON.stringify(withLocks.locks),
+      '3.6',
     );
 
     const library = await getJson('/api/library');

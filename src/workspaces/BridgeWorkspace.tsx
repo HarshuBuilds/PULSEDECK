@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, KeyRound, Network, Plug, RefreshCw, ShieldCheck, Terminal } from 'lucide-react';
+import { Check, Copy, KeyRound, Network, Plug, RefreshCw, Save, ShieldCheck, Terminal } from 'lucide-react';
 import type { AgentEvent } from '../components/GhostProducerPanel';
+import type { SavedProject } from '../state/projectLibrary';
 import type { StudioLocks, TrackId, WorkspaceId } from '../types/studio';
 
 export interface BridgeWorkspaceProps {
@@ -18,6 +19,10 @@ export interface BridgeWorkspaceProps {
   onToggleArrangementLock: () => void;
   /** v3.5 — the locks also live in the mixer, so a user can go straight there. */
   onOpenWorkspace?: (workspace: WorkspaceId) => void;
+  /** v3.6 — snapshots taken before an agent session, from the project library. */
+  restorePoints: SavedProject[];
+  onSaveRestorePoint: () => void;
+  onOpenRestorePoint: (id: string) => void;
 }
 
 /** Facts `/api/security` and `/agent/security` both return (v3.4). */
@@ -48,6 +53,9 @@ interface HandbookSummary {
   actions?: unknown;
   studio?: string | { bpm?: number; title?: string; scale?: string };
   now?: { bpm?: number; title?: string; scale?: string };
+  /** How many SSE listeners the server holds right now. */
+  listeners?: number;
+  locks?: { tracks?: Record<string, boolean>; arrangement?: boolean } | null;
 }
 
 const TOOLS = [
@@ -88,6 +96,9 @@ export function BridgeWorkspace({
   onToggleTrackLock,
   onToggleArrangementLock,
   onOpenWorkspace,
+  restorePoints,
+  onSaveRestorePoint,
+  onOpenRestorePoint,
 }: BridgeWorkspaceProps) {
   const [handbook, setHandbook] = useState<HandbookSummary | null>(null);
   const [reachable, setReachable] = useState<boolean | null>(null);
@@ -100,6 +111,24 @@ export function BridgeWorkspace({
   /** Bumped by "Re-check", so the panel can read the server again on demand. */
   const [reloadKey, setReloadKey] = useState(0);
   const [checking, setChecking] = useState(false);
+  /** v3.6 — check the token the user pasted, without storing it or sending it anywhere else. */
+  const [tokenTest, setTokenTest] = useState('');
+  const [tokenStatus, setTokenStatus] = useState<number | null>(null);
+  const [testingToken, setTestingToken] = useState(false);
+
+  const testToken = async () => {
+    if (!security) return;
+    setTestingToken(true);
+    setTokenStatus(null);
+    const headers: Record<string, string> = {};
+    const clean = tokenTest.trim();
+    if (clean) headers[security.authHeader] = clean;
+    const status = await fetch('/api/songs', { cache: 'no-store', headers })
+      .then((response) => response.status)
+      .catch(() => null);
+    setTokenStatus(status);
+    setTestingToken(false);
+  };
 
   useEffect(() => {
     if (bridgeStatus !== 'online') {
@@ -352,6 +381,48 @@ export function BridgeWorkspace({
               <Stat label="Header name" value={security.authHeader} />
             </dl>
 
+            {security.tokenRequired ? (
+              <div className="mt-2 rounded-lg border border-white/[0.07] bg-deck-950/70 p-2.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <KeyRound size={12} className="text-muted" />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
+                    Test a token
+                  </span>
+                  <span className="font-mono text-[9px] tracking-[0.02em] text-muted">
+                    {tokenStatus === null
+                      ? 'A guarded read does not use the Projects token, so check yours here.'
+                      : probeLabel(tokenStatus, true)}
+                  </span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="password"
+                    value={tokenTest}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Bridge token to test"
+                    placeholder="paste the bridge token"
+                    onChange={(event) => {
+                      setTokenTest(event.target.value);
+                      setTokenStatus(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') void testToken();
+                    }}
+                    className="min-w-0 flex-1 rounded border border-white/10 bg-deck-900 px-2 py-1.5 font-mono text-[10px] tracking-[0.04em] text-ink outline-none focus:border-white/25"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void testToken()}
+                    disabled={testingToken}
+                    className="rounded border border-white/10 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink disabled:opacity-40"
+                  >
+                    {testingToken ? 'Checking' : 'Check token'}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             <div className="mt-2 flex items-start gap-2 rounded-lg border border-white/[0.07] bg-deck-950/70 px-2.5 py-2">
               <Network size={12} className="mt-0.5 shrink-0 text-muted" />
               <div className="min-w-0 flex-1">
@@ -418,11 +489,63 @@ export function BridgeWorkspace({
         )}
       </section>
 
+      <section
+        aria-label="Restore points"
+        className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <Save size={14} className="text-muted" />
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink">
+            Restore points
+          </h2>
+          <button
+            type="button"
+            onClick={onSaveRestorePoint}
+            className="ml-auto rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+          >
+            Save one now
+          </button>
+        </div>
+        <p className="mt-1 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+          Snapshot the deck before an agent session. A restore point is a normal saved project,
+          so opening it writes it back to the library and, if it has one, to its song file.
+        </p>
+        {restorePoints.length === 0 ? (
+          <p className="mt-1.5 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-muted">
+            No restore points yet.
+          </p>
+        ) : (
+          <ul className="mt-1.5 space-y-1">
+            {restorePoints.map((point) => (
+              <li
+                key={point.id}
+                className="flex items-center gap-2 rounded border border-white/[0.06] px-2 py-1.5"
+              >
+                <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-ink">
+                  {point.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenRestorePoint(point.id)}
+                  aria-label={`Open restore point ${point.name}`}
+                  className="shrink-0 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+                >
+                  Open
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <div className="grid min-w-0 gap-3 lg:grid-cols-2">
         <section className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Connected clients
           </h3>
+          <p className="mt-1 font-mono text-[9px] tracking-[0.02em] text-muted">
+            The server reports {handbook?.listeners ?? 0} listener(s) on the action stream.
+          </p>
           <ul className="mt-1.5 space-y-1.5">
             <li
               className="flex items-center gap-2 rounded border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em]"
@@ -597,7 +720,8 @@ export function BridgeWorkspace({
           </div>
           <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
             The browser refuses locked writes before they reach the engine, and logs the refusal.
-            The same locks show beside each track in the mixer.
+            The same locks show beside each track in the mixer. They are also posted to the
+            bridge, so an agent that reads GET /agent sees them before it writes.
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {(['drums', 'bass808', 'hook', 'pad'] as TrackId[]).map((trackId) => (

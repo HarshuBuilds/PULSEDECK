@@ -53,7 +53,8 @@ export default function App() {
     previewDna, project, projectRef, projects, pushPill,
     queueAction, recents, redo, removeInstrument, replacePattern, replacedProject,
     resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent, retryChannelSamples, runDemo, saveProject,
-    saveState, scale, selectPreset, selectedChannel, selectedChannelId,
+    saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed,
+    togglePinnedProject, saveState, scale, selectPreset, selectedChannel, selectedChannelId,
     selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen,
     setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
     setSelectedTrack, setStageExpanded, setVault, setWorkspace, shareProject,
@@ -421,6 +422,15 @@ export default function App() {
                 onToggleTrackLock={toggleTrackLock}
                 onToggleArrangementLock={toggleArrangementLock}
                 onOpenWorkspace={setWorkspace}
+                restorePoints={projects.filter((entry) => entry.restorePoint)}
+                onSaveRestorePoint={saveRestorePoint}
+                onOpenRestorePoint={(id) => {
+                  const point = projects.find((entry) => entry.id === id);
+                  if (point) {
+                    openSavedProject(point);
+                    setWorkspace('studio');
+                  }
+                }}
               />
             ) : null}
 
@@ -442,6 +452,10 @@ export default function App() {
                 deleted={deletedProject}
                 onRestoreDeleted={restoreDeletedProject}
                 onDismissDeleted={dismissDeletedProject}
+                trash={trash}
+                replacedReason={replacedReason} conflicts={diskConflicts} onPurgeTrash={purgeTrash}
+                onRestoreTrashed={(id) => void restoreTrashed(id)}
+                onRename={(id, name) => void renameProject(id, name)} onTogglePinned={togglePinnedProject}
                 onOpenWorkspace={setWorkspace}
                 onSave={saveProject}
                 onOpen={openSavedProject}

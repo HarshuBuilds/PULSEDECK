@@ -85,7 +85,9 @@ console.log(`e2e-visual · ${url}`);
 const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
 });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+// A named context (not the implicit one) can open a second page later.
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -415,6 +417,13 @@ try {
     (await page.locator('[aria-label="Copy the LAN start command"]').count()) === 1,
     'the bridge panel offers the LAN start command to copy',
   );
+  check(
+    (await page.locator('section[aria-label="Restore points"]').count()) === 1 &&
+      (await page
+        .locator('section[aria-label="Restore points"] button', { hasText: 'Save one now' })
+        .count()) === 1,
+    'the bridge panel offers a restore point before an agent session',
+  );
 
   // --- 7b. the project library really lives in IndexedDB -------------
   const readStoredNames = () =>
@@ -431,7 +440,14 @@ try {
               .get('library');
             get.onsuccess = () => {
               db.close();
-              resolve(Array.isArray(get.result) ? get.result.map((entry) => entry.name) : []);
+              // v3.6 stores { projects, trash }; older runs stored a bare array.
+              const value = get.result;
+              const rows = Array.isArray(value)
+                ? value
+                : value && Array.isArray(value.projects)
+                  ? value.projects
+                  : [];
+              resolve(rows.map((entry) => entry.name));
             };
             get.onerror = () => {
               db.close();
@@ -582,6 +598,213 @@ try {
     (await undoBar.count()) === 0,
     'the undo bar clears once the delete has been undone',
   );
+
+  // --- 7d. pin, rename, and a delete that outlives the tab -----------
+  await page.click(`button[aria-label="Pin ${undoName}"]`);
+  const pinnedRow = await undoRow.first().textContent();
+  check(
+    /★/.test(pinnedRow ?? '') &&
+      (await projectsSection
+        .locator(`button[aria-label="Unpin ${undoName}"]`)
+        .count()) === 1,
+    'a pin lifts the row above the newest-first order',
+    (pinnedRow ?? '').replace(/\s+/g, ' ').slice(0, 80),
+  );
+
+  await page.click(`button[aria-label="Rename ${undoName}"]`);
+  await page.fill(`input[aria-label="New name for ${undoName}"]`, 'UNDO PROOF 2');
+  await page.keyboard.press('Enter');
+  const renamedRow = page.locator('section[aria-label="Projects"] li', {
+    hasText: 'UNDO PROOF 2',
+  });
+  await renamedRow.first().waitFor({ timeout: 15_000 });
+  const renamedFile = await waitForSongFile('UNDO PROOF 2', true);
+  check(
+    Boolean(renamedFile),
+    'a rename updates the row and its song file title',
+    renamedFile?.name ?? 'no file',
+  );
+
+  await page.click('button[aria-label="Delete UNDO PROOF 2"]');
+  await renamedRow.first().waitFor({ state: 'detached', timeout: 15_000 });
+  const fileGoneAgain = await waitForSongFile('UNDO PROOF 2', false);
+  check(fileGoneAgain === null, 'the second delete removes the renamed file too');
+
+  // A reload drops the in-memory undo bar, so only the saved trash can restore.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await stage().waitFor({ state: 'visible', timeout: 45_000 });
+  await workspaceTab('Projects').click();
+  const trashSection = page.locator('section[aria-label="Recently deleted"]');
+  const trashShown = await trashSection
+    .first()
+    .waitFor({ timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false);
+  check(trashShown, 'a deleted project is still in the trash after a reload');
+
+  await page.click('button[aria-label="Restore UNDO PROOF 2 from the trash"]');
+  const backFromTrash = await page
+    .locator('section[aria-label="Projects"] li', { hasText: 'UNDO PROOF 2' })
+    .first()
+    .waitFor({ timeout: 15_000 })
+    .then(() => true)
+    .catch(() => false);
+  const trashFile = await waitForSongFile('UNDO PROOF 2', true);
+  check(
+    backFromTrash && Boolean(trashFile),
+    'the trash restores the row and writes its song file back after a reload',
+    trashFile?.name ?? 'no file',
+  );
+
+  // --- 7e. two tabs on the same library -------------------------------
+  // The unit suite proves the merge rules. This proves the panels: two real
+  // pages share one IndexedDB, each uses the normal UI, and every assertion
+  // reads what the page renders.
+  const tabB = await page.context().newPage();
+  const tabErrors = [];
+  tabB.on('pageerror', (error) => tabErrors.push(error.message));
+  // A tab that cannot hear the other-tab notice keeps its list stale on purpose,
+  // so the "both tabs save" case really runs against an out-of-date list.
+  const staleTab = await page.context().newPage();
+  staleTab.on('pageerror', (error) => tabErrors.push(error.message));
+  await staleTab.addInitScript(() => {
+    try {
+      Object.defineProperty(window, 'BroadcastChannel', { value: undefined });
+    } catch {
+      // If this fails the tab would hear the notice, and the case is weaker.
+    }
+  });
+  const openProjects = async (target) => {
+    await target.goto(url, { waitUntil: 'domcontentloaded' });
+    await target.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
+    await target.locator('nav[aria-label="Workspaces"] button', { hasText: 'Projects' }).first().click();
+    await target.locator('section[aria-label="Projects"]').waitFor({ timeout: 20_000 });
+  };
+  const rowShown = (target, name, present = true) =>
+    target.waitForFunction(
+      ({ name, present }) => {
+        // Compare the row's own name line, not the whole row text: one name must
+        // never pass because another row happens to contain it.
+        const rows = [...document.querySelectorAll('section[aria-label="Projects"] li')];
+        const found = rows.some(
+          (row) =>
+            (row.querySelector('p')?.textContent ?? '').replace(/^★\s*/, '').trim() === name,
+        );
+        return found === present;
+      },
+      { name, present },
+      { timeout: 20_000 },
+    );
+  const saveNewRow = async (target, name) => {
+    const panel = target.locator('section[aria-label="Projects"]');
+    await panel.locator('button', { hasText: 'New project' }).first().click();
+    await target.fill('input[aria-label="Project name"]', name);
+    await panel.locator('button', { hasText: /Save project|Update project/ }).first().click();
+  };
+
+  try {
+    await openProjects(tabB);
+    await openProjects(staleTab);
+
+    // (c) the other tab picks the new row up from the notice, with no reload.
+    await saveNewRow(page, 'TAB A ROW');
+    const livePickup = await rowShown(tabB, 'TAB A ROW')
+      .then(() => true)
+      .catch(() => false);
+    check(livePickup, 'the other tab shows a new row without a reload');
+
+    // (a) the stale tab saves from its out-of-date list; no row may be lost.
+    const staleMissed = await rowShown(staleTab, 'TAB A ROW', false)
+      .then(() => true)
+      .catch(() => false);
+    await saveNewRow(staleTab, 'TAB STALE ROW');
+    await rowShown(staleTab, 'TAB STALE ROW');
+    // Tab A saves again from its own list. Its write has to bring the stale
+    // tab's row in, because that row is already in the stored library.
+    await saveNewRow(page, 'TAB A EXTRA');
+    const aKeepsStale = await rowShown(page, 'TAB STALE ROW')
+      .then(() => true)
+      .catch(() => false);
+    const aKeepsOwn = await rowShown(page, 'TAB A ROW')
+      .then(() => true)
+      .catch(() => false);
+    const aKeepsSecond = await rowShown(page, 'TAB A EXTRA')
+      .then(() => true)
+      .catch(() => false);
+    // The stale tab cannot hear the notice, so a fresh read is the only way it
+    // can see both rows: that read must find both in the stored library.
+    await staleTab.reload({ waitUntil: 'domcontentloaded' });
+    await staleTab.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
+    await staleTab
+      .locator('nav[aria-label="Workspaces"] button', { hasText: 'Projects' })
+      .first()
+      .click();
+    await staleTab.locator('section[aria-label="Projects"]').waitFor({ timeout: 20_000 });
+    const freshSeesA = await rowShown(staleTab, 'TAB A ROW')
+      .then(() => true)
+      .catch(() => false);
+    const freshSeesStale = await rowShown(staleTab, 'TAB STALE ROW')
+      .then(() => true)
+      .catch(() => false);
+    check(
+      staleMissed && aKeepsStale && aKeepsOwn && aKeepsSecond && freshSeesA && freshSeesStale,
+      'both rows survive when a stale tab saves',
+      `stale missed A: ${staleMissed} · A keeps stale: ${aKeepsStale} · A keeps own: ${aKeepsOwn} · A keeps new: ${aKeepsSecond} · stored keeps A: ${freshSeesA} · stored keeps stale: ${freshSeesStale}`,
+    );
+
+    // (b) a delete in one tab must not come back when the other tab saves.
+    await page.click('button[aria-label="Delete TAB A ROW"]');
+    const deleteSeen = await rowShown(tabB, 'TAB A ROW', false)
+      .then(() => true)
+      .catch(() => false);
+    await saveNewRow(tabB, 'TAB B ROW 2');
+    await rowShown(tabB, 'TAB B ROW 2');
+    const stillGoneA = await rowShown(page, 'TAB A ROW', false)
+      .then(() => true)
+      .catch(() => false);
+    const stillGoneB = await rowShown(tabB, 'TAB A ROW', false)
+      .then(() => true)
+      .catch(() => false);
+    const savedVisible = await rowShown(page, 'TAB B ROW 2')
+      .then(() => true)
+      .catch(() => false);
+
+    // This tab still holds the deleted row and cannot hear the delete, so its
+    // save is the one that would bring the row back without the trash record.
+    const staleHeld = await rowShown(staleTab, 'TAB A ROW')
+      .then(() => true)
+      .catch(() => false);
+    await saveNewRow(staleTab, 'TAB STALE 2');
+    await rowShown(staleTab, 'TAB STALE 2');
+    await staleTab.reload({ waitUntil: 'domcontentloaded' });
+    await staleTab.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
+    await staleTab
+      .locator('nav[aria-label="Workspaces"] button', { hasText: 'Projects' })
+      .first()
+      .click();
+    await staleTab.locator('section[aria-label="Projects"]').waitFor({ timeout: 20_000 });
+    const staleSaved = await rowShown(staleTab, 'TAB STALE 2')
+      .then(() => true)
+      .catch(() => false);
+    const goneAfterStaleSave = await rowShown(staleTab, 'TAB A ROW', false)
+      .then(() => true)
+      .catch(() => false);
+    check(
+      deleteSeen &&
+        stillGoneA &&
+        stillGoneB &&
+        savedVisible &&
+        staleHeld &&
+        staleSaved &&
+        goneAfterStaleSave,
+      'a row deleted in one tab stays gone when the other tab saves',
+      `delete seen: ${deleteSeen} · gone A: ${stillGoneA} · gone B: ${stillGoneB} · new row: ${savedVisible} · stale held it: ${staleHeld} · stale saved: ${staleSaved} · gone after stale save: ${goneAfterStaleSave}`,
+    );
+    check(tabErrors.length === 0, 'the other tabs log no uncaught page errors', tabErrors[0] ?? '');
+  } finally {
+    await staleTab.close();
+    await tabB.close();
+  }
 
   // --- 8. responsive widths ------------------------------------------
   await workspaceTab('Studio').click();

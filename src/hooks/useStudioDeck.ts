@@ -36,11 +36,13 @@ import { composeFromPrompt } from '.././music/promptComposer';
 import { STARTER_PRESETS } from '.././music/presets';
 import { getScale } from '.././music/scales';
 import { buildShareUrlForProject, readShareFromLocation } from '.././share/shareLink';
-import { clearSession, hydrateProjects, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, saveSession, serializeProjectFile, type SavedProject, type SavedSession } from '.././state/projectLibrary';
+import { clearSession, hydrateLibrary, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, pruneTrash, saveSession, serializeProjectFile, subscribeLibrary, type SavedProject, type SavedSession, type TrashEntry } from '.././state/projectLibrary';
 import {
   deleteDiskProject,
+  fetchDiskLibrary,
   pushLibraryToDisk,
   syncLibraryWithDisk,
+  type DiskConflict,
   type DiskSyncState,
 } from '.././state/librarySync';
 import { channelMixFromUniversal, migrateProject, projectToLegacy } from '.././state/migrations';
@@ -232,6 +234,12 @@ export function useStudioDeck() {
   const [replacedProject, setReplacedProject] = useState<SavedProject | null>(null);
   /** The last deleted row, kept in memory so a delete has an undo. */
   const [deletedProject, setDeletedProject] = useState<SavedProject | null>(null);
+  /** v3.6 — deleted rows stay recoverable for a week, not only until the tab closes. */
+  const [trash, setTrash] = useState<TrashEntry[]>([]);
+  /** v3.6 — what replaced the last saved copy, so the undo bar names the right action. */
+  const [replacedReason, setReplacedReason] = useState<'update' | 'import'>('update');
+  /** v3.6 — songs that changed on both sides during the last sync. */
+  const [diskConflicts, setDiskConflicts] = useState<DiskConflict[]>([]);
 
   // v0.5 — the learned profile: persisted here and mirrored to /agent/dna.
   const [dna, setDna] = useState<SonicDNA>(() => loadDna());
@@ -733,17 +741,40 @@ export function useStudioDeck() {
     return () => window.clearTimeout(timer);
   }, [project, deckPersona, channels, dynamicChannels, engine]);
 
-  /** v3.4 — hydrate the full IndexedDB library over the boot mirror. */
+  /**
+   * v3.4 — hydrate the full IndexedDB library over the boot mirror.
+   * v3.6 — read the trash too, and re-read when another tab writes, so two
+   * open tabs cannot drop each other's rows.
+   */
   useEffect(() => {
     let cancelled = false;
-    void hydrateProjects().then((loaded) => {
-      if (cancelled || !loaded) return;
-      setProjects(loaded);
-    });
+    const load = () => {
+      void hydrateLibrary().then((record) => {
+        if (cancelled) return;
+        setProjects(record.projects);
+        setTrash(record.trash);
+      });
+    };
+    load();
+    const stop = subscribeLibrary(load);
     return () => {
       cancelled = true;
+      stop();
     };
   }, []);
+
+  // v3.6 — an agent reads /agent, so the locks must live there too.
+  useEffect(() => {
+    if (bridgeStatus !== 'online' || typeof fetch !== 'function') return;
+    const timer = window.setTimeout(() => {
+      void fetch('/agent/locks', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tracks: locks.tracks, arrangement: locks.arrangement }),
+      }).catch(() => undefined);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [locks, bridgeStatus]);
 
   const listened = useRef({ bpm: 0, seconds: 0 });
   useEffect(() => {
@@ -2018,7 +2049,7 @@ export function useStudioDeck() {
 
   /* ---------------- projects ---------------- */
 
-  const saveProject = (name: string) => {
+  const saveProject = (name: string, options: { restorePoint?: boolean } = {}) => {
     // Rename before the snapshot, so the saved document carries the new title.
     // Otherwise a later disk sync would read the old title from the file and
     // rename the row back (v3.5).
@@ -2039,6 +2070,7 @@ export function useStudioDeck() {
       channels,
       universal: document,
       schemaVersion: PROJECT_SCHEMA_VERSION,
+      restorePoint: options.restorePoint ? true : undefined,
     };
     const previous = projects.find((item) => item.id === entry.id) ?? null;
     const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
@@ -2046,6 +2078,7 @@ export function useStudioDeck() {
     persistProjects(next);
     setCurrentProjectId(entry.id);
     setReplacedProject(previous);
+    setReplacedReason('update');
     pushPill(`💾 ${name} saved in this browser`, 'success');
   };
 
@@ -2089,8 +2122,10 @@ export function useStudioDeck() {
   const deleteProject = async (id: string) => {
     const entry = projects.find((item) => item.id === id);
     if (!entry) return;
+    // The stored path can be stale after a rename on disk, so the id rides along.
+    let deleted = entry;
     if (entry.diskPath) {
-      const removed = await deleteDiskProject(entry.diskPath, bridgeToken);
+      const removed = await deleteDiskProject(entry.diskPath, bridgeToken, entry.id);
       if (!removed.ok) {
         setDiskSync((current) => ({
           ...current,
@@ -2101,13 +2136,17 @@ export function useStudioDeck() {
         pushPill(`⚠️ ${entry.name} stayed — its disk file could not be removed`, 'warn');
         return;
       }
+      // The bridge may have found the file under another name; keep that path.
+      if (removed.removedPath) deleted = { ...entry, diskPath: removed.removedPath };
     }
     const next = projects.filter((item) => item.id !== id);
+    const nextTrash = pruneTrash([{ entry: deleted, deletedAt: Date.now() }, ...trash]);
     setProjects(next);
-    persistProjects(next);
+    setTrash(nextTrash);
+    persistProjects(next, nextTrash);
     if (currentProjectId === id) setCurrentProjectId(null);
-    // Keep the row in memory, so this delete can be undone before the tab closes.
-    setDeletedProject(entry);
+    // The bar undoes this now; the trash keeps it recoverable after a reload.
+    setDeletedProject(deleted);
     pushPill(
       entry.diskPath
         ? '🗑 Removed from this browser and from disk · Undo is above the list'
@@ -2117,19 +2156,20 @@ export function useStudioDeck() {
   };
 
   /**
-   * Undo the last delete: the row comes back, and its disk file is written
-   * again from the saved document. A failed write keeps the row and says so.
+   * Put a deleted row and its song file back, from the bar or from the trash.
+   * A restore counts as a save, so the trash record cannot hide the row.
    */
-  const restoreDeletedProject = async () => {
-    const entry = deletedProject;
-    if (!entry) return;
-    const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
+  const restoreEntry = async (entry: SavedProject) => {
+    const restored: SavedProject = { ...entry, savedAt: Date.now() };
+    const next = [restored, ...projects.filter((item) => item.id !== restored.id)];
+    const nextTrash = trash.filter((item) => item.entry.id !== restored.id);
     setProjects(next);
-    persistProjects(next);
+    setTrash(nextTrash);
+    persistProjects(next, nextTrash);
     setDeletedProject(null);
 
-    if (!entry.diskPath) {
-      pushPill(`↺ ${entry.name} restored to the library`, 'success');
+    if (!restored.diskPath) {
+      pushPill(`↺ ${restored.name} restored to the library`, 'success');
       return;
     }
 
@@ -2138,21 +2178,82 @@ export function useStudioDeck() {
       setDiskSync((current) => ({
         ...current,
         status: 'error',
-        message: `${entry.name} is back in the library, but its disk file was not written: ${pushed.error ?? 'unknown error'}`,
+        message: `${restored.name} is back in the library, but its disk file was not written: ${pushed.error ?? 'unknown error'}`,
         needsToken: pushed.unauthorized || current.needsToken,
       }));
-      pushPill(`⚠️ ${entry.name} is back, but the disk file was not written`, 'warn');
+      pushPill(`⚠️ ${restored.name} is back, but the disk file was not written`, 'warn');
       return;
     }
     setDiskSync((current) => ({
       ...current,
       status: 'synced',
-      message: `${entry.name} restored · its file is written back to .pulsedeck/songs`,
+      message: `${restored.name} restored · its file is written back to .pulsedeck/songs`,
     }));
-    pushPill(`↺ ${entry.name} restored, file written back to disk`, 'success');
+    pushPill(`↺ ${restored.name} restored, file written back to disk`, 'success');
+  };
+
+  const restoreDeletedProject = async () => {
+    if (deletedProject) await restoreEntry(deletedProject);
   };
 
   const dismissDeletedProject = () => setDeletedProject(null);
+
+  /** Restore a row from the saved trash. */
+  const restoreTrashed = (id: string) => {
+    const item = trash.find((row) => row.entry.id === id);
+    if (item) void restoreEntry(item.entry);
+  };
+
+  const purgeTrash = () => {
+    setTrash([]);
+    persistProjects(projects, []);
+    pushPill('🧹 Deleted projects cleared for good', 'info');
+  };
+
+  /** v3.6 — rename a row in place; a disk-backed row writes its new title too. */
+  const renameProject = async (id: string, rawName: string) => {
+    const entry = projects.find((item) => item.id === id);
+    const name = rawName.trim().slice(0, 48);
+    if (!entry || !name || name === entry.name) return;
+    const renamed: SavedProject = {
+      ...entry,
+      name,
+      project: { ...entry.project, title: name },
+      universal: entry.universal ? { ...entry.universal, title: name } : undefined,
+      savedAt: Date.now(),
+    };
+    const next = projects.map((item) => (item.id === id ? renamed : item));
+    setProjects(next);
+    persistProjects(next);
+    if (!renamed.diskPath) {
+      pushPill(`✏️ Renamed to ${name}`, 'success');
+      return;
+    }
+    const pushed = await pushLibraryToDisk([renamed], bridgeToken);
+    pushPill(
+      pushed.ok ? `✏️ Renamed to ${name} and written to disk` : `⚠️ Renamed here; the disk write failed`,
+      pushed.ok ? 'success' : 'warn',
+    );
+  };
+
+  const togglePinnedProject = (id: string) => {
+    const next = projects.map((item) =>
+      item.id === id ? { ...item, pinned: !item.pinned } : item,
+    );
+    setProjects(next);
+    persistProjects(next);
+  };
+
+  /** v3.6 — snapshot the deck before an agent session; it is a normal saved project. */
+  const saveRestorePoint = () => {
+    const stamp = new Date().toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const name = `${project.title} · restore ${stamp}`.slice(0, 48);
+    saveProject(name, { restorePoint: true });
+    pushPill('🕒 Restore point saved', 'success');
+  };
 
   /** Put back the saved copy that the last update overwrote. */
   const restoreReplacedProject = () => {
@@ -2215,10 +2316,18 @@ export function useStudioDeck() {
         pushPill('⚠️ That file is not a PulseDeck project', 'warn');
         return;
       }
+      const previous = projects.find((item) => item.id === entry.id) ?? null;
       const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
       setProjects(next);
       persistProjects(next);
-      pushPill(`📥 ${entry.name} imported into the library`, 'success');
+      if (previous) {
+        // The file carried an existing id, so this replaced a saved row.
+        setReplacedProject(previous);
+        setReplacedReason('import');
+        pushPill(`📥 ${entry.name} imported and replaced the earlier copy · Undo is above the list`, 'warn');
+      } else {
+        pushPill(`📥 ${entry.name} imported into the library`, 'success');
+      }
     } catch {
       pushPill('⚠️ The project file could not be read', 'warn');
     }
@@ -2229,6 +2338,7 @@ export function useStudioDeck() {
     const result = await syncLibraryWithDisk(projects, bridgeToken);
     setProjects(result.projects);
     persistProjects(result.projects);
+    setDiskConflicts(result.conflicts);
     setDiskSync(result.state);
     pushPill(
       result.state.status === 'synced'
@@ -2237,6 +2347,33 @@ export function useStudioDeck() {
       result.state.status === 'synced' ? 'success' : 'warn',
     );
   };
+
+  /**
+   * v3.6 — read the disk library when the panel opens. This is a read only:
+   * the songs directory is never written until the user presses Sync.
+   */
+  const checkDisk = async () => {
+    const listing = await fetchDiskLibrary(bridgeToken);
+    if (!listing.ok) {
+      setDiskSync((current) => ({
+        ...current,
+        status: 'unavailable',
+        message: listing.error ?? 'No disk library.',
+        needsToken: listing.unauthorized || current.needsToken,
+      }));
+      return;
+    }
+    setDiskSync((current) => ({
+      ...current,
+      message: `${listing.songs.length} song file${listing.songs.length === 1 ? '' : 's'} in .pulsedeck/songs · press Sync to import or write the changes`,
+      diskCount: listing.songs.length,
+    }));
+  };
+
+  // Read the disk once per visit; the token only affects a sync, not this read.
+  useEffect(() => {
+    if (workspace === 'projects') void checkDisk();
+  }, [workspace]);
 
   const restoreSession = () => {
     if (!session) return;
@@ -2373,6 +2510,14 @@ export function useStudioDeck() {
     restoreDeletedProject,
     demoRunning,
     diskSync,
+    diskConflicts,
+    purgeTrash,
+    renameProject,
+    replacedReason,
+    restoreTrashed,
+    saveRestorePoint,
+    togglePinnedProject,
+    trash,
     dna,
     dnaPulse,
     dominant,
