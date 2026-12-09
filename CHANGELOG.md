@@ -83,6 +83,12 @@ SoundFont cache.
   printed twice and the backend badge sat against an unlabelled `flat` word.
   Labels are now 8–9 px, values carry `%`, `dB` or `Hz`, the name prints once, and
   the state line reads `Chain · …`.
+- **Text contrast** — every changed text/background pair in the piano roll, the
+  export dialog and the mixer strip was measured from computed styles at 1440 px
+  and 854 px. Disabled piano-roll buttons used `opacity: 0.3`, which left their
+  labels at 2.39:1; they now keep a `#a1a1aa` label (7.41:1) and stay visibly
+  inactive through a dashed border instead of fading out. The lowest passing pair
+  is now 4.69:1 (a selected export hint) and the rest run 4.71–15.5:1.
 
 ### Verified
 - `npm run verify` — **25/25**, with `3.2 ✓ PASS 8/8 suite` and every earlier
@@ -93,9 +99,9 @@ SoundFont cache.
   without drawing, the export dialog's 24-bit option, its labelled −14 LUFS
   target and both stem paths, and a dynamic channel's mixer strip.
 - `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
-- The v3.2 controls were also viewed in the preview host at 1440 px and 854 px.
-  Not verified here: listening by ear, a real external DAW import, MIDI hardware,
-  touch use on a phone, and colour contrast numbers.
+- Colours were measured live in the preview host at 1440 px and 854 px, and the
+  controls were viewed at both widths. Not verified here: listening by ear, a
+  real external DAW import, MIDI hardware, and touch use on a phone.
 
 ## [3.1.2] — Real-browser studio check & quoted exit-criterion record
 

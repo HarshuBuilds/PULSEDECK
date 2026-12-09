@@ -443,7 +443,7 @@ export function PianoRoll({
               }}
               disabled={selectedIds.length === 0}
               aria-label="Copy selection"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               <Copy size={12} /> Copy
             </button>
@@ -452,7 +452,7 @@ export function PianoRoll({
               onClick={paste}
               disabled={!clipboard}
               aria-label="Paste at cursor"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               <ClipboardPaste size={12} /> Paste
             </button>
@@ -463,7 +463,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down a semitone"
-              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               −1
             </button>
@@ -474,7 +474,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up a semitone"
-              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               +1
             </button>
@@ -485,7 +485,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down an octave"
-              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               <ChevronsDown size={12} />
             </button>
@@ -496,7 +496,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up an octave"
-              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               <ChevronsUp size={12} />
             </button>
@@ -507,7 +507,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length < 2}
               aria-label="Ramp velocity across the selection"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-30"
+              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
             >
               <TrendingUp size={12} /> Ramp
             </button>
