@@ -41,6 +41,10 @@ facts, and a headless visual-regulation suite is added.
   and a UI save that reloads from IndexedDB after the localStorage mirror was
   cleared. No console errors.
 - `scripts/e2e-studio.mjs` — 33/33 again.
+- Reproduced from a clean clone of the branch with a from-scratch sysroot:
+  `npm ci` → `npm run browser:libs` → `npm run verify` exits 0 with both
+  browser suites loading pages. Negative controls (paint order swapped,
+  `data-live` removed) failed the matching assertions, then were reverted.
 
 ### Added for the verification
 - **`scripts/browser-libs.mjs`** (`npm run browser:libs`) — builds a user-local

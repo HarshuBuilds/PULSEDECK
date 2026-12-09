@@ -764,6 +764,11 @@ verified. Both of its exit criteria are quoted below with their backing.
   after the localStorage mirror was cleared. No console errors.
 - `scripts/e2e-studio.mjs` — 33/33 again (3D stage, `.vrm` upload, WebM
   recordings, saved play-along best).
+- Reproduced from a clean clone of the pushed branch with a from-scratch sysroot
+  (`PULSEDECK_BROWSER_LIBS=./.tmp/browser-libs npm run browser:libs`): verify
+  exit 0, both suites loading pages. Negative controls in that clone (paint
+  order swapped; `data-live` removed) failed exactly the paint-order and
+  lane-parity checks, so the assertions are live; both were reverted.
 - v3.4 — `tests/roadmapV34.test.ts` `[V3.4]` **7/7**: no 24-entry cap (40 saved
   and read back), legacy mirror migration, newest-wins merge, hydration mode,
   `.pulsedeck.json` round-trip plus refusal of foreign JSON, stable disk ids

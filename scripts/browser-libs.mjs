@@ -130,7 +130,6 @@ export function fetchBrowserLibs(sysroot = libsRoot()) {
     `-o`, `Dir::Cache=${cache}`,
     `-o`, `Dir::Etc::sourcelist=${join(etc, 'sources.sources')}`,
     `-o`, `Dir::Etc::sourceparts=-`,
-    `-o`, `APTSandbox::User=${process.env.USER ?? 'nobody'}`,
     `-o`, `APT::Sandbox::User=${process.env.USER ?? 'nobody'}`,
     `-o`, `Debug::NoLocking=1`,
   ];

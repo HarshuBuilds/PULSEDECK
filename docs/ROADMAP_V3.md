@@ -444,6 +444,14 @@ Measured in this sandbox with a real headless Chromium:
   the `.vrm` upload, the WebM recordings and the saved play-along best.
 - `npm run verify` — exit 0, **28/28**, `3.4 ✓ PASS 7/7 suite · bridge 3/3`.
 
+The result was reproduced from a clean clone of the pushed branch: `npm ci`,
+then `PULSEDECK_BROWSER_LIBS=./.tmp/browser-libs npm run browser:libs` (a
+from-scratch sysroot), then `npm run verify` — exit 0, both browser suites
+loading real pages. Two negative controls in that clone proved the checks are
+not vacuous: swapping `STAGE_PAINT_ORDER` to `trace>skin>director` fails the
+paint-order check, and removing `data-live` fails the lane-parity check; both
+were reverted before the gate ran.
+
 Honest limits: the suite reads DOM values, canvas pixels and live audio meters;
 it does not judge whether the design looks good, and no one listened to the
 output by ear here.
