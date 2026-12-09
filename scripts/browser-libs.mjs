@@ -134,12 +134,6 @@ export function fetchBrowserLibs(sysroot = libsRoot()) {
     `-o`, `Debug::NoLocking=1`,
   ];
 
-  try {
-    execFileSync('apt-get', [...options, 'update'], { stdio: 'inherit' });
-  } catch {
-    return { ok: false, fetched: false, sysroot, error: 'apt-get update failed.' };
-  }
-
   // A private dpkg status keeps apt from taking the system dpkg lock.
   const statusFile = join(state, 'status');
   try {
@@ -153,13 +147,28 @@ export function fetchBrowserLibs(sysroot = libsRoot()) {
     ...(existsSync(statusFile) ? ['-o', `Dir::State::status=${statusFile}`] : []),
   ];
 
-  try {
-    execFileSync('apt-get', [...downloadOptions, 'install', '--download-only', '-y', ...LIB_PACKAGES], {
-      cwd: join(cache, 'archives'),
-      stdio: 'inherit',
-    });
-  } catch {
-    return { ok: false, fetched: false, sysroot, error: 'apt-get download failed.' };
+  // Ubuntu mirrors can serve an index entry before the .deb itself is synced
+  // (a 404 mid-download). Refresh the metadata and retry before giving up.
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      execFileSync('apt-get', [...options, 'update'], { stdio: 'inherit' });
+      execFileSync(
+        'apt-get',
+        [...downloadOptions, 'install', '--download-only', '-y', ...LIB_PACKAGES],
+        { cwd: join(cache, 'archives'), stdio: 'inherit' },
+      );
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        process.stdout.write(`  · download attempt ${attempt} failed; refreshing the index and retrying\n`);
+      }
+    }
+  }
+  if (lastError) {
+    return { ok: false, fetched: false, sysroot, error: 'apt-get download failed after 3 attempts.' };
   }
 
   const extracted = join(sysroot, 'root');
