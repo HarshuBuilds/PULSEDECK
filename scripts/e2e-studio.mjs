@@ -12,10 +12,12 @@
  *
  * v3.3 adds the stage director, a real `.vrm` upload, the stage video recorder
  * and the play-along tiers with saved scores. Each part is driven through the
- * mounted app: the 3D stage must show a directed shot; an uploaded file must
- * become a chip and reach the VRM loader; a recording made while the transport
- * runs must carry both a video and an audio codec; and a played run must be in
- * `localStorage` and still shown after a reload.
+ * mounted app: the 3D stage must show a directed shot; the committed
+ * `tests/fixtures/stage/fixture.vrm` must upload through `+ VRM`, become a
+ * selectable chip, survive a reload from IndexedDB and be removable for good; a
+ * recording made while the transport runs must carry both a video and an audio
+ * codec; and a played run must be in `localStorage` and still shown after a
+ * reload.
  *
  * Run by `npm test` (after the unit suites) and directly:
  *   node scripts/e2e-studio.mjs
@@ -23,7 +25,7 @@
  * one, e.g. PULSEDECK_E2E_URL=https://<preview-host>/ node scripts/e2e-studio.mjs
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -220,19 +222,24 @@ try {
     directed,
   );
 
-  // A file with a real glTF binary header but no model: it must become an
-  // avatar, be handed to the VRM loader, and be removable again.
-  const fakeVrm = join(root, '.tmp', 'fake.vrm');
-  mkdirSync(join(root, '.tmp'), { recursive: true });
-  const glb = Buffer.alloc(64);
-  glb.writeUInt32LE(0x46546c67, 0);
-  glb.writeUInt32LE(2, 4);
-  glb.writeUInt32LE(64, 8);
-  writeFileSync(fakeVrm, glb);
-  await page.setInputFiles('input[aria-label="Add a custom VRM avatar"]', fakeVrm);
-  const customChip = page.locator('button[title^="Custom avatar · FAKE"]');
+  // The committed fixture is a real glTF binary (a VRM is a GLB) with an empty
+  // scene, so it passes the library's check and reaches the VRM loader, which
+  // then reports that it carries no VRM avatar. That is the honest path a bad
+  // upload takes.
+  const mount3d = async () => {
+    await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
+    await page.waitForSelector('canvas[aria-label="3D club stage"]', { timeout: 30_000 });
+  };
+  const reloadStudio = async () => {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
+  };
+  const fixtureVrm = join(root, 'tests', 'fixtures', 'stage', 'fixture.vrm');
+  await page.setInputFiles('input[aria-label="Add a custom VRM avatar"]', fixtureVrm);
+
+  const customChip = page.locator('button[title^="Custom avatar · FIXTURE"]');
   await customChip.waitFor({ state: 'visible', timeout: 20_000 });
-  check(true, 'an uploaded .vrm becomes an avatar chip on the stage');
+  check(true, 'the + VRM control turns an uploaded fixture into an avatar chip');
 
   await customChip.click();
   await page
@@ -244,16 +251,45 @@ try {
       undefined,
       { timeout: 25_000 },
     )
-    .then(() => check(true, 'the custom avatar is handed to the VRM loader'))
-    .catch((error) => check(false, 'the custom avatar is handed to the VRM loader', error.message));
+    .then(() => check(true, 'the uploaded avatar can be selected and reaches the VRM loader'))
+    .catch((error) =>
+      check(false, 'the uploaded avatar can be selected and reaches the VRM loader', error.message),
+    );
+  check(
+    (await customChip.getAttribute('aria-pressed')) === 'true',
+    'the selected custom avatar is the active one',
+  );
 
-  await page.click('button[aria-label="Remove FAKE"]');
+  // The upload lives in IndexedDB, so a fresh page must still show it.
+  await reloadStudio();
+  await mount3d();
+  const reloadedChip = page.locator('button[title^="Custom avatar · FIXTURE"]');
+  await reloadedChip
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => check(true, 'the custom avatar survives a reload from IndexedDB'))
+    .catch((error) =>
+      check(false, 'the custom avatar survives a reload from IndexedDB', error.message),
+    );
+  await reloadedChip.click();
+  check(
+    (await reloadedChip.getAttribute('aria-pressed')) === 'true',
+    'the reloaded custom avatar is selectable',
+  );
+
+  await page.click('button[aria-label="Remove FIXTURE"]');
   await page
     .waitForFunction(() => !document.querySelector('button[title^="Custom avatar"]'), undefined, {
       timeout: 10_000,
     })
     .then(() => check(true, 'a custom avatar can be removed again'))
     .catch((error) => check(false, 'a custom avatar can be removed again', error.message));
+
+  await reloadStudio();
+  await mount3d();
+  check(
+    (await page.locator('button[title^="Custom avatar"]').count()) === 0,
+    'the removed avatar stays gone after a reload',
+  );
 
   await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
   await page.waitForTimeout(400);
@@ -323,12 +359,31 @@ try {
   await page.waitForSelector('[data-agent-target="stage"]', { timeout: 45_000 });
   await page.locator('button[title^="Play Along"]').click();
   await page.waitForSelector('[aria-label="Play-along rhythm game"]', { timeout: 10_000 });
+  const storedKeys = await page.evaluate(() =>
+    Object.keys(JSON.parse(localStorage.getItem('pulsedeck-rhythm-scores') || '{}')),
+  );
+  // The panel mounts with the restored document, which arrives a tick after the
+  // first paint: wait until its song key is one the score was saved against.
+  await page
+    .waitForFunction(
+      (keys) => {
+        const panel = document.querySelector('[aria-label="Play-along rhythm game"]');
+        const key = panel?.getAttribute('data-song-key');
+        return Boolean(key) && keys.some((entry) => entry.startsWith(`${key}::`));
+      },
+      storedKeys,
+      { timeout: 15_000 },
+    )
+    .catch(() => undefined);
   const reloadedGame =
     (await page.locator('[aria-label="Play-along rhythm game"]').textContent()) ?? '';
+  const panelKey = await page
+    .locator('[aria-label="Play-along rhythm game"]')
+    .getAttribute('data-song-key');
   check(
     /BEST [\d,]+ · \d+%/.test(reloadedGame),
     'the saved best is shown again after a reload',
-    reloadedGame.replace(/\s+/g, ' ').slice(0, 140),
+    `${reloadedGame.replace(/\s+/g, ' ').slice(0, 80)} · panel=${panelKey} · keys=${storedKeys.join(',')}`,
   );
 
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));

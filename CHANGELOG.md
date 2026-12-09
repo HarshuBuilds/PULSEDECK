@@ -60,12 +60,13 @@ per-song scores.
 - `npm test` — every earlier suite still green plus `[V3.3]` 6/6 (director
   decisions, authored/derived energy with a document round-trip, avatar
   validation and memory storage, recorder naming and refusal, tier density and
-  hit windows, saved scores). The real-browser check is now 21 checks and drives
+  hit windows, saved scores). The real-browser check is now 26 checks and drives
   each v3.3 part through the mounted app: the 3D stage shows a directed shot and
-  temperature, an uploaded file becomes a chip, reaches the VRM loader and can
-  be removed, a recording made while the transport runs carries `A_OPUS` as well
-  as the video codec, and a played run is written to `localStorage` and shown
-  again as `BEST` after a reload.
+  temperature; the committed `tests/fixtures/stage/fixture.vrm` is uploaded
+  through `+ VRM`, becomes a selectable chip, reaches the VRM loader, survives a
+  reload from IndexedDB and is removed for good; a recording made while the
+  transport runs carries `A_OPUS` as well as the video codec; and a played run is
+  written to `localStorage` and shown again as `BEST` after a reload.
 - `npm run verify` — **25/25**, with `3.3 ✓ PASS 6/6 suite` and every earlier
   version still green.
 - Not verified here: watching the recorded video back, listening to the hit SFX,

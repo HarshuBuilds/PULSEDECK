@@ -22,7 +22,6 @@ import {
   formatAccuracy,
   formatScore,
   rhythmSongKey,
-  type RhythmBest,
 } from '../game/rhythmScores';
 import type { SongProject } from '../types/studio';
 import { stepsPerBar as stepsInMeter, type TimeSignature, type TrackChannel } from '../types/universal';
@@ -121,16 +120,20 @@ export function PlayAlongGame({
   });
   const [heldKeys, setHeldKeys] = useState<boolean[]>([false, false, false, false, false, false]);
   const [difficulty, setDifficulty] = useState<RhythmDifficulty>('club');
-  const [best, setBest] = useState<RhythmBest | null>(null);
+  const [savedVersion, setSavedVersion] = useState(0);
   const scoreboard = useMemo(() => new RhythmScoreboard(), []);
   const songKey = useMemo(
     () => rhythmSongKey({ title: project.title, bpm: project.bpm, scale: project.scale }),
     [project.title, project.bpm, project.scale],
   );
 
-  useEffect(() => {
-    setBest(scoreboard.best(songKey, difficulty));
-  }, [scoreboard, songKey, difficulty]);
+  // Read the saved best for the key this render actually uses. Doing it in an
+  // effect raced the restored document on a reload: the panel could mount with
+  // the old song, set `null`, and show it after the project had arrived.
+  const best = useMemo(
+    () => scoreboard.best(songKey, difficulty),
+    [scoreboard, songKey, difficulty, savedVersion],
+  );
 
   const laneLabels = useMemo(() => scaleLaneLabels(project.scale), [project.scale]);
   const barSteps = useMemo(() => stepsInMeter(timeSignature), [timeSignature]);
@@ -184,15 +187,14 @@ export function PlayAlongGame({
     const judged = s.perfect + s.great + s.good + s.miss;
     if (s.score <= 0 || judged === 0) return;
     const accuracy = Math.round(((s.perfect + s.great * 0.8 + s.good * 0.5) / judged) * 100);
-    setBest(
-      scoreboard.submit(songKey, {
-        score: s.score,
-        bestCombo: s.best,
-        accuracy,
-        difficulty: liveRef.current.difficulty,
-        at: Date.now(),
-      }),
-    );
+    scoreboard.submit(songKey, {
+      score: s.score,
+      bestCombo: s.best,
+      accuracy,
+      difficulty: liveRef.current.difficulty,
+      at: Date.now(),
+    });
+    setSavedVersion((version) => version + 1);
   };
 
   const pickDifficulty = (next: RhythmDifficulty) => {
@@ -572,6 +574,8 @@ export function PlayAlongGame({
       className="flex flex-col gap-1.5 rounded-lg border border-white/15 bg-[#05070c]/90 p-2 backdrop-blur-md"
       role="region"
       aria-label="Play-along rhythm game"
+      data-song-key={songKey}
+      data-difficulty={difficulty}
     >
       <div className="flex flex-wrap items-center gap-3 font-mono text-[8px] uppercase tracking-[0.12em] text-zinc-300">
         <span>

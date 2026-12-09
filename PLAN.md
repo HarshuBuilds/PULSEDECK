@@ -748,8 +748,9 @@ verified. Both of its exit criteria are quoted below with their backing.
 - `npm test` — pass, including `tests/roadmapV32.test.ts` `[V3.2]` 8/8,
   `tests/roadmapV33.test.ts` `[V3.3]` 6/6 and the real-browser Chromium checks
   (add → undo → redo, the v3.2 controls, and for v3.3: the directed 3D stage, a
-  real `.vrm` upload, two recordings — one with the master audio — and a played
-  run whose saved best survives a reload).
+  fixture `.vrm` uploaded through `+ VRM` that survives a reload from IndexedDB
+  and is removed for good, two recordings — one with the master audio — and a
+  played run whose saved best survives a reload).
 - `npm run verify` — **25/25**, `3.3 ✓ PASS 6/6 suite`, every version 1.0–3.2 green.
 - `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
 
