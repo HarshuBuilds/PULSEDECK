@@ -59,7 +59,7 @@ import {
   lastAutomationBar,
   masterDriveGain,
 } from './automation';
-import { normalizeToLufs, integratedLoudness } from './loudness';
+import { normalizeToLufs, peakOf } from './loudness';
 import { createZip, type ZipEntry } from './zipExport';
 import { exportProjectToMidi } from './midiExporter';
 import {
@@ -135,7 +135,11 @@ export interface MasterExport {
   durationSec: number;
   /** Wall-clock render time, for the export receipt. */
   renderMs: number;
-  /** v3.2 — measured integrated loudness of the file that was written. */
+  /**
+   * v3.2 — measured integrated loudness of the file that was written. Only
+   * present when a LUFS target was requested: an untargeted bounce does not pay
+   * for a measurement it never uses.
+   */
   loudnessLufs?: number;
   /** v3.2 — PCM bit depth of the file. */
   bitDepth?: 16 | 24;
@@ -881,23 +885,20 @@ export async function renderSongExport(
 
   const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
   let gain = 1;
-  let loudnessLufs: number;
+  let loudnessLufs: number | undefined;
 
   if (typeof options.normalizeLufs === 'number') {
-    // v3.2 — the loudness normaliser applies its own gain, capped at a 0.98
-    // peak, so the peak trim below must not run as well.
+    // v3.2 — the loudness normaliser measures as part of normalising and
+    // applies its own gain, capped at a 0.98 peak, so the peak trim below must
+    // not run as well.
     const normalized = normalizeToLufs([left, right], sampleRate, options.normalizeLufs);
     loudnessLufs = normalized.after;
   } else {
-    let peak = 0;
-    for (let index = 0; index < left.length; index += 1) {
-      const value = Math.max(Math.abs(left[index] ?? 0), Math.abs(right[index] ?? 0));
-      if (value > peak) peak = value;
-    }
-
+    // No target, no measurement: K-weighting every sample costs real time on a
+    // long bounce, and nothing reads the number when the level is untouched.
     // Headroom only where it is needed: never squash a quiet render upward.
+    const peak = peakOf([left, right]);
     gain = peak > 0.95 ? 0.95 / peak : 1;
-    loudnessLufs = integratedLoudness([left, right], sampleRate).lufs;
   }
 
   const wav = encodeWav(left, right, sampleRate, gain, bitDepth);
@@ -920,7 +921,10 @@ export async function renderSongExport(
     baseName: exportBaseName(project.title),
     durationSec: seconds(durationSec),
     renderMs: Math.round(performance.now() - startedAt),
-    loudnessLufs: Number.isFinite(loudnessLufs) ? Math.round(loudnessLufs * 10) / 10 : undefined,
+    loudnessLufs:
+      loudnessLufs !== undefined && Number.isFinite(loudnessLufs)
+        ? Math.round(loudnessLufs * 10) / 10
+        : undefined,
     bitDepth,
   };
 }

@@ -6,6 +6,10 @@
  * after every step. This is the browser half of the v3.0 exit criteria; the
  * jsdom suite (`tests/ui.test.ts`) covers the same round-trip without a browser.
  *
+ * v3.2 adds the controls that only exist in a real pointer: a marquee drag in
+ * the piano roll (which must select, not draw), the export dialog's 24-bit /
+ * −14 LUFS / stems options, and a dynamic channel's mixer strip.
+ *
  * Run by `npm test` (after the unit suites) and directly:
  *   node scripts/e2e-studio.mjs
  * Set PULSEDECK_E2E_URL to drive an already-running origin instead of booting
@@ -96,6 +100,78 @@ try {
   await page.click('button[aria-label="Redo"]');
   await page.waitForFunction(`(${rackHasGrandPiano.toString()})()`);
   check(true, 'redo restores the added dynamic track');
+
+  // --- v3.2 controls -------------------------------------------------
+  const rollText = async () =>
+    (await page.locator('section[aria-label="Piano roll"]').textContent()) ?? '';
+  const cell = (step, pitch) => `button[data-step="${step}"][data-pitch="${pitch}"]`;
+
+  await page
+    .locator('section[aria-label="Instrument rack"] button', { hasText: 'Notes' })
+    .first()
+    .click();
+  await page.waitForSelector('section[aria-label="Piano roll"]', { timeout: 10_000 });
+  check(
+    (await page.locator('select[aria-label="Note grid"]').count()) === 1 &&
+      (await page.locator('section[aria-label="Piano roll"] button', { hasText: 'Record' }).count()) >
+        0,
+    'the piano roll offers grids and step recording',
+  );
+
+  await page.locator(cell(0, 60)).click();
+  await page.waitForFunction(
+    () => /1 notes/.test(document.querySelector('section[aria-label="Piano roll"]')?.textContent ?? ''),
+    undefined,
+    { timeout: 10_000 },
+  );
+  check(true, 'a click still draws a note');
+
+  // Ends on an empty cell on purpose: the old bug drew a note at the release
+  // cell, so a note count that stays at 1 is what proves the drag selected.
+  const dragFrom = page.locator(cell(0, 72));
+  const dragTo = page.locator(cell(2, 60));
+  await dragFrom.scrollIntoViewIfNeeded();
+  await dragTo.scrollIntoViewIfNeeded();
+  const start = await dragFrom.boundingBox();
+  const end = await dragTo.boundingBox();
+  const centre = (box) => [box.x + box.width / 2, box.y + box.height / 2];
+  const [startX, startY] = centre(start);
+  const [endX, endY] = centre(end);
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 6, startY + 6, { steps: 2 });
+  await page.mouse.move(endX, endY, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+  const dragged = await rollText();
+  check(
+    /^\D*1 note/.test(dragged.replace(/\s+/g, ' ')) && /Delete 1/.test(dragged),
+    'a marquee drag selects the rectangle without drawing a note',
+    dragged.replace(/\s+/g, ' ').slice(0, 140),
+  );
+  await page.click('button[aria-label="Close piano roll"]');
+
+  await page.click('[data-agent-target="export"]');
+  await page.waitForSelector('[aria-label="Export"]', { timeout: 10_000 });
+  const exportControl = (text) => page.locator('[aria-label="Export"] button', { hasText: text });
+  await exportControl('24-bit').click();
+  check(
+    (await exportControl('24-bit').getAttribute('aria-pressed')) === 'true' &&
+      (await exportControl('Stems').count()) > 0 &&
+      (await exportControl(/LUFS/).count()) > 0,
+    'the export dialog offers 24-bit, −14 LUFS and stems',
+  );
+  await page.click('button[aria-label="Close export dialog"]');
+
+  await page.click('button[title^="Four lanes"]');
+  await page.waitForSelector('section[aria-label="Mixer"]', { timeout: 10_000 });
+  const mixerText = (await page.locator('section[aria-label="Mixer"]').textContent()) ?? '';
+  check(
+    (await page.locator('input[aria-label$="high-pass"]').count()) === 1 &&
+      (await page.locator('input[aria-label$="EQ"]').count()) === 3 &&
+      /SMPLR|LOCAL|DSP/.test(mixerText),
+    'the mixer shows the dynamic strip controls and a sample backend',
+  );
 
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));
 } finally {

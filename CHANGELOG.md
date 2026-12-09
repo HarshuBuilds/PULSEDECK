@@ -50,10 +50,27 @@ SoundFont cache.
   controls and a Retry button; **`ExportDialog`** gains 16/24-bit, −14 LUFS and
   the stem ZIP.
 
+### Fixed
+- **Piano-roll marquee** — a drag used to draw a note instead of selecting. The
+  grid cells captured the pointer, so the rectangle never grew and the release
+  fell through to click-to-draw. The drag is now tracked on the grid container
+  from the cell under the pointer: a press that crosses cells selects the
+  rectangle and swallows the click, while a press that stays on one cell still
+  draws. Releasing outside the grid also ends the drag.
+- **Loudness measurement** — `renderSongExport` measured K-weighted loudness on
+  every bounce even when no LUFS target was set, which cost a full filter pass
+  over every sample for a number nothing read. The measurement now runs only
+  when `normalizeLufs` is set (the normaliser measures while it works), so
+  `MasterExport.loudnessLufs` and the stem manifest are populated only then.
+
 ### Verified
 - `npm run verify` — **25/25**, with `3.2 ✓ PASS 8/8 suite` and every earlier
   version still green.
-- `npm test` — all suites plus the real-browser Chromium round-trip.
+- `npm test` — all suites plus the real-browser Chromium round-trip, now 11
+  checks: the original mount → add → undo → redo, plus the piano-roll grids and
+  Record toggle, click-to-draw, a marquee drag that selects without drawing,
+  the export dialog's 24-bit/−14 LUFS/stems controls, and a dynamic channel's
+  mixer strip.
 - `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
 - Not verified here: listening by ear, a real external DAW import, MIDI hardware,
   and pixel layout of the new controls.

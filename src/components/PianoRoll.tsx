@@ -105,13 +105,55 @@ export function PianoRoll({
   const [midiStatus, setMidiStatus] = useState<LiveInputStatus | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   const skipClick = useRef(false);
+  /** Pointer drag in progress: anchor cell, cell under the pointer, moved flag. */
+  const drag = useRef<{
+    anchorStep: number;
+    anchorPitch: number;
+    step: number;
+    pitch: number;
+    moved: boolean;
+  } | null>(null);
   const gridTicks = gridTicksFor(grid);
+
+  /**
+   * End a marquee drag. A press that crossed cells becomes a rectangle
+   * selection and cancels the click that would otherwise draw a note. A press
+   * that stayed on one cell falls through to the cell's own click-to-draw.
+   */
+  const endMarqueeDrag = (commit: boolean) => {
+    const current = drag.current;
+    drag.current = null;
+    setMarquee(null);
+    if (!commit || !current || !current.moved || !channel) return;
+    skipClick.current = true;
+    setSelectedIds(
+      selectInRect(channel.notes, {
+        fromTick: Math.min(current.anchorStep, current.step) * TICKS_PER_STEP,
+        toTick: Math.max(current.anchorStep, current.step) * TICKS_PER_STEP,
+        lowPitch: Math.min(current.anchorPitch, current.pitch),
+        highPitch: Math.max(current.anchorPitch, current.pitch),
+      }),
+    );
+  };
 
   useEffect(() => {
     setSelectedIds([]);
     setCursor(0);
     setMarquee(null);
+    drag.current = null;
   }, [channel?.id]);
+
+  // A drag released outside the grid must still finish, or the box stays up.
+  useEffect(() => {
+    if (!marquee) return;
+    const onUp = () => endMarqueeDrag(true);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  });
 
   const selectedEvents = channel
     ? channel.notes.filter((note) => selectedIds.includes(note.id))
@@ -216,20 +258,6 @@ export function PianoRoll({
       'Drew note',
     );
     onPreview?.(pitch);
-  };
-
-  const finishMarquee = (rect: Marquee) => {
-    const sameCell = rect.anchorStep === rect.step && rect.anchorPitch === rect.pitch;
-    if (sameCell) return;
-    skipClick.current = true;
-    setSelectedIds(
-      selectInRect(channel.notes, {
-        fromTick: Math.min(rect.anchorStep, rect.step) * TICKS_PER_STEP,
-        toTick: Math.max(rect.anchorStep, rect.step) * TICKS_PER_STEP,
-        lowPitch: Math.min(rect.anchorPitch, rect.pitch),
-        highPitch: Math.max(rect.anchorPitch, rect.pitch),
-      }),
-    );
   };
 
   const inMarquee = (step: number, pitch: number): boolean => {
@@ -515,7 +543,33 @@ export function PianoRoll({
         </div>
 
         <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
-          <div className="inline-block min-w-full">
+          <div
+            className="inline-block min-w-full"
+            onPointerMove={(event) => {
+              // The pointer is still held: read the cell under it, not the one
+              // the press started on, so the rectangle can grow in any direction.
+              const current = drag.current;
+              if (!current || (event.buttons & 1) === 0) return;
+              const cell = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+                '[data-pitch][data-step]',
+              );
+              if (!cell) return;
+              const nextStep = Number(cell.dataset.step);
+              const nextPitch = Number(cell.dataset.pitch);
+              if (!Number.isInteger(nextStep) || !Number.isInteger(nextPitch)) return;
+              const moved =
+                current.moved || nextStep !== current.anchorStep || nextPitch !== current.anchorPitch;
+              drag.current = { ...current, step: nextStep, pitch: nextPitch, moved };
+              setMarquee({
+                anchorStep: current.anchorStep,
+                anchorPitch: current.anchorPitch,
+                step: nextStep,
+                pitch: nextPitch,
+              });
+            }}
+            onPointerUp={() => endMarqueeDrag(true)}
+            onPointerCancel={() => endMarqueeDrag(false)}
+          >
             <div className="flex">
               <div className="sticky left-0 z-10 w-16 shrink-0 bg-deck-950" />
               <div className="flex">
@@ -562,20 +616,20 @@ export function PianoRoll({
                       <button
                         key={step}
                         type="button"
+                        data-step={step}
+                        data-pitch={pitch}
                         onClick={() => handleCell(step, pitch)}
                         onPointerDown={(event) => {
                           if (event.button !== 0) return;
                           skipClick.current = false;
+                          drag.current = {
+                            anchorStep: step,
+                            anchorPitch: pitch,
+                            step,
+                            pitch,
+                            moved: false,
+                          };
                           setMarquee({ anchorStep: step, anchorPitch: pitch, step, pitch });
-                          event.currentTarget.setPointerCapture?.(event.pointerId);
-                        }}
-                        onPointerEnter={() => {
-                          if (!marquee) return;
-                          setMarquee({ ...marquee, step, pitch });
-                        }}
-                        onPointerUp={() => {
-                          if (marquee) finishMarquee(marquee);
-                          setMarquee(null);
                         }}
                         aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
                         aria-pressed={active}
