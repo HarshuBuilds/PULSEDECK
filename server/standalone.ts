@@ -69,7 +69,7 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
     'cache-control': 'no-store',
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'content-type, x-pulsedeck-token',
-    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
   });
   res.end(`${JSON.stringify(body, null, 2)}\n`);
 }

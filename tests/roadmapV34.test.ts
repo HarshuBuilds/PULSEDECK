@@ -33,9 +33,11 @@ import {
 } from '../src/state/projectLibrary';
 import {
   buildDiskPayload,
+  deleteDiskProject,
   diskProjectId,
   mergeDiskLibrary,
   savedProjectFromDiskSong,
+  syncLibraryWithDisk,
   type DiskSong,
 } from '../src/state/librarySync';
 import { migrateProject } from '../src/state/migrations';
@@ -212,6 +214,76 @@ test('[V3.4] the sync payload carries the canonical document and no secret', () 
     'a disk-backed row carries its path for an in-place write',
   );
   ok(!/token/i.test(payload), 'the payload never carries a token');
+});
+
+/* ---- v3.5: the bridge token, a refused sync and the disk delete ---- */
+
+interface FetchCall {
+  url: string;
+  init: RequestInit | undefined;
+}
+
+/** Answer the next fetches in order and record what the client sent. */
+function stubFetch(responses: Array<{ status: number; body: unknown }>): FetchCall[] {
+  const calls: FetchCall[] = [];
+  let index = 0;
+  (globalThis as unknown as { fetch: unknown }).fetch = (url: string, init?: RequestInit) => {
+    calls.push({ url, init });
+    const next = responses[Math.min(index, responses.length - 1)]!;
+    index += 1;
+    return Promise.resolve({
+      ok: next.status >= 200 && next.status < 300,
+      status: next.status,
+      json: () => Promise.resolve(next.body),
+    });
+  };
+  return calls;
+}
+
+function tokenOf(call: FetchCall | undefined): unknown {
+  return (call?.init?.headers as Record<string, string> | undefined)?.['x-pulsedeck-token'];
+}
+
+test('[V3.5] a token-protected bridge gets the token, and a 401 asks for one', async () => {
+  const row = entry('tok-1', NOW, 'TOK ONE');
+
+  // Without a token the read is refused: the panel must ask for one and must
+  // not try to write a library the server just rejected.
+  let calls = stubFetch([
+    { status: 401, body: { ok: false, error: 'A valid x-pulsedeck-token header is required.' } },
+  ]);
+  const refused = await syncLibraryWithDisk([row]);
+  equal(refused.state.needsToken, true, 'a 401 asks the panel for a token');
+  equal(refused.state.status, 'unavailable', 'a refused read is reported as unavailable');
+  equal(calls.length, 1, 'no push follows a refused read');
+  equal(tokenOf(calls[0]), undefined, 'an empty token sends no header');
+
+  // With a token it rides on the read and on the write, never in the body.
+  calls = stubFetch([
+    { status: 200, body: { ok: true, songs: [] } },
+    { status: 200, body: { ok: true, written: [{ path: '/songs/tok-one.json' }] } },
+  ]);
+  const synced = await syncLibraryWithDisk([row], '  secret-value  ');
+  equal(synced.state.status, 'synced', 'the sync completes with a valid token');
+  equal(calls.length, 2, 'the read and the write both run');
+  equal(tokenOf(calls[0]), 'secret-value', 'the trimmed token rides on the read');
+  equal(tokenOf(calls[1]), 'secret-value', 'the trimmed token rides on the write');
+  ok(!String(calls[1]?.init?.body).includes('secret-value'), 'the token never enters the payload');
+});
+
+test('[V3.5] a delete removes the disk file and a refused delete says so', async () => {
+  const path = '/x/.pulsedeck/songs/a.json';
+  const calls = stubFetch([{ status: 200, body: { ok: true, removed: path } }]);
+  const removed = await deleteDiskProject(path, 'abc');
+  equal(removed.ok, true, 'the disk file is deleted');
+  equal(calls[0]?.init?.method, 'DELETE', 'the delete uses the DELETE method');
+  ok(calls[0]?.url.includes(encodeURIComponent(path)), 'the path is sent encoded');
+  equal(tokenOf(calls[0]), 'abc', 'the delete carries the token');
+
+  stubFetch([{ status: 401, body: { ok: false, error: 'token' } }]);
+  const refused = await deleteDiskProject(path);
+  equal(refused.ok, false, 'a refused delete is not reported as a success');
+  equal(refused.unauthorized, true, 'a 401 is marked so the panel can ask for a token');
 });
 
 void run();

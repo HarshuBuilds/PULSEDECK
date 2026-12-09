@@ -38,11 +38,11 @@ export default function App() {
   const {
     PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument,
     agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
-    bassParams, bridgeStatus, changeAcousticSpace, changeAutomation, changeBassParams,
+    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams,
     changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale,
     channels, commitProject, commitSections, composePrompt, currentProjectId,
-    cursor, cycleTrackLength, deckPersona, deleteProject, demoRunning, diskSync,
-    dna, dnaPulse, dominant, duplicateProject, dynamicChannels,
+    cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync,
+    dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant, duplicateProject, dynamicChannels,
     drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack,
     exportError, exportMaster, exportMidiOnly, exportOpen, exportProjectFile, exportStems, exporting,
     favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack,
@@ -51,11 +51,11 @@ export default function App() {
     newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent,
     persona, pianoRollOpen, pills, preferences, presetIndex,
     previewDna, project, projectRef, projects, pushPill,
-    queueAction, recents, redo, removeInstrument, replacePattern,
-    resetDna, restoreSession, resumeAgent, retryChannelSamples, runDemo, saveProject,
+    queueAction, recents, redo, removeInstrument, replacePattern, replacedProject,
+    resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent, retryChannelSamples, runDemo, saveProject,
     saveState, scale, selectPreset, selectedChannel, selectedChannelId,
     selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen,
-    setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
+    setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
     setSelectedTrack, setStageExpanded, setVault, setWorkspace, shareProject,
     skin, skinPersona, skinPreview, snapshot, stageExpanded,
     stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock,
@@ -420,6 +420,7 @@ export default function App() {
                 sessionStartedAt={sessionStarted.current}
                 onToggleTrackLock={toggleTrackLock}
                 onToggleArrangementLock={toggleArrangementLock}
+                onOpenWorkspace={setWorkspace}
               />
             ) : null}
 
@@ -433,6 +434,15 @@ export default function App() {
                 accent={persona.accent}
                 storageMode={libraryMode}
                 diskSync={diskSync}
+                token={bridgeToken}
+                onTokenChange={setBridgeToken}
+                overwritten={replacedProject}
+                onRestoreOverwritten={restoreReplacedProject}
+                onDismissOverwritten={dismissReplacedProject}
+                deleted={deletedProject}
+                onRestoreDeleted={restoreDeletedProject}
+                onDismissDeleted={dismissDeletedProject}
+                onOpenWorkspace={setWorkspace}
                 onSave={saveProject}
                 onOpen={openSavedProject}
                 onDelete={deleteProject}

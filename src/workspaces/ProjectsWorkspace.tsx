@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Copy,
   Download,
@@ -9,6 +9,7 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
+  Search,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -17,7 +18,7 @@ import { getScale } from '../music/scales';
 import type { DiskSyncState } from '../state/librarySync';
 import type { SavedProject, SavedSession } from '../state/projectLibrary';
 import { formatWhen } from '../state/projectLibrary';
-import type { PersonaId } from '../types/studio';
+import type { PersonaId, WorkspaceId } from '../types/studio';
 
 export interface ProjectsWorkspaceProps {
   projects: SavedProject[];
@@ -30,6 +31,17 @@ export interface ProjectsWorkspaceProps {
   storageMode: 'indexedDB' | 'localStorage';
   /** v3.4 — two-way sync with `.pulsedeck/songs/`. */
   diskSync: DiskSyncState;
+  /** v3.5 — bridge token, held in this tab's memory only. */
+  token: string;
+  onTokenChange: (token: string) => void;
+  /** v3.5 — the saved copy that the last update replaced, so loss has an undo. */
+  overwritten: SavedProject | null;
+  onRestoreOverwritten: () => void;
+  onDismissOverwritten: () => void;
+  /** v3.5 — the last deleted row, so a delete (and its disk file) has an undo. */
+  deleted: SavedProject | null;
+  onRestoreDeleted: () => void;
+  onDismissDeleted: () => void;
   onSave: (name: string) => void;
   onOpen: (entry: SavedProject) => void;
   onDelete: (id: string) => void;
@@ -39,12 +51,25 @@ export interface ProjectsWorkspaceProps {
   onExportProject: (entry: SavedProject) => void;
   onImportProjects: (file: File) => void;
   onSyncDisk: () => void;
+  onOpenWorkspace?: (workspace: WorkspaceId) => void;
 }
+
+type SortKey = 'newest' | 'oldest' | 'name';
 
 /** Last path segment, shown so a row says which file it came from. */
 function fileName(path: string): string {
   const parts = path.split(/[\\/]/);
   return parts[parts.length - 1] || path;
+}
+
+function matchesQuery(entry: SavedProject, query: string): boolean {
+  const clean = query.trim().toLowerCase();
+  if (!clean) return true;
+  return (
+    entry.name.toLowerCase().includes(clean) ||
+    entry.persona.toLowerCase().includes(clean) ||
+    String(entry.project.bpm).includes(clean)
+  );
 }
 
 export function ProjectsWorkspace({
@@ -56,6 +81,14 @@ export function ProjectsWorkspace({
   accent,
   storageMode,
   diskSync,
+  token,
+  onTokenChange,
+  overwritten,
+  onRestoreOverwritten,
+  onDismissOverwritten,
+  deleted,
+  onRestoreDeleted,
+  onDismissDeleted,
   onSave,
   onOpen,
   onDelete,
@@ -65,9 +98,30 @@ export function ProjectsWorkspace({
   onExportProject,
   onImportProjects,
   onSyncDisk,
+  onOpenWorkspace,
 }: ProjectsWorkspaceProps) {
   const [name, setName] = useState(currentTitle);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortKey>('newest');
   const storedIn = storageMode === 'indexedDB' ? 'IndexedDB library' : 'browser mirror';
+
+  // The field follows the open project, so "Update project" can never rename a
+  // row the user is not looking at. Typing does not touch currentTitle, so it
+  // never overwrites what the user is in the middle of typing.
+  useEffect(() => {
+    setName(currentTitle);
+  }, [currentId, currentTitle]);
+
+  const visible = useMemo(() => {
+    const filtered = projects.filter((entry) => matchesQuery(entry, query));
+    const sorted = [...filtered];
+    if (sort === 'oldest') sorted.sort((a, b) => a.savedAt - b.savedAt);
+    else if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+    else sorted.sort((a, b) => b.savedAt - a.savedAt);
+    return sorted;
+  }, [projects, query, sort]);
+
+  const showToken = Boolean(diskSync.needsToken) || token.trim().length > 0;
 
   return (
     <div className="space-y-3">
@@ -107,6 +161,43 @@ export function ProjectsWorkspace({
             </button>
           </div>
         </div>
+
+        {projects.length > 0 ? (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <label className="relative min-w-[10rem] flex-1">
+              <span className="sr-only">Search saved projects</span>
+              <Search
+                size={11}
+                className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted"
+              />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by name, 140, phonk…"
+                aria-label="Search saved projects"
+                className="w-full rounded border border-white/10 bg-deck-900 py-1.5 pl-7 pr-2 font-mono text-[10px] tracking-[0.04em] text-ink outline-none focus:border-white/25"
+              />
+            </label>
+            <label className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+              Sort
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+                aria-label="Sort saved projects"
+                className="rounded border border-white/10 bg-deck-900 px-1.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink outline-none focus:border-white/25"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </label>
+            <span className="font-mono text-[9px] tracking-[0.06em] text-muted">
+              {visible.length === projects.length
+                ? `${projects.length} shown`
+                : `${visible.length} of ${projects.length} shown`}
+            </span>
+          </div>
+        ) : null}
 
         <div className="mt-2.5 rounded-lg border border-white/[0.07] bg-deck-950/60 p-2">
           <label className="block min-w-0">
@@ -150,14 +241,72 @@ export function ProjectsWorkspace({
           separate one.
         </p>
 
+        {overwritten ? (
+          <div
+            role="status"
+            className="mt-2 flex flex-wrap items-center gap-2 rounded border border-[color:var(--color-warn)]/40 bg-[color:var(--color-warn)]/5 px-2 py-1.5"
+          >
+            <p className="min-w-[9rem] flex-1 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-ink">
+              Update project replaced the earlier saved copy of {overwritten.name}.
+            </p>
+            <button
+              type="button"
+              onClick={onRestoreOverwritten}
+              className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink hover:border-white/30"
+            >
+              <RotateCcw size={10} />
+              Restore old copy
+            </button>
+            <button
+              type="button"
+              onClick={onDismissOverwritten}
+              className="rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+            >
+              Keep new
+            </button>
+          </div>
+        ) : null}
+
+        {deleted ? (
+          <div
+            role="status"
+            className="mt-2 flex flex-wrap items-center gap-2 rounded border border-[color:var(--color-warn)]/40 bg-[color:var(--color-warn)]/5 px-2 py-1.5"
+          >
+            <p className="min-w-[9rem] flex-1 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-ink">
+              Deleted {deleted.name}
+              {deleted.diskPath ? ' and its file in .pulsedeck/songs' : ''}. This undo lasts until
+              you close the tab.
+            </p>
+            <button
+              type="button"
+              onClick={onRestoreDeleted}
+              className="flex items-center gap-1 rounded border border-white/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink hover:border-white/30"
+            >
+              <RotateCcw size={10} />
+              Undo delete
+            </button>
+            <button
+              type="button"
+              onClick={onDismissDeleted}
+              className="rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+            >
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+
         {projects.length === 0 ? (
           <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-muted">
             No saved projects yet. The live deck autosaves to this browser, so a crash or reload
             restores your work even without a manual save.
           </p>
+        ) : visible.length === 0 ? (
+          <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-muted">
+            No saved project matches “{query.trim()}”. Clear the search to see all {projects.length}.
+          </p>
         ) : (
           <ul className="mt-2 space-y-1.5">
-            {projects.map((entry) => {
+            {visible.map((entry) => {
               const active = entry.id === currentId;
               const skin = SKINS[entry.persona];
               const bars = entry.project.sections.reduce((sum, section) => sum + section.bars, 0);
@@ -214,7 +363,11 @@ export function ProjectsWorkspace({
                         type="button"
                         onClick={() => onDelete(entry.id)}
                         aria-label={`Delete ${entry.name}`}
-                        title="Delete from this browser"
+                        title={
+                          entry.diskPath
+                            ? 'Delete from this browser and from .pulsedeck/songs'
+                            : 'Delete from this browser'
+                        }
                         className="rounded border border-white/10 p-1.5 text-muted hover:text-red-300"
                       >
                         <Trash2 size={11} />
@@ -262,6 +415,31 @@ export function ProjectsWorkspace({
             {diskSync.status === 'syncing' ? 'Syncing' : 'Sync with disk'}
           </button>
         </div>
+
+        {showToken ? (
+          <div className="mt-2 rounded border border-white/[0.07] bg-deck-950/60 p-2">
+            <label className="block">
+              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                Bridge token
+              </span>
+              <input
+                type="password"
+                value={token}
+                onChange={(event) => onTokenChange(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Bridge token"
+                className="mt-1 w-full rounded border border-white/10 bg-deck-900 px-2 py-1.5 font-mono text-[10px] tracking-[0.04em] text-ink outline-none focus:border-white/25"
+              />
+            </label>
+            <p className="mt-1 font-mono text-[9px] leading-relaxed tracking-[0.03em] text-muted">
+              This server asks for the token it was started with. The value stays in this tab's
+              memory only; it is never saved or uploaded. Leaving it empty is right when the server
+              asks for no token.
+            </p>
+          </div>
+        ) : null}
+
         <p
           className={`mt-2 rounded border px-2 py-1.5 font-mono text-[10px] leading-relaxed tracking-[0.03em] ${
             diskSync.status === 'error' || diskSync.status === 'unavailable'
@@ -280,9 +458,20 @@ export function ProjectsWorkspace({
       </section>
 
       <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink">
-          Session recovery
-        </h2>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink">
+            Session recovery
+          </h2>
+          {onOpenWorkspace ? (
+            <button
+              type="button"
+              onClick={() => onOpenWorkspace('studio')}
+              className="ml-auto rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+            >
+              Open studio
+            </button>
+          ) : null}
+        </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-muted">
             {session

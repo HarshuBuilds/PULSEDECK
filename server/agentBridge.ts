@@ -40,6 +40,7 @@ import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { stepsPerBar } from '../src/types/universal';
 import type { PersonaId } from '../src/types/studio';
 import { resolve, sep } from 'node:path';
+import { unlink } from 'node:fs/promises';
 import { describeBridgeSecurity } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 
@@ -595,6 +596,39 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
         sendJson(res, 200, { ok: true, home: songsDir(), written, skipped });
       })();
     });
+    return;
+  }
+
+  // v3.5 — a deleted browser row must not come back on the next sync, so the
+  // disk file behind it is removed too. Only `.pulsedeck/songs` is writable.
+  if (method === 'DELETE') {
+    const target = url.searchParams.get('path');
+    if (!target) {
+      sendJson(res, 400, { ok: false, error: 'Send ?path=<song file> to remove a song file.' });
+      return;
+    }
+    void (async () => {
+      const dir = songsDir();
+      const file = resolve(target);
+      if (file !== dir && !file.startsWith(dir + sep)) {
+        sendJson(res, 403, { ok: false, error: 'Project path must stay inside .pulsedeck/songs.' });
+        return;
+      }
+      try {
+        await unlink(file);
+        sendJson(res, 200, { ok: true, removed: file });
+      } catch (error) {
+        // Already gone is the result the caller wanted.
+        if ((error as { code?: string }).code === 'ENOENT') {
+          sendJson(res, 200, { ok: true, removed: file, missing: true });
+          return;
+        }
+        sendJson(res, 500, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Could not remove the song file.',
+        });
+      }
+    })();
     return;
   }
 

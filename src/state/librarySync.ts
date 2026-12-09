@@ -38,6 +38,8 @@ export interface DiskLibraryListing {
   home?: string;
   songs: DiskSong[];
   error?: string;
+  /** The server asked for a token that this tab does not have yet. */
+  unauthorized?: boolean;
 }
 
 export interface DiskSyncResult {
@@ -54,6 +56,16 @@ export interface DiskSyncState {
   diskCount: number;
   /** When the last sync finished, so the panel can show an honest time. */
   syncedAt?: number;
+  /** The server refused the call for a missing token, so the panel asks for one. */
+  needsToken?: boolean;
+}
+
+const TOKEN_HEADER = 'x-pulsedeck-token';
+
+/** A token lives in this tab's memory only; it is never written to storage. */
+function authHeaders(token?: string): Record<string, string> {
+  const clean = token?.trim();
+  return clean ? { [TOKEN_HEADER]: clean } : {};
 }
 
 function slug(text: string): string {
@@ -145,17 +157,23 @@ function bridgeError(error: unknown): string {
   return error instanceof Error ? error.message : 'Disk sync failed.';
 }
 
-export async function fetchDiskLibrary(): Promise<DiskLibraryListing> {
+export async function fetchDiskLibrary(token?: string): Promise<DiskLibraryListing> {
   try {
-    const response = await fetch('/api/library?full=1', { cache: 'no-store' });
+    const response = await fetch('/api/library?full=1', {
+      cache: 'no-store',
+      headers: authHeaders(token),
+    });
     if (!response.ok) {
       return {
         ok: false,
         songs: [],
+        unauthorized: response.status === 401,
         error:
-          response.status === 404
-            ? 'No disk bridge on this origin — run `npm run serve`.'
-            : `Disk library answered ${response.status}.`,
+          response.status === 401
+            ? 'This server asks for the bridge token. Paste it below and sync again.'
+            : response.status === 404
+              ? 'No disk bridge on this origin — run `npm run serve`.'
+              : `Disk library answered ${response.status}.`,
       };
     }
     const payload = (await response.json()) as {
@@ -175,18 +193,24 @@ export async function fetchDiskLibrary(): Promise<DiskLibraryListing> {
 
 export async function pushLibraryToDisk(
   projects: SavedProject[],
-): Promise<{ ok: boolean; written: string[]; error?: string }> {
+  token?: string,
+): Promise<{ ok: boolean; written: string[]; error?: string; unauthorized?: boolean }> {
   try {
     const response = await fetch('/api/library', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...authHeaders(token) },
       body: buildDiskPayload(projects),
     });
     const payload = (await response.json().catch(() => null)) as
       | { ok?: boolean; written?: Array<{ path: string }>; error?: string }
       | null;
     if (!response.ok || !payload || payload.ok === false) {
-      return { ok: false, written: [], error: payload?.error ?? `Disk library answered ${response.status}.` };
+      return {
+        ok: false,
+        written: [],
+        unauthorized: response.status === 401,
+        error: payload?.error ?? `Disk library answered ${response.status}.`,
+      };
     }
     return {
       ok: true,
@@ -198,20 +222,28 @@ export async function pushLibraryToDisk(
 }
 
 /** Pull disk songs, merge them, then push the browser-only entries back. */
-export async function syncLibraryWithDisk(projects: SavedProject[]): Promise<{
+export async function syncLibraryWithDisk(
+  projects: SavedProject[],
+  token?: string,
+): Promise<{
   state: DiskSyncState;
   projects: SavedProject[];
 }> {
-  const listing = await fetchDiskLibrary();
+  const listing = await fetchDiskLibrary(token);
   if (!listing.ok) {
     return {
-      state: { status: 'unavailable', message: listing.error ?? 'No disk library.', diskCount: 0 },
+      state: {
+        status: 'unavailable',
+        message: listing.error ?? 'No disk library.',
+        diskCount: 0,
+        needsToken: listing.unauthorized,
+      },
       projects,
     };
   }
 
   const { projects: merged, imported } = mergeDiskLibrary(projects, listing.songs);
-  const pushed = await pushLibraryToDisk(merged);
+  const pushed = await pushLibraryToDisk(merged, token);
   // Count after the write: a written file may be new or overwritten in place.
   const onDisk = new Set(listing.songs.map((song) => song.path));
   for (const path of pushed.written) onDisk.add(path);
@@ -223,6 +255,7 @@ export async function syncLibraryWithDisk(projects: SavedProject[]): Promise<{
         message: `${imported} new from disk · push failed: ${pushed.error ?? 'unknown error'}`,
         diskCount,
         syncedAt: Date.now(),
+        needsToken: pushed.unauthorized,
       },
       projects: merged,
     };
@@ -237,4 +270,36 @@ export async function syncLibraryWithDisk(projects: SavedProject[]): Promise<{
     },
     projects: merged,
   };
+}
+
+/**
+ * Delete the disk file behind a library row, so the next sync cannot bring a
+ * deleted project back. A file that is already gone counts as removed.
+ */
+export async function deleteDiskProject(
+  path: string,
+  token?: string,
+): Promise<{ ok: boolean; error?: string; unauthorized?: boolean }> {
+  try {
+    const response = await fetch(`/api/library?path=${encodeURIComponent(path)}`, {
+      method: 'DELETE',
+      headers: authHeaders(token),
+    });
+    const payload = (await response.json().catch(() => null)) as
+      | { ok?: boolean; error?: string }
+      | null;
+    if (!response.ok || (payload && payload.ok === false)) {
+      return {
+        ok: false,
+        unauthorized: response.status === 401,
+        error:
+          response.status === 401
+            ? 'The server asks for a token that this tab does not have.'
+            : (payload?.error ?? `Disk library answered ${response.status}.`),
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: bridgeError(error) };
+  }
 }

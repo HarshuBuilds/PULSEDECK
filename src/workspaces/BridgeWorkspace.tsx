@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, KeyRound, Network, Plug, ShieldCheck, Terminal } from 'lucide-react';
+import { Check, Copy, KeyRound, Network, Plug, RefreshCw, ShieldCheck, Terminal } from 'lucide-react';
 import type { AgentEvent } from '../components/GhostProducerPanel';
-import type { StudioLocks, TrackId } from '../types/studio';
+import type { StudioLocks, TrackId, WorkspaceId } from '../types/studio';
 
 export interface BridgeWorkspaceProps {
   bridgeStatus: 'connecting' | 'online' | 'offline' | 'hosted';
@@ -16,6 +16,8 @@ export interface BridgeWorkspaceProps {
   sessionStartedAt: number;
   onToggleTrackLock: (trackId: TrackId) => void;
   onToggleArrangementLock: () => void;
+  /** v3.5 — the locks also live in the mixer, so a user can go straight there. */
+  onOpenWorkspace?: (workspace: WorkspaceId) => void;
 }
 
 /** Facts `/api/security` and `/agent/security` both return (v3.4). */
@@ -85,6 +87,7 @@ export function BridgeWorkspace({
   sessionStartedAt,
   onToggleTrackLock,
   onToggleArrangementLock,
+  onOpenWorkspace,
 }: BridgeWorkspaceProps) {
   const [handbook, setHandbook] = useState<HandbookSummary | null>(null);
   const [reachable, setReachable] = useState<boolean | null>(null);
@@ -93,6 +96,10 @@ export function BridgeWorkspace({
   const [securityError, setSecurityError] = useState<string | null>(null);
   const [probeStatus, setProbeStatus] = useState<number | null>(null);
   const [copiedCommand, setCopiedCommand] = useState(false);
+  const [copiedCurl, setCopiedCurl] = useState(false);
+  /** Bumped by "Re-check", so the panel can read the server again on demand. */
+  const [reloadKey, setReloadKey] = useState(0);
+  const [checking, setChecking] = useState(false);
 
   useEffect(() => {
     if (bridgeStatus !== 'online') {
@@ -119,15 +126,18 @@ export function BridgeWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [bridgeStatus]);
+  }, [bridgeStatus, reloadKey]);
 
   // v3.4 — the real deployment facts, from the server, never guessed here.
   useEffect(() => {
     if (bridgeStatus !== 'online') {
       setSecurity(null);
+      setChecking(false);
       return;
     }
     let cancelled = false;
+    setChecking(true);
+    setProbeStatus(null);
     const read = async (path: string) => {
       const response = await fetch(path, { cache: 'no-store' });
       if (!response.ok) throw new Error(String(response.status));
@@ -139,9 +149,12 @@ export function BridgeWorkspace({
         if (cancelled) return;
         setSecurity(payload);
         setSecurityError(null);
+        setChecking(false);
       })
       .catch(() => {
-        if (!cancelled) setSecurityError('The bridge did not report its security settings.');
+        if (cancelled) return;
+        setSecurityError('The bridge did not report its security settings.');
+        setChecking(false);
       });
 
     // A live probe: the guarded route must refuse when a token is set.
@@ -156,7 +169,7 @@ export function BridgeWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [bridgeStatus]);
+  }, [bridgeStatus, reloadKey]);
 
   const copyLanCommand = async () => {
     if (!security) return;
@@ -166,6 +179,23 @@ export function BridgeWorkspace({
       window.setTimeout(() => setCopiedCommand(false), 1600);
     } catch {
       setCopiedCommand(false);
+    }
+  };
+
+  const origin = endpoint.replace(/\/agent$/, '');
+  const tokenLine = security?.tokenRequired
+    ? `\\\n  -H '${security.authHeader}: <token>'`
+    : '';
+  const curlHandbook = `curl -s ${origin}/agent${tokenLine}`;
+  const curlAction = `curl -s -X POST ${origin}/agent/action \\\n  -H 'content-type: application/json'${tokenLine} \\\n  -d '{"actions":[{"type":"set_stage","bpm":142}]}'`;
+
+  const copyCurl = async () => {
+    try {
+      await navigator.clipboard.writeText(`${curlHandbook}\n\n${curlAction}`);
+      setCopiedCurl(true);
+      window.setTimeout(() => setCopiedCurl(false), 1600);
+    } catch {
+      setCopiedCurl(false);
     }
   };
 
@@ -269,6 +299,15 @@ export function BridgeWorkspace({
           <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink">
             Security &amp; LAN
           </h2>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            disabled={!online || checking}
+            className="flex items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink disabled:opacity-40"
+          >
+            <RefreshCw size={10} className={checking ? 'animate-spin' : undefined} />
+            {checking ? 'Checking' : 'Re-check'}
+          </button>
           <span
             className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em]"
             style={{
@@ -379,8 +418,8 @@ export function BridgeWorkspace({
         )}
       </section>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+        <section className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Connected clients
           </h3>
@@ -417,7 +456,7 @@ export function BridgeWorkspace({
                     {client.name}
                   </span>
                   <span className="shrink-0 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                    idle
+                    not connected
                   </span>
                 </div>
                 <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
@@ -428,7 +467,7 @@ export function BridgeWorkspace({
           </ul>
         </section>
 
-        <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
+        <section className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">Endpoints</h3>
           <ul className="mt-1.5 space-y-1">
             {ENDPOINTS.map((entry) => (
@@ -452,6 +491,34 @@ export function BridgeWorkspace({
             ))}
           </ul>
 
+          <div className="mt-2 rounded border border-white/[0.06] px-2 py-1.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink">
+                Test it in a terminal
+              </span>
+              <button
+                type="button"
+                onClick={() => void copyCurl()}
+                aria-label="Copy curl commands for this bridge"
+                className="ml-auto flex items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+              >
+                {copiedCurl ? <Check size={10} /> : <Copy size={10} />}
+                {copiedCurl ? 'Copied' : 'Copy'}
+              </button>
+            </div>
+            <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+              The first call reads the handbook. The second sets the tempo to 142 bpm. Run them in
+              the same folder as the server.
+            </p>
+            <div className="deck-scroll mt-1 min-w-0 max-w-full select-all overflow-x-auto rounded bg-black/30 px-2 py-1.5">
+              <pre className="font-mono text-[9px] leading-relaxed text-ink">
+                {curlHandbook}
+                {'\n\n'}
+                {curlAction}
+              </pre>
+            </div>
+          </div>
+
           <h3 className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Tools · implemented
           </h3>
@@ -473,8 +540,8 @@ export function BridgeWorkspace({
         </section>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+        <section className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Execution history
           </h3>
@@ -513,12 +580,24 @@ export function BridgeWorkspace({
           )}
         </section>
 
-        <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-          <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
-            Permission scopes
-          </h3>
+        <section className="deck-skin min-w-0 rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
+              Permission scopes
+            </h3>
+            {onOpenWorkspace ? (
+              <button
+                type="button"
+                onClick={() => onOpenWorkspace('mixer')}
+                className="ml-auto rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
+              >
+                Open mixer
+              </button>
+            ) : null}
+          </div>
           <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
             The browser refuses locked writes before they reach the engine, and logs the refusal.
+            The same locks show beside each track in the mixer.
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {(['drums', 'bass808', 'hook', 'pad'] as TrackId[]).map((trackId) => (
