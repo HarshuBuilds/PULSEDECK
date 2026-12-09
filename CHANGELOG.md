@@ -32,11 +32,26 @@ facts, and a headless visual-regulation suite is added.
 - **`tests/roadmapV34.test.ts`** — 7 unit checks for the library, files and sync
   merge.
 
+### Verification
+- `npm run verify` — exit 0, 28/28, with the browser steps actually running.
+- `tests/e2e/stage-and-studio.mjs` — all assertions passed in real headless
+  Chromium: paint order and canvas ink, edge-clamped menus, 8-step lane parity,
+  live meter dB plus the stop clear, 2D ↔ 3D, VRM IDLE ↔ DANCE, performance-mode
+  sizing, 360/375/1440 px overflow, the Bridge security panel without overflow,
+  and a UI save that reloads from IndexedDB after the localStorage mirror was
+  cleared. No console errors.
+- `scripts/e2e-studio.mjs` — 33/33 again.
+
+### Added for the verification
+- **`scripts/browser-libs.mjs`** (`npm run browser:libs`) — builds a user-local
+  sysroot for a bare image: it downloads the Debian packages with a private apt
+  state (`--download-only`, no root) and extracts them outside the workspace;
+  `applyBrowserLibs()` points `LD_LIBRARY_PATH`/`XDG_DATA_DIRS` at it. Both
+  browser suites call it and ignore `.tmp` in the Vite watcher.
+
 ### Limits
-- The browser suites did not run in this sandbox: Chromium is missing system
-  graphics libraries and they cannot be installed (no `sudo`). Everything the
-  visual suite asserts is unverified here; `npm run verify` reports 27 passed
-  and 1 failed for that reason alone.
+- The suite reads DOM values, canvas pixels and audio meters; it does not judge
+  the design, and nothing here was listened to by ear.
 
 ## [3.3.0] — Roadmap phase 4: stage direction, custom avatars, video capture
 

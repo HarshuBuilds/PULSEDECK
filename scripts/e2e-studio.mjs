@@ -27,26 +27,21 @@
  * one, e.g. PULSEDECK_E2E_URL=https://<preview-host>/ node scripts/e2e-studio.mjs
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { applyBrowserLibs } from './browser-libs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Rootless cloud VMs ship without X11/font/glib packages. When a sysroot was
-// extracted next to the workspace, point the loader at it before Chromium runs.
-const sysroot = join(homedir(), 'browser-libs');
-if (existsSync(sysroot)) {
-  process.env.LD_LIBRARY_PATH = [
-    join(sysroot, 'usr', 'lib', 'x86_64-linux-gnu'),
-    join(sysroot, 'lib', 'x86_64-linux-gnu'),
-    process.env.LD_LIBRARY_PATH ?? '',
-  ].join(':');
-  const fonts = join(sysroot, 'usr', 'share', 'fonts');
-  if (existsSync(fonts)) process.env.XDG_DATA_DIRS = `${join(sysroot, 'usr', 'share')}:${process.env.XDG_DATA_DIRS ?? ''}`;
+// Rootless cloud VMs ship without X11/font/glib packages. A sysroot built by
+// `npm run browser:libs` (or PULSEDECK_BROWSER_LIBS) is used when present.
+if (!applyBrowserLibs()) {
+  process.stdout.write(
+    '  · no browser sysroot found; using the system libraries (run npm run browser:libs if the browser fails to start)\n',
+  );
 }
 
 let failures = 0;
@@ -65,7 +60,12 @@ if (!url) {
   server = await createServer({
     root,
     logLevel: 'error',
-    server: { host: '127.0.0.1', port: 5199, strictPort: false },
+    server: {
+      host: '127.0.0.1',
+      port: 5199,
+      strictPort: false,
+      watch: { ignored: ['**/.tmp/**'] },
+    },
   });
   await server.listen();
   url = server.resolvedUrls?.local?.[0];

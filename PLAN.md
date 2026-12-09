@@ -751,10 +751,19 @@ verified. Both of its exit criteria are quoted below with their backing.
   fixture `.vrm` uploaded through `+ VRM` that survives a reload from IndexedDB
   and is removed for good, two recordings — one with the master audio — and a
   played run whose saved best survives a reload).
-- `npm run verify` — **27 passed, 1 failed** in this sandbox. The one failure is the browser
-  step: Chromium cannot start without the system graphics libraries
-  (`libglib-2.0.so.0` and friends), and this container forbids installing them.
-  Every unit suite passes.
+- `npm run verify` — **exit 0, 28/28** in this sandbox, with the browser steps
+  actually executing. A bare image has no glib/nss/X11 stack and no `sudo`, so
+  `npm run browser:libs` builds a user-local sysroot (`scripts/browser-libs.mjs`,
+  private apt state, `--download-only`, extracted outside the workspace) and
+  both suites point `LD_LIBRARY_PATH` at it.
+- `tests/e2e/stage-and-studio.mjs` — every visual-regulation assertion passed in
+  real headless Chromium: paint order and canvas ink, edge-clamped menus,
+  8-step lane parity, live meter dB plus stop clear, 2D ↔ 3D, VRM
+  IDLE ↔ DANCE, performance-mode sizing, 360/375/1440 px overflow, the Bridge
+  security panel without overflow, and a UI save that reloads from IndexedDB
+  after the localStorage mirror was cleared. No console errors.
+- `scripts/e2e-studio.mjs` — 33/33 again (3D stage, `.vrm` upload, WebM
+  recordings, saved play-along best).
 - v3.4 — `tests/roadmapV34.test.ts` `[V3.4]` **7/7**: no 24-entry cap (40 saved
   and read back), legacy mirror migration, newest-wins merge, hydration mode,
   `.pulsedeck.json` round-trip plus refusal of foreign JSON, stable disk ids
@@ -779,15 +788,10 @@ verified. Both of its exit criteria are quoted below with their backing.
 - “Zero unused music modules” has no automated linter; it is asserted
   structurally — all five v2.6 libraries are imported by the default composition
   path and keep their own suites.
-- Phase 5 browser verification. The v3.4 code is in place, but
-  `tests/e2e/stage-and-studio.mjs` and the older `scripts/e2e-studio.mjs` did
-  **not run here**: Chromium starts and then fails on missing shared libraries
-  (`libglib-2.0.so.0`), and the sandbox blocks `sudo` and the Playwright
-  dependency installer. Every visual assertion — paint order, menu clamping,
-  lane parity, meter clearing, 2D/3D swaps, VRM IDLE/DANCE, expanded sizing and
-  the 360/375/1440 px layouts — is written but unverified. IndexedDB itself is
-  also unexecuted here: node has no IndexedDB, so the unit suite covers the
-  `localStorage` fallback path only.
+- Bare images need one setup step before the browser suites: `npm run
+  browser:libs`. It downloads the Debian packages into a user-local sysroot and
+  installs nothing system-wide; on a desktop with the graphics stack it is not
+  needed. Sound and design judgement remain outside the automated suite.
 - Phase 4 limits, stated plainly: the recorded WebM is checked as a valid
   container header, not by watching it back; the hit SFX is checked as a spec,
   not by ear; a custom `.vrm` is checked through the library, and this process

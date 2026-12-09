@@ -422,17 +422,31 @@ Shipped in code; the browser suites could not launch in this sandbox.
 Exit criteria for this phase are the three Scope items above; no separate
 Exit Criteria lines are written for v3.4.
 
-Honest limits: **the browser suites did not run in this sandbox.** Chromium
-starts but the image has no `libglib-2.0.so.0`, `libnss3` or the rest of the
-graphics stack, and the sandbox forbids installing them (`no new privileges`
-blocks both `sudo` and the Playwright dependency installer). The new suite
-boots Vite and its page logic is written, but every visual assertion is
-**unverified here** — as are the pre-existing `scripts/e2e-studio.mjs` checks.
-`npm run verify` therefore reports 27 passed and 1 failed, the failure being
-the browser launch, not a code assertion. The v3.4 unit suite passes 7/7 and
-the live-bridge section passes 3/3 (`3.4 ✓ PASS 7/7 suite · bridge 3/3`). The IndexedDB path itself was also not
-executed under a browser: node has no IndexedDB, so the unit suite reports the
-`localStorage` fallback honestly.
+The browser run is real. This image has no glib/nss/X11 stack and forbids
+`sudo`, so `scripts/browser-libs.mjs` (`npm run browser:libs`) downloads the
+Debian packages with a private apt state (`--download-only`, no root) and
+extracts them into `~/.cache/pulsedeck-browser-libs`; `applyBrowserLibs()`
+points `LD_LIBRARY_PATH` and `XDG_DATA_DIRS` at that sysroot. Both suites use
+it, so the check is reproducible on any machine with network access, and a
+desktop with the normal graphics stack needs no sysroot at all.
+
+Measured in this sandbox with a real headless Chromium:
+
+- `tests/e2e/stage-and-studio.mjs` — **every assertion passed**: paint order
+  (`skin>trace>director` plus real lighted canvas pixels), edge-clamped menus at
+  both corners, 8-step hook-lane parity against `step NN/16`, live meter dB and
+  the instant stop clear on every lane, 2D ↔ 3D, VRM `IDLE ↔ DANCE`, performance
+  mode sizing, 360/375/1440 px overflow, the Bridge security panel (facts, LAN
+  command, no horizontal overflow) and the IndexedDB round trip — a UI save was
+  read back from IndexedDB, the `localStorage` mirror was cleared, and the row
+  still loaded after a reload. No page or console errors.
+- `scripts/e2e-studio.mjs` — all 33 checks passed again, including the 3D stage,
+  the `.vrm` upload, the WebM recordings and the saved play-along best.
+- `npm run verify` — exit 0, **28/28**, `3.4 ✓ PASS 7/7 suite · bridge 3/3`.
+
+Honest limits: the suite reads DOM values, canvas pixels and live audio meters;
+it does not judge whether the design looks good, and no one listened to the
+output by ear here.
 
 ## Verification Gate (Per Phase)
 

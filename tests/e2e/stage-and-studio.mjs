@@ -26,26 +26,20 @@
  * Drive a running origin:  PULSEDECK_E2E_URL=https://<host>/ node tests/e2e/stage-and-studio.mjs
  */
 
-import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { applyBrowserLibs } from '../../scripts/browser-libs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// Rootless cloud VMs ship without X11/font/glib packages. When a sysroot was
-// extracted next to the workspace, point the loader at it before Chromium runs.
-const sysroot = join(homedir(), 'browser-libs');
-if (existsSync(sysroot)) {
-  process.env.LD_LIBRARY_PATH = [
-    join(sysroot, 'usr', 'lib', 'x86_64-linux-gnu'),
-    join(sysroot, 'lib', 'x86_64-linux-gnu'),
-    process.env.LD_LIBRARY_PATH ?? '',
-  ].join(':');
-  const fonts = join(sysroot, 'usr', 'share', 'fonts');
-  if (existsSync(fonts)) process.env.XDG_DATA_DIRS = `${join(sysroot, 'usr', 'share')}:${process.env.XDG_DATA_DIRS ?? ''}`;
+// Rootless cloud VMs ship without X11/font/glib packages. A sysroot built by
+// `npm run browser:libs` (or PULSEDECK_BROWSER_LIBS) is used when present.
+if (!applyBrowserLibs()) {
+  process.stdout.write(
+    '  · no browser sysroot found; using the system libraries (run npm run browser:libs if the browser fails to start)\n',
+  );
 }
 
 let failures = 0;
@@ -64,7 +58,12 @@ if (!url) {
   server = await createServer({
     root,
     logLevel: 'error',
-    server: { host: '127.0.0.1', port: 5198, strictPort: false },
+    server: {
+      host: '127.0.0.1',
+      port: 5198,
+      strictPort: false,
+      watch: { ignored: ['**/.tmp/**'] },
+    },
   });
   await server.listen();
   url = server.resolvedUrls?.local?.[0];
@@ -77,7 +76,11 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const pageErrors = [];
+const consoleErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
+page.on('console', (message) => {
+  if (message.type() === 'error') consoleErrors.push(message.text());
+});
 
 const stage = () => page.locator('[data-agent-target="stage"]');
 const transport = () => page.locator('button[data-agent-target="transport"]');
@@ -192,6 +195,18 @@ try {
     'the hook lane can loop every 8 steps',
   );
 
+  // The opening block does not cast every lane; jump to a block that does, or
+  // the hook cell would never light and the parity check would prove nothing.
+  const hookSection = page
+    .locator('[data-agent-target^="section-"]', { hasText: /hook/ })
+    .first();
+  const hookSectionCount = await hookSection.count();
+  if (hookSectionCount > 0) {
+    await hookSection.locator('button').first().click();
+    await page.waitForTimeout(400);
+  }
+  check(hookSectionCount > 0, 'the arrangement has a block that casts the hook lane');
+
   const samples = [];
   for (let attempt = 0; attempt < 40 && samples.length < 8; attempt += 1) {
     await page.waitForTimeout(90);
@@ -222,6 +237,8 @@ try {
   await setPlaying(false);
 
   // --- 4. level meter ------------------------------------------------
+  // Only the lane meters: the 2D stage's band meters have a 0–100 scale.
+  const meters = page.locator('[role="meter"][aria-valuemin="-54"][aria-valuemax="0"]');
   const drumsMeter = page.locator('[role="meter"][aria-label="drums level"]').first();
   await drumsMeter.scrollIntoViewIfNeeded();
   check(
@@ -229,25 +246,33 @@ try {
       (await drumsMeter.getAttribute('aria-valuemax')) === '0',
     'the level meter exposes its dB range',
   );
+
   await setPlaying(true);
-  let loud = -54;
+  let loudest = -54;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     await page.waitForTimeout(120);
-    loud = Number((await drumsMeter.getAttribute('aria-valuenow')) ?? -54);
-    if (loud > -54) break;
+    const values = await meters.evaluateAll((nodes) =>
+      nodes.map((node) => Number(node.getAttribute('aria-valuenow') ?? -54)),
+    );
+    loudest = Math.max(-54, ...values);
+    if (loudest > -54) break;
   }
-  check(loud > -54, 'the level meter reports a live dB value in aria-valuenow', `${loud} dB`);
+  check(loudest > -54, 'a playing lane reports a live dB value in aria-valuenow', `${loudest} dB`);
 
   await setPlaying(false);
   await page.waitForTimeout(250);
-  const stopped = await drumsMeter.evaluate((element) => ({
-    now: element.getAttribute('aria-valuenow'),
-    peakOpacity: getComputedStyle(element.children[1] ?? element).opacity,
-  }));
+  const stopped = await meters.evaluateAll((nodes) =>
+    nodes.map((element) => ({
+      label: element.getAttribute('aria-label'),
+      now: element.getAttribute('aria-valuenow'),
+      peakOpacity: getComputedStyle(element.children[1] ?? element).opacity,
+    })),
+  );
   check(
-    stopped.now === '-54' && stopped.peakOpacity === '0',
-    'stopping clears the meter and the peak marker at once',
-    JSON.stringify(stopped),
+    stopped.length > 0 &&
+      stopped.every((meter) => meter.now === '-54' && meter.peakOpacity === '0'),
+    'stopping clears every meter and the peak markers at once',
+    JSON.stringify(stopped.slice(0, 4)),
   );
 
   // --- 5. performance mode -------------------------------------------
@@ -279,25 +304,26 @@ try {
 
   const motion = () =>
     page.locator('[data-vrm-motion]').first().getAttribute('data-vrm-motion');
+  const isIdle = (label) => /^IDLE\b/.test(label);
   const idleMotion = (await motion()) ?? '';
-  check(idleMotion === 'IDLE', 'the 3D dancer idles while the transport is stopped', idleMotion);
+  check(isIdle(idleMotion), 'the 3D dancer idles while the transport is stopped', idleMotion);
 
   await setPlaying(true);
   let dancing = idleMotion;
   for (let attempt = 0; attempt < 30; attempt += 1) {
     await page.waitForTimeout(150);
     dancing = (await motion()) ?? '';
-    if (dancing !== 'IDLE') break;
+    if (!isIdle(dancing)) break;
   }
-  check(dancing !== 'IDLE', 'the 3D dancer leaves IDLE and dances on play', dancing);
+  check(!isIdle(dancing), 'the 3D dancer leaves IDLE and dances on play', dancing);
   await setPlaying(false);
   let backToIdle = dancing;
   for (let attempt = 0; attempt < 30; attempt += 1) {
     await page.waitForTimeout(150);
     backToIdle = (await motion()) ?? '';
-    if (backToIdle === 'IDLE') break;
+    if (isIdle(backToIdle)) break;
   }
-  check(backToIdle === 'IDLE', 'the 3D dancer returns to IDLE on stop', backToIdle);
+  check(isIdle(backToIdle), 'the 3D dancer returns to IDLE on stop', backToIdle);
 
   await toggle3d();
   await page.waitForSelector('canvas[aria-label="3D club stage"]', { state: 'detached', timeout: 20_000 });
@@ -358,10 +384,90 @@ try {
   check(
     /vite|standalone/i.test(securityText) &&
       /token/i.test(securityText) &&
+      /loopback|LAN/i.test(securityText) &&
+      /PULSEDECK_TOKEN/.test(securityText) &&
       /enforced/.test(securityText) &&
       /api\/song path scope/i.test(securityText),
     'the bridge panel shows the server security facts and the path scope',
     securityText.replace(/\s+/g, ' ').slice(0, 140),
+  );
+  const securityLayout = await securityPanel.evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  check(
+    securityLayout.scrollWidth <= securityLayout.clientWidth + 1,
+    'the bridge security panel has no horizontal overflow',
+    JSON.stringify(securityLayout),
+  );
+  check(
+    (await page.locator('[aria-label="Copy the LAN start command"]').count()) === 1,
+    'the bridge panel offers the LAN start command to copy',
+  );
+
+  // --- 7b. the project library really lives in IndexedDB -------------
+  const readStoredNames = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const request = indexedDB.open('pulsedeck.library', 1);
+          request.onerror = () => resolve([]);
+          request.onsuccess = () => {
+            const db = request.result;
+            const get = db
+              .transaction('projects', 'readonly')
+              .objectStore('projects')
+              .get('library');
+            get.onsuccess = () => {
+              db.close();
+              resolve(Array.isArray(get.result) ? get.result.map((entry) => entry.name) : []);
+            };
+            get.onerror = () => {
+              db.close();
+              resolve([]);
+            };
+          };
+        }),
+    );
+
+  await workspaceTab('Projects').click();
+  await page.fill('input[aria-label="Project name"]', 'IDB PROOF');
+  await page
+    .locator('section[aria-label="Projects"] button', { hasText: /Save project|Update project/ })
+    .first()
+    .click();
+
+  let storedNames = [];
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    await page.waitForTimeout(120);
+    storedNames = await readStoredNames();
+    if (storedNames.includes('IDB PROOF')) break;
+  }
+  check(
+    storedNames.includes('IDB PROOF'),
+    'a project saved through the UI is written to IndexedDB',
+    storedNames.join(', ').slice(0, 90),
+  );
+
+  // Drop the boot mirror, then reload: only IndexedDB can bring the row back.
+  await page.evaluate(() => {
+    localStorage.removeItem('pulsedeck.projects.v2');
+    localStorage.removeItem('pulsedeck.projects.v1');
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const mirrorAtBoot = await page.evaluate(() => localStorage.getItem('pulsedeck.projects.v2'));
+  await stage().waitFor({ state: 'visible', timeout: 45_000 });
+  await workspaceTab('Projects').click();
+  const fromIndexedDb = await page
+    .waitForFunction(() => /IDB PROOF/.test(document.body.textContent ?? ''), undefined, {
+      timeout: 20_000,
+    })
+    .then(() => true)
+    .catch(() => false);
+  check(
+    mirrorAtBoot === null && fromIndexedDb,
+    'a saved project reloads from IndexedDB with the localStorage mirror empty',
+    `mirror=${mirrorAtBoot === null ? 'empty' : 'present'} · row=${fromIndexedDb}`,
   );
 
   // --- 8. responsive widths ------------------------------------------
@@ -388,6 +494,11 @@ try {
   }
 
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));
+  check(
+    consoleErrors.length === 0,
+    'the studio, library and bridge panels log no console errors',
+    consoleErrors.slice(0, 3).join(' | ').slice(0, 240),
+  );
 } finally {
   await browser.close();
   if (server) await server.close();
