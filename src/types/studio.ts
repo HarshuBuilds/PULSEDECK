@@ -112,6 +112,8 @@ export interface SongSection {
   filterTargetHz: number;
   /** 808 drive the deck sweeps toward for this block, 0–1. */
   driveTarget: number;
+  /** v3.3 — authored block energy, 0–1 (read by the stage director). */
+  energy?: number;
 }
 
 /** A complete song the studio can load, play, score and export. */

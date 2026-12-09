@@ -799,6 +799,9 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       activeTrackIds: ids.length > 0 ? ids : [...channelByPart.values()],
       filterTargetHz: Math.round(4200 + energy * 12_000),
       driveTarget: Number((0.25 + energy * 0.35).toFixed(2)),
+      // v3.3 — the block's authored energy is part of the document, so the
+      // stage director does not have to guess it back from the filter.
+      energy: Number(Math.max(0, Math.min(1, energy)).toFixed(2)),
     };
     return built;
   });

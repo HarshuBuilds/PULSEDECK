@@ -278,6 +278,7 @@ function parseSections(value: unknown, channelIds: string[]): UniversalSection[]
       activeTrackIds: active,
       filterTargetHz: clamp(Number(raw.filterTargetHz ?? 12000), 60, 18000),
       driveTarget: clamp01(Number(raw.driveTarget ?? 0.5)),
+      ...(Number.isFinite(Number(raw.energy)) ? { energy: clamp01(Number(raw.energy)) } : {}),
     });
   }
 
@@ -563,6 +564,7 @@ function migrateLegacyProject(
           : [...channelIds],
         filterTargetHz: clamp(Number(section.filterTargetHz), 60, 18000),
         driveTarget: clamp01(Number(section.driveTarget)),
+        ...(Number.isFinite(Number(section.energy)) ? { energy: clamp01(Number(section.energy)) } : {}),
       }))
     : parseSections(undefined, channelIds);
 
@@ -890,6 +892,7 @@ export function projectToLegacy(project: UniversalProject): SongProject {
       .filter((trackId): trackId is TrackId => trackId !== undefined),
     filterTargetHz: section.filterTargetHz,
     driveTarget: section.driveTarget,
+    ...(typeof section.energy === 'number' ? { energy: section.energy } : {}),
   }));
 
   const legacy: SongProject = {

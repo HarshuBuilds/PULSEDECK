@@ -533,6 +533,9 @@ export function syncUniversalFromLegacy(
       activeTrackIds: [...legacyIds, ...dynamicIds.filter((id) => !legacyIds.includes(id))],
       filterTargetHz: section.filterTargetHz,
       driveTarget: section.driveTarget,
+      ...(section.energy !== undefined || previous?.energy !== undefined
+        ? { energy: section.energy ?? previous?.energy }
+        : {}),
     };
   });
 

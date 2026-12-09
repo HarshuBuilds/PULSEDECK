@@ -5,15 +5,25 @@ import { stepDurationSec } from '../music/groove';
 import {
   COMBO_TIERS,
   HIT_POINTS,
-  HIT_WINDOWS,
+  RHYTHM_DIFFICULTIES,
+  RHYTHM_DIFFICULTY_ORDER,
   RHYTHM_KEYS,
   RHYTHM_LANE_COLORS,
   buildRhythmBarChart,
+  hitWindowsFor,
   judgeHitDelta,
   scaleLaneLabels,
   tierForCombo,
   type HitGrade,
+  type RhythmDifficulty,
 } from '../game/rhythmChart';
+import {
+  RhythmScoreboard,
+  formatAccuracy,
+  formatScore,
+  rhythmSongKey,
+  type RhythmBest,
+} from '../game/rhythmScores';
 import type { SongProject } from '../types/studio';
 import { stepsPerBar as stepsInMeter, type TimeSignature, type TrackChannel } from '../types/universal';
 
@@ -55,6 +65,8 @@ export interface PlayAlongGameProps {
   sectionIndex: number;
   accent: string;
   onHypeChange?: (hype01: number) => void;
+  /** v3.3 — live combo / miss callbacks for the VRM dancer's reactions. */
+  onJudge?: (kind: 'combo' | 'miss', tier: number) => void;
   onClose: () => void;
 }
 
@@ -76,6 +88,7 @@ export function PlayAlongGame({
   sectionIndex,
   accent,
   onHypeChange,
+  onJudge,
   onClose,
 }: PlayAlongGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -107,6 +120,17 @@ export function PlayAlongGame({
     banner: '',
   });
   const [heldKeys, setHeldKeys] = useState<boolean[]>([false, false, false, false, false, false]);
+  const [difficulty, setDifficulty] = useState<RhythmDifficulty>('club');
+  const [best, setBest] = useState<RhythmBest | null>(null);
+  const scoreboard = useMemo(() => new RhythmScoreboard(), []);
+  const songKey = useMemo(
+    () => rhythmSongKey({ title: project.title, bpm: project.bpm, scale: project.scale }),
+    [project.title, project.bpm, project.scale],
+  );
+
+  useEffect(() => {
+    setBest(scoreboard.best(songKey, difficulty));
+  }, [scoreboard, songKey, difficulty]);
 
   const laneLabels = useMemo(() => scaleLaneLabels(project.scale), [project.scale]);
   const barSteps = useMemo(() => stepsInMeter(timeSignature), [timeSignature]);
@@ -120,7 +144,9 @@ export function PlayAlongGame({
     bar,
     sectionIndex,
     barSteps,
+    difficulty,
     onHypeChange,
+    onJudge,
   });
   liveRef.current = {
     project,
@@ -130,17 +156,62 @@ export function PlayAlongGame({
     bar,
     sectionIndex,
     barSteps,
+    difficulty,
     onHypeChange,
+    onJudge,
   };
 
-  // Clear pending unjudged notes when transport stops
+  /** New run: zero the counters, drop any charted notes. */
+  const resetRun = () => {
+    const s = statsRef.current;
+    s.score = 0;
+    s.combo = 0;
+    s.best = 0;
+    s.perfect = 0;
+    s.great = 0;
+    s.good = 0;
+    s.miss = 0;
+    s.hype = 0;
+    notesRef.current.clear();
+    chartedIdsRef.current.clear();
+    onHypeChange?.(0);
+    setHudStats({ score: 0, combo: 0, accuracy: '—', hype: 0, tier: 0, judgment: '', banner: '' });
+  };
+
+  /** Store the finished run for this song and difficulty. */
+  const submitRun = () => {
+    const s = statsRef.current;
+    const judged = s.perfect + s.great + s.good + s.miss;
+    if (s.score <= 0 || judged === 0) return;
+    const accuracy = Math.round(((s.perfect + s.great * 0.8 + s.good * 0.5) / judged) * 100);
+    setBest(
+      scoreboard.submit(songKey, {
+        score: s.score,
+        bestCombo: s.best,
+        accuracy,
+        difficulty: liveRef.current.difficulty,
+        at: Date.now(),
+      }),
+    );
+  };
+
+  const pickDifficulty = (next: RhythmDifficulty) => {
+    if (next === liveRef.current.difficulty) return;
+    submitRun();
+    setDifficulty(next);
+    resetRun();
+  };
+
+  // Clear pending unjudged notes when transport stops, and save the run.
   useEffect(() => {
     if (!playing) {
+      submitRun();
       notesRef.current.clear();
       chartedIdsRef.current.clear();
       statsRef.current.hype = 0;
       onHypeChange?.(0);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, onHypeChange]);
 
   const triggerBurst = (lane: number, grade: HitGrade, tier: number) => {
@@ -197,11 +268,13 @@ export function PlayAlongGame({
     }
 
     if (!best) return;
-    const grade = judgeHitDelta(bestDist);
+    const tierDifficulty = liveRef.current.difficulty;
+    const grade = judgeHitDelta(bestDist, tierDifficulty);
     if (!grade) return;
 
     best.state = grade;
     best.judgedAt = now;
+    engine.playHitSfx(grade);
 
     const s = statsRef.current;
     const beforeTier = tierForCombo(s.combo);
@@ -209,7 +282,10 @@ export function PlayAlongGame({
     s.combo += 1;
     s.best = Math.max(s.best, s.combo);
     const tier = tierForCombo(s.combo);
-    s.score += HIT_POINTS[grade] * (1 + tier);
+    s.score += Math.round(
+      HIT_POINTS[grade] * (1 + tier) * RHYTHM_DIFFICULTIES[tierDifficulty].scoreMultiplier,
+    );
+    liveRef.current.onJudge?.('combo', tier);
     s.hype = Math.min(100, s.hype + (grade === 'perfect' ? 7 : grade === 'great' ? 5 : 3));
 
     triggerBurst(lane, grade, tier);
@@ -304,6 +380,7 @@ export function PlayAlongGame({
               barInSong: songBarSeq + offset,
               barStartSec: curBarStart + offset * barSec,
               barSteps: bSteps,
+              difficulty: state.difficulty,
             });
             for (const note of charted) {
               if (chartedIdsRef.current.has(note.id)) continue;
@@ -379,12 +456,14 @@ export function PlayAlongGame({
       let missed = false;
       for (const [id, note] of notesRef.current) {
         const dt = note.timeSec - now;
-        if (!note.state && dt < -HIT_WINDOWS.good) {
+        if (!note.state && dt < -hitWindowsFor(state.difficulty).good) {
           note.state = 'miss';
           s.miss += 1;
           if (s.combo >= 10) shakeRef.current = 0.35;
           s.combo = 0;
           s.hype = Math.max(0, s.hype - 4);
+          engine.playHitSfx('miss');
+          state.onJudge?.('miss', 0);
           missed = true;
         }
         if (note.state && now - (note.state === 'miss' ? note.timeSec : note.judgedAt) > 0.35) {
@@ -535,6 +614,40 @@ export function PlayAlongGame({
         >
           <X size={10} />
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-zinc-400">
+        <div role="group" aria-label="Play-along difficulty" className="flex items-center gap-1">
+          {RHYTHM_DIFFICULTY_ORDER.map((id) => {
+            const spec = RHYTHM_DIFFICULTIES[id];
+            const active = difficulty === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                title={`${spec.label} · ${spec.blurb} · ×${spec.scoreMultiplier} score`}
+                onClick={() => pickDifficulty(id)}
+                className="rounded border px-1.5 py-0.5 text-[8px] uppercase transition-colors"
+                style={{
+                  borderColor: active ? `${accent}99` : 'rgba(255,255,255,0.14)',
+                  background: active ? `${accent}2a` : 'rgba(255,255,255,0.03)',
+                  color: active ? '#ffffff' : '#a1a1aa',
+                }}
+              >
+                {spec.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-zinc-500">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
+        <span className="ml-auto text-zinc-400">
+          {best
+            ? `BEST ${formatScore(best.score)} · ${formatAccuracy(best.accuracy)} · ${best.plays} ${
+                best.plays === 1 ? 'run' : 'runs'
+              }`
+            : 'BEST —'}
+        </span>
       </div>
 
       <canvas ref={canvasRef} className="h-[170px] w-full rounded bg-[#03050a]" />

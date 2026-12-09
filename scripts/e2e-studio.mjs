@@ -10,13 +10,17 @@
  * the piano roll (which must select, not draw), the export dialog's 24-bit /
  * −14 LUFS / stems options, and a dynamic channel's mixer strip.
  *
+ * v3.3 adds the play-along difficulty tiers, the saved best line and the stage
+ * video recorder — the recorder is driven for real, and the file that lands is
+ * checked for the EBML header a WebM must carry.
+ *
  * Run by `npm test` (after the unit suites) and directly:
  *   node scripts/e2e-studio.mjs
  * Set PULSEDECK_E2E_URL to drive an already-running origin instead of booting
  * one, e.g. PULSEDECK_E2E_URL=https://<preview-host>/ node scripts/e2e-studio.mjs
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -181,6 +185,40 @@ try {
       (await page.locator('input[aria-label$="EQ"]').count()) === 3 &&
       /SMPLR|LOCAL|DSP/.test(mixerText),
     'the mixer shows the dynamic strip controls and a sample backend',
+  );
+
+  // --- v3.3 controls -------------------------------------------------
+  await page.click('button[title^="Stage, arrangement"]');
+  await page.waitForSelector('[data-agent-target="stage"]', { timeout: 10_000 });
+  await page.locator('button[title^="Play Along"]').click();
+  await page.waitForSelector('[aria-label="Play-along rhythm game"]', { timeout: 10_000 });
+  const difficulty = page.locator('[role="group"][aria-label="Play-along difficulty"]');
+  await difficulty.locator('button', { hasText: 'Master' }).click();
+  const gameText = (await page.locator('[aria-label="Play-along rhythm game"]').textContent()) ?? '';
+  check(
+    (await difficulty.locator('button', { hasText: 'Master' }).getAttribute('aria-pressed')) ===
+      'true' && /BEST/.test(gameText),
+    'the play-along offers difficulty tiers and a saved best line',
+  );
+  await page.click('button[aria-label="Close play-along game"]');
+
+  const recordButton = page.locator('button[aria-label="Record stage video"]');
+  check(
+    (await recordButton.count()) === 1 && (await recordButton.isEnabled()),
+    'the stage offers a video recorder',
+  );
+  const downloadPromise = page.waitForEvent('download', { timeout: 45_000 });
+  await recordButton.click();
+  await page.waitForTimeout(1500);
+  await recordButton.click();
+  const download = await downloadPromise;
+  const recorded = await download.path();
+  const header = recorded ? readFileSync(recorded).subarray(0, 4) : Buffer.alloc(0);
+  check(
+    download.suggestedFilename().endsWith('.webm') &&
+      header.equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])),
+    'the recorder writes a WebM file with a real EBML header',
+    `${download.suggestedFilename()} · ${header.toString('hex')}`,
   );
 
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));

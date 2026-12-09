@@ -745,9 +745,10 @@ verified. Both of its exit criteria are quoted below with their backing.
 ## Verification (executed)
 
 - `npm run typecheck` — pass.
-- `npm test` — pass, including `tests/roadmapV32.test.ts` `[V3.2]` 8/8 and the
-  real-browser Chromium add → undo → redo check.
-- `npm run verify` — **25/25**, `3.2 ✓ PASS 8/8 suite`, every version 1.0–3.1 green.
+- `npm test` — pass, including `tests/roadmapV32.test.ts` `[V3.2]` 8/8,
+  `tests/roadmapV33.test.ts` `[V3.3]` 6/6 and the real-browser Chromium checks
+  (add → undo → redo, the v3.2 controls, the v3.3 tiers and a recorded WebM).
+- `npm run verify` — **25/25**, `3.3 ✓ PASS 6/6 suite`, every version 1.0–3.2 green.
 - `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
 
 ## Still open
@@ -762,8 +763,12 @@ verified. Both of its exit criteria are quoted below with their backing.
 - “Zero unused music modules” has no automated linter; it is asserted
   structurally — all five v2.6 libraries are imported by the default composition
   path and keep their own suites.
-- Phases 4–5 (stage choreography, custom VRM, video capture, IndexedDB library
-  with disk sync, bridge security UX, headless visual regression).
+- Phase 5 (IndexedDB library with disk sync, bridge security UX, headless
+  visual regression).
+- Phase 4 limits, stated plainly: the recorded WebM is checked as a valid
+  container header, not by watching it back; the hit SFX is checked as a spec,
+  not by ear; a custom `.vrm` is checked through the library, and this process
+  has no GPU, so an uploaded model is not drawn here.
 - Phase 3 limits, stated plainly: no DAW import or listening test was possible
   here, so the stem criterion is verified as valid RIFF/ZIP/MIDI structure and a
   shared bar grid; Web MIDI has no hardware attached; the new EQ/filter/send

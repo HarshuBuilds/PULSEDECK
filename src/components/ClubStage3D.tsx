@@ -14,6 +14,19 @@ import {
   type VRMAnimation,
 } from '@pixiv/three-vrm-animation';
 import type { AudioEngine } from '../audio/AudioEngine';
+import { avatarLibrary, type CustomAvatarRecord } from '../stage/avatarLibrary';
+import {
+  kelvinToRgb,
+  strobeLevel,
+  type StageDirection,
+  type StageShot,
+} from '../stage/stageDirector';
+
+export interface StageReaction {
+  kind: 'combo' | 'miss';
+  tier: number;
+  at: number;
+}
 
 export interface ClubStage3DProps {
   engine: AudioEngine;
@@ -30,6 +43,10 @@ export interface ClubStage3DProps {
   accentAlt: string;
   hypeBoost?: number;
   motion: 'full' | 'reduced';
+  /** v3.3 — the section-driven shot, light and dance decision. */
+  direction: StageDirection;
+  /** v3.3 — last play-along judgement, for the VRM reaction. */
+  reaction?: StageReaction | null;
 }
 
 interface AvatarOption {
@@ -362,6 +379,14 @@ const SHOTS: readonly ShotSpec[] = [
   { id: 'sweep', kind: 'sweep', x0: -2.6, x1: 2.6, y: 1.9, z: 0.4, fov: 46, bars: 4 },
 ];
 
+/** The four directed shots, mapped onto the camera moves this stage can do. */
+const SHOT_FOR_STAGE: Record<StageShot, ShotSpec> = {
+  hero: SHOTS[0]!,
+  booth: SHOTS[2]!,
+  crowdOrbit: SHOTS[3]!,
+  dropWide: SHOTS[5]!,
+};
+
 function snapLoopBars(clipDuration: number, bpm: number, stepsPerBar: number): { loopBars: number; timeScale: number } {
   const beatsPerBar = Math.max(1, stepsPerBar / 4);
   const barSec = (beatsPerBar * 60) / Math.max(60, bpm);
@@ -389,6 +414,11 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [avatarId, setAvatarId] = useState<string>('sudo');
   const [avatarStatus, setAvatarStatus] = useState<string>('Loading 3D DJ...');
+  const [customRecords, setCustomRecords] = useState<CustomAvatarRecord[]>([]);
+  const [pendingAvatarId, setPendingAvatarId] = useState<string | null>(null);
+  const [avatarNote, setAvatarNote] = useState<string | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const avatarOptionsRef = useRef<AvatarOption[]>([...AVATARS]);
   const [motionBadge, setMotionBadge] = useState<string>(props.playing ? 'DANCE' : 'IDLE');
   const [webglError, setWebglError] = useState<string | null>(null);
 
@@ -399,6 +429,67 @@ export default function ClubStage3D(props: ClubStage3DProps) {
 
   const triggerAvatarChangeRef = useRef<((id: string) => void) | null>(null);
   const triggerEmoteRef = useRef<((name?: GestureKey) => void) | null>(null);
+
+  // Load the stored custom avatars once, then hand each one a blob URL.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const summaries = await avatarLibrary.list();
+      const records: CustomAvatarRecord[] = [];
+      for (const summary of summaries) {
+        const record = await avatarLibrary.get(summary.id);
+        if (record) records.push(record);
+      }
+      if (!cancelled) setCustomRecords(records);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    avatarOptionsRef.current = [
+      ...AVATARS,
+      ...customRecords.map((record) => ({
+        id: record.id,
+        label: record.label,
+        url: URL.createObjectURL(new Blob([record.bytes], { type: 'model/gltf-binary' })),
+      })),
+    ];
+  }, [customRecords]);
+
+  // A freshly added avatar loads as soon as its blob URL exists.
+  useEffect(() => {
+    if (!pendingAvatarId) return;
+    if (!avatarOptionsRef.current.some((entry) => entry.id === pendingAvatarId)) return;
+    setAvatarId(pendingAvatarId);
+    triggerAvatarChangeRef.current?.(pendingAvatarId);
+    setPendingAvatarId(null);
+  }, [pendingAvatarId, customRecords]);
+
+  const addAvatarFile = async (file: File) => {
+    setAvatarNote(`Checking ${file.name}…`);
+    try {
+      const record = await avatarLibrary.add(file.name, await file.arrayBuffer());
+      setCustomRecords((previous) => [
+        ...previous.filter((entry) => entry.id !== record.id),
+        record,
+      ]);
+      setPendingAvatarId(record.id);
+      setAvatarNote(`${record.label} saved`);
+    } catch (error) {
+      setAvatarNote(error instanceof Error ? error.message : 'That avatar could not be loaded.');
+    }
+  };
+
+  const removeAvatar = async (id: string) => {
+    await avatarLibrary.remove(id);
+    setCustomRecords((previous) => previous.filter((entry) => entry.id !== id));
+    if (avatarId === id) {
+      setAvatarId(AVATARS[0]!.id);
+      triggerAvatarChangeRef.current?.(AVATARS[0]!.id);
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -478,7 +569,8 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     });
 
     // Stage lights
-    scene.add(new THREE.AmbientLight(0x2a3a55, 0.9));
+    const ambient = new THREE.AmbientLight(0x2a3a55, 0.9);
+    scene.add(ambient);
     const keyLight = new THREE.SpotLight(0xffe8d4, 7, 20, 0.7, 0.7, 1.5);
     keyLight.position.set(2.6, 5.0, 1.0);
     keyLight.target.position.set(0, 2.1, DJ_Z);
@@ -773,7 +865,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     };
 
     const loadAvatar = async (id: string) => {
-      const chosen = AVATARS.find((a) => a.id === id) ?? AVATARS[0]!;
+      const chosen = avatarOptionsRef.current.find((a) => a.id === id) ?? AVATARS[0]!;
       setAvatarStatus(`Loading ${chosen.label}...`);
       try {
         const gltf = await loader.loadAsync(chosen.url);
@@ -1005,11 +1097,11 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     let lastTime = performance.now();
     let spin = 0;
     let lastStep = -1;
-    let shotIdx = 0;
     let camShot = SHOTS[0]!;
+    let camStage: StageShot | null = null;
     let camTimer = 0;
     let camCut = true;
-    let camSection = '';
+    let lastReactionAt = 0;
     const camPos = new THREE.Vector3(0, 2, 0.35);
     const camLook = new THREE.Vector3(0, 1.98, DJ_Z);
     let camFov = 44;
@@ -1094,10 +1186,10 @@ export default function ClubStage3D(props: ClubStage3DProps) {
 
       // ---- VRM Character Sync (Dance on Play, Idle Hand-Sway when Stopped) ----
       if (mixer && currentVrm) {
-        const secUpper = cur.sectionName.toUpperCase();
-        const isDrop = /DROP|PEAK|CHORUS|SHOUT|FINALE/.test(secUpper);
-        const isQuiet = /INTRO|BREAK|OUTRO|CODA/.test(secUpper);
-        const energyBand: 1 | 2 | 3 = isDrop || bassE > 0.55 ? 3 : isQuiet ? 1 : 2;
+        // v3.3 — the director owns the dance intensity, not a name test.
+        const isDrop = cur.direction.cue === 'drop';
+        const isQuiet = cur.direction.cue === 'none' && cur.direction.energy < 0.3;
+        const energyBand: 1 | 2 | 3 = cur.direction.danceIntensity;
 
         // 1. Immediate transition when Play / Stop toggles
         if (cur.playing !== wasPlaying) {
@@ -1189,6 +1281,20 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         turnAngle = easeVal(turnAngle, targetTurn, dt, 7);
         djGroup.rotation.y = turnAngle;
 
+        // Play-along reactions: a combo throws a gesture, a miss looks puzzled.
+        if (cur.reaction && cur.reaction.at !== lastReactionAt) {
+          lastReactionAt = cur.reaction.at;
+          if (cur.playing) {
+            playGesture(
+              cur.reaction.kind === 'combo'
+                ? cur.reaction.tier >= 2
+                  ? 'show'
+                  : 'clap'
+                : 'wow',
+            );
+          }
+        }
+
         // Advance AnimationMixer
         mixer.update(dt);
 
@@ -1237,21 +1343,21 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         }
       }
 
-      // Camera director
+      // Camera director — the section direction cuts the shots.
       if (cur.motion === 'reduced') {
         camera.position.set(0, 2.0, 0.35);
         camera.lookAt(0, 1.98, DJ_Z);
       } else {
         const barSec = (60 / Math.max(60, cur.bpm)) * 4;
-        const secChanged = cur.sectionName !== camSection;
-        if (secChanged) camSection = cur.sectionName;
-        camTimer += dt;
-        if (secChanged || camTimer >= camShot.bars * barSec) {
-          camShot = SHOTS[shotIdx++ % SHOTS.length] ?? SHOTS[0]!;
+        if (camStage !== cur.direction.shot) {
+          camStage = cur.direction.shot;
+          camShot = SHOT_FOR_STAGE[cur.direction.shot] ?? SHOTS[0]!;
           camTimer = 0;
-          camCut = secChanged || camShot.kind === 'fixed';
+          camCut = true;
         }
-        const prog = Math.min(1, camTimer / Math.max(0.01, camShot.bars * barSec));
+        camTimer += dt;
+        const cycle = Math.max(0.01, camShot.bars * barSec);
+        const prog = (camTimer % cycle) / cycle;
         const easeProg = prog * prog * (3 - 2 * prog);
         const targetPos = new THREE.Vector3(0, 2, 0.35);
         const targetLook = new THREE.Vector3(0, 1.98, DJ_Z);
@@ -1303,7 +1409,18 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         }
       }
 
-      bloom.strength = 0.26 + boost * 0.45;
+      // Directed stage light: colour temperature, energy and strobe.
+      const warmth = kelvinToRgb(cur.direction.temperatureK);
+      keyLight.color.setRGB(warmth.r, warmth.g * 0.99, warmth.b * 0.94);
+      ambient.intensity = 0.5 + cur.direction.energy * 0.9;
+      const flash =
+        cur.playing && cur.motion !== 'reduced'
+          ? strobeLevel(t, cur.direction.strobeHz)
+          : 0;
+      wallGlow.material.opacity = 0.1 + cur.direction.energy * 0.14 + flash * 0.28;
+      rimLight.intensity = 3 + cur.direction.energy * 6 + flash * 5;
+
+      bloom.strength = 0.26 + boost * 0.45 + flash * 0.18;
       grade.uniforms.uTime!.value = t;
       grade.uniforms.uBoost!.value = boost;
       grade.uniforms.uGlitch!.value = boost * 0.4;
@@ -1334,7 +1451,20 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div
+      className="relative h-full w-full overflow-hidden"
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragActive(true);
+      }}
+      onDragLeave={() => setDragActive(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragActive(false);
+        const file = event.dataTransfer.files?.[0];
+        if (file) void addAvatarFile(file);
+      }}
+    >
       <canvas ref={canvasRef} className="block h-full w-full max-w-full" aria-label="3D club stage" />
       <div className="pointer-events-auto absolute left-2.5 top-10 flex flex-wrap items-center gap-1">
         {AVATARS.map((av) => (
@@ -1356,6 +1486,58 @@ export default function ClubStage3D(props: ClubStage3DProps) {
             {av.label}
           </button>
         ))}
+        {customRecords.map((record) => (
+          <span key={record.id} className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setAvatarId(record.id);
+                triggerAvatarChangeRef.current?.(record.id);
+              }}
+              aria-pressed={avatarId === record.id}
+              title={`Custom avatar · ${record.label}`}
+              className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
+              style={{
+                borderColor: avatarId === record.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
+                background: avatarId === record.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
+                color: avatarId === record.id ? '#ffffff' : '#a1a1aa',
+              }}
+            >
+              {record.label}
+            </button>
+            <button
+              type="button"
+              onClick={() => void removeAvatar(record.id)}
+              aria-label={`Remove ${record.label}`}
+              title="Remove this custom avatar"
+              className="rounded border border-white/10 bg-black/60 px-1 py-0.5 font-mono text-[7px] text-zinc-400 backdrop-blur hover:text-white"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <label
+          className="cursor-pointer rounded border border-dashed px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur"
+          style={{
+            borderColor: dragActive ? `${props.accent}aa` : 'rgba(255,255,255,0.18)',
+            background: dragActive ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
+            color: '#e4e4e7',
+          }}
+          title="Load a .vrm avatar (click or drop a file on the stage)"
+        >
+          + VRM
+          <input
+            type="file"
+            accept=".vrm,model/gltf-binary"
+            aria-label="Add a custom VRM avatar"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void addAvatarFile(file);
+              event.currentTarget.value = '';
+            }}
+          />
+        </label>
         <button
           type="button"
           onClick={() => triggerEmoteRef.current?.()}
@@ -1365,11 +1547,18 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           <Sparkles size={8} style={{ color: props.accent }} />
           Vibe
         </button>
+        <span
+          className="rounded border px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] backdrop-blur"
+          style={{ borderColor: `${props.accent}55`, background: 'rgba(0,0,0,0.6)', color: '#e4e4e7' }}
+          title={`Stage director · ${props.direction.temperatureK}K · ${props.direction.strobeHz}Hz strobe`}
+        >
+          {props.direction.shotLabel} · {(props.direction.temperatureK / 1000).toFixed(1)}k
+        </span>
         <span className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur">
           {motionBadge}
         </span>
         <span className="hidden rounded border border-white/10 bg-black/55 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-400 sm:inline">
-          {avatarStatus}
+          {avatarNote ?? avatarStatus}
         </span>
       </div>
     </div>

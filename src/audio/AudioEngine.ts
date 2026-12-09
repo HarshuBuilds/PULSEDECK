@@ -24,6 +24,7 @@
  * can never show the next block before its audio starts.
  */
 
+import { hitSfxFor } from '../game/rhythmChart';
 import { getSwingOffsetSec, stepDurationSec } from '../music/groove';
 import { degreeToHz } from '../music/scales';
 import {
@@ -577,6 +578,49 @@ export class AudioEngine {
     if (!this.ctx) return 0;
     const anyCtx = this.ctx as AudioContext & { outputLatency?: number; baseLatency?: number };
     return Number(anyCtx.outputLatency ?? anyCtx.baseLatency ?? 0) || 0;
+  }
+
+  /** The live context, or null before the first gesture builds the graph. */
+  getAudioContext(): AudioContext | null {
+    return this.ctx;
+  }
+
+  /**
+   * Tap point for stage capture: the master gain that feeds the speakers.
+   * A `MediaStreamAudioDestinationNode` connected here records exactly what the
+   * room hears.
+   */
+  getMasterOutput(): AudioNode | null {
+    return this.ctx ? this.masterGain : null;
+  }
+
+  /**
+   * v3.3 — one short judged-hit SFX, scheduled on the audio clock so it lands
+   * with the music. Plays through the UI bus, which the tape filter cannot
+   * swallow.
+   */
+  playHitSfx(grade: 'perfect' | 'great' | 'good' | 'miss'): void {
+    if (!this.uiSounds) return;
+    const ctx = this.ensureGraph();
+    if (ctx.state === 'suspended') void ctx.resume();
+
+    const spec = hitSfxFor(grade);
+    const now = ctx.currentTime + 0.002;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, now);
+    out.gain.exponentialRampToValueAtTime(spec.gain, now + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.0001, now + spec.decaySec);
+    out.connect(this.uiGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = grade === 'miss' ? 'sawtooth' : 'sine';
+    osc.frequency.setValueAtTime(spec.hz, now);
+    if (grade !== 'miss') {
+      osc.frequency.exponentialRampToValueAtTime(spec.hz * 1.5, now + spec.decaySec);
+    }
+    osc.connect(out);
+    osc.start(now);
+    osc.stop(now + spec.decaySec + 0.02);
   }
 
   /** Move the 808 drive macro and hand it to the user (no more section sweeps). */

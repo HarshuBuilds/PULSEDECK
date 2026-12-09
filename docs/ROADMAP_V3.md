@@ -1,7 +1,8 @@
 # PulseDeck Future-Proof Core Roadmap (`v3.0` – `v3.4`)
 
 **Status:** `v3.0`, `v3.1` and `v3.2` meet every exit criterion below (see
-[Delivery log](#delivery-log)); `v3.3`–`v3.4` are still planned.
+[Delivery log](#delivery-log)); `v3.3` lands phase 4's Scope items (that phase
+writes no exit criteria); `v3.4` is still planned.
 Baseline `v2.1.0` app / `v2.7.0` composition milestones + `Sudo Sequencer`
 adaptations & VRM playback-sync UI polish.
 
@@ -314,10 +315,56 @@ lanes keep their original DSP chain — the new EQ/filter/send strip is on dynam
 channels, while master filter/drive automation and the per-lane swell apply to
 every lane.
 
-### v3.3 – v3.4
+### v3.3 — phase 4 Scope landed
 
-Not started: stage choreography and video capture, IndexedDB library with disk
-sync, bridge security UX, and the headless browser visual-regression suite.
+Phase 4 has **no written Exit Criteria** section, so the four Scope items
+(L98–L107) are the conditions here, each quoted and backed by a check:
+
+- **L98–L101** “Section-Driven Stage Director … Drive camera cuts (`Hero`,
+  `Booth Close`, `Crowd Orbit`, `Drop Wide`), lighting temperatures, strobe
+  dynamics, and VRM dance intensity directly from `UniversalSection.energy` and
+  transition cues (`impact`, `riser`, `drop`).” → `src/stage/stageDirector.ts`
+  returns the shot, temperature, strobe, dance intensity and bloom from the
+  block's energy and cue; `ClubStage3D` cuts its camera, tints its key light and
+  drives its strobe and dance loops from that one answer. `UniversalSection`
+  gained the optional `energy` field (`compileSongScript` writes it, the
+  migration clamps it), and `sectionEnergy()` derives the value for documents
+  that predate it. `[V3.3] the stage director picks shot, light and strobe from
+  energy and cue` and `[V3.3] block energy is authored when present and derived
+  when not` cover both halves.
+- **L102** “Custom User `.vrm` Avatars: Allow drag-and-drop / file upload of
+  custom `.vrm` avatars persisted in IndexedDB alongside built-in `SUDO` and
+  `OPTIMUS`.” → `src/stage/avatarLibrary.ts` validates and stores the bytes;
+  `ClubStage3D` adds the file picker, the drop target, the chips and the remove
+  control. `[V3.3] custom VRM avatars are validated and stored` proves the
+  validation, the stable id, the list/get/remove round trip and the in-memory
+  fallback this environment uses.
+- **L103–L105** “Synced WebM Video Recorder: … `canvas.captureStream(60)` with
+  a master `MediaStreamAudioDestinationNode` via `MediaRecorder`.” →
+  `src/stage/stageRecorder.ts` builds exactly that stream; `VisualStage` drives
+  it from `REC` and downloads the file. `[V3.3] the stage recorder names its file
+  and refuses cleanly without MediaRecorder` covers the mime choice, the name
+  and the refusal; the real-Chromium check records 1.5 s and reads the EBML
+  header of the file that lands.
+- **L106–L107** “Upgraded Rhythm Play-Along … difficulty tiers (`Chill`, `Club`,
+  `Master`), quantized Web Audio hit SFX, live VRM combo/miss reactions, and
+  per-song high-score/accuracy persistence.” → `RHYTHM_DIFFICULTIES` changes
+  chart spacing, hit windows and score weight; `AudioEngine.playHitSfx()`
+  schedules a short tone on the audio clock; `onJudge` reaches the 3D dancer as a
+  gesture; `RhythmScoreboard` keeps the best run per song and tier.
+  `[V3.3] the play-along tiers change chart density and hit windows` and
+  `[V3.3] per-song rhythm scores keep the best run` back it.
+
+Honest limits: the recorded WebM is checked as a valid container header, not by
+watching it back; the hit SFX is checked as a spec, not by ear; a custom avatar
+is checked through the library and the node has no GPU, so an uploaded model is
+not drawn here; Vibes/dance gestures triggered by a combo are wired but not
+reviewed frame by frame.
+
+### v3.4
+
+Not started: IndexedDB library with disk sync, bridge security UX, and the
+headless browser visual-regression suite.
 
 ## Verification Gate (Per Phase)
 

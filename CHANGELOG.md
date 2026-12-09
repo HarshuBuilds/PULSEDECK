@@ -3,6 +3,69 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.3.0] — Roadmap phase 4: stage direction, custom avatars, video capture
+
+Lands `docs/ROADMAP_V3.md` phase 4 (L96–L107): one section-driven director for
+the 2D/3D stage, user `.vrm` avatars kept in IndexedDB, synced WebM capture of
+the stage, and a play-along with difficulty tiers, Web Audio hit SFX and saved
+per-song scores.
+
+### Added
+- **`src/stage/stageDirector.ts`** — one pure decision per block: which of the
+  four shots (Hero, Booth Close, Crowd Orbit, Drop Wide), the key-light colour
+  temperature, the strobe rate, the dance intensity and the bloom. Cues outrank
+  energy, so a drop cuts wide and strobes even in a short song. Also carries
+  `sectionEnergy()` (authored value first, otherwise derived from the block's
+  filter, drive and cast), `cueForSectionName()`, `strobeLevel()` and
+  `kelvinToRgb()`.
+- **`src/stage/avatarLibrary.ts`** — validates an uploaded `.vrm` (glTF binary
+  magic, 24 MB cap), names it from the file, keys it by a hash of its bytes and
+  stores it in IndexedDB; a browser without IndexedDB keeps the same records in
+  memory instead of throwing.
+- **`src/stage/stageRecorder.ts`** — one `MediaStream` with the stage canvas at
+  60 fps plus a `MediaStreamAudioDestinationNode` tap on the master bus, encoded
+  by `MediaRecorder` to WebM (VP9 → VP8 → plain, first the browser supports).
+  Refuses with a readable message where the API is missing.
+- **`src/game/rhythmScores.ts`** — per-song, per-difficulty best run. The best
+  score, combo and accuracy each keep their own high-water mark, storage is
+  `localStorage` with a memory fallback.
+- **`tests/roadmapV33.test.ts`** — `[V3.3]` 6/6.
+
+### Changed
+- **`UniversalSection.energy`** is part of the document: `compileSongScript`
+  writes its authored block energy, `migrateProject` clamps it to 0–1, the 1.0
+  projection carries it and a deck sync keeps it. Older documents keep working
+  through the derived value.
+- **`ClubStage3D`** takes its shot, key-light temperature, ambient/rim intensity,
+  strobe, bloom and dance intensity from the direction instead of a fixed shot
+  list and a section-name test. The stage header shows the current shot and
+  temperature. Custom avatars appear as chips beside SUDO and OPTIMUS, load from
+  a file picker or a drop on the stage, and can be removed.
+- **`VisualStage`** computes the direction from the playing section and gains a
+  `REC` control that records the stage picture with the master audio, then
+  downloads `pulsedeck-stage-<song>-<stamp>.webm`.
+- **`PlayAlongGame`** gains Chill / Club / Master tiers (chart density, hit
+  windows, score multiplier), a short judged-hit SFX through the audio clock, a
+  saved `BEST` line for the open song and a live combo/miss callback that the
+  VRM dancer answers with a gesture.
+- **`rhythmChart`** exports `RHYTHM_DIFFICULTIES`, `hitWindowsFor()`,
+  `chartGapFor()`, `HIT_SFX` and `hitSfxFor()`; `buildRhythmBarChart` and
+  `judgeHitDelta` take the tier, defaulting to the shipped `club` behaviour.
+- **`AudioEngine`** exposes `getAudioContext()` / `getMasterOutput()` for stage
+  capture and `playHitSfx()` for the play-along.
+
+### Verified
+- `npm test` — every earlier suite still green plus `[V3.3]` 6/6 (director
+  decisions, authored/derived energy with a document round-trip, avatar
+  validation and memory storage, recorder naming and refusal, tier density and
+  hit windows, saved scores). The real-browser check is now 15 checks: the
+  play-along tiers and `BEST` line, the `REC` control, and a recorded file whose
+  first four bytes are a real EBML header.
+- `npm run verify` — **25/25**, with `3.3 ✓ PASS 6/6 suite` and every earlier
+  version still green.
+- Not verified here: watching the recorded video back, listening to the hit SFX,
+  a real VRM upload drawn by the GPU, touch on a phone.
+
 ## [3.2.0] — Roadmap phase 3: pro DSP, automation, live input, stems
 
 Starts and lands `docs/ROADMAP_V3.md` phase 3 (L74–L92): per-channel mix strips,

@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Box, Gamepad2, Maximize2, Minimize2 } from 'lucide-react';
+import { Box, Gamepad2, Maximize2, Minimize2, Square } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import type { StageStyle } from '../dna/sonicDna';
+import { cueForSectionName, sectionEnergy, stageDirector } from '../stage/stageDirector';
+import { StageRecorder, recorderFilename, recorderSupported } from '../stage/stageRecorder';
 import type { NarrationTone, SongProject } from '../types/studio';
 import type { TimeSignature, TrackChannel } from '../types/universal';
 import { PlayAlongGame } from './PlayAlongGame';
@@ -540,6 +542,86 @@ export function VisualStage({
   const [stageMode, setStageMode] = useState<'2d' | '3d'>('2d');
   const [playAlongOpen, setPlayAlongOpen] = useState(false);
   const [hypeBoost, setHypeBoost] = useState(0);
+  const [reaction, setReaction] = useState<{ kind: 'combo' | 'miss'; tier: number; at: number } | null>(
+    null,
+  );
+  const recorderRef = useRef<StageRecorder | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [recNote, setRecNote] = useState<string | null>(null);
+
+  // v3.3 — the section drives the shot, the lights and the dance.
+  const stageSection = project?.sections[sectionIndex] ?? project?.sections[0];
+  const direction = stageDirector({
+    energy: sectionEnergy(
+      stageSection
+        ? {
+            energy: stageSection.energy,
+            filterTargetHz: stageSection.filterTargetHz,
+            driveTarget: stageSection.driveTarget,
+            activeTrackIds: stageSection.activeTracks,
+          }
+        : { filterTargetHz: 12_000, driveTarget: 0.5, activeTrackIds: [] },
+    ),
+    cue: cueForSectionName(sectionName),
+    playing,
+  });
+
+  useEffect(() => {
+    if (!recording) return;
+    const id = window.setInterval(() => setRecSeconds(recorderRef.current?.seconds ?? 0), 250);
+    return () => window.clearInterval(id);
+  }, [recording]);
+
+  useEffect(
+    () => () => {
+      recorderRef.current?.abort();
+      recorderRef.current = null;
+    },
+    [],
+  );
+
+  const toggleRecording = async () => {
+    if (recording) {
+      const recorder = recorderRef.current;
+      recorderRef.current = null;
+      setRecording(false);
+      if (!recorder) return;
+      try {
+        const blob = await recorder.stop();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = recorderFilename(title);
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        setRecNote(`Saved ${(blob.size / 1_048_576).toFixed(1)} MB`);
+      } catch (error) {
+        setRecNote(error instanceof Error ? error.message : 'The recording failed.');
+      }
+      return;
+    }
+
+    const canvas = wrapRef.current?.querySelector('canvas');
+    if (!canvas) {
+      setRecNote('No stage picture to record yet.');
+      return;
+    }
+    try {
+      const recorder = new StageRecorder();
+      recorder.start({
+        canvas,
+        audioContext: engine.getAudioContext(),
+        master: engine.getMasterOutput(),
+      });
+      recorderRef.current = recorder;
+      setRecSeconds(0);
+      setRecNote(null);
+      setRecording(true);
+    } catch (error) {
+      setRecNote(error instanceof Error ? error.message : 'The recording failed.');
+    }
+  };
 
   useEffect(() => {
     if (!project) return;
@@ -784,6 +866,8 @@ export function VisualStage({
             accentAlt={accentAlt}
             hypeBoost={hypeBoost}
             motion={motion}
+            direction={direction}
+            reaction={reaction}
           />
         </Suspense>
       ) : (
@@ -839,6 +923,27 @@ export function VisualStage({
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => void toggleRecording()}
+            aria-pressed={recording}
+            aria-label="Record stage video"
+            title={
+              recorderSupported()
+                ? 'Record the stage as a WebM video with sound'
+                : 'This browser cannot record WebM video'
+            }
+            disabled={!recorderSupported()}
+            className="flex h-6 items-center gap-1 rounded-md border px-1.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors disabled:border-dashed disabled:text-[#a1a1aa]"
+            style={{
+              borderColor: recording ? '#ff5470aa' : 'rgba(255,255,255,0.1)',
+              background: recording ? 'rgba(190,18,60,0.35)' : 'rgba(0,0,0,0.55)',
+              color: recording ? '#ffffff' : '#a1a1aa',
+            }}
+          >
+            {recording ? <Square size={9} /> : <span className="h-1.5 w-1.5 rounded-full bg-[#ff5470]" />}
+            {recording ? `${Math.floor(recSeconds)}s` : 'REC'}
+          </button>
           <button
             type="button"
             onClick={() => setStageMode((m) => (m === '2d' ? '3d' : '2d'))}
@@ -948,6 +1053,14 @@ export function VisualStage({
         </div>
       </div>
     </div>
+    {recNote ? (
+      <p
+        role="status"
+        className="px-1 font-mono text-[8px] uppercase tracking-[0.1em] text-zinc-400"
+      >
+        {recNote}
+      </p>
+    ) : null}
     {playAlongOpen && project ? (
       <PlayAlongGame
         engine={engine}
@@ -960,6 +1073,7 @@ export function VisualStage({
         sectionIndex={sectionIndex}
         accent={accent}
         onHypeChange={setHypeBoost}
+        onJudge={(kind, tier) => setReaction({ kind, tier, at: Date.now() })}
         onClose={() => setPlayAlongOpen(false)}
       />
     ) : null}

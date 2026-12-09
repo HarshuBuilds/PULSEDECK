@@ -40,6 +40,59 @@ export const HIT_POINTS = {
   good: 100,
 } as const;
 
+/**
+ * v3.3 difficulty tiers. The tier changes how dense the chart is, how wide the
+ * hit windows are and how much a hit is worth — never the song itself.
+ */
+export type RhythmDifficulty = 'chill' | 'club' | 'master';
+
+export interface RhythmDifficultySpec {
+  id: RhythmDifficulty;
+  label: string;
+  /** Chart one note at most every N sixteenth steps. */
+  stepGap: number;
+  /** Hit windows are multiplied by this (wider is kinder). */
+  windowScale: number;
+  /** Score multiplier on top of the combo tier. */
+  scoreMultiplier: number;
+  blurb: string;
+}
+
+export const RHYTHM_DIFFICULTIES: Record<RhythmDifficulty, RhythmDifficultySpec> = {
+  chill: { id: 'chill', label: 'Chill', stepGap: 4, windowScale: 1.35, scoreMultiplier: 1, blurb: 'quarter notes' },
+  club: { id: 'club', label: 'Club', stepGap: 2, windowScale: 1, scoreMultiplier: 1.25, blurb: 'eighth notes' },
+  master: { id: 'master', label: 'Master', stepGap: 1, windowScale: 0.75, scoreMultiplier: 1.5, blurb: 'sixteenth notes' },
+};
+
+export const RHYTHM_DIFFICULTY_ORDER: readonly RhythmDifficulty[] = ['chill', 'club', 'master'];
+
+/** Hit windows after the difficulty scale. */
+export function hitWindowsFor(difficulty: RhythmDifficulty = 'club'): {
+  perfect: number;
+  great: number;
+  good: number;
+} {
+  const scale = RHYTHM_DIFFICULTIES[difficulty]?.windowScale ?? 1;
+  return {
+    perfect: HIT_WINDOWS.perfect * scale,
+    great: HIT_WINDOWS.great * scale,
+    good: HIT_WINDOWS.good * scale,
+  };
+}
+
+/** One short Web Audio SFX per judgement, read by `AudioEngine.playHitSfx`. */
+export const HIT_SFX: Record<HitGrade | 'miss', { hz: number; decaySec: number; gain: number }> = {
+  perfect: { hz: 1760, decaySec: 0.09, gain: 0.18 },
+  great: { hz: 1320, decaySec: 0.08, gain: 0.15 },
+  good: { hz: 990, decaySec: 0.07, gain: 0.12 },
+  miss: { hz: 220, decaySec: 0.12, gain: 0.1 },
+};
+
+/** The SFX spec for one judgement. */
+export function hitSfxFor(grade: HitGrade | 'miss'): { hz: number; decaySec: number; gain: number } {
+  return HIT_SFX[grade] ?? HIT_SFX.good;
+}
+
 export const COMBO_TIERS = [
   { at: 10, name: 'ON FIRE' },
   { at: 25, name: 'UNSTOPPABLE' },
@@ -65,11 +118,27 @@ export function tierForCombo(combo: number): number {
   return tier;
 }
 
-export function judgeHitDelta(absDeltaSec: number): HitGrade | null {
-  if (absDeltaSec <= HIT_WINDOWS.perfect) return 'perfect';
-  if (absDeltaSec <= HIT_WINDOWS.great) return 'great';
-  if (absDeltaSec <= HIT_WINDOWS.good) return 'good';
+export function judgeHitDelta(
+  absDeltaSec: number,
+  difficulty: RhythmDifficulty = 'club',
+): HitGrade | null {
+  const windows = hitWindowsFor(difficulty);
+  if (absDeltaSec <= windows.perfect) return 'perfect';
+  if (absDeltaSec <= windows.great) return 'great';
+  if (absDeltaSec <= windows.good) return 'good';
   return null;
+}
+
+/**
+ * Chart spacing for a tempo and tier. Club keeps the shipped rule (quarter
+ * notes from 118 BPM, eighths below), Chill is twice as sparse and Master
+ * charts every sixteenth.
+ */
+export function chartGapFor(bpm: number, difficulty: RhythmDifficulty = 'club'): number {
+  const base = bpm >= 118 ? 4 : 2;
+  if (difficulty === 'chill') return Math.min(8, base * 2);
+  if (difficulty === 'master') return 1;
+  return base;
 }
 
 /** First 6 pitch-class labels of the active scale for the 6 keys (S D F J K L). */
@@ -109,6 +178,8 @@ export function buildRhythmBarChart(options: {
   barStartSec: number;
   barSteps: number;
   dynamicSectionIds?: readonly (readonly string[])[];
+  /** v3.3 — chart density. Defaults to the shipped `club` tier. */
+  difficulty?: RhythmDifficulty;
 }): ChartedNote[] {
   const {
     project,
@@ -118,13 +189,14 @@ export function buildRhythmBarChart(options: {
     barStartSec,
     barSteps,
     dynamicSectionIds,
+    difficulty = 'club',
   } = options;
 
   const section = project.sections[sectionIndex];
   if (!section) return [];
 
   const stepSec = stepDurationSec(project.bpm);
-  const gap = project.bpm >= 118 ? 4 : 2;
+  const gap = chartGapFor(project.bpm, difficulty);
   const scaleLen = Math.max(1, getScale(project.scale).intervals.length);
   const activeLegacy = new Set(section.activeTracks);
   const cast = dynamicSectionIds?.[sectionIndex];

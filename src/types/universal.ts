@@ -558,6 +558,12 @@ export interface UniversalSection {
   activeTrackIds: string[];
   filterTargetHz: number;
   driveTarget: number;
+  /**
+   * v3.3 — authored block energy, 0–1. The stage director reads it to pick the
+   * camera shot, the light temperature and the dance intensity. Documents that
+   * predate v3.3 have no value; `sectionEnergy()` derives one from the block.
+   */
+  energy?: number;
 }
 
 export type AcousticSpaceId = 'dry' | 'studio' | 'room' | 'hall' | 'plate' | 'cathedral';

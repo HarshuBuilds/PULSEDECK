@@ -62,6 +62,8 @@ const REQUIRED_VERSIONS = [
   '3.1',
   // v3.2 adds the mix strip, drawn automation, live input and stem export.
   '3.2',
+  // v3.3 adds stage direction, custom VRM avatars, WebM capture and difficulty tiers.
+  '3.3',
 ];
 
 let passed = 0;
