@@ -5,8 +5,9 @@
  * itself stays no-emit), marks the output as CommonJS because package.json is
  * `"type": "module"`, runs every suite with the current node, then runs the
  * real-browser studio check (`scripts/e2e-studio.mjs`), which boots Vite and
- * drives Chromium through add-track → undo → redo. The browser step is part of
- * `npm test` so the v3.0 round-trip cannot silently rot.
+ * drives Chromium through add-track → undo → redo, plus the v3.4 headless
+ * visual-regulation suite (`tests/e2e/stage-and-studio.mjs`). Both browser
+ * steps are part of `npm test` so the checks cannot silently rot.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -42,6 +43,12 @@ for (const suite of suites) {
 
 process.stdout.write('\ne2e-studio (real browser)\n');
 execFileSync(process.execPath, [join(root, 'scripts', 'e2e-studio.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
+
+process.stdout.write('\ne2e-visual (real browser, v3.4)\n');
+execFileSync(process.execPath, [join(root, 'tests', 'e2e', 'stage-and-studio.mjs')], {
   cwd: root,
   stdio: 'inherit',
 });

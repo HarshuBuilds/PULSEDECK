@@ -27,6 +27,8 @@ export interface SongFileEnvelope {
   kind: typeof SONG_FILE_KIND;
   version: typeof PROJECT_SCHEMA_VERSION;
   savedAt: string;
+  /** v3.4 — library id, so a browser entry and its disk copy stay one row. */
+  id?: string;
   title: string;
   persona: PersonaId;
   /** Brief that produced the song, when it came from the composer. */
@@ -37,6 +39,7 @@ export interface SongFileEnvelope {
 
 export interface SongFileMeta {
   path: string;
+  id?: string;
   title: string;
   bpm: number;
   timeSignature: string;
@@ -80,6 +83,8 @@ function unwrap(raw: unknown): { project: unknown; envelope: Partial<SongFileEnv
 export interface SaveSongOptions {
   /** Target file; defaults to `.pulsedeck/songs/<title>.json`. */
   path?: string;
+  /** Library id written into the envelope (v3.4). */
+  id?: string;
   brief?: unknown;
   seed?: number;
   persona?: PersonaId;
@@ -99,6 +104,7 @@ export async function saveSongFile(
     kind: SONG_FILE_KIND,
     version: PROJECT_SCHEMA_VERSION,
     savedAt: new Date().toISOString(),
+    id: options.id,
     title: project.title,
     persona: options.persona ?? project.metadata.persona,
     brief: options.brief,
@@ -143,9 +149,16 @@ export async function loadSongFile(pathOrName: string): Promise<LoadedSong> {
   };
 }
 
-function metaFor(path: string, project: UniversalProject, savedAt: string | null, seed: number | null): SongFileMeta {
+function metaFor(
+  path: string,
+  project: UniversalProject,
+  savedAt: string | null,
+  seed: number | null,
+  id?: string,
+): SongFileMeta {
   return {
     path,
+    id,
     title: project.title,
     bpm: project.musical.bpm,
     timeSignature: project.musical.timeSignature,
@@ -174,7 +187,15 @@ export async function listSongFiles(directory = songsDir()): Promise<SongFileMet
     try {
       const loaded = await loadSongFile(path);
       const info = await stat(path);
-      entries.push(metaFor(path, loaded.project, info.mtime.toISOString(), loaded.meta.seed ?? null));
+      entries.push(
+        metaFor(
+          path,
+          loaded.project,
+          info.mtime.toISOString(),
+          loaded.meta.seed ?? null,
+          loaded.meta.id,
+        ),
+      );
     } catch {
       // A broken file must not hide the rest of the library.
     }

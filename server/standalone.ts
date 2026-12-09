@@ -18,7 +18,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
-import { handleBridge } from './agentBridge';
+import { handleBridge, handleLibrary } from './agentBridge';
+import { describeBridgeSecurity } from './securityInfo';
 import { renderProjectToFiles } from './render';
 import { listSongFiles, loadSongFile, songPath } from './songFiles';
 import {
@@ -173,6 +174,36 @@ const server = createServer(async (req, res) => {
       handleBridge(
         req as unknown as Parameters<typeof handleBridge>[0],
         res as unknown as Parameters<typeof handleBridge>[1],
+      );
+      return;
+    }
+
+    // ---- bridge security facts (v3.4) ----
+    // Public by design: it reports whether a token is required, never its value.
+    if (pathname === '/api/security' && method === 'GET') {
+      const info = describeBridgeSecurity('standalone', process.env);
+      sendJson(res, 200, {
+        ok: true,
+        ...info,
+        authDiagnostics: {
+          tokenRequired: Boolean(TOKEN),
+          // The live probe: does this exact request carry a valid secret?
+          requestAuthorized: authorized(req),
+          refusedWithoutToken: Boolean(TOKEN) && !authorized(req),
+        },
+      });
+      return;
+    }
+
+    // ---- disk library sync for the browser (v3.4) ----
+    if (pathname === '/api/library') {
+      if (!authorized(req)) {
+        sendJson(res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
+        return;
+      }
+      handleLibrary(
+        req as unknown as Parameters<typeof handleLibrary>[0],
+        res as unknown as Parameters<typeof handleLibrary>[1],
       );
       return;
     }

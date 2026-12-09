@@ -1,7 +1,19 @@
 import { useState } from 'react';
-import { Copy, FolderOpen, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  FolderOpen,
+  HardDriveDownload,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { SKINS } from '../dna/sonicDna';
 import { getScale } from '../music/scales';
+import type { DiskSyncState } from '../state/librarySync';
 import type { SavedProject, SavedSession } from '../state/projectLibrary';
 import { formatWhen } from '../state/projectLibrary';
 import type { PersonaId } from '../types/studio';
@@ -13,12 +25,19 @@ export interface ProjectsWorkspaceProps {
   currentPersona: PersonaId;
   session: SavedSession | null;
   accent: string;
+  /** v3.4 — IndexedDB is the library; localStorage is only the boot mirror. */
+  storageMode: 'indexedDB' | 'localStorage';
+  /** v3.4 — two-way sync with `.pulsedeck/songs/`. */
+  diskSync: DiskSyncState;
   onSave: (name: string) => void;
   onOpen: (entry: SavedProject) => void;
   onDelete: (id: string) => void;
   onDuplicate: (entry: SavedProject) => void;
   onNew: () => void;
   onRestoreSession: () => void;
+  onExportProject: (entry: SavedProject) => void;
+  onImportProjects: (file: File) => void;
+  onSyncDisk: () => void;
 }
 
 export function ProjectsWorkspace({
@@ -28,12 +47,17 @@ export function ProjectsWorkspace({
   currentPersona,
   session,
   accent,
+  storageMode,
+  diskSync,
   onSave,
   onOpen,
   onDelete,
   onDuplicate,
   onNew,
   onRestoreSession,
+  onExportProject,
+  onImportProjects,
+  onSyncDisk,
 }: ProjectsWorkspaceProps) {
   const [name, setName] = useState(currentTitle);
 
@@ -47,12 +71,28 @@ export function ProjectsWorkspace({
           <FolderOpen size={13} style={{ color: accent }} />
           <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Projects</h2>
           <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-            local browser storage · {projects.length}/24 saved
+            {storageMode === 'indexedDB' ? 'IndexedDB library' : 'browser mirror'} ·{' '}
+            {projects.length} saved · no cap
           </span>
+          <label className="ml-auto flex cursor-pointer items-center gap-1 rounded border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted hover:text-ink">
+            <Upload size={9} />
+            Import .pulsedeck.json
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label="Import a .pulsedeck.json project"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) onImportProjects(file);
+                event.currentTarget.value = '';
+              }}
+            />
+          </label>
           <button
             type="button"
             onClick={onNew}
-            className="ml-auto flex items-center gap-1 rounded border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted hover:text-ink"
+            className="flex items-center gap-1 rounded border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted hover:text-ink"
           >
             <Plus size={9} />
             New project
@@ -137,6 +177,15 @@ export function ProjectsWorkspace({
                   </button>
                   <button
                     type="button"
+                    onClick={() => onExportProject(entry)}
+                    aria-label={`Export ${entry.name} as .pulsedeck.json`}
+                    title="Download .pulsedeck.json"
+                    className="rounded border border-white/10 p-1 text-muted hover:text-ink"
+                  >
+                    <Download size={9} />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onDuplicate(entry)}
                     aria-label={`Duplicate ${entry.name}`}
                     title="Duplicate"
@@ -158,6 +207,37 @@ export function ProjectsWorkspace({
             })}
           </ul>
         )}
+      </section>
+
+      <section
+        aria-label="Disk sync"
+        className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <HardDriveDownload size={12} style={{ color: accent }} />
+          <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">Disk sync</h2>
+          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+            .pulsedeck/songs · {diskSync.diskCount} on disk
+          </span>
+          <button
+            type="button"
+            onClick={onSyncDisk}
+            disabled={diskSync.status === 'syncing'}
+            aria-label="Sync the project library with disk"
+            className="ml-auto flex items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-ink disabled:opacity-40"
+          >
+            <RefreshCw size={9} className={diskSync.status === 'syncing' ? 'animate-spin' : undefined} />
+            {diskSync.status === 'syncing' ? 'Syncing' : 'Sync with disk'}
+          </button>
+        </div>
+        <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+          {diskSync.message}
+        </p>
+        <p className="mt-1 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+          Two-way: disk songs import into this library, and every saved project writes a
+          .pulsedeck/songs file the CLI and MCP server can read. Import and export use the same
+          .pulsedeck.json envelope.
+        </p>
       </section>
 
       <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
@@ -183,8 +263,9 @@ export function ProjectsWorkspace({
           </button>
         </div>
         <p className="mt-1.5 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-          Current deck: {currentTitle} · {SKINS[currentPersona].short}. Saving writes to
-          localStorage only — nothing is uploaded.
+          Current deck: {currentTitle} · {SKINS[currentPersona].short}. Saving writes to{' '}
+          {storageMode === 'indexedDB' ? 'IndexedDB' : 'the browser mirror'} only — nothing is
+          uploaded.
         </p>
       </section>
     </div>

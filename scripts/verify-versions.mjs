@@ -64,6 +64,8 @@ const REQUIRED_VERSIONS = [
   '3.2',
   // v3.3 adds stage direction, custom VRM avatars, WebM capture and difficulty tiers.
   '3.3',
+  // v3.4 moves the library to IndexedDB, adds disk sync and bridge security facts.
+  '3.4',
 ];
 
 let passed = 0;
@@ -331,6 +333,29 @@ async function verifyBridge() {
       state.now.timeSignature === before.timeSignature && state.now.acoustics === before.acoustics,
       `${state.now.timeSignature} · ${state.now.acoustics}`,
       '2.0',
+    );
+
+    // v3.4 — the security facts and the disk library are real HTTP routes.
+    const security = await getJson('/agent/security');
+    check(
+      'the bridge reports its token and bind facts',
+      security.mode === 'vite' && typeof security.tokenRequired === 'boolean',
+      `${security.mode} · token ${security.tokenRequired}`,
+      '3.4',
+    );
+    check(
+      'the bridge reports the /api/song path scope',
+      security.songScope?.enforced === true && typeof security.songScope.root === 'string',
+      security.songScope?.root ?? '',
+      '3.4',
+    );
+
+    const library = await getJson('/api/library');
+    check(
+      'the disk library route lists .pulsedeck/songs',
+      library.ok === true && Array.isArray(library.songs),
+      `${library.songs?.length ?? 0} songs`,
+      '3.4',
     );
   } finally {
     stopBridge(bridge);

@@ -531,6 +531,7 @@ export function TrackMixer({
                     <button
                       key={event.step}
                       type="button"
+                      data-live={live ? 'true' : undefined}
                       aria-pressed={active}
                       aria-label={`${meta.name} step ${event.step + 1}${active ? ' on' : ' off'}${
                         note ? `, ${note}` : ''

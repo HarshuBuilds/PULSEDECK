@@ -41,12 +41,12 @@ export default function App() {
     bassParams, bridgeStatus, changeAcousticSpace, changeAutomation, changeBassParams,
     changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale,
     channels, commitProject, commitSections, composePrompt, currentProjectId,
-    cursor, cycleTrackLength, deckPersona, deleteProject, demoRunning,
+    cursor, cycleTrackLength, deckPersona, deleteProject, demoRunning, diskSync,
     dna, dnaPulse, dominant, duplicateProject, dynamicChannels,
     drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack,
-    exportError, exportMaster, exportMidiOnly, exportOpen, exportStems, exporting,
-    favorites, ghostOpen, history, hookVoice, keepTrack,
-    kickNow, knobs, laneActivity, lastExport, lastSync,
+    exportError, exportMaster, exportMidiOnly, exportOpen, exportProjectFile, exportStems, exporting,
+    favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack,
+    kickNow, knobs, laneActivity, lastExport, lastSync, libraryMode,
     loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack,
     newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent,
     persona, pianoRollOpen, pills, preferences, presetIndex,
@@ -58,7 +58,7 @@ export default function App() {
     setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
     setSelectedTrack, setStageExpanded, setVault, setWorkspace, shareProject,
     skin, skinPersona, skinPreview, snapshot, stageExpanded,
-    stageFeedback, stepMs, stopAgent, swapInstrument, toggleArrangementLock,
+    stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock,
     toggleFavorite, toggleMacroLock, toggleTrackLock, toggleTransitions, toggleTransport,
     toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation,
     vault, workspace,
@@ -431,12 +431,17 @@ export default function App() {
                 currentPersona={deckPersona}
                 session={session}
                 accent={persona.accent}
+                storageMode={libraryMode}
+                diskSync={diskSync}
                 onSave={saveProject}
                 onOpen={openSavedProject}
                 onDelete={deleteProject}
                 onDuplicate={duplicateProject}
                 onNew={newProject}
                 onRestoreSession={restoreSession}
+                onExportProject={exportProjectFile}
+                onImportProjects={importProjectFiles}
+                onSyncDisk={() => void syncLibrary()}
               />
             ) : null}
           </main>

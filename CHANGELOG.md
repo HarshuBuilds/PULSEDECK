@@ -3,6 +3,41 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.4.0] — Roadmap phase 5: IndexedDB library, disk sync, bridge security, visual suite
+
+Lands `docs/ROADMAP_V3.md` phase 5: the project library moves to IndexedDB with
+two-way `.pulsedeck/songs/` sync, the bridge exposes its real security and LAN
+facts, and a headless visual-regulation suite is added.
+
+### Added
+- **IndexedDB library** — `src/state/projectLibrary.ts` keeps the whole library
+  as one atomic record, so the old 24-entry cap is gone. `localStorage` becomes
+  a boot mirror/fallback, trimmed only by quota. `hydrateProjects()` merges the
+  mirror with the stored list and keeps the newest copy per id.
+- **`.pulsedeck.json` files** — `serializeProjectFile` / `parseProjectFile` are
+  the only encoder and decoder; the Projects workspace can import a file and
+  export any saved project.
+- **`/api/library`** — `GET` (with `?full=1`) and `POST` in `server/agentBridge.ts`
+  bridge the browser library and `.pulsedeck/songs/`. A disk row carries its
+  `diskPath` and writes back in place; every write must resolve inside the
+  songs directory; each file keeps its library `id` so a re-sync cannot clone it.
+- **`server/securityInfo.ts`** — reports token requirement, bind host, loopback
+  status, the `/api/song` path scope and the songs directory, never the token
+  value. Served at `GET /api/security` (standalone) and `GET /agent/security`
+  (Vite). `BridgeWorkspace` shows it with a live auth probe, the exact LAN
+  command and a reverse-proxy example.
+- **`tests/e2e/stage-and-studio.mjs`** — the v3.4 visual-regulation suite, run
+  by `npm test` and `npm run e2e:visual`. Test hooks added: `data-live` on the
+  sounding step, `data-vrm-motion`, `data-stage-skin`, `data-stage-paint-order`.
+- **`tests/roadmapV34.test.ts`** — 7 unit checks for the library, files and sync
+  merge.
+
+### Limits
+- The browser suites did not run in this sandbox: Chromium is missing system
+  graphics libraries and they cannot be installed (no `sudo`). Everything the
+  visual suite asserts is unverified here; `npm run verify` reports 27 passed
+  and 1 failed for that reason alone.
+
 ## [3.3.0] — Roadmap phase 4: stage direction, custom avatars, video capture
 
 Lands `docs/ROADMAP_V3.md` phase 4 (L96–L107): one section-driven director for

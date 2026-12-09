@@ -751,8 +751,21 @@ verified. Both of its exit criteria are quoted below with their backing.
   fixture `.vrm` uploaded through `+ VRM` that survives a reload from IndexedDB
   and is removed for good, two recordings — one with the master audio — and a
   played run whose saved best survives a reload).
-- `npm run verify` — **25/25**, `3.3 ✓ PASS 6/6 suite`, every version 1.0–3.2 green.
-- `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
+- `npm run verify` — **27 passed, 1 failed** in this sandbox. The one failure is the browser
+  step: Chromium cannot start without the system graphics libraries
+  (`libglib-2.0.so.0` and friends), and this container forbids installing them.
+  Every unit suite passes.
+- v3.4 — `tests/roadmapV34.test.ts` `[V3.4]` **7/7**: no 24-entry cap (40 saved
+  and read back), legacy mirror migration, newest-wins merge, hydration mode,
+  `.pulsedeck.json` round-trip plus refusal of foreign JSON, stable disk ids
+  with no clone on re-sync, and a payload with no secret.
+- v3.4 routes checked over real HTTP: `POST /api/library` wrote
+  `MIDNIGHT PHONK` into `.pulsedeck/songs/` (id kept in the envelope) and
+  `GET /api/library?full=1` returned it with four channels; the standalone
+  server reported `tokenRequired: true`, refused `/api/songs` with `401` and
+  accepted it with `200` when the header was sent.
+- `npm run templates:audit` — 13/13. `npm run build`, `npm run typecheck`,
+  `npm run build:tool` — pass.
 
 ## Still open
 
@@ -766,8 +779,15 @@ verified. Both of its exit criteria are quoted below with their backing.
 - “Zero unused music modules” has no automated linter; it is asserted
   structurally — all five v2.6 libraries are imported by the default composition
   path and keep their own suites.
-- Phase 5 (IndexedDB library with disk sync, bridge security UX, headless
-  visual regression).
+- Phase 5 browser verification. The v3.4 code is in place, but
+  `tests/e2e/stage-and-studio.mjs` and the older `scripts/e2e-studio.mjs` did
+  **not run here**: Chromium starts and then fails on missing shared libraries
+  (`libglib-2.0.so.0`), and the sandbox blocks `sudo` and the Playwright
+  dependency installer. Every visual assertion — paint order, menu clamping,
+  lane parity, meter clearing, 2D/3D swaps, VRM IDLE/DANCE, expanded sizing and
+  the 360/375/1440 px layouts — is written but unverified. IndexedDB itself is
+  also unexecuted here: node has no IndexedDB, so the unit suite covers the
+  `localStorage` fallback path only.
 - Phase 4 limits, stated plainly: the recorded WebM is checked as a valid
   container header, not by watching it back; the hit SFX is checked as a spec,
   not by ear; a custom `.vrm` is checked through the library, and this process

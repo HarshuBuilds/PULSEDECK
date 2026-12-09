@@ -1579,7 +1579,10 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           <Sparkles size={8} style={{ color: props.accent }} />
           Vibe
         </button>
-        <span className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur">
+        <span
+          data-vrm-motion={motionBadge}
+          className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur"
+        >
           {motionBadge}
         </span>
         <span className="hidden rounded border border-white/10 bg-black/55 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-400 sm:inline">

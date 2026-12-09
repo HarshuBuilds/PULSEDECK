@@ -36,8 +36,12 @@ import { INSTRUMENT_CATALOG, catalogSummary } from '../src/audio/instrumentCatal
 import { describeSonicDna } from '../src/dna/sonicDna';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES } from '../src/music/genreEnsembles';
 import { SCALES } from '../src/music/scales';
-import { projectToLegacy } from '../src/state/migrations';
+import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { stepsPerBar } from '../src/types/universal';
+import type { PersonaId } from '../src/types/studio';
+import { resolve, sep } from 'node:path';
+import { describeBridgeSecurity } from './securityInfo';
+import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 
 /* ------------------------------------------------------------------ *
  * Minimal structural HTTP types (the project ships no @types/node)
@@ -201,7 +205,10 @@ export function buildHandbook(): Record<string, unknown> {
         'GET /agent/ensembles': 'curated ensembles with meter, tempo and track lists',
         'GET /agent/styles': 'compose styles (ensembles + scales + personas)',
         'GET /agent/song': 'the current canonical schema-2 song document',
+        'GET /agent/security': 'token, bind and path-scope facts for this bridge',
         'GET /agent/stream': 'SSE: every applied action as event "action"',
+        'GET /api/library': 'disk song library (.pulsedeck/songs)',
+        'POST /api/library': 'write browser projects to the disk song library',
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
         'POST /agent/dna': 'browser → bridge sync of { dna, project }',
       },
@@ -451,6 +458,11 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'GET' && path === '/security') {
+    sendJson(res, 200, { ok: true, ...describeBridgeSecurity('vite', process.env) });
+    return;
+  }
+
   if (method === 'POST' && path === '/action') {
     handleActionPost(req, res);
     return;
@@ -470,11 +482,123 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'GET /agent/ensembles',
       'GET /agent/styles',
       'GET /agent/song',
+      'GET /agent/security',
       'GET /agent/stream',
       'POST /agent/action',
       'POST /agent/dna',
+      'GET /api/library',
+      'POST /api/library',
     ],
   });
+}
+
+/* ------------------------------------------------------------------ *
+ * Disk library sync (v3.4)
+ * ------------------------------------------------------------------ *
+ * The browser library lives in IndexedDB; `.pulsedeck/songs/*.json` is what
+ * the CLI and MCP tools read. These two routes are the bridge between them.
+ */
+
+export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
+  const method = (req.method ?? 'GET').toUpperCase();
+  const url = new URL(req.url ?? '/', 'http://localhost:4400');
+
+  if (method === 'OPTIONS') {
+    sendJson(res, 204, null);
+    return;
+  }
+
+  if (method === 'GET') {
+    const full = url.searchParams.get('full') === '1';
+    void listSongFiles()
+      .then(async (songs) => {
+        if (!full) {
+          sendJson(res, 200, { ok: true, home: songsDir(), songs });
+          return;
+        }
+        const entries = await Promise.all(
+          songs.map(async (meta) => {
+            try {
+              const loaded = await loadSongFile(meta.path);
+              return { ...meta, project: loaded.project };
+            } catch {
+              return meta;
+            }
+          }),
+        );
+        sendJson(res, 200, { ok: true, home: songsDir(), songs: entries });
+      })
+      .catch((error: unknown) =>
+        sendJson(res, 500, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Could not read the disk library.',
+        }),
+      );
+    return;
+  }
+
+  if (method === 'POST') {
+    readJson(req, res, (body) => {
+      const record = (body ?? {}) as { projects?: unknown };
+      if (!Array.isArray(record.projects)) {
+        sendJson(res, 400, { ok: false, error: 'Send {"projects": [...]} to sync the library.' });
+        return;
+      }
+      if (record.projects.length > 200) {
+        sendJson(res, 400, { ok: false, error: 'A library sync is limited to 200 projects.' });
+        return;
+      }
+
+      void (async () => {
+        const written: Array<{ id: string | null; path: string; title: string }> = [];
+        const skipped: Array<{ name: string; reason: string }> = [];
+
+        for (const raw of record.projects as unknown[]) {
+          const entry = (raw ?? {}) as Record<string, unknown>;
+          const name = typeof entry.name === 'string' ? entry.name : 'project';
+          try {
+            const document = entry.universal ?? entry.project;
+            if (!document) throw new Error('No project document.');
+            const project = migrateProject(document, {
+              persona: entry.persona as PersonaId | undefined,
+              source: 'library-sync',
+            }).project;
+            const persona = (entry.persona as PersonaId | undefined) ?? project.metadata.persona;
+            // A row that came from disk writes back to its own file; every
+            // other entry gets the songs directory. Both must stay inside it:
+            // a bridge request must never write elsewhere on the filesystem.
+            const dir = songsDir();
+            const target = resolve(
+              typeof entry.diskPath === 'string' ? entry.diskPath : songPath(name),
+            );
+            if (target !== dir && !target.startsWith(dir + sep)) {
+              throw new Error('Project path must stay inside .pulsedeck/songs.');
+            }
+            const saved = await saveSongFile(project, {
+              path: target,
+              id: typeof entry.id === 'string' ? entry.id : undefined,
+              persona,
+            });
+            written.push({
+              id: typeof entry.id === 'string' ? entry.id : null,
+              path: saved.path,
+              title: project.title,
+            });
+          } catch (error) {
+            skipped.push({
+              name,
+              reason: error instanceof Error ? error.message : 'Could not save the project.',
+            });
+          }
+        }
+
+        sendJson(res, 200, { ok: true, home: songsDir(), written, skipped });
+      })();
+    });
+    return;
+  }
+
+  sendJson(res, 405, { ok: false, error: `Method ${method} is not allowed on /api/library.` });
 }
 
 /* ------------------------------------------------------------------ *
@@ -488,10 +612,16 @@ export function agentBridge(): Plugin {
       server.middlewares.use('/agent', (req: unknown, res: unknown) => {
         handleBridge(req as BridgeRequest, res as BridgeResponse);
       });
+      server.middlewares.use('/api/library', (req: unknown, res: unknown) => {
+        handleLibrary(req as BridgeRequest, res as BridgeResponse);
+      });
     },
     configurePreviewServer(server) {
       server.middlewares.use('/agent', (req: unknown, res: unknown) => {
         handleBridge(req as BridgeRequest, res as BridgeResponse);
+      });
+      server.middlewares.use('/api/library', (req: unknown, res: unknown) => {
+        handleLibrary(req as BridgeRequest, res as BridgeResponse);
       });
     },
   };

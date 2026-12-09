@@ -378,8 +378,61 @@ is checked through the library and the node has no GPU, so an uploaded model is
 
 ### v3.4
 
-Not started: IndexedDB library with disk sync, bridge security UX, and the
-headless browser visual-regression suite.
+Shipped in code; the browser suites could not launch in this sandbox.
+
+- **Unlimited library on IndexedDB** — `src/state/projectLibrary.ts` keeps the
+  whole library as one atomic IndexedDB record. `localStorage` is now only a
+  boot mirror (trimmed only when its quota is tight) and the fallback where
+  IndexedDB is absent, so the 24-entry cap is gone from the code *and* from the
+  panel text. `hydrateProjects()` merges the mirror with the stored library and
+  keeps the newest copy of every id, so an older tab cannot undo a save.
+  `[V3.4] the project library holds more than the old 24-entry cap` saves 40
+  projects and reads all 40 back; `[V3.4] a pre-3.4 localStorage library
+  migrates without losing an entry` covers the legacy key.
+- **`.pulsedeck.json` import / export** — one encoder and one decoder
+  (`serializeProjectFile`, `parseProjectFile`); a foreign or half-valid JSON
+  file is refused rather than half-imported. The Projects workspace gained
+  Import, per-project Export and a disk-sync section.
+- **Two-way disk sync** — `GET /api/library` (with `?full=1` for documents) and
+  `POST /api/library` write to and read from `.pulsedeck/songs/`. A row that
+  came from disk carries its `diskPath` and writes back in place; every write
+  is resolved and refused unless it stays inside the songs directory. A song
+  file carries its library `id`, so re-syncing never clones a row. Verified
+  over HTTP against the real Vite plugin: a POST wrote `MIDNIGHT PHONK` to
+  `.pulsedeck/songs/`, and `?full=1` returned it with four channels.
+- **Bridge security & LAN panel** — `server/securityInfo.ts` reads the real
+  environment (token set, bind host, loopback, song root, library directory)
+  and never returns the token value. `BridgeWorkspace` renders those facts,
+  the exact LAN command, the reverse-proxy header example, and a live auth
+  probe (`/api/songs`: 401 when a token is set, 200 when it is not). Verified
+  against the standalone server: `/api/security` reported
+  `tokenRequired: true, requestAuthorized: false, refusedWithoutToken: true`,
+  `/api/songs` answered `401` without the header and `200` with it.
+- **Headless visual-regulation suite** — `tests/e2e/stage-and-studio.mjs`
+  (run by `npm test` and `npm run e2e:visual`) covers the Synthwave grid and
+  trace paint order (`STAGE_PAINT_ORDER` is the list the canvas really draws
+  in, and the stage reports it), edge-clamped arrangement menus at both
+  corners, 8-step hook-lane playhead parity against the stage's `step NN/16`
+  readout, `LevelMeter` dB range plus the instant stop clear, 2D ↔ 3D swaps,
+  `IDLE ↔ DANCE` VRM states, performance-mode sizing, and 360/375/1440 px
+  overflow. Small test hooks were added for it: `data-live` on the sounding
+  step, `data-vrm-motion` on the dance badge, `data-stage-skin` and
+  `data-stage-paint-order` on the stage.
+
+Exit criteria for this phase are the three Scope items above; no separate
+Exit Criteria lines are written for v3.4.
+
+Honest limits: **the browser suites did not run in this sandbox.** Chromium
+starts but the image has no `libglib-2.0.so.0`, `libnss3` or the rest of the
+graphics stack, and the sandbox forbids installing them (`no new privileges`
+blocks both `sudo` and the Playwright dependency installer). The new suite
+boots Vite and its page logic is written, but every visual assertion is
+**unverified here** — as are the pre-existing `scripts/e2e-studio.mjs` checks.
+`npm run verify` therefore reports 27 passed and 1 failed, the failure being
+the browser launch, not a code assertion. The v3.4 unit suite passes 7/7 and
+the live-bridge section passes 3/3 (`3.4 ✓ PASS 7/7 suite · bridge 3/3`). The IndexedDB path itself was also not
+executed under a browser: node has no IndexedDB, so the unit suite reports the
+`localStorage` fallback honestly.
 
 ## Verification Gate (Per Phase)
 

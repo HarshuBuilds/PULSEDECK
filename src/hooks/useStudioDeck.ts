@@ -36,7 +36,8 @@ import { composeFromPrompt } from '.././music/promptComposer';
 import { STARTER_PRESETS } from '.././music/presets';
 import { getScale } from '.././music/scales';
 import { buildShareUrlForProject, readShareFromLocation } from '.././share/shareLink';
-import { clearSession, loadProjects, loadSession, newProjectId, persistProjects, saveSession, type SavedProject, type SavedSession } from '.././state/projectLibrary';
+import { clearSession, hydrateProjects, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, saveSession, serializeProjectFile, type SavedProject, type SavedSession } from '.././state/projectLibrary';
+import { syncLibraryWithDisk, type DiskSyncState } from '.././state/librarySync';
 import { channelMixFromUniversal, migrateProject, projectToLegacy } from '.././state/migrations';
 import { addTrackChannel, removeTrackChannel, syncUniversalFromLegacy, updateTrackChannel } from '.././state/universalProject';
 import { loadFavorites, loadRecents, rememberRecent, saveFavorites } from '.././state/vaultPrefs';
@@ -206,10 +207,16 @@ export function useStudioDeck() {
     flashTimer.current = window.setTimeout(() => setAgentFlash(null), 1800);
   };
 
-  // v1.1 — projects library.
+  // v1.1 — projects library. v3.4 — IndexedDB is the library, no 24-entry cap.
   const [projects, setProjects] = useState<SavedProject[]>(() => loadProjects());
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
   const [session, setSession] = useState<SavedSession | null>(bootSession);
+  const [libraryMode] = useState(() => libraryStorageMode());
+  const [diskSync, setDiskSync] = useState<DiskSyncState>({
+    status: 'idle',
+    message: 'Not synced this session. The disk library lives in .pulsedeck/songs/.',
+    diskCount: 0,
+  });
 
   // v0.5 — the learned profile: persisted here and mirrored to /agent/dna.
   const [dna, setDna] = useState<SonicDNA>(() => loadDna());
@@ -710,6 +717,24 @@ export function useStudioDeck() {
 
     return () => window.clearTimeout(timer);
   }, [project, deckPersona, channels, dynamicChannels, engine]);
+
+  /** v3.4 — hydrate the full IndexedDB library over the boot mirror. */
+  useEffect(() => {
+    let cancelled = false;
+    void hydrateProjects().then((loaded) => {
+      if (cancelled || !loaded) return;
+      setProjects(loaded);
+      setDiskSync((current) => ({
+        ...current,
+        message: `${loaded.length} projects restored from ${
+          libraryStorageMode() === 'indexedDB' ? 'IndexedDB' : 'the browser mirror'
+        }.`,
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const listened = useRef({ bpm: 0, seconds: 0 });
   useEffect(() => {
@@ -2000,7 +2025,7 @@ export function useStudioDeck() {
       universal: document,
       schemaVersion: PROJECT_SCHEMA_VERSION,
     };
-    const next = [entry, ...projects.filter((item) => item.id !== entry.id)].slice(0, 24);
+    const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
     setProjects(next);
     persistProjects(next);
     setCurrentProjectId(entry.id);
@@ -2059,7 +2084,7 @@ export function useStudioDeck() {
       savedAt: Date.now(),
       channels: entry.channels ?? emptyChannels(),
     };
-    const next = [copy, ...projects].slice(0, 24);
+    const next = [copy, ...projects];
     setProjects(next);
     persistProjects(next);
     pushPill(`📑 Duplicated ${entry.name}`, 'success');
@@ -2070,6 +2095,57 @@ export function useStudioDeck() {
     setCurrentProjectId(null);
     clearSession();
     pushPill('🆕 New project · MIDNIGHT PHONK', 'info');
+  };
+
+  /* ---------------- v3.4 library files and disk sync ---------------- */
+
+  const exportProjectFile = (entry: SavedProject) => {
+    try {
+      const blob = new Blob([serializeProjectFile(entry)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `${entry.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'pulsedeck'}.pulsedeck.json`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      pushPill(`⬇ ${entry.name} exported as .pulsedeck.json`, 'success');
+    } catch {
+      pushPill('⚠️ The project file could not be created', 'warn');
+    }
+  };
+
+  const importProjectFiles = async (file: File) => {
+    try {
+      const entry = parseProjectFile(await file.text());
+      if (!entry) {
+        pushPill('⚠️ That file is not a PulseDeck project', 'warn');
+        return;
+      }
+      const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
+      setProjects(next);
+      persistProjects(next);
+      pushPill(`📥 ${entry.name} imported into the library`, 'success');
+    } catch {
+      pushPill('⚠️ The project file could not be read', 'warn');
+    }
+  };
+
+  const syncLibrary = async () => {
+    setDiskSync({ status: 'syncing', message: 'Reading .pulsedeck/songs…', diskCount: diskSync.diskCount });
+    const result = await syncLibraryWithDisk(projects);
+    setProjects(result.projects);
+    persistProjects(result.projects);
+    setDiskSync(result.state);
+    pushPill(
+      result.state.status === 'synced'
+        ? `⇅ Disk library synced · ${result.state.message}`
+        : `⚠️ ${result.state.message}`,
+      result.state.status === 'synced' ? 'success' : 'warn',
+    );
   };
 
   const restoreSession = () => {
@@ -2202,6 +2278,7 @@ export function useStudioDeck() {
     deckPersona,
     deleteProject,
     demoRunning,
+    diskSync,
     dna,
     dnaPulse,
     dominant,
@@ -2216,6 +2293,7 @@ export function useStudioDeck() {
     exportError,
     exportMaster,
     exportMidiOnly,
+    exportProjectFile,
     exportOpen,
     exportStems,
     exporting,
@@ -2223,12 +2301,14 @@ export function useStudioDeck() {
     ghostOpen,
     history,
     hookVoice,
+    importProjectFiles,
     keepTrack,
     kickNow,
     knobs,
     laneActivity,
     lastExport,
     lastSync,
+    libraryMode,
     loadEnsemble,
     locks,
     mixDynamicChannel,
@@ -2289,6 +2369,7 @@ export function useStudioDeck() {
     stepMs,
     stopAgent,
     swapInstrument,
+    syncLibrary,
     toggleArrangementLock,
     toggleFavorite,
     toggleMacroLock,

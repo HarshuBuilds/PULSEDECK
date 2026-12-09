@@ -100,6 +100,14 @@ interface Frame {
 
 const TAU = Math.PI * 2;
 
+/**
+ * v3.4 — the only paint order the 2D stage uses. The skin paints the opaque
+ * backdrop first, the oscilloscope trace goes on top of it, and the director's
+ * bloom and strobe go last. The stage element reports this list, so the
+ * headless visual suite checks the order the canvas really draws in.
+ */
+export const STAGE_PAINT_ORDER = ['skin', 'trace', 'director'] as const;
+
 function rgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '');
   const red = Number.parseInt(clean.slice(0, 2), 16);
@@ -845,14 +853,20 @@ export function VisualStage({
       const paint = directorPaint(directorRef.current, now / 1000, state.motion);
 
       // The skin paints an opaque backdrop, so the trace has to come after it.
-      context.save();
-      context.translate(width / 2 + paint.driftX * width, height / 2 + paint.driftY * height);
-      context.scale(paint.scale, paint.scale);
-      context.translate(-width / 2, -height / 2);
-      DRAWERS[state.visualizer](scene);
-      drawWaveform(scene);
-      context.restore();
-      paintDirector(scene, paint);
+      for (const layer of STAGE_PAINT_ORDER) {
+        if (layer === 'skin') {
+          context.save();
+          context.translate(width / 2 + paint.driftX * width, height / 2 + paint.driftY * height);
+          context.scale(paint.scale, paint.scale);
+          context.translate(-width / 2, -height / 2);
+          DRAWERS[state.visualizer](scene);
+        } else if (layer === 'trace') {
+          drawWaveform(scene);
+        } else {
+          context.restore();
+          paintDirector(scene, paint);
+        }
+      }
 
       frame = requestAnimationFrame(draw);
     };
@@ -884,6 +898,8 @@ export function VisualStage({
       data-agent-target="stage"
       data-stage-state={agentBusy ? 'agent' : playing ? 'playing' : 'idle'}
       data-stage-mode={stageMode}
+      data-stage-skin={visualizer}
+      data-stage-paint-order={STAGE_PAINT_ORDER.join('>')}
       data-stage-shot={direction.shot}
       data-stage-strobe={direction.strobeHz}
       data-stage-bloom={direction.bloom}

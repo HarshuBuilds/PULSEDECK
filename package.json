@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "node scripts/run-tests.mjs",
+    "e2e:visual": "node tests/e2e/stage-and-studio.mjs",
     "verify": "node scripts/verify-versions.mjs",
     "verify:tool": "node scripts/verify-tool.mjs",
     "templates:build": "node scripts/build-templates.mjs",

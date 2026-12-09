@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Plug, Terminal } from 'lucide-react';
+import { Check, Copy, KeyRound, Network, Plug, ShieldCheck, Terminal } from 'lucide-react';
 import type { AgentEvent } from '../components/GhostProducerPanel';
 import type { StudioLocks, TrackId } from '../types/studio';
 
@@ -16,6 +16,28 @@ export interface BridgeWorkspaceProps {
   sessionStartedAt: number;
   onToggleTrackLock: (trackId: TrackId) => void;
   onToggleArrangementLock: () => void;
+}
+
+/** Facts `/api/security` and `/agent/security` both return (v3.4). */
+interface SecurityFacts {
+  mode: 'vite' | 'standalone';
+  tokenRequired: boolean;
+  host: string;
+  port: number;
+  loopbackOnly: boolean;
+  lanReachable: boolean;
+  authHeader: string;
+  lanCommand: string;
+  reverseProxy: { header: string; example: string; note: string };
+  songScope: { root: string; enforced: boolean; note: string };
+  library: { dir: string; routes: string[] };
+  cors: string;
+  notes: string[];
+  authDiagnostics?: {
+    tokenRequired: boolean;
+    requestAuthorized: boolean;
+    refusedWithoutToken: boolean;
+  };
 }
 
 interface HandbookSummary {
@@ -67,6 +89,10 @@ export function BridgeWorkspace({
   const [handbook, setHandbook] = useState<HandbookSummary | null>(null);
   const [reachable, setReachable] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
+  const [security, setSecurity] = useState<SecurityFacts | null>(null);
+  const [securityError, setSecurityError] = useState<string | null>(null);
+  const [probeStatus, setProbeStatus] = useState<number | null>(null);
+  const [copiedCommand, setCopiedCommand] = useState(false);
 
   useEffect(() => {
     if (bridgeStatus !== 'online') {
@@ -94,6 +120,54 @@ export function BridgeWorkspace({
       cancelled = true;
     };
   }, [bridgeStatus]);
+
+  // v3.4 — the real deployment facts, from the server, never guessed here.
+  useEffect(() => {
+    if (bridgeStatus !== 'online') {
+      setSecurity(null);
+      return;
+    }
+    let cancelled = false;
+    const read = async (path: string) => {
+      const response = await fetch(path, { cache: 'no-store' });
+      if (!response.ok) throw new Error(String(response.status));
+      return (await response.json()) as SecurityFacts & { ok?: boolean };
+    };
+    void read('/api/security')
+      .catch(() => read('/agent/security'))
+      .then((payload) => {
+        if (cancelled) return;
+        setSecurity(payload);
+        setSecurityError(null);
+      })
+      .catch(() => {
+        if (!cancelled) setSecurityError('The bridge did not report its security settings.');
+      });
+
+    // A live probe: the guarded route must refuse when a token is set.
+    void fetch('/api/songs', { cache: 'no-store' })
+      .then((response) => {
+        if (!cancelled) setProbeStatus(response.status);
+      })
+      .catch(() => {
+        if (!cancelled) setProbeStatus(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [bridgeStatus]);
+
+  const copyLanCommand = async () => {
+    if (!security) return;
+    try {
+      await navigator.clipboard.writeText(security.lanCommand);
+      setCopiedCommand(true);
+      window.setTimeout(() => setCopiedCommand(false), 1600);
+    } catch {
+      setCopiedCommand(false);
+    }
+  };
 
   const copy = async () => {
     try {
@@ -184,6 +258,113 @@ export function BridgeWorkspace({
               ? 'This is a static build: there is no middleware, so no bridge. Run npm run dev for the local endpoint — the demo producer still works here.'
               : 'Start the dev server (npm run dev) to mount the bridge, then point any agent at the endpoint above.'}
         </p>
+      </section>
+
+      <section
+        aria-label="Bridge security"
+        className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <ShieldCheck
+            size={13}
+            style={{ color: security?.tokenRequired ? 'var(--color-ok)' : 'var(--color-muted)' }}
+          />
+          <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
+            Security &amp; LAN
+          </h2>
+          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+            {security ? `${security.mode} server · ${security.host}:${security.port}` : 'reading settings'}
+          </span>
+          <span
+            className="ml-auto rounded-full border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+            style={{
+              borderColor: security?.tokenRequired
+                ? 'rgba(101,201,139,0.4)'
+                : 'rgba(216,163,74,0.4)',
+              color: security?.tokenRequired ? 'var(--color-ok)' : 'var(--color-warn)',
+            }}
+          >
+            {security
+              ? security.tokenRequired
+                ? 'token required'
+                : security.loopbackOnly
+                  ? 'loopback only'
+                  : 'token missing'
+              : '—'}
+          </span>
+        </div>
+
+        {securityError ? (
+          <p className="mt-2 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-[color:var(--color-warn)]">
+            {securityError} Start `npm run serve` to see the real token, bind and path-scope facts.
+          </p>
+        ) : !security ? (
+          <p className="mt-2 font-mono text-[7px] uppercase tracking-[0.08em] text-muted">
+            Reading the bridge settings…
+          </p>
+        ) : (
+          <>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3 lg:grid-cols-6">
+              <Stat label="Server" value={security.mode} />
+              <Stat label="Token" value={security.tokenRequired ? 'set' : 'not set'} />
+              <Stat label="Bind" value={`${security.host}:${security.port}`} />
+              <Stat label="LAN" value={security.lanReachable ? 'reachable' : 'this machine only'} />
+              <Stat label="Auth probe" value={probeLabel(probeStatus, security.tokenRequired)} />
+              <Stat label="Auth header" value={security.authHeader} />
+            </dl>
+
+            <div className="mt-2 flex items-start gap-2 rounded-lg border border-white/[0.07] bg-deck-950/70 px-2 py-1.5">
+              <Network size={10} className="mt-0.5 shrink-0 text-muted" />
+              <p className="min-w-0 flex-1 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+                <span className="text-ink">/api/song path scope: </span>
+                {security.songScope.enforced ? 'enforced' : 'not enforced'} ·{' '}
+                {security.songScope.root}
+                <span className="block normal-case tracking-normal">{security.songScope.note}</span>
+              </p>
+            </div>
+
+            <div className="mt-2 rounded-lg border border-white/[0.07] bg-deck-950/70 p-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <KeyRound size={10} className="text-muted" />
+                <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-ink">
+                  LAN / reverse proxy
+                </span>
+                <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+                  one secret, never in the page
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void copyLanCommand()}
+                  aria-label="Copy the LAN start command"
+                  className="ml-auto flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-muted hover:text-ink"
+                >
+                  {copiedCommand ? <Check size={8} /> : <Copy size={8} />}
+                  {copiedCommand ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+              <code className="mt-1 block break-all font-mono text-[8px] leading-relaxed text-ink">
+                {security.lanCommand}
+              </code>
+              <p className="mt-1 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+                {security.reverseProxy.note} Proxy header: {security.reverseProxy.header}
+              </p>
+              <code className="mt-1 block break-all font-mono text-[6px] leading-relaxed text-muted">
+                {security.reverseProxy.example}
+              </code>
+            </div>
+
+            <ul className="mt-1.5 space-y-0.5">
+              {security.notes.map((note) => (
+                <li
+                  key={note}
+                  className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted"
+                >
+                  · {note}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -366,6 +547,14 @@ export function BridgeWorkspace({
       </div>
     </div>
   );
+}
+
+function probeLabel(status: number | null, tokenRequired: boolean): string {
+  if (status === null) return 'failed';
+  if (status === 401) return '401 · enforced';
+  if (status === 404) return '404 · dev server';
+  if (status === 200) return tokenRequired ? '200 · not enforced' : '200 · open';
+  return String(status);
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
