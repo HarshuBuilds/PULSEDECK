@@ -162,6 +162,36 @@ test('[V3.4] a disk song becomes one stable library row and does not clone', () 
   equal(twice.imported, 0, 'a second sync imports nothing new');
   equal(twice.projects.length, 1, 're-syncing does not clone the row');
 
+  // A file that this app wrote carries its project id. The merge must fold that
+  // file back into the row it came from, not add a second row with the same name.
+  equal(
+    diskProjectId({ id: 'proj-live', title: 'Live' }),
+    'proj-live',
+    'a file that names its project keeps that id',
+  );
+  const savedRow = { ...entry('proj-live'), diskPath: '/tmp/songs/live.json' };
+  const savedSong: DiskSong = {
+    ...meta,
+    id: 'proj-live',
+    path: '/tmp/songs/live.json',
+    title: 'Live',
+    savedAt: new Date(NOW + 60_000).toISOString(),
+  };
+  const folded = mergeDiskLibrary([savedRow], [savedSong], NOW);
+  equal(folded.projects.length, 1, 'the disk copy folds into the saved project');
+  equal(folded.imported, 0, 'a saved project is not imported a second time');
+  equal(folded.projects[0]?.id, 'proj-live', 'the row keeps its own id');
+  equal(folded.projects[0]?.diskPath, savedSong.path, 'the row learns its disk file');
+
+  // A renamed file still maps by the path the row already remembers.
+  const renamed = mergeDiskLibrary(
+    [{ ...savedRow, diskPath: '/tmp/songs/live.json' }],
+    [{ ...savedSong, id: 'some-other-id' }],
+    NOW,
+  );
+  equal(renamed.projects.length, 1, 'a changed file id does not clone the row');
+  equal(renamed.projects[0]?.id, 'proj-live', 'the remembered path wins over a drifted id');
+
   const first = mergeDiskLibrary([], [meta], NOW);
   equal(first.imported, 1, 'the first sync imports the song');
   equal(savedProjectFromDiskSong({ ...meta, project: undefined }, NOW), null, 'a song without a document is skipped');

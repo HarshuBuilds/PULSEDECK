@@ -52,6 +52,8 @@ export interface DiskSyncState {
   status: 'idle' | 'syncing' | 'synced' | 'error' | 'unavailable';
   message: string;
   diskCount: number;
+  /** When the last sync finished, so the panel can show an honest time. */
+  syncedAt?: number;
 }
 
 function slug(text: string): string {
@@ -63,9 +65,17 @@ function slug(text: string): string {
   return clean || 'project';
 }
 
-/** Stable id for a song that arrived from disk, so re-syncing never clones it. */
+/**
+ * Stable id for a song that arrived from disk, so re-syncing never clones it.
+ *
+ * A file written by this app carries its project id; keeping that id lets the
+ * merge fold the disk copy into the row it came from. Only a file without an
+ * id falls back to the title slug.
+ */
 export function diskProjectId(meta: Pick<DiskSongMeta, 'id' | 'title'>): string {
-  return meta.id && meta.id.startsWith('disk-') ? meta.id : `disk-${slug(meta.title)}`;
+  const stated = meta.id?.trim();
+  if (stated) return stated;
+  return `disk-${slug(meta.title)}`;
 }
 
 export function savedProjectFromDiskSong(meta: DiskSong, now = Date.now()): SavedProject | null {
@@ -95,8 +105,20 @@ export function mergeDiskLibrary(
   now = Date.now(),
 ): { projects: SavedProject[]; imported: number } {
   const known = new Set(browser.map((entry) => entry.id));
+  // A row that already points at a file keeps its id even if the file's own id
+  // drifted, so a re-sync can never add a second row for the same song.
+  const idByPath = new Map(
+    browser
+      .filter((entry) => Boolean(entry.diskPath))
+      .map((entry) => [entry.diskPath as string, entry.id] as const),
+  );
   const fromDisk = songs
-    .map((song) => savedProjectFromDiskSong(song, now))
+    .map((song) => {
+      const row = savedProjectFromDiskSong(song, now);
+      if (!row) return null;
+      const target = idByPath.get(song.path);
+      return target ? { ...row, id: target } : row;
+    })
     .filter((entry): entry is SavedProject => entry !== null);
   const imported = fromDisk.filter((entry) => !known.has(entry.id)).length;
   return { projects: mergeSavedProjects(browser, fromDisk), imported };
@@ -190,13 +212,17 @@ export async function syncLibraryWithDisk(projects: SavedProject[]): Promise<{
 
   const { projects: merged, imported } = mergeDiskLibrary(projects, listing.songs);
   const pushed = await pushLibraryToDisk(merged);
-  const diskCount = listing.songs.length;
+  // Count after the write: a written file may be new or overwritten in place.
+  const onDisk = new Set(listing.songs.map((song) => song.path));
+  for (const path of pushed.written) onDisk.add(path);
+  const diskCount = onDisk.size;
   if (!pushed.ok) {
     return {
       state: {
         status: 'error',
-        message: `${imported} imported from disk · push failed: ${pushed.error ?? 'unknown error'}`,
+        message: `${imported} new from disk · push failed: ${pushed.error ?? 'unknown error'}`,
         diskCount,
+        syncedAt: Date.now(),
       },
       projects: merged,
     };
@@ -205,8 +231,9 @@ export async function syncLibraryWithDisk(projects: SavedProject[]): Promise<{
   return {
     state: {
       status: 'synced',
-      message: `${imported} imported · ${pushed.written.length} written to .pulsedeck/songs`,
+      message: `${imported} new from disk · ${pushed.written.length} written to .pulsedeck/songs`,
       diskCount,
+      syncedAt: Date.now(),
     },
     projects: merged,
   };

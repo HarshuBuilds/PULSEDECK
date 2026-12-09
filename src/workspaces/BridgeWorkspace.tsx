@@ -187,14 +187,11 @@ export function BridgeWorkspace({
         aria-label="Agent bridge"
         className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Plug size={13} style={{ color: online ? 'var(--color-ok)' : 'var(--color-muted)' }} />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Agent bridge</h2>
-          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-            local-first · same project state as the UI
-          </span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          <Plug size={14} style={{ color: online ? 'var(--color-ok)' : 'var(--color-muted)' }} />
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink">Agent bridge</h2>
           <span
-            className="ml-auto flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+            className="ml-auto flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em]"
             style={{
               borderColor: online ? 'rgba(101,201,139,0.4)' : 'rgba(255,255,255,0.12)',
               color: online ? 'var(--color-ok)' : 'var(--color-muted)',
@@ -211,19 +208,19 @@ export function BridgeWorkspace({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.07] bg-deck-950/70 px-2 py-1.5">
-          <Terminal size={11} className="text-muted" />
-          <code className="min-w-0 flex-1 truncate font-mono text-[9px] text-ink">{endpoint}</code>
+          <Terminal size={12} className="text-muted" />
+          <code className="min-w-0 flex-1 break-all font-mono text-[10px] leading-relaxed text-ink">{endpoint}</code>
           <button
             type="button"
             onClick={() => void copy()}
-            className="flex shrink-0 items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-muted hover:text-ink"
+            className="flex shrink-0 items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
           >
-            {copied ? <Check size={8} /> : <Copy size={8} />}
+            {copied ? <Check size={10} /> : <Copy size={10} />}
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
 
-        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3 lg:grid-cols-6">
+        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
           <Stat label="Bridge version" value={handbook?.version ?? '—'} />
           <Stat
             label="Endpoint"
@@ -247,15 +244,15 @@ export function BridgeWorkspace({
           />
         </dl>
 
-        <p className="mt-2 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+        <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-muted">
           {online
             ? `Live studio state: ${
                 handbook?.now?.title ?? (typeof handbook?.studio === 'object' ? handbook.studio?.title : undefined) ?? 'loading'
               } · ${
                 handbook?.now?.bpm ?? (typeof handbook?.studio === 'object' ? handbook.studio?.bpm : undefined) ?? '—'
-              } bpm. The bridge is the same middleware that serves this page.`
+              } bpm. This page and the agent share one server.`
             : bridgeStatus === 'hosted'
-              ? 'This is a static build: there is no middleware, so no bridge. Run npm run dev for the local endpoint — the demo producer still works here.'
+              ? 'This is a static build: there is no server part, so no bridge. Run npm run dev for the local endpoint — the demo producer still works here.'
               : 'Start the dev server (npm run dev) to mount the bridge, then point any agent at the endpoint above.'}
         </p>
       </section>
@@ -264,100 +261,115 @@ export function BridgeWorkspace({
         aria-label="Bridge security"
         className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           <ShieldCheck
-            size={13}
+            size={14}
             style={{ color: security?.tokenRequired ? 'var(--color-ok)' : 'var(--color-muted)' }}
           />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink">
             Security &amp; LAN
           </h2>
-          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-            {security ? `${security.mode} server · ${security.host}:${security.port}` : 'reading settings'}
-          </span>
           <span
-            className="ml-auto rounded-full border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+            className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em]"
             style={{
               borderColor: security?.tokenRequired
                 ? 'rgba(101,201,139,0.4)'
-                : 'rgba(216,163,74,0.4)',
-              color: security?.tokenRequired ? 'var(--color-ok)' : 'var(--color-warn)',
+                : security && !security.loopbackOnly
+                  ? 'rgba(216,163,74,0.4)'
+                  : 'rgba(255,255,255,0.12)',
+              color: security?.tokenRequired
+                ? 'var(--color-ok)'
+                : security && !security.loopbackOnly
+                  ? 'var(--color-warn)'
+                  : 'var(--color-muted)',
             }}
           >
             {security
               ? security.tokenRequired
                 ? 'token required'
                 : security.loopbackOnly
-                  ? 'loopback only'
-                  : 'token missing'
-              : '—'}
+                  ? 'no token · local only'
+                  : 'no token · LAN open'
+              : 'reading'}
           </span>
         </div>
 
         {securityError ? (
-          <p className="mt-2 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-[color:var(--color-warn)]">
+          <p className="mt-2 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-[color:var(--color-warn)]">
             {securityError} Start `npm run serve` to see the real token, bind and path-scope facts.
           </p>
         ) : !security ? (
-          <p className="mt-2 font-mono text-[7px] uppercase tracking-[0.08em] text-muted">
+          <p className="mt-2 font-mono text-[10px] tracking-[0.03em] text-muted">
             Reading the bridge settings…
           </p>
         ) : (
           <>
-            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3 lg:grid-cols-6">
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
               <Stat label="Server" value={security.mode} />
-              <Stat label="Token" value={security.tokenRequired ? 'set' : 'not set'} />
-              <Stat label="Bind" value={`${security.host}:${security.port}`} />
+              <Stat label="Token" value={security.tokenRequired ? 'required' : 'not set'} />
+              <Stat label="Bind address" value={`${security.host}:${security.port}`} />
               <Stat label="LAN" value={security.lanReachable ? 'reachable' : 'this machine only'} />
-              <Stat label="Auth probe" value={probeLabel(probeStatus, security.tokenRequired)} />
-              <Stat label="Auth header" value={security.authHeader} />
+              <Stat label="Auth check" value={probeLabel(probeStatus, security.tokenRequired)} />
+              <Stat label="Header name" value={security.authHeader} />
             </dl>
 
-            <div className="mt-2 flex items-start gap-2 rounded-lg border border-white/[0.07] bg-deck-950/70 px-2 py-1.5">
-              <Network size={10} className="mt-0.5 shrink-0 text-muted" />
-              <p className="min-w-0 flex-1 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-                <span className="text-ink">/api/song path scope: </span>
-                {security.songScope.enforced ? 'enforced' : 'not enforced'} ·{' '}
-                {security.songScope.root}
-                <span className="block normal-case tracking-normal">{security.songScope.note}</span>
-              </p>
+            <div className="mt-2 flex items-start gap-2 rounded-lg border border-white/[0.07] bg-deck-950/70 px-2.5 py-2">
+              <Network size={12} className="mt-0.5 shrink-0 text-muted" />
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                  /api/song path scope
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] tracking-[0.02em] text-ink">
+                  {security.songScope.enforced ? 'enforced' : 'not enforced'} ·{' '}
+                  <span className="text-muted">{security.songScope.root}</span>
+                </p>
+                <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+                  {security.songScope.note}
+                </p>
+              </div>
             </div>
 
-            <div className="mt-2 rounded-lg border border-white/[0.07] bg-deck-950/70 p-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <KeyRound size={10} className="text-muted" />
-                <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-ink">
+            <div className="mt-2 rounded-lg border border-white/[0.07] bg-deck-950/70 p-2.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <KeyRound size={12} className="text-muted" />
+                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
                   LAN / reverse proxy
                 </span>
-                <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-                  one secret, never in the page
+                <span className="font-mono text-[9px] tracking-[0.02em] text-muted">
+                  One secret. It stays on the server, never in this page.
                 </span>
                 <button
                   type="button"
                   onClick={() => void copyLanCommand()}
                   aria-label="Copy the LAN start command"
-                  className="ml-auto flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-muted hover:text-ink"
+                  className="ml-auto flex items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink"
                 >
-                  {copiedCommand ? <Check size={8} /> : <Copy size={8} />}
+                  {copiedCommand ? <Check size={10} /> : <Copy size={10} />}
                   {copiedCommand ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              <code className="mt-1 block break-all font-mono text-[8px] leading-relaxed text-ink">
+              <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                Run this in a terminal on the host machine
+              </p>
+              <code className="mt-1 block select-all break-words rounded bg-black/30 px-2 py-1.5 font-mono text-[10px] leading-relaxed text-ink">
                 {security.lanCommand}
               </code>
-              <p className="mt-1 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-                {security.reverseProxy.note} Proxy header: {security.reverseProxy.header}
+              <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                Reverse proxy header
               </p>
-              <code className="mt-1 block break-all font-mono text-[6px] leading-relaxed text-muted">
+              <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+                {security.reverseProxy.note} Send the header {security.reverseProxy.header}.
+              </p>
+              <code className="mt-1 block select-all break-words rounded bg-black/30 px-2 py-1.5 font-mono text-[9px] leading-relaxed text-muted">
                 {security.reverseProxy.example}
               </code>
             </div>
 
-            <ul className="mt-1.5 space-y-0.5">
+            <ul className="mt-2 space-y-1">
               {security.notes.map((note) => (
                 <li
                   key={note}
-                  className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted"
+                  className="font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted"
                 >
                   · {note}
                 </li>
@@ -369,12 +381,12 @@ export function BridgeWorkspace({
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-          <h3 className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Connected clients
           </h3>
-          <ul className="mt-1.5 space-y-1">
+          <ul className="mt-1.5 space-y-1.5">
             <li
-              className="flex items-center gap-1.5 rounded border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.1em]"
+              className="flex items-center gap-2 rounded border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em]"
               style={{
                 borderColor: online ? 'rgba(101,201,139,0.3)' : 'rgba(255,255,255,0.07)',
                 color: online ? 'var(--color-ok)' : 'var(--color-muted)',
@@ -391,70 +403,70 @@ export function BridgeWorkspace({
             </li>
           </ul>
 
-          <h3 className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+          <h3 className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Supported clients
           </h3>
-          <p className="mt-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-            Supported ≠ connected. Only the rows above are live.
+          <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+            Supported is not the same as connected. Only the rows above are live.
           </p>
-          <ul className="mt-1 space-y-1">
+          <ul className="mt-1.5 space-y-1.5">
             {CLIENTS.map((client) => (
-              <li
-                key={client.name}
-                className="flex items-baseline gap-1.5 rounded border border-white/[0.06] px-1.5 py-1"
-              >
-                <span className="font-mono text-[7px] uppercase tracking-[0.1em] text-ink">
-                  {client.name}
-                </span>
-                <span className="ml-auto shrink-0 font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-                  idle
-                </span>
-                <span className="w-full font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+              <li key={client.name} className="rounded border border-white/[0.06] px-2 py-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink">
+                    {client.name}
+                  </span>
+                  <span className="shrink-0 font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                    idle
+                  </span>
+                </div>
+                <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
                   {client.detail}
-                </span>
+                </p>
               </li>
             ))}
           </ul>
         </section>
 
         <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-          <h3 className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink">Endpoints</h3>
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">Endpoints</h3>
           <ul className="mt-1.5 space-y-1">
             {ENDPOINTS.map((entry) => (
               <li
                 key={entry.path}
-                className="flex items-baseline gap-1.5 rounded border border-white/[0.06] px-1.5 py-1"
+                className="rounded border border-white/[0.06] px-2 py-1.5"
               >
-                <span
-                  className="shrink-0 font-mono text-[6px] uppercase tracking-[0.08em]"
-                  style={{ color: entry.method === 'GET' ? '#65c98b' : '#d8a34a' }}
-                >
-                  {entry.method}
-                </span>
-                <code className="font-mono text-[8px] text-ink">{entry.path}</code>
-                <span className="ml-auto font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
-                  {entry.detail}
-                </span>
+                <div className="flex items-baseline gap-2">
+                  <span
+                    className="shrink-0 font-mono text-[8px] uppercase tracking-[0.08em]"
+                    style={{ color: entry.method === 'GET' ? '#65c98b' : '#d8a34a' }}
+                  >
+                    {entry.method}
+                  </span>
+                  <code className="font-mono text-[10px] text-ink">{entry.path}</code>
+                  <span className="ml-auto text-right font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
+                    {entry.detail}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
 
-          <h3 className="mt-2.5 font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+          <h3 className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Tools · implemented
           </h3>
-          <div className="deck-scroll mt-1 max-h-[168px] space-y-1 overflow-y-auto">
+          <div className="deck-scroll mt-1.5 max-h-[190px] space-y-1 overflow-y-auto">
             {TOOLS.map((tool) => (
-              <div
-                key={tool.name}
-                className="flex items-baseline gap-1.5 rounded border border-white/[0.06] px-1.5 py-1"
-              >
-                <code className="font-mono text-[8px] text-ink">{tool.name}</code>
-                <span className="shrink-0 rounded bg-white/[0.06] px-1 font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
-                  {tool.group}
-                </span>
-                <span className="ml-auto text-right font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
+              <div key={tool.name} className="rounded border border-white/[0.06] px-2 py-1.5">
+                <div className="flex items-baseline gap-2">
+                  <code className="font-mono text-[10px] text-ink">{tool.name}</code>
+                  <span className="shrink-0 rounded bg-white/[0.06] px-1 font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
+                    {tool.group}
+                  </span>
+                </div>
+                <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
                   {tool.detail}
-                </span>
+                </p>
               </div>
             ))}
           </div>
@@ -463,11 +475,11 @@ export function BridgeWorkspace({
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-          <h3 className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Execution history
           </h3>
           {events.length === 0 ? (
-            <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+            <p className="mt-1.5 font-mono text-[10px] leading-relaxed tracking-[0.03em] text-muted">
               No tool calls recorded this session.
             </p>
           ) : (
@@ -475,7 +487,7 @@ export function BridgeWorkspace({
               {[...events].reverse().map((event) => (
                 <li
                   key={event.id}
-                  className="flex items-baseline gap-1.5 rounded border border-white/[0.06] px-1.5 py-1"
+                  className="flex items-baseline gap-1.5 rounded border border-white/[0.06] px-2 py-1"
                 >
                   <span
                     className="h-1 w-1 shrink-0 rounded-full"
@@ -488,11 +500,11 @@ export function BridgeWorkspace({
                             : 'rgba(255,255,255,0.3)',
                     }}
                   />
-                  <code className="shrink-0 font-mono text-[7px] text-ink">{event.label}</code>
-                  <span className="truncate font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
+                  <code className="shrink-0 font-mono text-[9px] text-ink">{event.label}</code>
+                  <span className="truncate font-mono text-[9px] tracking-[0.02em] text-muted">
                     {event.message}
                   </span>
-                  <span className="ml-auto shrink-0 font-mono text-[6px] tabular-nums text-muted">
+                  <span className="ml-auto shrink-0 font-mono text-[9px] tabular-nums text-muted">
                     {new Date(event.at).toLocaleTimeString()}
                   </span>
                 </li>
@@ -502,20 +514,20 @@ export function BridgeWorkspace({
         </section>
 
         <section className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-          <h3 className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
             Permission scopes
           </h3>
-          <p className="mt-0.5 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+          <p className="mt-0.5 font-mono text-[9px] leading-relaxed tracking-[0.02em] text-muted">
             The browser refuses locked writes before they reach the engine, and logs the refusal.
           </p>
-          <div className="mt-1.5 grid grid-cols-2 gap-1">
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             {(['drums', 'bass808', 'hook', 'pad'] as TrackId[]).map((trackId) => (
               <button
                 key={trackId}
                 type="button"
                 onClick={() => onToggleTrackLock(trackId)}
                 aria-pressed={locks.tracks[trackId]}
-                className="flex items-center justify-between rounded border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.08em]"
+                className="flex items-center justify-between rounded border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em]"
                 style={{
                   borderColor: locks.tracks[trackId]
                     ? 'rgba(216,163,74,0.4)'
@@ -531,7 +543,7 @@ export function BridgeWorkspace({
               type="button"
               onClick={onToggleArrangementLock}
               aria-pressed={locks.arrangement}
-              className="col-span-2 flex items-center justify-between rounded border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.08em]"
+              className="col-span-2 flex items-center justify-between rounded border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em]"
               style={{
                 borderColor: locks.arrangement
                   ? 'rgba(216,163,74,0.4)'
@@ -549,19 +561,20 @@ export function BridgeWorkspace({
   );
 }
 
+/** What the live probe got back, in words a user can act on. */
 function probeLabel(status: number | null, tokenRequired: boolean): string {
-  if (status === null) return 'failed';
-  if (status === 401) return '401 · enforced';
-  if (status === 404) return '404 · dev server';
-  if (status === 200) return tokenRequired ? '200 · not enforced' : '200 · open';
-  return String(status);
+  if (status === null) return 'check failed';
+  if (status === 401) return 'refused (401)';
+  if (status === 404) return 'not on this server';
+  if (status === 200) return tokenRequired ? 'allowed · token ignored' : 'allowed · no token';
+  return `status ${status}`;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded border border-white/[0.06] bg-white/[0.015] px-1.5 py-1">
-      <dt className="font-mono text-[6px] uppercase tracking-[0.1em] text-muted">{label}</dt>
-      <dd className="truncate font-mono text-[8px] uppercase tracking-[0.06em] text-ink">{value}</dd>
+    <div className="rounded border border-white/[0.06] bg-white/[0.015] px-2 py-1.5">
+      <dt className="font-mono text-[8px] uppercase tracking-[0.08em] text-muted">{label}</dt>
+      <dd className="truncate font-mono text-[10px] tracking-[0.04em] text-ink">{value}</dd>
     </div>
   );
 }

@@ -724,12 +724,6 @@ export function useStudioDeck() {
     void hydrateProjects().then((loaded) => {
       if (cancelled || !loaded) return;
       setProjects(loaded);
-      setDiskSync((current) => ({
-        ...current,
-        message: `${loaded.length} projects restored from ${
-          libraryStorageMode() === 'indexedDB' ? 'IndexedDB' : 'the browser mirror'
-        }.`,
-      }));
     });
     return () => {
       cancelled = true;

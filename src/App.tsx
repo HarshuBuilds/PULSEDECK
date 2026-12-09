@@ -411,7 +411,7 @@ export default function App() {
             {workspace === 'bridge' ? (
               <BridgeWorkspace
                 bridgeStatus={bridgeStatus}
-                endpoint="http://localhost:4400/agent"
+                endpoint={`${typeof window === 'undefined' ? 'http://localhost:4400' : window.location.origin}/agent`}
                 queue={agentQueue}
                 events={events}
                 locks={locks}

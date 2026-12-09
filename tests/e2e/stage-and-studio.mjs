@@ -340,7 +340,7 @@ try {
   const projectsText = (await projectsPanel.textContent()) ?? '';
   check(
     /IndexedDB library/i.test(projectsText) &&
-      /no cap/i.test(projectsText) &&
+      /no limit/i.test(projectsText) &&
       !/\/24 saved/.test(projectsText),
     'the projects panel names IndexedDB and has no 24-entry cap',
     projectsText.replace(/\s+/g, ' ').slice(0, 110),
