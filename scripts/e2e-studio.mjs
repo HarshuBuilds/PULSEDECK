@@ -141,6 +141,12 @@ try {
   await page.mouse.down();
   await page.mouse.move(startX + 6, startY + 6, { steps: 2 });
   await page.mouse.move(endX, endY, { steps: 12 });
+  const liveCount = await rollText();
+  check(
+    /1 notes in box/.test(liveCount.replace(/\s+/g, ' ')),
+    'the marquee shows a live note count while dragging',
+    liveCount.replace(/\s+/g, ' ').slice(0, 120),
+  );
   await page.mouse.up();
   await page.waitForTimeout(120);
   const dragged = await rollText();
@@ -154,12 +160,16 @@ try {
   await page.click('[data-agent-target="export"]');
   await page.waitForSelector('[aria-label="Export"]', { timeout: 10_000 });
   const exportControl = (text) => page.locator('[aria-label="Export"] button', { hasText: text });
+  const loudnessTarget = page.locator('[aria-label="Loudness target"] button', { hasText: '−14 LUFS' });
   await exportControl('24-bit').click();
+  await loudnessTarget.click();
   check(
     (await exportControl('24-bit').getAttribute('aria-pressed')) === 'true' &&
-      (await exportControl('Stems').count()) > 0 &&
-      (await exportControl(/LUFS/).count()) > 0,
-    'the export dialog offers 24-bit, −14 LUFS and stems',
+      (await loudnessTarget.getAttribute('aria-pressed')) === 'true' &&
+      (await page.locator('[aria-label="Loudness target"]').count()) === 1 &&
+      (await exportControl('Stems only').count()) > 0 &&
+      (await page.locator('[aria-label="Include stems in this export"]').count()) === 1,
+    'the export dialog offers 24-bit, a −14 LUFS target and stems',
   );
   await page.click('button[aria-label="Close export dialog"]');
 

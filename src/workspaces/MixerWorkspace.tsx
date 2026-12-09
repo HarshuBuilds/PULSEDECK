@@ -290,11 +290,11 @@ export function MixerWorkspace({
       {dynamicChannels.length > 0 ? (
         <div className="mt-3 border-t border-white/[0.07] pt-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
               Dynamic channels · {dynamicChannels.length}
             </h3>
-            <span className="font-mono text-[7px] uppercase tracking-[0.1em] text-muted">
-              fader · pan · reverb send · mute / solo
+            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+              fader · pan · reverb send · EQ · drive · mute / solo
             </span>
           </div>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -308,27 +308,30 @@ export function MixerWorkspace({
                   className="rounded-lg border border-white/[0.07] bg-deck-950/60 p-2"
                   style={channel.mute ? { opacity: 0.62 } : undefined}
                 >
-                  <div className="flex items-start gap-1">
+                  <div className="flex items-start gap-1.5">
                     <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-[9px] font-semibold tracking-[0.08em] text-ink">
+                      <h4 className="truncate text-[12px] font-semibold tracking-[0.08em] text-ink">
                         {channel.name}
                       </h4>
-                      <p className="truncate font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-                        {instrument?.name ?? channel.instrumentId}
-                      </p>
+                      {instrument?.name &&
+                      instrument.name.toLowerCase() !== channel.name.toLowerCase() ? (
+                        <p className="truncate font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                          {instrument.name}
+                        </p>
+                      ) : null}
                     </div>
                     <button
                       type="button"
                       onClick={() => onDynamicRemove?.(channel.id)}
-                      className="rounded border border-white/10 px-1 py-0.5 font-mono text-[6px] uppercase text-muted hover:border-red-400/40 hover:text-red-300"
+                      className="rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase text-muted hover:border-red-400/40 hover:text-red-300"
                       aria-label={`Remove ${channel.name}`}
                     >
-                      Del
+                      Remove
                     </button>
                   </div>
 
                   <label className="mt-1.5 block" title={`${channel.name} fader`}>
-                    <span className="flex items-baseline justify-between font-mono text-[6px] uppercase tracking-[0.08em]">
+                    <span className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.08em]">
                       <span className="text-muted">Fader</span>
                       <span className="tabular-nums text-ink">
                         {Math.round(channel.volume * 100)}%
@@ -352,9 +355,12 @@ export function MixerWorkspace({
 
                   <div className="mt-1 grid grid-cols-2 gap-1.5">
                     <label title={`${channel.name} pan`}>
-                      <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-                        Pan {channel.pan === 0 ? 'C' : channel.pan < 0 ? 'L' : 'R'}
-                        {Math.round(Math.abs(channel.pan) * 100)}
+                      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                        {channel.pan === 0
+                          ? 'Pan centre'
+                          : `Pan ${channel.pan < 0 ? 'L' : 'R'}${Math.round(
+                              Math.abs(channel.pan) * 100,
+                            )}%`}
                       </span>
                       <input
                         type="range"
@@ -372,8 +378,8 @@ export function MixerWorkspace({
                       />
                     </label>
                     <label title={`${channel.name} reverb send`}>
-                      <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-                        Send {Math.round(channel.reverbSend * 100)}
+                      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                        Send {Math.round(channel.reverbSend * 100)}%
                       </span>
                       <input
                         type="range"
@@ -394,20 +400,23 @@ export function MixerWorkspace({
 
                   <div className="mt-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-1">
                     <span
-                      className="rounded bg-white/[0.06] px-1 py-[1px] font-mono text-[6px] uppercase tracking-[0.1em]"
+                      className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em]"
                       style={{ color: backend === 'SMPLR' ? '#65c98b' : '#a1a1aa' }}
-                      title={`Backend · ${describeStrip(strip)}`}
+                      title={`Backend · ${backend}`}
                     >
                       {backend}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-mono text-[6px] uppercase tracking-[0.06em] text-muted">
-                      {describeStrip(strip)}
+                    <span
+                      className="min-w-0 flex-1 truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted"
+                      title={`Processing · ${describeStrip(strip)}`}
+                    >
+                      Chain · {describeStrip(strip)}
                     </span>
                     {onDynamicRetry && backend !== 'SMPLR' && instrument?.backend === 'sampled' ? (
                       <button
                         type="button"
                         onClick={() => onDynamicRetry(channel.id)}
-                        className="rounded border border-white/10 px-1 py-[1px] font-mono text-[6px] uppercase text-muted hover:border-white/30 hover:text-ink"
+                        className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[8px] uppercase text-muted hover:border-white/30 hover:text-ink"
                         aria-label={`Retry samples for ${channel.name}`}
                       >
                         Retry
@@ -416,7 +425,7 @@ export function MixerWorkspace({
                   </div>
 
                   {onDynamicStrip ? (
-                    <div className="mt-1 grid grid-cols-3 gap-1">
+                    <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
                       {(
                         [
                           ['lowDb', 'LOW', -18, 18],
@@ -425,9 +434,9 @@ export function MixerWorkspace({
                         ] as const
                       ).map(([key, label, min, max]) => (
                         <label key={key} title={`${channel.name} ${label} EQ`}>
-                          <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
+                          <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
                             {label} {strip[key] > 0 ? '+' : ''}
-                            {strip[key]}
+                            {strip[key]} dB
                           </span>
                           <input
                             type="range"
@@ -444,8 +453,8 @@ export function MixerWorkspace({
                         </label>
                       ))}
                       <label title={`${channel.name} drive`}>
-                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
-                          DRV {Math.round(strip.drive * 100)}
+                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                          Drive {Math.round(strip.drive * 100)}%
                         </span>
                         <input
                           type="range"
@@ -461,8 +470,9 @@ export function MixerWorkspace({
                         />
                       </label>
                       <label title={`${channel.name} high-pass`}>
-                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
-                          HPF {strip.hpfHz === 0 ? 'off' : Math.round(strip.hpfHz)}
+                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                          HPF{' '}
+                          {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)} Hz`}
                         </span>
                         <input
                           type="range"
@@ -479,8 +489,8 @@ export function MixerWorkspace({
                         />
                       </label>
                       <label title={`${channel.name} delay send`}>
-                        <span className="block font-mono text-[5px] uppercase tracking-[0.08em] text-muted">
-                          DLY {Math.round(strip.delaySend * 100)}
+                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                          Delay {Math.round(strip.delaySend * 100)}%
                         </span>
                         <input
                           type="range"
@@ -505,7 +515,7 @@ export function MixerWorkspace({
                       type="button"
                       onClick={() => onDynamicMix?.(channel.id, { mute: !channel.mute })}
                       aria-pressed={channel.mute}
-                      className="flex-1 rounded border px-1 py-0.5 font-mono text-[6px] uppercase"
+                      className="flex-1 rounded border px-2 py-1 font-mono text-[9px] uppercase"
                       style={{
                         borderColor: channel.mute ? 'rgba(239,68,68,0.45)' : 'rgba(255,255,255,0.1)',
                         color: channel.mute ? '#fca5a5' : '#a1a1aa',
@@ -517,7 +527,7 @@ export function MixerWorkspace({
                       type="button"
                       onClick={() => onDynamicMix?.(channel.id, { solo: !channel.solo })}
                       aria-pressed={channel.solo}
-                      className="flex-1 rounded border px-1 py-0.5 font-mono text-[6px] uppercase"
+                      className="flex-1 rounded border px-2 py-1 font-mono text-[9px] uppercase"
                       style={{
                         borderColor: channel.solo ? `${accent}88` : 'rgba(255,255,255,0.1)',
                         color: channel.solo ? accent : '#a1a1aa',

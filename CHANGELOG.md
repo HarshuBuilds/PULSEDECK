@@ -62,18 +62,40 @@ SoundFont cache.
   over every sample for a number nothing read. The measurement now runs only
   when `normalizeLufs` is set (the normaliser measures while it works), so
   `MasterExport.loudnessLufs` and the stem manifest are populated only then.
+- **Piano-roll toolbar** — the controls were 8–9 px and 22 px high, the `−1`/`+1`
+  and octave buttons showed only a glyph or two, and at 854 px the bar wrapped to
+  four rows with Record stranded next to the hint. The bar now groups controls by
+  task, uses 9–12 px type and 1.5 units of padding, labels every transpose button,
+  dashes disabled buttons, and hides the pointer hint below `xl`.
+- **Piano-roll grid width** — sixteen steps at 24 px used 390 px of a 1152 px
+  modal. The step grid now fills the modal (each step grows to `1fr`, with a
+  24 px floor and horizontal scroll past it), so the roll no longer looks empty.
+- **Marquee highlight** — the box used the same solid accent as real notes, so a
+  covered note disappeared and the rectangle had no edge. The box is now a light
+  tint with a 1 px outline per covered cell, keeps note colour visible, and the
+  header shows a live `N notes in box` count while dragging.
+- **Export dialog** — `−14 LUFS` sat in the same row as `16-bit`/`24-bit` and read
+  as a third depth. It is now a labelled **Loudness target** group (`Off` /
+  `−14 LUFS`) with a filled selected state. Body text moves from 6 px to 9 px, the
+  panel scrolls inside a 92vh cap, the footer is two rows, and the two stem paths
+  are named differently (`Include stems in this export` vs `Stems only`).
+- **Mixer strip** — labels were 5–6 px, values had no units, the channel name
+  printed twice and the backend badge sat against an unlabelled `flat` word.
+  Labels are now 8–9 px, values carry `%`, `dB` or `Hz`, the name prints once, and
+  the state line reads `Chain · …`.
 
 ### Verified
 - `npm run verify` — **25/25**, with `3.2 ✓ PASS 8/8 suite` and every earlier
   version still green.
-- `npm test` — all suites plus the real-browser Chromium round-trip, now 11
+- `npm test` — all suites plus the real-browser Chromium round-trip, now 12
   checks: the original mount → add → undo → redo, plus the piano-roll grids and
-  Record toggle, click-to-draw, a marquee drag that selects without drawing,
-  the export dialog's 24-bit/−14 LUFS/stems controls, and a dynamic channel's
-  mixer strip.
+  Record toggle, click-to-draw, a marquee drag that shows a live count and selects
+  without drawing, the export dialog's 24-bit option, its labelled −14 LUFS
+  target and both stem paths, and a dynamic channel's mixer strip.
 - `npm run templates:audit` — 13/13. `npm run build:tool` — pass.
-- Not verified here: listening by ear, a real external DAW import, MIDI hardware,
-  and pixel layout of the new controls.
+- The v3.2 controls were also viewed in the preview host at 1440 px and 854 px.
+  Not verified here: listening by ear, a real external DAW import, MIDI hardware,
+  touch use on a phone, and colour contrast numbers.
 
 ## [3.1.2] — Real-browser studio check & quoted exit-criterion record
 
