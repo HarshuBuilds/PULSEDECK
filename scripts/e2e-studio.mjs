@@ -210,6 +210,93 @@ try {
   );
   await page.click('button[aria-label="Close play-along game"]');
 
+  // --- v3.3 the 2D canvas follows the director -----------------------
+  // The 2D stage has no camera, so the director paints: the shot frames the
+  // picture, the block sets the bloom, and the strobe flashes the frame. This
+  // reads the canvas itself, so a badge alone cannot pass the check.
+  const stageElement = page.locator('[data-agent-target="stage"]');
+  check(
+    (await stageElement.getAttribute('data-stage-mode')) === '2d',
+    'the stage starts on the 2D canvas',
+  );
+
+  // Frame-by-frame mean brightness of the 2D canvas, sampled in the page.
+  const lumaSeries = (durationMs) =>
+    page.evaluate(
+      (duration) =>
+        new Promise((resolve) => {
+          const canvas = document.querySelector('[data-agent-target="stage"] canvas');
+          if (!(canvas instanceof HTMLCanvasElement)) return resolve([]);
+          const context = canvas.getContext('2d');
+          if (!context) return resolve([]);
+          const values = [];
+          const end = performance.now() + duration;
+          const sample = () => {
+            const { width, height } = canvas;
+            const { data } = context.getImageData(0, 0, width, height);
+            let sum = 0;
+            let count = 0;
+            for (let index = 0; index < data.length; index += 4 * 101) {
+              sum += (data[index] ?? 0) + (data[index + 1] ?? 0) + (data[index + 2] ?? 0);
+              count += 1;
+            }
+            values.push(count > 0 ? sum / count / 3 : 0);
+            if (performance.now() < end) requestAnimationFrame(sample);
+            else resolve(values);
+          };
+          requestAnimationFrame(sample);
+        }),
+      durationMs,
+    );
+  const spread = (values) =>
+    values.length > 1 ? Math.max(...values) - Math.min(...values) : 0;
+
+  const transport = page.locator('button[data-agent-target="transport"]');
+  if ((await transport.getAttribute('aria-label')) === 'Pause') await transport.click();
+  await page.waitForTimeout(500);
+  const stoppedShot = await stageElement.getAttribute('data-stage-shot');
+  const stoppedStrobe = Number(await stageElement.getAttribute('data-stage-strobe'));
+  const stoppedSpread = spread(await lumaSeries(700));
+
+  await transport.click();
+  // Wait for the arrangement to reach a block the director strobes.
+  let playingShot = null;
+  let playingStrobe = 0;
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    playingShot = await stageElement.getAttribute('data-stage-shot');
+    playingStrobe = Number((await stageElement.getAttribute('data-stage-strobe')) ?? 0);
+    if (playingStrobe > 0) break;
+    await page.waitForTimeout(300);
+  }
+  const playingBloom = Number(await stageElement.getAttribute('data-stage-bloom'));
+  const playingSpread = spread(await lumaSeries(900));
+  await transport.click();
+
+  check(
+    stoppedShot === 'hero' && stoppedStrobe === 0,
+    'a stopped 2D stage holds the director hero shot with no strobe',
+    `${stoppedShot} · ${stoppedStrobe}Hz`,
+  );
+  check(
+    playingStrobe > 0 && playingShot !== null && playingShot !== 'hero',
+    'the director cuts the shot and starts a strobe on the 2D canvas',
+    `${playingShot} · ${playingStrobe}Hz · bloom ${playingBloom}`,
+  );
+  console.log(
+    `    · 2D canvas brightness spread: ${playingSpread.toFixed(1)} playing (${playingStrobe}Hz strobe) vs ${stoppedSpread.toFixed(1)} stopped`,
+  );
+  check(
+    playingSpread > stoppedSpread + 4 && playingSpread > 6,
+    'the 2D canvas flashes with the director strobe',
+    `playing ${playingSpread.toFixed(1)} vs stopped ${stoppedSpread.toFixed(1)}`,
+  );
+  check(
+    playingBloom > 0 && playingBloom <= 1,
+    'the director sets the 2D bloom from the block energy',
+    String(playingBloom),
+  );
+  await page.waitForTimeout(300);
+
   // --- v3.3 stage direction, custom avatar --------------------------
   await page.click('button[title="Toggle 3D Club Stage (Three.js + VRM DJ)"]');
   await page.waitForSelector('canvas[aria-label="3D club stage"]', { timeout: 30_000 });

@@ -162,6 +162,77 @@ export function stageDirector(input: StageDirectorInput): StageDirection {
 }
 
 /**
+ * How a shot is framed, in fractions of the frame.
+ *
+ * The 3D stage turns these numbers into a camera move; the 2D canvas turns
+ * them into a canvas transform, so both renderers show the same shot.
+ */
+export interface ShotFraming {
+  /** Uniform zoom about the centre. 1 shows the whole frame. */
+  scale: number;
+  /** Sideways sweep as a fraction of the width, scaled by the orbit sine. */
+  driftX: number;
+  /** Steady vertical offset as a fraction of the height. */
+  driftY: number;
+  /** Sideways sweeps per second. 0 holds still. */
+  orbit: number;
+}
+
+const FRAMING: Record<StageShot, ShotFraming> = {
+  // Idle: the whole frame, no movement.
+  hero: { scale: 1, driftX: 0, driftY: 0, orbit: 0 },
+  // Booth close: push in on the centre.
+  booth: { scale: 1.32, driftX: 0, driftY: 0.03, orbit: 0 },
+  // Crowd orbit: a slow sweep from side to side.
+  crowdOrbit: { scale: 1.16, driftX: 0.07, driftY: 0, orbit: 0.11 },
+  // Drop wide: nearly the whole frame, tilted up a little.
+  dropWide: { scale: 1.04, driftX: 0, driftY: -0.02, orbit: 0 },
+};
+
+/** Framing of one shot. */
+export function shotFraming(shot: StageShot): ShotFraming {
+  return FRAMING[shot] ?? FRAMING.hero;
+}
+
+/** One frame of the director's light, ready for a renderer to apply. */
+export interface DirectorPaint {
+  /** Zoom about the centre, 1 or more. */
+  scale: number;
+  /** Sideways offset as a fraction of the width. */
+  driftX: number;
+  /** Vertical offset as a fraction of the height. */
+  driftY: number;
+  /** Bloom strength, 0–1. */
+  bloom: number;
+  /** Strobe flash for this instant, 0–1. Always 0 when motion is reduced. */
+  flash: number;
+}
+
+/**
+ * Resolve a direction into one frame of paint.
+ *
+ * Reduced motion keeps the framing and the bloom but never flashes.
+ */
+export function directorPaint(
+  direction: StageDirection,
+  seconds: number,
+  motion: 'full' | 'reduced' = 'full',
+): DirectorPaint {
+  const framing = shotFraming(direction.shot);
+  const sweep =
+    motion === 'reduced' || framing.orbit <= 0
+      ? 0
+      : Math.sin(Math.max(0, seconds) * framing.orbit * Math.PI * 2);
+  return {
+    scale: framing.scale,
+    driftX: framing.driftX * sweep,
+    driftY: framing.driftY,
+    bloom: Math.max(0, Math.min(1, direction.bloom)),
+    flash: motion === 'reduced' ? 0 : strobeLevel(seconds, direction.strobeHz),
+  };
+}
+
+/**
  * Strobe level at a given time: 1 on the "on" half of the flash, 0 on the off
  * half. `hz` of 0 returns 0, so a stopped stage never flashes.
  */

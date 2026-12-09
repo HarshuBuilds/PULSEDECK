@@ -43,6 +43,13 @@ per-song scores.
   appear as chips beside SUDO and OPTIMUS, load from a file picker or a drop on
   the stage, and can be removed; the upload note clears after four seconds so it
   cannot hide the loader status.
+- **The 2D stage is directed too.** The canvas applies the same direction the
+  3D club uses: the shot becomes a framing transform (`shotFraming` — the booth
+  close pushes in, the crowd orbit sweeps side to side, the drop wide opens the
+  frame), the block's energy sets a bloom halo, and each strobe flash lights the
+  whole frame. Reduced motion keeps the framing and the bloom but never flashes.
+  The stage element reports `data-stage-shot`, `data-stage-strobe` and
+  `data-stage-bloom`, so a browser check can prove the canvas is driven.
 - **`VisualStage`** computes the direction from the playing section and gains a
   `REC` control that records the stage picture with the master audio, then
   downloads `pulsedeck-stage-<song>-<stamp>.webm`.
@@ -57,17 +64,20 @@ per-song scores.
   capture and `playHitSfx()` for the play-along.
 
 ### Verified
-- `npm test` — every earlier suite still green plus `[V3.3]` 6/6 (director
-  decisions, authored/derived energy with a document round-trip, avatar
-  validation and memory storage, recorder naming and refusal, tier density and
-  hit windows, saved scores). The real-browser check is now 26 checks and drives
-  each v3.3 part through the mounted app: the 3D stage shows a directed shot and
+- `npm test` — every earlier suite still green plus `[V3.3]` 7/7 (director
+  decisions, the 2D paint that both renderers share, authored/derived energy
+  with a document round-trip, avatar validation and memory storage, recorder
+  naming and refusal, tier density and hit windows, saved scores). The
+  real-browser check is now 31 checks and drives each v3.3 part through the
+  mounted app: the 2D canvas holds the hero shot while stopped, cuts the shot
+  and starts a strobe when the arrangement reaches a drop, and its measured
+  brightness swings on every flash; the 3D stage shows a directed shot and
   temperature; the committed `tests/fixtures/stage/fixture.vrm` is uploaded
   through `+ VRM`, becomes a selectable chip, reaches the VRM loader, survives a
   reload from IndexedDB and is removed for good; a recording made while the
   transport runs carries `A_OPUS` as well as the video codec; and a played run is
   written to `localStorage` and shown again as `BEST` after a reload.
-- `npm run verify` — **25/25**, with `3.3 ✓ PASS 6/6 suite` and every earlier
+- `npm run verify` — **25/25**, with `3.3 ✓ PASS 7/7 suite` and every earlier
   version still green.
 - Not verified here: watching the recorded video back, listening to the hit SFX,
   a real VRM upload drawn by the GPU, touch on a phone.

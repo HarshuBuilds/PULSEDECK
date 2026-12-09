@@ -326,13 +326,19 @@ Phase 4 has **no written Exit Criteria** section, so the four Scope items
   transition cues (`impact`, `riser`, `drop`).” → `src/stage/stageDirector.ts`
   returns the shot, temperature, strobe, dance intensity and bloom from the
   block's energy and cue; `ClubStage3D` cuts its camera, tints its key light and
-  drives its strobe and dance loops from that one answer, and the shared stage
-  header shows the directed shot in 2D and 3D. `UniversalSection`
+  drives its strobe and dance loops from that one answer. The 2D canvas paints
+  the same answer: `shotFraming()` turns the shot into a camera transform,
+  `directorPaint()` sets the bloom and the strobe flash for each frame (never
+  flashing under reduced motion), and the shared stage header shows the directed
+  shot in both modes. `UniversalSection`
   gained the optional `energy` field (`compileSongScript` writes it, the
   migration clamps it), and `sectionEnergy()` derives the value for documents
   that predate it. `[V3.3] the stage director picks shot, light and strobe from
-  energy and cue` and `[V3.3] block energy is authored when present and derived
-  when not` cover both halves.
+  energy and cue`, `[V3.3] the 2D stage paints the same direction as the 3D
+  camera` and `[V3.3] block energy is authored when present and derived when
+  not` cover both halves. The browser check reads the 2D canvas itself: stopped,
+  it must hold the hero shot with no strobe; playing into a drop, the shot must
+  cut and the strobe start; and the frame brightness must swing on each flash.
 - **L102** “Custom User `.vrm` Avatars: Allow drag-and-drop / file upload of
   custom `.vrm` avatars persisted in IndexedDB alongside built-in `SUDO` and
   `OPTIMUS`.” → `src/stage/avatarLibrary.ts` validates and stores the bytes;

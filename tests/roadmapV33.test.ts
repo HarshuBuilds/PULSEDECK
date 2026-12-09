@@ -24,8 +24,10 @@ import {
 } from '../src/stage/avatarLibrary';
 import {
   cueForSectionName,
+  directorPaint,
   kelvinToRgb,
   sectionEnergy,
+  shotFraming,
   stageDirector,
   strobeLevel,
 } from '../src/stage/stageDirector';
@@ -134,6 +136,40 @@ test('[V3.3] the stage director picks shot, light and strobe from energy and cue
   ok(warm.r > warm.b, 'a warm light is red-heavy');
   ok(cool.b > cool.r, 'a cool light is blue-heavy');
   ok(cool.g > 0.5 && warm.g > 0.5, 'both temperatures stay visible');
+});
+
+test('[V3.3] the 2D stage paints the same direction as the 3D camera', () => {
+  const booth = shotFraming('booth');
+  const orbit = shotFraming('crowdOrbit');
+  const wide = shotFraming('dropWide');
+  const hero = shotFraming('hero');
+  equal(hero.scale, 1, 'the hero shot shows the whole frame');
+  ok(booth.scale > orbit.scale, 'the booth close is tighter than the crowd orbit');
+  ok(orbit.scale > wide.scale, 'the crowd orbit is tighter than the wide shot');
+  ok(wide.scale > 1, 'every shot covers the frame, so no edge is left empty');
+  equal(hero.orbit, 0, 'the hero shot holds still');
+  ok(orbit.orbit > 0 && orbit.driftX > 0, 'only the crowd orbit sweeps sideways');
+
+  const drop = stageDirector({ energy: 0.8, cue: 'drop', playing: true });
+  const still = directorPaint(drop, 0, 'reduced');
+  equal(still.flash, 0, 'reduced motion never flashes the canvas');
+  ok(still.bloom > 0, 'reduced motion still gets the bloom');
+  equal(still.driftX, 0, 'reduced motion never sweeps the frame');
+
+  // A strobe is on for the first half of every cycle and dark for the rest.
+  const halfCycle = 0.5 / drop.strobeHz;
+  const on = directorPaint(drop, halfCycle * 0.1, 'full');
+  const off = directorPaint(drop, halfCycle * 1.02, 'full');
+  equal(on.flash, 1, 'the canvas flashes on the strobe half-cycle');
+  equal(off.flash, 0, 'the canvas is dark on the other half-cycle');
+  ok(on.scale === shotFraming('dropWide').scale, 'the flash keeps the directed framing');
+
+  const orbitPaint = directorPaint(
+    stageDirector({ energy: 0.55, cue: 'riser', playing: true }),
+    0.9,
+    'full',
+  );
+  ok(Math.abs(orbitPaint.driftX) <= shotFraming('crowdOrbit').driftX, 'the sweep stays on screen');
 });
 
 test('[V3.3] block energy is authored when present and derived when not', () => {

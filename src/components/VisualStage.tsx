@@ -2,7 +2,13 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Box, Gamepad2, Maximize2, Minimize2, Square } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import type { StageStyle } from '../dna/sonicDna';
-import { cueForSectionName, sectionEnergy, stageDirector } from '../stage/stageDirector';
+import {
+  cueForSectionName,
+  directorPaint,
+  sectionEnergy,
+  stageDirector,
+  type DirectorPaint,
+} from '../stage/stageDirector';
 import { StageRecorder, recorderFilename, recorderSupported } from '../stage/stageRecorder';
 import type { NarrationTone, SongProject } from '../types/studio';
 import type { TimeSignature, TrackChannel } from '../types/universal';
@@ -501,6 +507,36 @@ function drawGrid(f: Frame): void {
   drawStepStrip(f);
 }
 
+/**
+ * v3.3 — the director's light for the 2D canvas.
+ *
+ * The 3D stage gets a camera and real lights; the canvas gets a bloom halo
+ * around the centre and a full-frame flash on each strobe. Both read the same
+ * direction, so the two stages agree on the block that plays.
+ */
+function paintDirector(f: Frame, paint: DirectorPaint): void {
+  const { ctx, w, h } = f;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  const centerX = w / 2;
+  const centerY = h * 0.56;
+  const radius = Math.max(w, h) * (0.5 + paint.bloom * 0.45);
+  const glow = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+  glow.addColorStop(0, rgba(f.accent, 0.05 + paint.bloom * 0.22));
+  glow.addColorStop(0.55, rgba(f.accent, 0.02 + paint.bloom * 0.07));
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  if (paint.flash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${(0.07 + paint.bloom * 0.13) * paint.flash})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.restore();
+}
+
 const DRAWERS: Record<StageStyle, (f: Frame) => void> = {
   shockwave: drawShockwave,
   tape: drawTape,
@@ -566,6 +602,9 @@ export function VisualStage({
     cue: cueForSectionName(sectionName),
     playing,
   });
+  // The canvas loops outside React, so it reads the latest direction each frame.
+  const directorRef = useRef(direction);
+  directorRef.current = direction;
 
   useEffect(() => {
     if (!recording) return;
@@ -802,9 +841,18 @@ export function VisualStage({
         rings,
       };
 
+      // v3.3 — the shot frames the picture, then the bloom and strobe go on top.
+      const paint = directorPaint(directorRef.current, now / 1000, state.motion);
+
       // The skin paints an opaque backdrop, so the trace has to come after it.
+      context.save();
+      context.translate(width / 2 + paint.driftX * width, height / 2 + paint.driftY * height);
+      context.scale(paint.scale, paint.scale);
+      context.translate(-width / 2, -height / 2);
       DRAWERS[state.visualizer](scene);
       drawWaveform(scene);
+      context.restore();
+      paintDirector(scene, paint);
 
       frame = requestAnimationFrame(draw);
     };
@@ -835,6 +883,10 @@ export function VisualStage({
       ref={wrapRef}
       data-agent-target="stage"
       data-stage-state={agentBusy ? 'agent' : playing ? 'playing' : 'idle'}
+      data-stage-mode={stageMode}
+      data-stage-shot={direction.shot}
+      data-stage-strobe={direction.strobeHz}
+      data-stage-bloom={direction.bloom}
       className={`deck-skin overflow-hidden border border-white/10 bg-[#05060a] ${
         expanded
           ? 'fixed inset-0 z-50 rounded-none'
