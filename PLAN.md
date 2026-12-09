@@ -809,3 +809,73 @@ verified. Both of its exit criteria are quoted below with their backing.
   apply to them); and the new mixer/piano-roll controls were not visually
   reviewed.
 - Not verifiable here: listening by ear, pixel layout, real pointer gestures.
+
+---
+
+# Version 3.6 — A library that survives tabs, reloads and conflicts
+
+The ten follow-ups left after phase 5 are implemented and verified, together
+with the v3.5 groundwork (bridge token, disk delete, delete undo). The library is
+now one record with its trash, a change in one tab reaches the others, and a
+sync writes only what changed.
+
+## Shipped
+
+- **`src/state/projectLibrary.ts`** — the record is `{ projects, trash }`, one
+  IndexedDB row. An older plain-array record still reads. `mergeLibrary` keeps
+  the newest copy per id and hides ids in the trash, unless the row was saved
+  after the deletion. `pruneTrash` keeps the newest deletions for a week, at
+  most `TRASH_LIMIT = 12`. `writeLibraryRecord` writes in one readwrite
+  transaction, so a stale tab cannot drop a row it never saw.
+- **`subscribeLibrary`** — one listener set per page plus one shared
+  `BroadcastChannel` (a channel does not deliver to its own page), so the other
+  tabs re-read the record and repaint without a reload.
+- **`src/state/librarySync.ts`** — `mergeDiskLibrary(...).conflicts` names a song
+  that differs on both sides and the side the merge kept; `selectChangedProjects`
+  skips an unchanged file; `chunkProjects` splits a long push at 200 rows;
+  `deleteDiskProject(path, token?, id?)` sends the id and returns `removedPath`.
+- **`src/hooks/useStudioDeck.ts`** — `trash`, `restoreTrashed`, `purgeTrash`,
+  `restoreDeletedProject`, `renameProject`, `togglePinnedProject`,
+  `saveRestorePoint`, `diskConflicts`, `replacedReason`, the token held in this
+  tab's memory only, a disk read when Projects opens, and a `POST /agent/locks`
+  when the studio is online.
+- **`ProjectsWorkspace`** — `Recently deleted` with restore buttons, a rename
+  input per row, a pin button, the search text and sort restored from the saved
+  view, the `Disk conflicts` list and the `Bridge token` field.
+- **`BridgeWorkspace`** — `Restore points` with an open button, the `Test a
+  token` field and `Check token` button (tried, never stored), the live
+  `listener(s)` line and the studio's locks.
+- **`server/agentBridge.ts`** — `POST /agent/locks`, `locks` and `listeners` in
+  the `GET /agent` handbook, CORS for `DELETE`, and a DELETE that tries the path
+  and then `songFileWithId`, so a renamed file is found.
+- **`scripts/verify-versions.mjs`** — `3.6` is a required version line; the
+  bridge check posts the locks and reads them back from `/agent`.
+
+## Verification (executed)
+
+- `npm run typecheck` — pass.
+- `npm test` — pass, 257 `✓`, 0 `✗`, including `tests/libraryV36.test.ts`
+  `[V3.6]` 7/7 (merge across tabs, the tombstone and a later save, the trash
+  limit and expiry, conflicts and their winner, changed-only push and batching,
+  pins plus the saved view, delete-by-id with `removedPath`).
+- `tests/e2e/stage-and-studio.mjs` — 7d and 7e in real headless Chromium: a pin
+  leads the list, a rename updates the row and its file, the second delete
+  removes the renamed file, a reload leaves the row in the trash and the trash
+  restores it with its song file; then two pages on one library show a new row
+  without a reload, keep both rows when the stale tab saves, and keep a row
+  deleted in one tab gone when the other tab saves. No uncaught page errors.
+- `npm run verify` — **exit 0, 29/29**, with `3.6 ✓ PASS 7/7 suite · bridge
+  1/1`, `3.4 ✓ PASS 7/7 suite · bridge 3/3` and every earlier version green.
+- The gate was also run on the pushed `main` commit itself, with the worktree
+  clean before and after.
+
+## Still open
+
+- Undone **Scope** from v3.0: `docs/ROADMAP_V3.md` L43–L44 name
+  `useProjectStore`, `useAudioTransport`, `useAgentBridge` and `useSonicDna`.
+  The phase's **Exit Criteria** (L49–L51) are met, so the four-file split stays
+  recorded as undone scope.
+- The two-page browser check makes the stale tab deterministic on purpose: its
+  `BroadcastChannel` is removed before load. A real race between two live tabs
+  is not exercised here.
+- Not verifiable here: listening by ear, pixel layout, real pointer gestures.

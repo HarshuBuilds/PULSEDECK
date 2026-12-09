@@ -3,6 +3,79 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.6.0] — A library that survives two tabs, a reload and a disk conflict
+
+Closes the ten follow-ups left after phase 5, and carries the v3.5 groundwork
+(bridge token, disk delete, delete undo) that shipped without its own entry. The
+saved library is now one record with its trash, a change in one tab reaches the
+others, and a sync writes only what changed and names every disagreement.
+
+### Added
+- **One library record with a trash** — `src/state/projectLibrary.ts` stores
+  `{ projects, trash }` as the single IndexedDB record; an older plain-array
+  record still reads. `mergeLibrary` keeps the newest copy per id and hides any
+  id in the trash, unless the row was saved after its deletion. `pruneTrash`
+  keeps the newest deletions for a week (`TRASH_TTL_MS`) at most
+  `TRASH_LIMIT = 12` rows, and a second delete of the same song updates one
+  entry instead of adding two.
+- **Cross-tab refresh** — `subscribeLibrary` keeps a listener set per page and
+  one shared `BroadcastChannel`, because a channel never delivers to itself.
+  A write lands in one readwrite transaction, so a stale tab cannot drop a row
+  it never saw; the other tabs re-read the record and repaint.
+- **Disk conflicts** — `mergeDiskLibrary` returns `conflicts` beside the merged
+  rows: a song whose document differs on both sides is reported with the side
+  the merge kept (`disk` or `browser`) and the song name, and the Projects panel
+  lists them under `Disk conflicts`.
+- **Changed-only sync, in batches** — `selectChangedProjects` skips a row whose
+  file already holds the same document, and `chunkProjects` splits a long push
+  into `MAX_PUSH_BATCH = 200` rows per request.
+- **Restore points** — `saveProject(name, { restorePoint: true })` snapshots the
+  deck as a normal saved project; the Bridge panel lists them under
+  `Restore points` and can open one.
+- **Locks on the bridge** — `POST /agent/locks` takes the studio's track and
+  arrangement locks, and `GET /agent` reports them in `locks` with the live
+  `listeners` count, so an agent sees a lock before it writes.
+- **Bridge token test** — the Bridge panel has a `Test a token` field and a
+  `Check token` button; the value is tried against a guarded read and never
+  stored. The panel also states how many listeners the action stream holds.
+- **Pins and a saved view** — `SavedProject.pinned` lifts a row above every
+  sort, and `loadProjectView` / `saveProjectView` keep the search text and sort
+  under `pulsedeck.projects.view`, so the Projects panel reopens as it was left.
+- **`tests/libraryV36.test.ts`** — 7 `[V3.6]` checks: merge across tabs, the
+  tombstone and a later save, the trash limit and expiry, conflicts and their
+  winner, changed-only push and batching, pins plus the saved view, and a disk
+  delete that carries the id and reports the file it removed.
+- **`tests/e2e/stage-and-studio.mjs`** gains 7d and 7e — pin, rename, a second
+  delete, a reload and a trash restore; then two pages on one library (live
+  refresh, a stale save, a cross-tab delete) with no uncaught page errors.
+
+### Changed
+- **A disk delete finds the file after a rename** — `deleteDiskProject(path,
+  token?, id?)` sends the project id beside the path and returns `removedPath`;
+  the server tries the path first and then scans `songFileWithId`, so a file
+  renamed on disk is still removed and the row keeps the right path.
+- **Renaming a row is a rename, not a duplicate** — `renameProject` edits the
+  row in place and writes the new title to its song file when the row has one.
+- **The Projects panel reads disk on open** — visiting Projects re-reads the
+  disk library, so a file changed outside the studio shows up without a sync.
+- **An import or update says what it replaced** — the undo bar names the action
+  (`replacedReason`) instead of a bare undo, so an overwritten row is clear.
+
+### Verified
+- `npm run verify` — exit 0, **29/29**, with `3.6 ✓ PASS 7/7 suite · bridge 1/1`
+  and `3.4 ✓ PASS 7/7 suite · bridge 3/3`; every earlier version still green.
+- `npm test` — every suite green, 257 `✓`, 0 `✗`, including the real-browser
+  run. The two-page check opens a normal second page and a deliberately deaf
+  page (its `BroadcastChannel` removed before load), so the stale-tab case is
+  deterministic instead of a race.
+- A test control proved the first version of the stale-save check was vacuous:
+  a broken merge passed it. The check was rewritten until a broken merge failed
+  it.
+
+### Limits
+- The browser checks read DOM values, file contents and IndexedDB; they do not
+  judge the design. Nothing here was listened to by ear.
+
 ## [3.4.0] — Roadmap phase 5: IndexedDB library, disk sync, bridge security, visual suite
 
 Lands `docs/ROADMAP_V3.md` phase 5: the project library moves to IndexedDB with
