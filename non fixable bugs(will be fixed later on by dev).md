@@ -1,5 +1,13 @@
 # Non-fixable bugs (to be fixed later by dev)
 
+> **Status Update (2026-12-10):** All four items below were subsequently addressed or superseded in `v3.0`–`v3.4` (see [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) and [`PLAN.md`](PLAN.md)):
+> 1. **v2.6 libraries**: Wired into default `composeSong()` / `compileSongScript()` in `v3.1` via `refineComposedProject()` (`src/music/patternSearch.ts`). Remaining gaps (6 unmapped styles, `swing ||` falsy bug, overwritten `section.energy`) are tracked in [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md).
+> 2. **Section casts on export**: `v3.0` introduced `renderUniversalExport(UniversalProject)` + `src/audio/sectionCasting.ts` as the primary export contract; `renderSongExport()` remains as a 1.0 compatibility overload.
+> 3. **Browser verification**: `v3.4` added `tests/e2e/stage-and-studio.mjs` (`npm run e2e:visual`) in headless Chromium covering stage layering, edge-clamped menus, shortened-lane parity, meter ARIA/peak clear, and 360/375/1440 px layouts.
+> 4. **Bridge security / path scope**: `BridgeWorkspace` and `server/securityInfo.ts` now surface `PULSEDECK_TOKEN` LAN/proxy guidance and `/api/song` workspace containment live in the UI.
+>
+> For the current post-v3.6 audit and 4-phase fix plan, see [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md).
+
 This pass fixed every defect in the audit that had a mechanical, behaviour-preserving
 answer in the code. The items below were deliberately left open: each one needs a
 product/design decision, a public-API change, or a real browser that this environment
