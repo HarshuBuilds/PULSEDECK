@@ -13,6 +13,7 @@
  */
 
 import {
+  auditTool,
   compileScriptTool,
   composeTool,
   editTool,
@@ -111,6 +112,12 @@ PulseDeck — compose and render music from a command line.
     --lead <instrumentId>   --density <0.1-1>
     --seed <n>              --title <name>
     --out <file.json>       --render (render immediately)
+    --auto-repair           (run deterministic repair passes)
+    --live                  (push the song to the open studio)
+    --json
+
+  audit <song.json>     Audit a song and list actionable repairs
+    --audio (render and report peak/RMS/clipping)
     --json
 
   render <song.json>    Render a WAV + beats.json (+ optional .mid)
@@ -298,6 +305,25 @@ function printHuman(command: string, result: Record<string, unknown>): void {
     return;
   }
 
+  if (command === 'audit') {
+    const audit = result.audit as Record<string, unknown>;
+    const failures = (result.failures as Array<Record<string, unknown>>) ?? [];
+    write(`PULSEDECK · audited ${String(result.title)}`);
+    write(
+      `  ${String(audit.bars)} bars · ${String(audit.notes)} notes · ${String(audit.melodyCoverage)} melody · energy ${String(audit.energyDelta)} · clash ${String(audit.clash)} · silent ${String(audit.silentBars)} · out-of-range ${String(audit.outOfRange)}`,
+    );
+    write(failures.length === 0 ? '  ✓ every template gate passes' : `  ✗ ${failures.length} gate(s) failed`);
+    for (const failure of failures) write(`  ! ${String(failure.gate)} = ${String(failure.actual)} (needs ${String(failure.limit)})`);
+    for (const item of (result.recommendations as Array<Record<string, unknown>>) ?? []) {
+      write(`  → ${String(item.action)}: ${String(item.reason)}`);
+    }
+    if (result.audio) {
+      const audio = result.audio as Record<string, unknown>;
+      write(`  audio peak ${String(audio.peak)} · rms ${String(audio.rms)} · headroom ${String(audio.headroomDb)} dB`);
+    }
+    return;
+  }
+
   if (command === 'edit') {
     write(`PULSEDECK · edited ${String(result.path)}`);
     write(`  applied: ${(result.applied as string[]).join(', ') || 'none'}`);
@@ -332,8 +358,16 @@ async function main(): Promise<void> {
         persona: text(flags, 'persona'),
         out: text(flags, 'out'),
         render: flags.render === true,
+        autoRepair: flags['auto-repair'] === true,
       });
       break;
+
+    case 'audit': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('audit needs a song path: npm run deck -- audit <song.json>');
+      result = await auditTool({ song, audio: flags.audio === true });
+      break;
+    }
 
     case 'templates':
       result = templatesTool({ id: positionals[0] ?? text(flags, 'id') });
@@ -349,6 +383,7 @@ async function main(): Promise<void> {
         script: raw,
         out: text(flags, 'out'),
         render: flags.render === true,
+        autoRepair: flags['auto-repair'] === true,
       });
       break;
     }

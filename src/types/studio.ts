@@ -7,7 +7,7 @@
  * section, a taste profile or an agent command.
  */
 
-import type { NoteEvent, TrackRole } from './universal';
+import type { NoteEvent, TrackRole, UniversalProject } from './universal';
 
 /** The twelve chromatic roots the studio can compose in. */
 export type ScaleRoot =
@@ -300,6 +300,12 @@ export type AgentAction =
       note?: string;
     }
   | { type: 'arrange_timeline'; sections: SongSection[]; note?: string }
+  | {
+      /** v3.7 — replace the open document from a validated schema-2 project. */
+      type: 'load_project';
+      project: UniversalProject;
+      note?: string;
+    }
   | {
       type: 'transport';
       command: 'play' | 'pause' | 'stop' | 'jump';

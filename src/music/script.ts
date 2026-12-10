@@ -38,6 +38,7 @@ import {
   degreeToMidiTheory,
   diatonicChord,
   theoryForLegacyScale,
+  voiceLeadChord,
   type ChordQuality,
 } from './theory';
 import { SCALES, keyTonic } from './scales';
@@ -109,8 +110,12 @@ export interface ScriptHarmony {
   progression?: number[];
   /** Chord changes per bar: 1, 2 or 4. Default 1. */
   chordsPerBar?: number;
+  /** v3.8 — alias for `chordsPerBar` (1 or 2 chords per bar). */
+  harmonicRhythm?: 1 | 2;
   /** Add the diatonic seventh. Default false. */
   seventh?: boolean;
+  /** v3.8 — hold this scale degree in the bass under every chord. */
+  slashBassDegree?: number;
 }
 
 export interface ScriptMix {
@@ -394,11 +399,20 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
   }
 
   const harmonyRaw = isRecord(raw.harmony) ? raw.harmony : {};
-  const chordsPerBar = [1, 2, 4].includes(integer(harmonyRaw.chordsPerBar, 1))
-    ? integer(harmonyRaw.chordsPerBar, 1)
+  const rhythmRaw = harmonyRaw.chordsPerBar ?? harmonyRaw.harmonicRhythm;
+  const chordsPerBar = [1, 2, 4].includes(integer(rhythmRaw, 1))
+    ? integer(rhythmRaw, 1)
     : 1;
-  if (harmonyRaw.chordsPerBar !== undefined && ![1, 2, 4].includes(integer(harmonyRaw.chordsPerBar, 1))) {
-    warnings.push({ field: 'harmony.chordsPerBar', message: 'chordsPerBar must be 1, 2 or 4 — using 1.' });
+  if (rhythmRaw !== undefined && ![1, 2, 4].includes(integer(rhythmRaw, 1))) {
+    warnings.push({ field: 'harmony.chordsPerBar', message: 'chordsPerBar / harmonicRhythm must be 1, 2 or 4 — using 1.' });
+  }
+  const slashRaw = harmonyRaw.slashBassDegree;
+  const slashBassDegree =
+    slashRaw !== undefined && Number.isFinite(Number(slashRaw))
+      ? Math.max(0, Math.min(13, Math.round(Number(slashRaw))))
+      : undefined;
+  if (slashRaw !== undefined && slashBassDegree === undefined) {
+    warnings.push({ field: 'harmony.slashBassDegree', message: 'slashBassDegree must be a scale degree — ignored.' });
   }
 
   const mixRaw = isRecord(raw.mix) ? raw.mix : {};
@@ -422,6 +436,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       progression: degrees(harmonyRaw.progression, [0, 5, 3, 4]),
       chordsPerBar,
       seventh: harmonyRaw.seventh === true,
+      ...(slashBassDegree !== undefined ? { slashBassDegree } : {}),
     },
     parts,
     mix: {
@@ -458,6 +473,9 @@ interface Context {
   chordsPerBar: number;
   progression: number[];
   seventh: boolean;
+  /** v3.8 — optional pedal bass degree and the previous voicing per part. */
+  slashBassDegree?: number;
+  voicing: Map<string, number[]>;
   rng: Rng;
   warnings: ScriptWarning[];
 }
@@ -474,7 +492,12 @@ function chordAt(
   const triad = diatonicChord(context.theory.rootMidi, context.theory.scale, degree);
   const quality = context.seventh ? SEVENTH[triad.quality] ?? triad.quality : triad.quality;
   const root = degreeToMidiTheory(context.theory.rootMidi + 12, context.theory.scale, degree);
-  return { bass: triad.root, root, quality, notes: buildChord(root, quality) };
+  // v3.8 — a slash/pedal bass keeps the root motion while one degree anchors.
+  const bass =
+    context.slashBassDegree !== undefined
+      ? degreeToMidiTheory(context.theory.rootMidi, context.theory.scale, context.slashBassDegree)
+      : triad.root;
+  return { bass, root, quality, notes: buildChord(root, quality) };
 }
 
 function partOctave(part: ScriptPart): number {
@@ -509,8 +532,16 @@ function generatePartBar(
     Number(clamp(base + (energy - 0.7) * 0.22 + (context.rng() - 0.5) * 0.05, 0.05, 1).toFixed(2));
   const pattern = part.pattern ?? DEFAULT_PATTERN[part.role];
 
-  // The chord's own voicing, moved into the part's register.
-  const chordNotes = chord.notes.map((note) => note + shift);
+  // The chord's own voicing, moved into the part's register, then voice-led
+  // from the previous bar so inner voices move by the smallest interval.
+  const pitchClasses = chord.notes.map((note) => (note + shift) % 12);
+  const voiceRange: [number, number] = [
+    Math.max(24, chord.root + shift - 12),
+    Math.min(108, chord.root + shift + 24),
+  ];
+  const voiced = voiceLeadChord(context.voicing.get(part.id) ?? [], pitchClasses, voiceRange);
+  if (voiced.length > 0) context.voicing.set(part.id, voiced);
+  const chordNotes = voiced.length > 0 ? voiced : chord.notes.map((note) => note + shift);
 
   switch (pattern) {
     case 'kick_snare':
@@ -739,9 +770,13 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     barTicks,
     stepsPerBar,
     songTicks,
-    chordsPerBar: script.harmony?.chordsPerBar ?? 1,
+    chordsPerBar: script.harmony?.chordsPerBar ?? script.harmony?.harmonicRhythm ?? 1,
     progression: script.harmony?.progression ?? [0, 5, 3, 4],
     seventh: script.harmony?.seventh === true,
+    ...(script.harmony?.slashBassDegree !== undefined
+      ? { slashBassDegree: script.harmony.slashBassDegree }
+      : {}),
+    voicing: new Map(),
     rng,
     warnings,
   };
@@ -960,7 +995,7 @@ export const SONG_SCRIPT_SCHEMA = {
   key: 'any of the 96 keys (root_mode: 12 roots × 8 modes) or an alias like "A minor"',
   seed: 'number — same script + seed = identical project',
   form: 'ScriptSection[] — { name, bars 1–64, energy 0–1, parts?: partId[], progression?: degrees[], why?: string }',
-  harmony: '{ progression: degrees[], chordsPerBar: 1|2|4, seventh: boolean }',
+  harmony: '{ progression: degrees[], chordsPerBar: 1|2|4 (or harmonicRhythm: 1|2), seventh: boolean, slashBassDegree: 0–13 }',
   parts:
     'ScriptPart[] — { id, role, instrumentId, pattern, octave −2…2, density 0.1–1, volume, pan, reverbSend }',
   patterns: PATTERNS,

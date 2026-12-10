@@ -243,6 +243,92 @@ export function analyzeProject(project: UniversalProject): ProjectAudit {
   };
 }
 
+/**
+ * v3.7 — one machine-readable repair suggestion. `action` is the editTool op an
+ * agent can send back, so an audit is actionable without prose parsing.
+ */
+export interface AuditRecommendation {
+  action:
+    | 'fill_silent_bars'
+    | 'clamp_range'
+    | 'widen_energy'
+    | 'add_melody'
+    | 'shift_octave'
+    | 'pan_spread'
+    | 'thin_part';
+  trackId?: string;
+  delta?: number;
+  reason: string;
+}
+
+/** Turn a `ProjectAudit` into ordered, machine-readable repair suggestions. */
+export function buildRecommendations(
+  audit: ProjectAudit,
+  project?: UniversalProject,
+): AuditRecommendation[] {
+  const recommendations: AuditRecommendation[] = [];
+
+  if (audit.silentBars > 0) {
+    recommendations.push({
+      action: 'fill_silent_bars',
+      reason: `${audit.silentBars} bar(s) after the intro have no notes.`,
+    });
+  }
+
+  if (audit.outOfRange > 0 && project) {
+    for (const channel of project.tracks) {
+      const range = getInstrument(channel.instrumentId)?.noteRange;
+      if (!range) continue;
+      const bad = channel.notes.filter((note) =>
+        note.pitch.some((pitch) => pitch < range[0] || pitch > range[1]),
+      ).length;
+      if (bad === 0) continue;
+      const low = channel.notes.some((note) => note.pitch.some((pitch) => pitch < range[0]));
+      recommendations.push({
+        action: 'clamp_range',
+        trackId: channel.id,
+        delta: low ? 12 : -12,
+        reason: `${bad} note(s) in ${channel.name} sit outside ${range[0]}–${range[1]}.`,
+      });
+    }
+  }
+
+  if (audit.energyDelta < 0.2) {
+    recommendations.push({
+      action: 'widen_energy',
+      reason: `Section energy contrast is ${audit.energyDelta}; raise it above 0.20.`,
+    });
+  }
+
+  if (audit.melodyCoverage < 0.5) {
+    recommendations.push({
+      action: 'add_melody',
+      reason: `Melody covers ${Math.round(audit.melodyCoverage * 100)}% of bars; add a lead line.`,
+    });
+  }
+
+  if (audit.clash > 0.45) {
+    recommendations.push({
+      action: 'pan_spread',
+      reason: `6-band masking is ${audit.clash}; spread non-bass parts left and right.`,
+    });
+    if (project) {
+      for (const channel of project.tracks) {
+        if (channel.legacyTrackId || channel.notes.length === 0) continue;
+        if (channel.role === 'bass' || channel.role === 'drums') continue;
+        recommendations.push({
+          action: 'shift_octave',
+          trackId: channel.id,
+          delta: 12,
+          reason: `midrange clash ${audit.clash}; lift ${channel.name} an octave.`,
+        });
+      }
+    }
+  }
+
+  return recommendations;
+}
+
 /** Studio-side thresholds for the live audit badge (template gates are stricter). */
 export const LIVE_AUDIT_GATES = {
   minMelodyCoverage: 0.5,

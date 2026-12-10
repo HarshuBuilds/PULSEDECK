@@ -13,6 +13,7 @@ import {
 import {
   INSTRUMENT_CATALOG,
   catalogSummary,
+  rankInstruments,
 } from '../audio/instrumentCatalog';
 import type { SampleLoadState } from '../audio/smplrLoader';
 import type { InstrumentDefinition } from '../types/instruments';
@@ -127,18 +128,16 @@ export function InstrumentVault({
   }, [open, onClose]);
 
   const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return INSTRUMENT_CATALOG.filter((instrument) => {
+    const needle = search.trim();
+    // v3.9 — rank across name, id, alias, tag and genre, not a raw substring.
+    const base = needle === ''
+      ? INSTRUMENT_CATALOG
+      : rankInstruments(needle, { limit: 200 }).map((match) => match.instrument);
+    return base.filter((instrument) => {
       if (favoritesOnly && !favorites.includes(instrument.instrumentId)) return false;
       if (genre !== 'all' && !instrument.genres.includes(genre)) return false;
       if (category !== 'all' && instrument.category !== category) return false;
-      if (!needle) return true;
-      return (
-        instrument.name.toLowerCase().includes(needle) ||
-        instrument.description.toLowerCase().includes(needle) ||
-        instrument.instrumentId.includes(needle) ||
-        instrument.genres.some((id) => GENRE_LABELS[id].toLowerCase().includes(needle))
-      );
+      return true;
     });
   }, [search, genre, category, favoritesOnly, favorites]);
 

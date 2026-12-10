@@ -43,6 +43,7 @@ import { resolve, sep } from 'node:path';
 import { readFile, readdir, unlink } from 'node:fs/promises';
 import { describeBridgeSecurity } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
+import { composeTool } from './tools';
 
 /* ------------------------------------------------------------------ *
  * Minimal structural HTTP types (the project ships no @types/node)
@@ -234,6 +235,8 @@ export function buildHandbook(): Record<string, unknown> {
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
         'POST /agent/dna': 'browser → bridge sync of { dna, project }',
         'POST /agent/locks': 'browser → bridge sync of the track and arrangement locks',
+        'POST /agent/compose': 'compose a brief and push the song to the open studio (SSE event "project")',
+        'POST /agent/load': 'load a saved song path or a schema-2 project into the open studio',
       },
     },
     now: {
@@ -407,6 +410,80 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
   });
 }
 
+export /* ------------------------------------------------------------------ *
+ * v3.7 — compose and load straight into the open studio
+ * ------------------------------------------------------------------ */
+
+const isRecordLike = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Compose a brief on the bridge and push the result to every open studio. */
+function handleComposePost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    const args = isRecordLike(body) ? body : {};
+    void composeTool(args)
+      .then(async (result) => {
+        if (typeof result.path === 'string') {
+          const loaded = await loadSongFile(result.path);
+          state.universal = loaded.project;
+          state.project = projectToLegacy(loaded.project);
+          broadcast('project', { project: loaded.project, path: loaded.path });
+        }
+        sendJson(res, 200, result);
+      })
+      .catch((error: unknown) =>
+        sendJson(res, 400, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Compose failed.',
+        }),
+      );
+  });
+}
+
+/** Load a saved song, or a posted schema-2 project, into the live studio. */
+function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    const payload = isRecordLike(body) ? body : {};
+    const finish = (project: SessionState['universal'], source: string): void => {
+      state.universal = project;
+      state.project = projectToLegacy(project);
+      broadcast('project', { project, source });
+      sendJson(res, 200, {
+        ok: true,
+        source,
+        title: state.project.title,
+        bpm: state.project.bpm,
+        scale: state.project.scale,
+        listeners: clients.size,
+        channels: describeChannels(project),
+      });
+    };
+
+    const song = typeof payload.song === 'string' ? payload.song : undefined;
+    if (song) {
+      void loadSongFile(song)
+        .then((loaded) => finish(loaded.project, loaded.path))
+        .catch((error: unknown) =>
+          sendJson(res, 404, {
+            ok: false,
+            error: error instanceof Error ? error.message : 'Song could not be loaded.',
+          }),
+        );
+      return;
+    }
+
+    const project = normalizeUniversalProject(payload.project ?? payload.universal);
+    if (!project) {
+      sendJson(res, 400, {
+        ok: false,
+        error: 'load needs a "song" path or a schema-2 "project" with a tracks array.',
+      });
+      return;
+    }
+    finish(project, 'posted');
+  });
+}
+
 export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
   const method = (req.method ?? 'GET').toUpperCase();
   const url = new URL(req.url ?? '/', 'http://localhost:4400');
@@ -542,6 +619,16 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'POST' && path === '/compose') {
+    handleComposePost(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/load') {
+    handleLoadPost(req, res);
+    return;
+  }
+
   sendJson(res, 404, {
     ok: false,
     error: `Unknown bridge route ${method} ${path}`,
@@ -556,6 +643,8 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'POST /agent/action',
       'POST /agent/dna',
       'POST /agent/locks',
+      'POST /agent/compose',
+      'POST /agent/load',
       'GET /api/library',
       'POST /api/library',
       'DELETE /api/library',

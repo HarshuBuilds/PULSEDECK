@@ -12,6 +12,7 @@
  */
 
 import { sanitizeSections } from './actionDispatcher';
+import { migrateProject } from '../state/migrations';
 import { getInstrument } from '../audio/instrumentCatalog';
 import { ENSEMBLE_IDS, getEnsemble } from '../music/genreEnsembles';
 import { SCALES } from '../music/scales';
@@ -406,6 +407,17 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'load_project': {
+      if (!isRecord(raw.project)) {
+        throw new ActionError('load_project needs a schema-2 "project" object.');
+      }
+      const project = migrateProject(raw.project, { source: 'agent-load' }).project;
+      const action: ActionOf<'load_project'> = { type: 'load_project', project };
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
     case 'transport': {
       if (
         raw.command !== 'play' &&
@@ -435,7 +447,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, arrange_timeline, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -521,6 +533,10 @@ export const ACTION_SCHEMA = {
   },
   arrange_timeline: {
     sections: 'SongSection[] — { id, name, bars 1–64, activeTracks, filterTargetHz, driveTarget }',
+    note: 'optional',
+  },
+  load_project: {
+    project: 'a complete schema-2 UniversalProject (tracks, sections, musical)',
     note: 'optional',
   },
   transport: {

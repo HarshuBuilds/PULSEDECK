@@ -286,6 +286,19 @@ export class SmplrLoader {
     return task;
   }
 
+  /**
+   * v3.9 — start loading these soundfonts before the user plays or auditions
+   * them, so the first note is not a cold network fetch. Failures fall back to
+   * the local pack exactly like a normal load.
+   */
+  prewarm(ctx: BaseAudioContext, instruments: readonly InstrumentDefinition[]): void {
+    for (const instrument of instruments) {
+      if (!instrument.soundfont || this.offline) continue;
+      if (this.getStatus(instrument.instrumentId).status !== 'unloaded') continue;
+      void this.load(ctx, instrument);
+    }
+  }
+
   /** Retry a failed instrument on the next prepare. */
   retry(ctx: BaseAudioContext, instrument: InstrumentDefinition): Promise<Smplr | null> {
     this.instances.get(ctx)?.delete(instrument.instrumentId);

@@ -3,6 +3,75 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.9.0] — Closed-loop agents, musicality and instant instruments
+
+Implements every phase of `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`
+(`v3.7`–`v3.9`): agents can audit and repair a song, edit it surgically and push it
+to the open studio; songs gain smooth voice leading, motif development,
+transition ear candy and orchestrated anti-mud; and instruments are reachable by
+`Cmd/Ctrl + K`, aliases, tags and a one-click role swap.
+
+### Added
+- **Audit tool** — `auditTool` in `server/tools.ts` returns `analyzeProject`
+  measurements, `auditFailures`, `buildRecommendations` suggestions and optional
+  render peak/RMS/clipping; exposed as `pulsedeck_audit` and
+  `npm run deck -- audit`.
+- **Bounded auto-repair** — `src/music/repair.ts` (`autoRepairProject`) runs the
+  refinement pass, fills silent post-intro bars, folds out-of-range notes,
+  widens flat section energy and orchestrates clash; `compose` / `compile-script`
+  accept `autoRepair: true` (CLI `--auto-repair`) and report `repairs` + `audit`.
+- **Live studio bridge** — `POST /agent/compose` and `POST /agent/load` in
+  `server/agentBridge.ts` broadcast a `project` SSE frame that the studio loads;
+  MCP gains `live: true` and `pulsedeck_push_to_studio` with a clean offline
+  fallback; `load_project` is a validated `AgentAction`
+  (`src/agent/actions.ts`, `src/agent/session.ts`, `src/hooks/useStudioDeck.ts`).
+- **Surgical edits** — `editTool` now supports `transpose_section`,
+  `set_section_energy`, `regenerate_part`, `humanize_track`, `set_track_mix`
+  (volume, pan, EQ, HPF, sends) and `edit_notes` via `src/music/noteEditing.ts`.
+- **Voice leading & harmony** — `voiceLeadChord` in `src/music/theory.ts`; the
+  SongScript compiler voice-leads chord parts and accepts `slashBassDegree`,
+  `harmonicRhythm` and new progressions (`pop_pedal`, `jazz_backdoor`,
+  `pop_borrowed`, `cinematic_pedal`) in `src/music/harmony/progressions.ts`.
+- **Motif engine** — `createMotif`, `developMotif`, `motifPlan` in
+  `src/music/melody/phrase.ts`; generated leads develop one seed motif with
+  sequence, inversion, rhythmic variation and an octave lift
+  (`src/music/composer.ts`).
+- **Transition ear candy** — section-entry crash/impact hits join the existing
+  fill in `throughCompose` (`src/music/composer.ts`).
+- **Orchestrated anti-mud** — `thinMaskedParts` now spreads pan, adds a 160 Hz
+  high-pass and thins dense chords before any note drop (`src/music/patternSearch.ts`).
+- **Iterative prompt editing** — `isEditPrompt`, `applyPromptEdits` and
+  `parsePromptInstruments` in `src/music/promptComposer.ts`; `PromptComposerBar`
+  shows a Plan → Diff → Apply / Cancel card and `useStudioDeck` applies the edit
+  instead of replacing the song. `AdaptivePreferences` now breaks ties.
+- **Semantic instrument catalog** — `aliases` and `tags` on every instrument
+  (`src/types/instruments.ts`, `src/audio/instrumentCatalog.ts`) with
+  `rankInstruments` / `searchInstruments` ranking used by the vault, palette and
+  `instrumentsTool`; multi-instrument prompt casting uses the same data.
+- **`Cmd/Ctrl + K` quick palette** — `src/components/InstrumentPalette.tsx` with
+  fuzzy search, arrow keys and auto-audition; `Shift+Cmd/Ctrl+K` swaps the
+  selected track; wired in `src/hooks/useStudioDeck.ts` and `src/App.tsx`.
+- **Inline quick swap & pre-warming** — `InstrumentRack` offers a role-filtered
+  one-click swap; `SmplrLoader.prewarm` and `AudioEngine.prewarmInstruments`
+  cache a song's soundfonts before playback.
+- **Verification** — `tests/agentLoop.test.ts`, `tests/songQuality.test.ts` and
+  new CLI/MCP/bridge checks in `scripts/verify-tool.mjs`.
+
+### Changed
+- **One scripter skill** — `skills/pulsedeck-music-scripter` was removed;
+  `skills/pulsedeck-scripter/SKILL.md` is the single authoritative skill and
+  `README.md` links to it. `npm run verify:tool` still checks it.
+- **Compose/compile summaries** — repaired songs report the post-repair summary
+  shape, so CLI and MCP consumers see the real bars, tracks and notes.
+- **Mix strip patches** — `updateTrackChannel` now applies `strip` and no longer
+  adds an `undefined` key (share links stay byte-identical).
+
+### Fixed
+- **Mix strip never applied** — `set_track_mix` / channel strip patches were
+  silently dropped by `updateTrackChannel`; they now reach the channel.
+- **Instrument role swap** — a prompt swap keeps the part's role (a rhodes lead
+  stays the lead) instead of changing it to the new instrument's default role.
+
 ## [3.6.4] — Document agentic, musicality, and instrument access roadmap
 
 Audits the `d86bae2` codebase across unused files, agentic feedback loops,

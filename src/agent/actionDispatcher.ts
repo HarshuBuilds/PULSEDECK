@@ -235,6 +235,8 @@ export function targetForAction(
       return 'stage';
     case 'arrange_timeline':
       return 'section-0';
+    case 'load_project':
+      return 'stage';
     case 'transport': {
       if (action.command !== 'jump') return 'transport';
       const index = sections.findIndex((section) => section.id === action.sectionId);
@@ -343,6 +345,12 @@ export function describeAction(action: AgentAction): {
         label: 'ARRANGE',
       };
     }
+    case 'load_project':
+      return {
+        message: action.note ?? `📥 Loading ${action.project.title} into the studio`,
+        tone: 'success',
+        label: 'LOAD',
+      };
     case 'transport':
       return {
         message:

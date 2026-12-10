@@ -195,6 +195,58 @@ function cliSection() {
   check('edit changed the tempo', edited.summary.bpm === 96, `${edited.summary.bpm} BPM`);
   check('edit moved the acoustics', edited.summary.acoustics === 'hall', edited.summary.acoustics);
 
+  // v3.7 — audit and the surgical edit surface.
+  const audited = runCli(['audit', first.path]);
+  check(
+    'audit measures the song and suggests repairs',
+    audited.ok === true &&
+      typeof audited.audit?.clash === 'number' &&
+      Array.isArray(audited.recommendations) &&
+      Array.isArray(audited.failures),
+    `${audited.audit?.notes ?? 0} notes · clash ${audited.audit?.clash ?? '?'} · ${audited.recommendations?.length ?? 0} recommendations`,
+  );
+
+  const editedDoc = JSON.parse(readFileSync(first.path, 'utf8')).project;
+  const dynamicTrack = editedDoc.tracks.find((channel) => !channel.legacyTrackId && channel.notes.length > 0);
+  const firstSection = editedDoc.sections[1] ?? editedDoc.sections[0];
+  const beforeNotes = dynamicTrack?.notes.length ?? 0;
+  const surgical = runCli([
+    'edit',
+    first.path,
+    '--ops',
+    JSON.stringify([
+      { op: 'transpose_section', sectionId: firstSection.id, semitones: 2 },
+      { op: 'set_section_energy', sectionId: firstSection.id, energy: 0.9 },
+      { op: 'humanize_track', trackId: dynamicTrack.id, amount: 0.3 },
+      { op: 'regenerate_part', trackId: dynamicTrack.id },
+      { op: 'set_track_mix', trackId: dynamicTrack.id, volume: 0.8, pan: -0.2, eqLowDb: -2, hpfHz: 180 },
+      { op: 'edit_notes', trackId: dynamicTrack.id, mode: 'add', bar: 1, step: 4, pitch: 64 },
+    ]),
+  ]);
+  check(
+    'surgical edits apply (transpose, energy, humanize, regenerate, mix, notes)',
+    surgical.applied.length === 6,
+    surgical.applied.join(', '),
+  );
+  const surgicalDoc = JSON.parse(readFileSync(first.path, 'utf8')).project;
+  check(
+    'surgical edits reach the document',
+    surgicalDoc.sections.find((section) => section.id === firstSection.id)?.energy === 0.9 &&
+      surgicalDoc.tracks.find((channel) => channel.id === dynamicTrack.id)?.strip?.hpfHz === 180 &&
+      (surgicalDoc.tracks.find((channel) => channel.id === dynamicTrack.id)?.notes.length ?? 0) > 0,
+    `${beforeNotes} → ${surgicalDoc.tracks.find((channel) => channel.id === dynamicTrack.id)?.notes.length ?? 0} notes`,
+  );
+
+  const repaired = runCli([
+    'compose', '--style', 'lofi', '--bars', '12', '--seed', '8080',
+    '--auto-repair', '--out', join(songs, 'repaired.json'),
+  ]);
+  check(
+    'compose --auto-repair reports its repairs and a post-repair audit',
+    repaired.ok === true && Array.isArray(repaired.repairs) && repaired.repairs.length > 0 && repaired.audit?.silentBars === 0,
+    `${repaired.repairs?.length ?? 0} repairs · clash ${repaired.audit?.clash ?? '?'}`,
+  );
+
   const rendered = runCli(['render', first.path, '--out', renders, '--name', 'tool-verify']);
   check('render writes a WAV', rendered.ok === true && existsSync(rendered.wavPath), rendered.wavPath);
   check('render writes beats.json', Boolean(rendered.beatsPath) && existsSync(rendered.beatsPath));
@@ -380,6 +432,8 @@ async function mcpSection() {
   check('script guide is exposed', names.includes('pulsedeck_script_guide'));
   check('script validation is exposed', names.includes('pulsedeck_validate_script'));
   check('script compilation is exposed', names.includes('pulsedeck_compile_script'));
+  check('audit is exposed', names.includes('pulsedeck_audit'));
+  check('studio push is exposed', names.includes('pulsedeck_push_to_studio'));
 
   send({
     jsonrpc: '2.0',
@@ -469,6 +523,36 @@ async function mcpSection() {
     `${templatesBody.count ?? 0} templates`,
   );
 
+  send({
+    jsonrpc: '2.0',
+    id: 12,
+    method: 'tools/call',
+    params: { name: 'pulsedeck_audit', arguments: { song: composedBody.path } },
+  });
+  const auditResult = await waitFor(12);
+  const auditBody = JSON.parse(auditResult.result.content[0].text);
+  check(
+    'MCP audits a composed song',
+    auditBody.ok === true &&
+      typeof auditBody.audit?.clash === 'number' &&
+      Array.isArray(auditBody.recommendations),
+    `clash ${auditBody.audit?.clash ?? '?'} · ${auditBody.recommendations?.length ?? 0} recommendations`,
+  );
+
+  send({
+    jsonrpc: '2.0',
+    id: 13,
+    method: 'tools/call',
+    params: { name: 'pulsedeck_push_to_studio', arguments: { song: composedBody.path } },
+  });
+  const pushResult = await waitFor(13);
+  const pushBody = JSON.parse(pushResult.result.content[0].text);
+  check(
+    'MCP studio push degrades cleanly when no studio is open',
+    pushBody.ok === true && pushBody.pushed?.ok === false && typeof pushBody.pushed?.reason === 'string',
+    pushBody.pushed?.reason ?? '',
+  );
+
   send({ jsonrpc: '2.0', id: 11, method: 'resources/read', params: { uri: 'pulsedeck://templates' } });
   const resourceResult = await waitFor(11);
   const resourceBody = JSON.parse(resourceResult.result?.contents?.[0]?.text ?? '{}');
@@ -535,6 +619,27 @@ async function serverSection() {
     });
     const composed = await composeResponse.json();
     check('HTTP compose works', composeResponse.ok && composed.ok === true, composed.path);
+
+    // v3.7 — compose and load over the bridge feed the open studio.
+    const liveCompose = await fetch(`${base}/agent/compose`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ style: 'lofi', bars: 8, seed: 44, out: join(songs, 'bridge-live.json') }),
+    });
+    const liveComposed = await liveCompose.json();
+    check('bridge composes a live song', liveCompose.ok && liveComposed.ok === true, liveComposed.path);
+
+    const liveLoad = await fetch(`${base}/agent/load`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ song: liveComposed.path }),
+    });
+    const loadedBody = await liveLoad.json();
+    check(
+      'bridge loads a song into the studio session',
+      liveLoad.ok && loadedBody.ok === true && Array.isArray(loadedBody.channels) && loadedBody.channels.length > 0,
+      `${loadedBody.channels?.length ?? 0} channels`,
+    );
 
     const templatesResponse = await fetch(`${base}/api/templates`);
     const templatesBody = await templatesResponse.json();

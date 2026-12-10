@@ -216,6 +216,11 @@ export function applyAction(state: SessionState, action: AgentAction): void {
       project.sections = sanitizeSections(action.sections);
       break;
 
+    case 'load_project':
+      state.universal = action.project;
+      state.project = projectToLegacy(action.project);
+      break;
+
     case 'transport':
     case 'narrate':
       break;

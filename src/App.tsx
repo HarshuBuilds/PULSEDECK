@@ -9,7 +9,7 @@ import { EnsembleBar } from './components/EnsembleBar';
 import { PromptComposerBar } from './components/PromptComposerBar';
 import { SongAuditBadge } from './components/SongAuditBadge';
 import { InstrumentRack } from './components/InstrumentRack';
-import { InstrumentVault } from './components/InstrumentVault';
+import { InstrumentOverlays } from './components/InstrumentOverlays';
 import { MelodyStrip } from './components/MelodyStrip';
 import { PianoRoll } from './components/PianoRoll';
 import { GhostCursor } from './components/GhostCursor';
@@ -17,6 +17,7 @@ import { GhostProducerPanel } from './components/GhostProducerPanel';
 import { LaneEditor } from './components/LaneEditor';
 import { MacroRack } from './components/MacroRack';
 import { MasterOutput } from './components/MasterOutput';
+import { StudioFooter } from './components/StudioFooter';
 import { TopBar } from './components/TopBar';
 import { TrackMixer } from './components/TrackMixer';
 import { VisualStage } from './components/VisualStage';
@@ -62,7 +63,7 @@ export default function App() {
     stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock,
     toggleFavorite, toggleMacroLock, toggleTrackLock, toggleTransitions, toggleTransport,
     toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation,
-    vault, workspace,
+    vault, palette, setPalette, previewPrompt, workspace,
   } = useStudioDeck();
 
   const editor = selectedTrack ? (
@@ -292,6 +293,7 @@ export default function App() {
                     accent={persona.accent}
                     busy={exporting}
                     onCompose={composePrompt}
+                    onPreview={previewPrompt}
                   />
                   <SongAuditBadge project={universalRef.current} accent={persona.accent} />
                 </div>
@@ -314,6 +316,8 @@ export default function App() {
                     const channel = dynamicChannels.find((entry) => entry.id === channelId);
                     if (channel) auditionInstrument(channel.instrumentId);
                   }}
+                  onQuickSwap={swapInstrument}
+                  favorites={favorites}
                 />
 
                 {selectedChannel ? (
@@ -515,28 +519,18 @@ export default function App() {
           bridgeStatus={bridgeStatus}
         />
 
-        <footer className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.05] pt-2 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-          <span style={{ color: 'var(--footer-accent)' }}>
-            {persona.name} deck · {skin.visualizerLabel}
-          </span>
-          <span>
-            {snapshot.playing
-              ? `${snapshot.sectionName} · bar ${snapshot.bar}/${snapshot.sectionBars}`
-              : 'ready'}
-          </span>
-          <span>kept motifs ×{dna.signals.keeps}</span>
-          <span>projects ×{projects.length}</span>
-          <span>
-            {bridgeStatus === 'online'
-              ? 'agent bridge live'
-              : bridgeStatus === 'connecting'
-                ? 'agent bridge linking'
-                : bridgeStatus === 'hosted'
-                  ? 'static build · demo ready'
-                  : 'agent bridge offline'}
-          </span>
-          <span className="ml-auto">v2.0 · universal studio</span>
-        </footer>
+        <StudioFooter
+          personaName={persona.name}
+          visualizerLabel={skin.visualizerLabel}
+          footerAccent="var(--footer-accent)"
+          playing={snapshot.playing}
+          sectionName={snapshot.sectionName}
+          bar={snapshot.bar}
+          sectionBars={snapshot.sectionBars}
+          keeps={dna.signals.keeps}
+          projects={projects.length}
+          bridgeStatus={bridgeStatus}
+        />
       </div>
 
       <ExportDialog
@@ -552,22 +546,27 @@ export default function App() {
         onExportStems={(options) => void exportStems(options)}
       />
 
-      <InstrumentVault
-        open={vault !== null}
-        mode={vault?.mode ?? 'add'}
-        targetName={
-          vault?.channelId
-            ? dynamicChannels.find((channel) => channel.id === vault.channelId)?.name
-            : undefined
-        }
+      <InstrumentOverlays
+        palette={palette}
+        vault={vault}
+        channels={dynamicChannels}
         accent={persona.accent}
         favorites={favorites}
         recents={recents}
         getStatus={(instrumentId) => engine.getSampleStatus(instrumentId)}
-        onClose={() => setVault(null)}
+        onClosePalette={() => setPalette(null)}
+        onCloseVault={() => setVault(null)}
         onToggleFavorite={toggleFavorite}
         onAudition={auditionInstrument}
-        onChoose={(instrumentId) => {
+        onChoosePalette={(instrumentId) => {
+          if (palette?.mode === 'swap' && palette.channelId) {
+            swapInstrument(palette.channelId, instrumentId);
+          } else {
+            addInstrument(instrumentId);
+          }
+          setPalette(null);
+        }}
+        onChooseVault={(instrumentId) => {
           if (vault?.mode === 'swap' && vault.channelId) {
             swapInstrument(vault.channelId, instrumentId);
           } else {

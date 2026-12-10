@@ -260,6 +260,157 @@ export function gridTick(step: number, stepTicks = TICKS_PER_STEP): number {
 }
 
 /* ================================================================== *\
+ * v3.7 — surgical tick-range edits (agent `editTool` operations)
+\* ================================================================== */
+
+const inWindow = (tick: number, from: number, to: number): boolean => {
+  const start = Math.min(from, to);
+  const end = Math.max(from, to);
+  return tick >= start && tick < end;
+};
+
+/** Transpose every note that starts inside a tick window. */
+export function transposeNotesInRange(
+  notes: NoteEvent[],
+  fromTick: number,
+  toTick: number,
+  semitones: number,
+): NoteEvent[] {
+  const shift = Math.round(semitones);
+  if (shift === 0) return notes;
+  return sanitize(
+    notes.map((note) => {
+      if (!inWindow(note.tick, fromTick, toTick)) return note;
+      const pairs = note.pitch.map((value, index) => ({
+        pitch: clamp(Math.round(value) + shift, 0, 127),
+        velocity: note.velocity[index] ?? note.velocity[0] ?? 0.8,
+      }));
+      const byPitch = new Map<number, number>();
+      for (const pair of pairs) if (!byPitch.has(pair.pitch)) byPitch.set(pair.pitch, pair.velocity);
+      const ordered = [...byPitch.entries()].sort((a, b) => a[0] - b[0]);
+      return { ...note, pitch: ordered.map(([pitch]) => pitch), velocity: ordered.map(([, v]) => v) };
+    }),
+  );
+}
+
+/** Shift note starts inside a tick window, wrapping them into the channel loop. */
+export function shiftNotesInRange(
+  notes: NoteEvent[],
+  fromTick: number,
+  toTick: number,
+  deltaTicks: number,
+  loopTicks = TICKS_PER_QUARTER * 16,
+): NoteEvent[] {
+  const delta = Math.round(deltaTicks);
+  const loop = Math.max(TICKS_PER_STEP, Math.round(loopTicks));
+  if (delta === 0) return notes;
+  return sanitize(
+    notes.map((note) =>
+      inWindow(note.tick, fromTick, toTick)
+        ? { ...note, tick: (((note.tick + delta) % loop) + loop) % loop }
+        : note,
+    ),
+  );
+}
+
+/** Move note starts by a bounded, seeded amount for a human feel. */
+export function humanizeNotesInRange(
+  notes: NoteEvent[],
+  fromTick: number,
+  toTick: number,
+  amountTicks: number,
+  seed = 1,
+): NoteEvent[] {
+  const amount = Math.max(0, Math.min(TICKS_PER_STEP, Math.round(amountTicks)));
+  if (amount === 0) return notes;
+  return sanitize(
+    notes.map((note, index) => {
+      if (!inWindow(note.tick, fromTick, toTick)) return note;
+      // A tiny deterministic LCG: no Math.random, so the edit is repeatable.
+      const noise = Math.abs(Math.sin((seed + index * 131 + note.tick) * 12.9898)) % 1;
+      const offset = Math.round((noise * 2 - 1) * amount);
+      return { ...note, tick: Math.max(0, note.tick + offset) };
+    }),
+  );
+}
+
+/** Set one velocity on notes inside a window (0.01–1). */
+export function setVelocityInRange(
+  notes: NoteEvent[],
+  fromTick: number,
+  toTick: number,
+  velocity: number,
+): NoteEvent[] {
+  const value = clamp01(velocity);
+  return notes.map((note) =>
+    inWindow(note.tick, fromTick, toTick)
+      ? { ...note, velocity: note.velocity.map(() => value) }
+      : note,
+  );
+}
+
+/**
+ * Remove notes in a window. `keepRatio` keeps a deterministic share of the
+ * off-beat events (1 = remove every off-beat note, 0 = keep everything).
+ */
+export function thinNotesInRange(
+  notes: NoteEvent[],
+  fromTick: number,
+  toTick: number,
+  barTicks: number,
+  keepRatio = 0.5,
+  seed = 1,
+): NoteEvent[] {
+  const keep = clamp(keepRatio, 0, 1);
+  let seen = 0;
+  return sanitize(
+    notes.filter((note) => {
+      if (!inWindow(note.tick, fromTick, toTick)) return true;
+      if (note.tick % barTicks === 0) return true;
+      seen += 1;
+      const noise = Math.abs(Math.sin((seed + seen * 97) * 7.13)) % 1;
+      return noise >= keep;
+    }),
+  );
+}
+
+/**
+ * v3.7 — add / remove / shift notes through one bar-local API. `bar` and `step`
+ * are 0-based; a step defaults to the 16th grid.
+ */
+export function editNotesAt(
+  notes: NoteEvent[],
+  args: {
+    mode: 'add' | 'remove' | 'shift';
+    barTicks: number;
+    bar: number;
+    step?: number;
+    pitch?: number;
+    deltaSteps?: number;
+    gridTicks?: number;
+  },
+): NoteEvent[] {
+  const grid = Math.max(1, Math.round(args.gridTicks ?? TICKS_PER_STEP));
+  const tick = args.bar * args.barTicks + Math.max(0, Math.round(args.step ?? 0)) * grid;
+
+  if (args.mode === 'add') {
+    if (args.pitch === undefined) return notes;
+    return toggleNoteAt(notes, tick, args.pitch, { durationTicks: grid });
+  }
+  if (args.mode === 'remove') {
+    return notes.filter(
+      (note) =>
+        !(
+          note.tick === tick &&
+          (args.pitch === undefined || note.pitch.includes(Math.round(args.pitch)))
+        ),
+    );
+  }
+  const delta = Math.round((args.deltaSteps ?? 1) * grid);
+  return shiftNotesInRange(notes, tick, tick + grid, delta, Math.max(tick + grid, args.barTicks * 16));
+}
+
+/* ================================================================== *\
  * v3.2 — piano-roll ergonomics
 \* ================================================================== */
 

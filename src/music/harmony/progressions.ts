@@ -12,6 +12,12 @@ export interface ProgressionDefinition {
   degrees: number[];
   seventh: boolean;
   note: string;
+  /** v3.8 — put this scale degree in the bass instead of the chord root. */
+  slashBassDegree?: number;
+  /** v3.8 — 1 or 2 chords per bar (the harmonic rhythm this progression wants). */
+  harmonicRhythm?: 1 | 2;
+  /** v3.8 — degrees voiced from the parallel mode for a borrowed colour. */
+  borrowedDegrees?: number[];
 }
 
 export const PROGRESSIONS: Record<string, ProgressionDefinition> = {
@@ -85,10 +91,60 @@ export const PROGRESSIONS: Record<string, ProgressionDefinition> = {
     seventh: false,
     note: 'A short modal cell that repeats while melody and percussion develop.',
   },
+  // v3.8 — harmonic colour: pedal bass, a faster rhythm and a borrowed bVII.
+  pop_pedal: {
+    id: 'pop_pedal',
+    name: 'Pop pedal (I–IV–V over pedal)',
+    degrees: [0, 3, 4, 0],
+    seventh: false,
+    slashBassDegree: 0,
+    harmonicRhythm: 1,
+    note: 'The tonic in the bass under moving chords — modern pop and gospel.',
+  },
+  jazz_backdoor: {
+    id: 'jazz_backdoor',
+    name: 'Backdoor ii–V',
+    degrees: [5, 1, 4, 0],
+    seventh: true,
+    harmonicRhythm: 1,
+    borrowedDegrees: [5],
+    note: 'A flat-seven approach into the tonic — warm jazz and neo soul colour.',
+  },
+  pop_borrowed: {
+    id: 'pop_borrowed',
+    name: 'Borrowed bVII–I',
+    degrees: [0, 3, 6, 0],
+    seventh: false,
+    harmonicRhythm: 2,
+    borrowedDegrees: [6],
+    note: 'A borrowed flat-seven chord resolves home with a cinematic lift.',
+  },
+  cinematic_pedal: {
+    id: 'cinematic_pedal',
+    name: 'Cinematic pedal climb',
+    degrees: [0, 5, 3, 4],
+    seventh: false,
+    slashBassDegree: 0,
+    harmonicRhythm: 1,
+    note: 'Slow climb over a held tonic pedal for a trailer-style build.',
+  },
 };
 
 export const PROGRESSION_IDS = Object.keys(PROGRESSIONS);
 
 export function getProgression(id: string): ProgressionDefinition {
   return PROGRESSIONS[id] ?? PROGRESSIONS.pop_axis!;
+}
+
+/** v3.8 — the harmonic rhythm a progression asks for (default one chord/bar). */
+export function progressionHarmony(progression: ProgressionDefinition): {
+  chordsPerBar: 1 | 2 | 4;
+  slashBassDegree?: number;
+} {
+  return {
+    chordsPerBar: progression.harmonicRhythm === 2 ? 2 : 1,
+    ...(progression.slashBassDegree !== undefined
+      ? { slashBassDegree: progression.slashBassDegree }
+      : {}),
+  };
 }

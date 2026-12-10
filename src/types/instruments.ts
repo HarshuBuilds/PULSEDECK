@@ -81,6 +81,13 @@ export interface InstrumentDefinition {
   reverbSend: number;
   sidechainAmount: number;
   description: string;
+  /**
+   * v3.9 — plain-language names an agent or a person may use for this timbre
+   * ("rhodes" → epiano, fender, neo soul). Searched before the description.
+   */
+  aliases?: string[];
+  /** v3.9 — timbre and use-case tags ("warm", "sub", "bowed", "fiddle"). */
+  tags?: string[];
   /** GM bank id, for documentation/export compatibility. */
   gmProgram?: number;
 }
