@@ -1,33 +1,34 @@
 /**
- * PulseDeck — user-local browser libraries (v3.4 verification plumbing).
+ * PulseDeck — browser libraries for the real-browser checks.
  *
- * Playwright's Chromium needs glib, nss, X11, fontconfig and friends. A normal
- * desktop has them; a rootless CI/cloud image often does not, and `sudo` /
+ * Playwright's Chromium needs glib, nss, X11, fontconfig and fonts. A desktop
+ * has them; a rootless cloud image often does not, and `sudo` /
  * `npx playwright install-deps` cannot install them without root.
  *
- * This module fills that gap without root:
- *   · `npm run browser:libs` downloads the Debian packages into
- *     `.tmp/browser-libs/apt`, extracts them into `.tmp/browser-libs/root`
- *     and leaves a sysroot that needs no system change;
- *   · `applyBrowserLibs()` points `LD_LIBRARY_PATH` and `XDG_DATA_DIRS` at that
- *     sysroot, so the browser process sees the libraries it is missing.
+ * This module closes that gap without root:
+ *   · `ensureBrowserDeps()` is what the E2E scripts call. It reuses the system
+ *     libraries when they work, else uses a sysroot in `.cache/browser-deps`,
+ *     and only downloads when that sysroot is missing;
+ *   · `npm run browser:libs` / `scripts/setup-browser-deps.sh` provision the
+ *     sysroot up front and print the environment to export;
+ *   · the sysroot is built from the distro's own apt sources into
+ *     `.cache/browser-deps/libs`, so nothing is installed system-wide and no
+ *     root lock is taken.
  *
- * Set `PULSEDECK_BROWSER_LIBS=/path/to/sysroot` to reuse a sysroot built
- * elsewhere (for example `~/browser-libs` on a prepared runner).
+ * A root shell prefers Playwright's own `install-deps`; the unpacking path is
+ * the fallback and the default.
  *
- * Nothing here is installed system-wide and no file outside the project (or
- * the configured sysroot) is written.
+ * Set `PULSEDECK_BROWSER_DEPS=/path` to move the cache.
  */
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The shared libraries Chromium needs; `--download-only` adds their deps. */
+/** Shared libraries and fonts Chromium needs; apt resolves their own deps. */
 export const LIB_PACKAGES = [
   'libasound2t64',
   'libatk-bridge2.0-0t64',
@@ -52,47 +53,135 @@ export const LIB_PACKAGES = [
   'libxrandr2',
   'libfontconfig1',
   'libfreetype6',
+  'fontconfig',
+  'fontconfig-config',
   'fonts-liberation',
+  'fonts-dejavu-core',
 ];
 
-const MARKER = join('usr', 'lib', 'x86_64-linux-gnu', 'libglib-2.0.so.0');
+/** One file that proves the shared libraries landed. */
+const LIB_MARKER = join('usr', 'lib', 'x86_64-linux-gnu', 'libglib-2.0.so.0');
 
-export function libsRoot() {
-  // Outside the project on purpose: packages ship symlink loops (`usr/bin/X11`),
-  // and the Vite file watcher would follow them forever if the sysroot were
-  // inside the workspace.
+export function depsDir() {
   return (
+    process.env.PULSEDECK_BROWSER_DEPS ||
     process.env.PULSEDECK_BROWSER_LIBS ||
-    join(homedir(), '.cache', 'pulsedeck-browser-libs')
+    join(root, '.cache', 'browser-deps')
   );
 }
 
-/** The directory the packages were extracted into (`<base>/root` by default). */
-export function sysrootDir(base = libsRoot()) {
-  const nested = join(base, 'root');
-  return existsSync(join(nested, MARKER)) ? nested : base;
+/** Where the packages are extracted. */
+export function libsDir(base = depsDir()) {
+  return join(base, 'libs');
 }
 
-/** True when the extracted sysroot has the library the browser failed on. */
-export function libsAreReady(base = libsRoot()) {
-  return existsSync(join(sysrootDir(base), MARKER));
+export function fontsConfig(base = depsDir()) {
+  return join(base, 'fonts.conf');
 }
 
-/** Point this process (and the browser it spawns) at an extracted sysroot. */
-export function applyBrowserLibs(base = libsRoot()) {
+/** True when this cache already holds extractable libraries and fonts. */
+export function libsAreReady(base = depsDir()) {
+  return existsSync(join(libsDir(base), LIB_MARKER)) && existsSync(fontsConfig(base));
+}
+
+function envDirs(base = depsDir()) {
+  const libs = libsDir(base);
+  return [
+    join(libs, 'usr', 'lib', 'x86_64-linux-gnu'),
+    join(libs, 'lib', 'x86_64-linux-gnu'),
+    join(libs, 'usr', 'lib'),
+  ].filter((dir) => existsSync(dir));
+}
+
+/** The variables the browser needs; also written to `env.sh` for shells. */
+export function browserDepsEnv(base = depsDir()) {
+  const libs = libsDir(base);
+  const env = {};
+  const dirs = envDirs(base);
+  if (dirs.length > 0) env.LD_LIBRARY_PATH = dirs.join(':');
+  if (existsSync(fontsConfig(base))) env.FONTCONFIG_FILE = fontsConfig(base);
+  if (existsSync(join(libs, 'etc', 'fonts'))) env.FONTCONFIG_PATH = join(libs, 'etc', 'fonts');
+  if (existsSync(join(libs, 'usr', 'share'))) {
+    env.XDG_DATA_DIRS = join(libs, 'usr', 'share');
+  }
+  return env;
+}
+
+/** Point this process (and the browser it spawns) at the sysroot. */
+export function applyBrowserLibs(base = depsDir()) {
   if (!libsAreReady(base)) return false;
-  const sysroot = sysrootDir(base);
-  const dirs = [
-    join(sysroot, 'usr', 'lib', 'x86_64-linux-gnu'),
-    join(sysroot, 'lib', 'x86_64-linux-gnu'),
-  ];
-  process.env.LD_LIBRARY_PATH = [...dirs, process.env.LD_LIBRARY_PATH ?? '']
-    .filter(Boolean)
-    .join(':');
-  process.env.XDG_DATA_DIRS = `${join(sysroot, 'usr', 'share')}:${
-    process.env.XDG_DATA_DIRS ?? ''
-  }`;
+  for (const [key, value] of Object.entries(browserDepsEnv(base))) {
+    const current = process.env[key];
+    // A caller-supplied prefix keeps precedence over later entries.
+    process.env[key] = key === 'XDG_DATA_DIRS' && current ? `${value}:${current}` : value;
+  }
   return true;
+}
+
+/** `export KEY='value'` lines, for `source`-ing from a shell. */
+export function envScript(base = depsDir()) {
+  const lines = Object.entries(browserDepsEnv(base)).map(
+    ([key, value]) => `export ${key}='${value.replace(/'/g, `'\\''`)}'`,
+  );
+  lines.push(`export PULSEDECK_BROWSER_DEPS='${base.replace(/'/g, `'\\''`)}'`);
+  return `${lines.join('\n')}\n`;
+}
+
+function writeFontsConfig(base) {
+  const libs = libsDir(base);
+  writeFileSync(
+    fontsConfig(base),
+    [
+      '<?xml version="1.0"?>',
+      '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">',
+      '<fontconfig>',
+      `  <dir>${join(libs, 'usr', 'share', 'fonts')}</dir>`,
+      `  <cachedir>${join(base, 'fontconfig-cache')}</cachedir>`,
+      '</fontconfig>',
+      '',
+    ].join('\n'),
+  );
+}
+
+/** Absolute path of Playwright's Chromium, or null when it is not installed. */
+export async function chromiumExecutable() {
+  try {
+    const { chromium } = await import('playwright');
+    const path = chromium.executablePath();
+    return path && existsSync(path) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Shared objects Chromium cannot load on this host (empty when it is fine). */
+export function missingLibraries(executable, env = process.env) {
+  if (!executable) return [];
+  try {
+    const output = execFileSync('ldd', [executable], {
+      encoding: 'utf8',
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return output
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.includes('not found'));
+  } catch {
+    return [];
+  }
+}
+
+async function ensureChromium() {
+  if (await chromiumExecutable()) return null;
+  const cli = join(root, 'node_modules', 'playwright', 'cli.js');
+  if (!existsSync(cli)) return 'Playwright is not installed; run npm ci first.';
+  try {
+    execFileSync(process.execPath, [cli, 'install', 'chromium'], { stdio: 'inherit' });
+  } catch {
+    return '`playwright install chromium` failed.';
+  }
+  return (await chromiumExecutable()) ? null : 'Chromium is still missing after install.';
 }
 
 function aptSourcesFile() {
@@ -105,15 +194,15 @@ function aptSourcesFile() {
 }
 
 /**
- * Download and extract the packages into a private sysroot.
+ * Download and extract the packages into the cache.
  *
  * Uses a private apt state directory and `--download-only`, so nothing is
- * installed and no root lock is needed.
+ * installed and no root lock is needed. Returns early when the cache is ready.
  */
-export function fetchBrowserLibs(sysroot = libsRoot()) {
-  if (libsAreReady(sysroot)) return { ok: true, fetched: false, sysroot };
+export function fetchBrowserLibs(base = depsDir()) {
+  if (libsAreReady(base)) return { ok: true, fetched: false, sysroot: libsDir(base) };
 
-  const apt = join(sysroot, 'apt');
+  const apt = join(base, 'apt');
   const state = join(apt, 'state');
   const cache = join(apt, 'cache');
   const etc = join(apt, 'etc');
@@ -122,16 +211,16 @@ export function fetchBrowserLibs(sysroot = libsRoot()) {
   }
 
   const sources = aptSourcesFile();
-  if (!sources) return { ok: false, fetched: false, sysroot, error: 'No apt sources file found.' };
+  if (!sources) return { ok: false, fetched: false, sysroot: libsDir(base), error: 'No apt sources file found.' };
   copyFileSync(sources, join(etc, 'sources.sources'));
 
   const options = [
-    `-o`, `Dir::State=${state}`,
-    `-o`, `Dir::Cache=${cache}`,
-    `-o`, `Dir::Etc::sourcelist=${join(etc, 'sources.sources')}`,
-    `-o`, `Dir::Etc::sourceparts=-`,
-    `-o`, `APT::Sandbox::User=${process.env.USER ?? 'nobody'}`,
-    `-o`, `Debug::NoLocking=1`,
+    '-o', `Dir::State=${state}`,
+    '-o', `Dir::Cache=${cache}`,
+    '-o', `Dir::Etc::sourcelist=${join(etc, 'sources.sources')}`,
+    '-o', 'Dir::Etc::sourceparts=-',
+    '-o', `APT::Sandbox::User=${process.env.USER ?? 'nobody'}`,
+    '-o', 'Debug::NoLocking=1',
   ];
 
   // A private dpkg status keeps apt from taking the system dpkg lock.
@@ -168,26 +257,93 @@ export function fetchBrowserLibs(sysroot = libsRoot()) {
     }
   }
   if (lastError) {
-    return { ok: false, fetched: false, sysroot, error: 'apt-get download failed after 3 attempts.' };
+    return { ok: false, fetched: false, sysroot: libsDir(base), error: 'apt-get download failed after 3 attempts.' };
   }
 
-  const extracted = join(sysroot, 'root');
+  rmSync(libsDir(base), { recursive: true, force: true });
   const archives = join(cache, 'archives');
   for (const name of readdirSync(archives)) {
     if (!name.endsWith('.deb')) continue;
-    execFileSync('dpkg-deb', ['-x', join(archives, name), extracted], { stdio: 'inherit' });
+    execFileSync('dpkg-deb', ['-x', join(archives, name), libsDir(base)], { stdio: 'inherit' });
+  }
+  writeFontsConfig(base);
+  writeFileSync(join(base, 'env.sh'), envScript(base));
+
+  return { ok: libsAreReady(base), fetched: true, sysroot: libsDir(base) };
+}
+
+/**
+ * Make the real-browser checks runnable here.
+ *
+ * Order: system libraries already work → cached sysroot → root-only
+ * `playwright install-deps` → rootless package unpacking.
+ */
+export async function ensureBrowserDeps() {
+  if (process.platform !== 'linux') return { ok: true, mode: 'host', error: null };
+
+  const browserError = await ensureChromium();
+  if (browserError) return { ok: false, mode: 'none', error: browserError };
+
+  const executable = await chromiumExecutable();
+  if (executable && missingLibraries(executable).length === 0) {
+    return { ok: true, mode: 'system', error: null };
   }
 
-  return { ok: libsAreReady(sysroot), fetched: true, sysroot: extracted };
+  let incompleteCache = false;
+  if (libsAreReady()) {
+    applyBrowserLibs();
+    if (missingLibraries(executable).length === 0) {
+      return { ok: true, mode: 'cache', fetched: false, error: null };
+    }
+    // A half-extracted cache is rebuilt instead of trusted forever.
+    incompleteCache = true;
+  }
+
+  if (typeof process.getuid === 'function' && process.getuid() === 0) {
+    const cli = join(root, 'node_modules', 'playwright', 'cli.js');
+    if (existsSync(cli)) {
+      try {
+        execFileSync(process.execPath, [cli, 'install-deps', 'chromium'], { stdio: 'inherit' });
+        if (missingLibraries(executable).length === 0) {
+          return { ok: true, mode: 'system', error: null };
+        }
+      } catch {
+        process.stdout.write('  · playwright install-deps failed; unpacking the packages instead\n');
+      }
+    }
+  }
+
+  process.stdout.write('  · browser libraries missing; unpacking distro packages (no root needed)\n');
+  if (incompleteCache) rmSync(libsDir(), { recursive: true, force: true });
+  const fetched = fetchBrowserLibs();
+  if (!fetched.ok) return { ok: false, mode: 'none', error: fetched.error ?? 'download failed' };
+
+  applyBrowserLibs();
+  const missing = missingLibraries(executable);
+  if (missing.length > 0) {
+    return {
+      ok: false,
+      mode: 'cache',
+      fetched: true,
+      error: `still missing: ${missing.join(', ')}`,
+    };
+  }
+  return { ok: true, mode: 'cache', fetched: true, error: null };
 }
 
 const invokedDirectly = process.argv[1] && process.argv[1].endsWith('browser-libs.mjs');
 if (invokedDirectly) {
-  const result = fetchBrowserLibs();
+  const envFileIndex = process.argv.indexOf('--write-env');
+  const envFile = envFileIndex >= 0 ? process.argv[envFileIndex + 1] : null;
+  const result = await ensureBrowserDeps();
   if (!result.ok) {
     console.error(`browser libs: ${result.error ?? 'failed'}`);
     process.exit(1);
   }
-  console.log(`browser libs ready: ${result.sysroot}`);
-  console.log('  apply with: PULSEDECK_BROWSER_LIBS=<sysroot> node tests/e2e/stage-and-studio.mjs');
+  applyBrowserLibs();
+  mkdirSync(depsDir(), { recursive: true });
+  writeFileSync(join(depsDir(), 'env.sh'), envScript());
+  if (envFile) writeFileSync(envFile, envScript());
+  console.log(`browser libs ready (${result.mode}): ${depsDir()}`);
+  console.log(envScript());
 }

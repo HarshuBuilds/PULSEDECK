@@ -33,17 +33,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { applyBrowserLibs } from '../../scripts/browser-libs.mjs';
+import { ensureBrowserDeps } from '../../scripts/browser-libs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// Rootless cloud VMs ship without X11/font/glib packages. A sysroot built by
-// `npm run browser:libs` (or PULSEDECK_BROWSER_LIBS) is used when present.
-if (!applyBrowserLibs()) {
-  process.stdout.write(
-    '  · no browser sysroot found; using the system libraries (run npm run browser:libs if the browser fails to start)\n',
-  );
-}
+// Rootless images lack X11/font/glib packages. This installs them into
+// `.cache/browser-deps` on first use and reuses them after that.
+const deps = await ensureBrowserDeps();
+if (!deps.ok) throw new Error(`browser dependencies unavailable: ${deps.error ?? 'unknown error'}`);
 
 let failures = 0;
 function check(condition, label, detail = '') {
@@ -73,7 +70,7 @@ if (!url) {
       host: '127.0.0.1',
       port: 5198,
       strictPort: false,
-      watch: { ignored: ['**/.tmp/**'] },
+      watch: { ignored: ['**/.tmp/**', '**/.cache/**'] },
     },
   });
   await server.listen();

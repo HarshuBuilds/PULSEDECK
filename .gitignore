@@ -13,6 +13,7 @@ pnpm-debug.log*
 # scratch / local verification
 .tmp/
 .tmp-*
+.cache/
 *.tsbuildinfo
 
 # PulseDeck tool data (songs + renders are local artefacts)

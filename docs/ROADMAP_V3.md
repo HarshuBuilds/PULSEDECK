@@ -421,12 +421,14 @@ Exit criteria for this phase are the three Scope items above; no separate
 Exit Criteria lines are written for v3.4.
 
 The browser run is real. This image has no glib/nss/X11 stack and forbids
-`sudo`, so `scripts/browser-libs.mjs` (`npm run browser:libs`) downloads the
-Debian packages with a private apt state (`--download-only`, no root) and
-extracts them into `~/.cache/pulsedeck-browser-libs`; `applyBrowserLibs()`
-points `LD_LIBRARY_PATH` and `XDG_DATA_DIRS` at that sysroot. Both suites use
-it, so the check is reproducible on any machine with network access, and a
-desktop with the normal graphics stack needs no sysroot at all.
+`sudo`, so `scripts/browser-libs.mjs` downloads the distro packages and fonts
+with a private apt state (`--download-only`, no root) and extracts them into
+`.cache/browser-deps`, then points `LD_LIBRARY_PATH`, `FONTCONFIG_FILE` and
+`XDG_DATA_DIRS` at that sysroot. Both suites call `ensureBrowserDeps()` before
+launching Chromium, so `npm test` provisions the cache on first use and reuses
+it after that; a desktop with the normal graphics stack needs no sysroot at
+all. `npm run browser:libs` / `source scripts/setup-browser-deps.sh` do the same
+work up front.
 
 Measured in this sandbox with a real headless Chromium:
 

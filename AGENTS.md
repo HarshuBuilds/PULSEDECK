@@ -32,6 +32,9 @@ PulseDeck is a local-first Vite + React 19 + TypeScript + Three.js (`@pixiv/thre
 - `npm test` — Run test suite (`node scripts/run-tests.mjs`)
 - `npm run build` — Typecheck + Vite production build
 - `npm run e2e:visual` — Playwright visual E2E
+- `npm run browser:libs` / `npm run browser:deps` — provision the libraries and
+  fonts Chromium needs into `.cache/browser-deps` (no root; `npm test` does it
+  automatically on first use)
 - `npm run templates:audit` — Audit templates (run after editing `templates/`)
 - `npm run verify` / `npm run verify:tool` — Version & tool checks
 

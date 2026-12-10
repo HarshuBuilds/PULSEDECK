@@ -187,8 +187,10 @@ byte-stable second render, the MCP handshake and every tool, and the
 self-hosted server's API.
 
 Note: `npm test` runs headless Chromium checks via Playwright (`npm install`
-required; on bare Linux images run `npm run browser:libs` first). Listening by
-ear and subjective design judgement remain outside automated checks.
+required). On a bare Linux image the first run unpacks what Chromium needs into
+`.cache/browser-deps`; run `npm run browser:libs` (or source
+`scripts/setup-browser-deps.sh`) to do it up front. Listening by ear and
+subjective design judgement remain outside automated checks.
 
 ## Roadmap, Changelog & Active Audit Plan
 

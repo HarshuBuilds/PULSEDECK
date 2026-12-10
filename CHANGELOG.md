@@ -3,6 +3,30 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.6.2] — The browser checks provision their own libraries
+
+`npm test` now runs both Chromium suites on a bare image with no manual setup,
+no root and no hand-built `/tmp` state.
+
+### Added
+- **Checked-in deps entry point** — `scripts/setup-browser-deps.sh` (and
+  `npm run browser:deps`) provisions `.cache/browser-deps` and exports
+  `LD_LIBRARY_PATH`, `FONTCONFIG_FILE`, `FONTCONFIG_PATH` and `XDG_DATA_DIRS`;
+  running it again with a ready cache skips the download.
+- **Fonts in the sysroot** — `scripts/browser-libs.mjs` downloads `fontconfig`
+  and font packages, writes `fonts.conf` for the extracted tree and exports it,
+  so Skia can build a font manager on an image with no `/etc/fonts`.
+
+### Changed
+- **`ensureBrowserDeps()` before Chromium** — `scripts/e2e-studio.mjs` and
+  `tests/e2e/stage-and-studio.mjs` call it, so `npm test` provisions what the
+  browser needs. It prefers working system libraries, then the cached sysroot,
+  then `playwright install-deps` when root, then the rootless unpacking path;
+  a half-extracted cache is rebuilt instead of trusted.
+- **Cache lives in the repo** — `.cache/browser-deps` (git-ignored) replaces the
+  home-directory sysroot and the hand-built `/tmp` paths; the E2E Vite servers
+  ignore `.cache` so their watcher does not follow the sysroot.
+
 ## [3.6.1] — Audit fixes: stems, sync, security and the studio edges
 
 Implements the 2026-12-10 audit (`docs/AUDIT_AND_FIX_PLAN.md`). Every phased

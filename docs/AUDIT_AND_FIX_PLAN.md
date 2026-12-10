@@ -245,7 +245,9 @@
 
 ## Completion status (2026-12-10)
 
-All phased findings are fixed. Checks run after the final edit:
+All 27 findings are accounted for: 25 fixed, item 26 out of scope by this plan,
+and item 27 open as a size advisory (not a failing gate). Checks run after the
+final edit:
 
 - `npm run typecheck` — **PASS**
 - `npm run build` — **PASS** (chunks: `three` 665 kB, `three-vrm` 165 kB,
@@ -254,39 +256,44 @@ All phased findings are fixed. Checks run after the final edit:
 - `npm run templates:audit` — **PASS** (13/13)
 - Unit/integration suites (`*.test.ts`, including the new
   `tests/auditFixes.test.ts`) — **PASS**
-- Browser E2E (`e2e-studio`, `e2e-visual`) — **PASS**. The container has no
-  Chromium system libraries and no root, so the missing Ubuntu 24.04 packages
-  were downloaded with a user-owned apt state into `/tmp/debs` and extracted to
-  `/tmp/chrome-libs`, and fonts came from `fonts-liberation` and
-  `fonts-dejavu-core`. The suites run with
-  `LD_LIBRARY_PATH=/tmp/chrome-libs/usr/lib/x86_64-linux-gnu:/tmp/chrome-libs/lib/x86_64-linux-gnu`
-  and `FONTCONFIG_FILE=/tmp/fonts.conf` (a small fontconfig that points at the
-  extracted font directory). These paths are temporary; recreate them after a
-  container restart. `npm test` passes with this environment.
+- Browser E2E (`e2e-studio`, `e2e-visual`) — **PASS**, from a clean shell with
+  no pre-set variables. No manual step is needed: the E2E scripts call
+  `ensureBrowserDeps()` (`scripts/browser-libs.mjs`), which reuses the system
+  libraries when they work, else the cached sysroot in `.cache/browser-deps`,
+  and only then unpacks the distro packages with a private apt state
+  (`--download-only`, no root) plus `fontconfig` and fonts. A root shell tries
+  `playwright install-deps` first and falls back to the unpacking path. To
+  provision up front, run `npm run browser:libs`, `npm run browser:deps`, or
+  `source scripts/setup-browser-deps.sh`; a second run skips the download.
+  The cache is `.cache/browser-deps` (git-ignored); delete it to force a fresh
+  build. `npm test` passes with this setup.
 
 | # | Finding | Status |
 |---|---------|--------|
 | 1 | Stem isolation | Fixed (`wavExporter.ts`) |
 | 2 | Duck / solo / automation | Fixed (`channelRack.ts`) |
-| 3 | Pre-drop gap in export | Fixed (`wavExporter.ts`) |
-| 4 | Sampler timeout cache | Fixed (`smplrLoader.ts`) |
-| 5 | Stop suspend timer | Fixed (`AudioEngine.ts`) |
-| 6 | `/agent/render` file confinement | Fixed (`standalone.ts`) |
-| 7 | CORS, Windows paths, `?token=` | Fixed (`agentBridge.ts`, `standalone.ts`) |
-| 8 | Vite `/api/security`, `/api/songs` | Fixed (`agentBridge.ts`) |
-| 9 | CLI/MCP lead and edit id | Fixed (`tools.ts`) |
-| 10 | `listSongFiles` `savedAt` | Fixed (`songFiles.ts`) |
-| 11 | Bridge token on DNA/locks/SSE | Fixed (`useStudioDeck.ts`) |
-| 12 | Agent `set_macros` manual lock | Fixed (`AudioEngine.ts`, `useStudioDeck.ts`) |
-| 13 | Library sync key/path/restore | Fixed (`librarySync.ts`, `useStudioDeck.ts`) |
-| 14 | `arrange_timeline` log, DNA deps | Fixed (`useStudioDeck.ts`) |
-| 15 | `v: 2` share migration | Fixed (`shareLink.ts`) |
-| 16 | `parseKey` accidentals | Fixed (`promptComposer.ts`) |
-| 17 | Chord pitch/velocity pairing | Fixed (`noteEditing.ts`) |
-| 18 | Energy, swing, 13 styles, sort, clamp, spectral clash | Fixed (`patternSearch.ts`, `analyze.ts`): authored `section.energy` wins, `swing: 0` survives, all 13 styles map, notes re-sort, chord tones clamp to the instrument range with velocity kept paired, and `refineComposedProject` now runs a `spectralClash()` thinning pass (off-beat notes are dropped only above 0.5 clash, never below 70% of the part) |
-| 19 | Piano roll grid, MIDI leak, deps | Fixed (`PianoRoll.tsx`, `noteEditing.ts`) |
-| 20 | Rhythm game timing, lookahead, submit | Fixed (`PlayAlongGame.tsx`) |
-| 21 | Stage blob URLs, vectors, hex, prompt | Fixed (`ClubStage3D.tsx`, `VisualStage.tsx`, `ArrangementTimeline.tsx`) |
-| 22 | Bundle chunks | Fixed (`vite.config.ts`) |
+| 3 | `/agent/render` file confinement | Fixed (`standalone.ts`) |
+| 4 | Bridge token on stream/DNA/locks | Fixed (`useStudioDeck.ts`) |
+| 5 | Library sync `documentKey` | Fixed (`librarySync.ts`) |
+| 6 | Library sync `diskPath`/`pinned`/restore | Fixed (`librarySync.ts`, `useStudioDeck.ts`) |
+| 7 | Agent `set_macros` manual lock | Fixed (`AudioEngine.ts`, `useStudioDeck.ts`) |
+| 8 | `parseKey` accidentals | Fixed (`promptComposer.ts`) |
+| 9 | Chord pitch/velocity pairing | Fixed (`noteEditing.ts`) |
+| 10 | Energy, swing, 13 styles, sort, clamp, spectral clash | Fixed (`patternSearch.ts`, `analyze.ts`): authored `section.energy` wins, `swing: 0` survives, all 13 styles map, notes re-sort, chord tones clamp to the instrument range with velocity kept paired, and `refineComposedProject` now runs a `spectralClash()` thinning pass (off-beat notes are dropped only above 0.5 clash, never below 70% of the part) |
+| 11 | `v: 2` share migration | Fixed (`shareLink.ts`) |
+| 12 | Pre-drop gap in export | Fixed (`wavExporter.ts`) |
+| 13 | Sampler timeout cache | Fixed (`smplrLoader.ts`) |
+| 14 | Stop suspend timer | Fixed (`AudioEngine.ts`) |
+| 15 | CORS `x-pulsedeck-token` | Fixed (`agentBridge.ts`) |
+| 16 | Windows paths, `DIST` prefix, `?token=` | Fixed (`agentBridge.ts`, `standalone.ts`) |
+| 17 | Vite `/api/security`, `/api/songs` | Fixed (`agentBridge.ts`) |
+| 18 | CLI/MCP lead and edit id | Fixed (`tools.ts`, `cli/main.ts`) |
+| 19 | `listSongFiles` `savedAt` | Fixed (`songFiles.ts`) |
+| 20 | `arrange_timeline` log, DNA deps | Fixed (`useStudioDeck.ts`) |
+| 21 | Analysis reads authored `section.energy` | Fixed (`analyze.ts`) |
+| 22 | Piano roll grid, MIDI leak, deps | Fixed (`PianoRoll.tsx`, `noteEditing.ts`) |
+| 23 | Rhythm game timing, lookahead, submit | Fixed (`PlayAlongGame.tsx`): `runSubmittedRef` guards the score submit, the bar start is anchored once per bar, and the keyboard effect has its deps |
+| 24 | 3D stage Blob URLs, timer, vectors | Fixed (`ClubStage3D.tsx`): custom-avatar URLs revoked on cleanup, `noteTimerRef` cleared, frame vectors pre-allocated |
+| 25 | 2D stage hex, `window.prompt` | Fixed (`VisualStage.tsx`, `ArrangementTimeline.tsx`): `rgba()` expands short hex, section rename is an inline input |
 | 26 | `useStudioDeck` split | **Out of scope for this plan**: the phased implementation (Phase 1–4) does not include it, it carries a Low severity, and it is an architecture refactor tracked in `ROADMAP_V3.md`. The audit's phased gates are all met without it |
-| 27 | Chunk warning | Partly fixed: the stage/engine/vendor chunks are split; `three` is still 665 kB |
+| 27 | Chunk warning | **Open (warning only)**: the stage, engine and vendor chunks are split (`index` 566 kB); the `three` engine chunk is still 665 kB, above Vite's 500 kB advisory. It is a size hint, not a failing gate; reducing it needs a Three.js sub-path import refactor |
