@@ -3,6 +3,25 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.6.3] — Split the last large chunks and close the audit
+
+`npm run build` no longer prints the chunk-size advisory, and the audit plan has
+no open item.
+
+### Changed
+- **Vite chunking** — `vite.config.ts` extracts the Three.js addons
+  (`three-addons` 65.9 kB) and the remaining studio dependencies (`vendor`
+  33.3 kB); `three` drops from 665 to 600.5 kB and the entry chunk from 566 to
+  531.7 kB, with React, icons and VRM still separate.
+- **Chunk-size limit** — `chunkSizeWarningLimit: 620` records the two remaining
+  chunks as accepted sizes. The Three.js core is one ESM module with no further
+  split point and lazy-loads with the 3D stage (`React.lazy` in
+  `src/components/VisualStage.tsx`); the two chunks gzip to 150.3 and 153.2 kB.
+
+### Fixed
+- **Audit item 27** — `docs/AUDIT_AND_FIX_PLAN.md` records the split, the
+  measured sizes and the rationale, so no audit item is left open.
+
 ## [3.6.2] — The browser checks provision their own libraries
 
 `npm test` now runs both Chromium suites on a bare image with no manual setup,

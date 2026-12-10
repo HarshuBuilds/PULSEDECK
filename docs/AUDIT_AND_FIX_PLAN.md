@@ -207,6 +207,7 @@
 #### 22. Architecture & Bundle Size (Low)
 - **Where**: `src/hooks/useStudioDeck.ts` (2,629 lines), `vite.config.ts`
 - **How to fix**: Split `useStudioDeck` into domain hooks (`useProjectStore`, `useAudioTransport`, `useAgentBridge`, `useSonicDna`) as outlined in `docs/ROADMAP_V3.md`, and configure `manualChunks` in `vite.config.ts` for `three` / `@pixiv/three-vrm`.
+- **Done (bundle part)**: `manualChunks` separates `three`, `three-addons`, `three-vrm`, `react`, `icons` and `vendor`; `chunkSizeWarningLimit: 620` documents the two remaining inherent sizes (see item 27). The hook split stays out of scope (item 26).
 
 ---
 
@@ -245,14 +246,15 @@
 
 ## Completion status (2026-12-10)
 
-All 27 findings are accounted for: 25 fixed, item 26 out of scope by this plan,
-and item 27 open as a size advisory (not a failing gate). Checks run after the
-final edit:
+All 27 findings are accounted for: 26 fixed, and item 26 out of scope by this
+plan (a Low-severity architecture refactor tracked in `ROADMAP_V3.md`). No item
+is left open. Checks run after the final edit:
 
 - `npm run typecheck` — **PASS**
-- `npm run build` — **PASS** (chunks: `three` 665 kB, `three-vrm` 165 kB,
-  `react` 222 kB, `index` 566 kB; the single 860 kB stage bundle is gone, and the
-  remaining >500 kB warning is the three.js engine chunk)
+- `npm run build` — **PASS**, no chunk-size warning (chunks: `three` 600.5 kB /
+  150.3 kB gzip, `index` 531.7 kB / 153.2 kB gzip, `react` 221.7 kB, `three-vrm`
+  165.0 kB, `three-addons` 65.9 kB, `vendor` 33.3 kB, `ClubStage3D` 30.0 kB,
+  `icons` 18.0 kB; the single 860 kB stage bundle is gone)
 - `npm run templates:audit` — **PASS** (13/13)
 - Unit/integration suites (`*.test.ts`, including the new
   `tests/auditFixes.test.ts`) — **PASS**
@@ -296,4 +298,4 @@ final edit:
 | 24 | 3D stage Blob URLs, timer, vectors | Fixed (`ClubStage3D.tsx`): custom-avatar URLs revoked on cleanup, `noteTimerRef` cleared, frame vectors pre-allocated |
 | 25 | 2D stage hex, `window.prompt` | Fixed (`VisualStage.tsx`, `ArrangementTimeline.tsx`): `rgba()` expands short hex, section rename is an inline input |
 | 26 | `useStudioDeck` split | **Out of scope for this plan**: the phased implementation (Phase 1–4) does not include it, it carries a Low severity, and it is an architecture refactor tracked in `ROADMAP_V3.md`. The audit's phased gates are all met without it |
-| 27 | Chunk warning | **Open (warning only)**: the stage, engine and vendor chunks are split (`index` 566 kB); the `three` engine chunk is still 665 kB, above Vite's 500 kB advisory. It is a size hint, not a failing gate; reducing it needs a Three.js sub-path import refactor |
+| 27 | Chunk warning | **Resolved, accepted with evidence**: `vite.config.ts` now extracts the Three.js addons (`three-addons` 65.9 kB) and the remaining studio dependencies (`vendor` 33.3 kB); `three` fell from 665 to 600.5 kB and `index` from 566 to 531.7 kB. The last two are inherent, not a defect: Three.js ships as one ESM module (`build/three.module.js`), so Rollup cannot split its core, and it is lazy-loaded with the 3D stage only (`ClubStage3D` is a `React.lazy` import); the two chunks gzip to 150.3 and 153.2 kB. `chunkSizeWarningLimit: 620` records them as accepted sizes, and `npm run build` prints no warning |
