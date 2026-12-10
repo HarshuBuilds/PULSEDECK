@@ -1,8 +1,6 @@
 # PulseDeck Future-Proof Core Roadmap (`v3.0` – `v3.4`)
 
-**Status:** `v3.0`, `v3.1` and `v3.2` meet every exit criterion below (see
-[Delivery log](#delivery-log)); `v3.3` lands phase 4's Scope items (that phase
-writes no exit criteria); `v3.4` is still planned.
+**Status:** `v3.0`, `v3.1`, `v3.2`, `v3.3`, and `v3.4` (plus `v3.5`–`v3.6` in `PLAN.md`) are implemented and documented in the [Delivery log](#delivery-log) below. For the post-v3.6 stabilization & bug-fix roadmap, see [`docs/AUDIT_AND_FIX_PLAN.md`](AUDIT_AND_FIX_PLAN.md).
 Baseline `v2.1.0` app / `v2.7.0` composition milestones + `Sudo Sequencer`
 adaptations & VRM playback-sync UI polish.
 
