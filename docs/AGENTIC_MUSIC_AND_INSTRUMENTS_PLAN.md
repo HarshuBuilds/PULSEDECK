@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Baseline commit:** `d86bae2` (`main`)  
-**Status:** **implemented in v3.9.0** (2026-12-10). See `CHANGELOG.md` and section 4.  
+**Status:** **implemented in v3.9.0** (2026-12-10). See `CHANGELOG.md` and section 3.  
 **Scope:** Findings map and phased implementation plan to make PulseDeck:
 1. **More agentic** (closed-loop audio/theory feedback, live studio sync, surgical editing, conversational co-production)
 2. **Better at making songs** (voice leading, motif development, transition ear candy, anti-mud orchestration, loudness feedback)
@@ -173,7 +173,7 @@ Every phase below is implemented and verified. The map from plan item to code:
 | C3 inline swap & pre-warm | `InstrumentRack` quick swap, `SmplrLoader.prewarm` |
 
 Verification: `npm run typecheck`, `npm test`, `npm run build`,
-`npm run templates:audit` (13/13) and `npm run verify:tool` (81/81) pass.
+`npm run templates:audit` (13/13) and `npm run verify:tool` (82/82) pass.
 
 ## 4. Quick Verification Checklist (After Each Phase)
 
