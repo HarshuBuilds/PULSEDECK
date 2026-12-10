@@ -36,9 +36,7 @@ PULSEDECK · rendered jazz-quartet
 npm run dev        # http://localhost:4400
 ```
 
-Four drum/bass/hook/pad lanes, six persona skins, 56 instruments, thirteen curated
-ensembles, 96 keys (12 roots × 8 modes), piano roll, mixer, arrangement, sharing
-and export.
+Four drum/bass/hook/pad lanes, dynamic universal tracks, six persona skins, 56 instruments, thirteen curated ensembles, 96 keys (12 roots × 8 modes), piano roll (with marquee, grids, QWERTY & Web MIDI step recording), per-channel EQ/filter/saturation strip, bar automation, 2D & 3D VRM stage with custom `.vrm` upload and WebM capture, 6-lane play-along rhythm game, unlimited IndexedDB library with two-way disk sync, sharing, and multi-stem ZIP / `-14 LUFS` export.
 
 ### 2. As agent tools (MCP)
 
@@ -150,7 +148,10 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 | `GET /agent/stream` | SSE stream of applied actions |
 | `POST /agent/action` | validated `AgentAction` (one, array, or `{actions}`) |
 | `POST /agent/dna` | browser → bridge sync |
+| `POST /agent/locks` | browser → bridge write-lock state |
 | `POST /agent/render` | `{song}` or `{project}` → WAV + beats.json |
+| `GET /api/security` | bridge auth/host/scope diagnostics |
+| `GET /api/library`, `POST`, `DELETE` | two-way `.pulsedeck/songs/` ↔ IndexedDB sync |
 | `GET /api/songs`, `GET /api/song?path=` | song library |
 | `POST /api/compose`, `POST /api/inspect` | composer + analysis |
 | `GET /api/script/guide` | Music Scripter workflow, patterns and recipes |
@@ -176,17 +177,22 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 npm run verify           # typecheck, suites, build, toolchain, live bridge, per-version table
 npm run verify:tool      # CLI + MCP + self-hosted server end to end
 npm run templates:audit  # the 13 templates against the quality gates
-npm test                 # version-tagged unit/integration suites
+npm run e2e:visual       # headless Chromium visual-regulation & stage/library suite
+npm test                 # unit/integration suites + e2e-studio + e2e-visual
 ```
 
-`npm run verify` prints an explicit PASS/FAIL line for every milestone 1.0–2.5
+`npm run verify` prints an explicit PASS/FAIL line for every milestone 1.0–3.6
 and the 2.1 toolchain. The toolchain gate asserts a real non-silent WAV, a
 byte-stable second render, the MCP handshake and every tool, and the
 self-hosted server's API.
 
-Not verifiable in CI here: listening by ear, pixel layout, and real pointer
-gestures in the browser.
+Note: `npm test` runs headless Chromium checks via Playwright (`npm install`
+required; on bare Linux images run `npm run browser:libs` first). Listening by
+ear and subjective design judgement remain outside automated checks.
 
-## Future Roadmap
+## Roadmap, Changelog & Active Audit Plan
 
-See [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) for the `v3.0`–`v3.4` core architecture, DSP, composition engine, 3D stage, and browser-to-MCP sync plan.
+- [`PLAN.md`](PLAN.md) — full architecture & milestone delivery log (`v0.1`–`v3.6`)
+- [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) — `v3.0`–`v3.4` core architecture roadmap
+- [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md) — 27-item codebase audit & 4-phase stabilization plan
+- [`CHANGELOG.md`](CHANGELOG.md) — release-by-release history

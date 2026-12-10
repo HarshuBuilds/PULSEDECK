@@ -3,6 +3,75 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.6.1] — Audit fixes: stems, sync, security and the studio edges
+
+Implements the 2026-12-10 audit (`docs/AUDIT_AND_FIX_PLAN.md`). Every phased
+finding has a fix; the one deferred item is the `useStudioDeck` split, which is
+an architecture refactor with no phase gate.
+
+### Fixed
+- **Stem isolation** — `renderSongExport` now treats `onlyLegacyLane: null` and
+  `onlyChannelIds: null` as "none" rather than "all"; a dynamic stem carries no
+  shipped-lane audio and a lane stem carries no dynamic channel
+  (`src/audio/wavExporter.ts`).
+- **Ducking and solo** — `ChannelRack` keeps one mute/solo/section verdict per
+  channel and `duck()`, `applyAutomation()`, `wake()` and `scheduleStep()` all
+  respect it, so a kick duck cannot un-mute a muted track or lift a solo
+  (`src/audio/channelRack.ts`).
+- **Pre-drop gap in export** — full-bar lane buffers stop at
+  `transitionPlan.gapFromStep` and dynamic steps inside the gap are skipped, so
+  a bounced WAV and `beats.json` match live playback (`src/audio/wavExporter.ts`).
+- **Sample loader retry** — a timed-out or failed soundfont is dropped from the
+  cache and its sampler disposed, so the next prepare retries
+  (`src/audio/smplrLoader.ts`).
+- **Stop no longer cuts previews** — a pending 80 ms `ctx.suspend()` is cancelled
+  by `start()`, `playUiClick()`, `playHitSfx()` and `previewInstrument()`
+  (`src/audio/AudioEngine.ts`).
+- **Bridge security** — `POST /agent/render` confines `song` and `out` to the
+  workspace, `x-pulsedeck-token` is an allowed CORS header, path containment is
+  case-insensitive on Windows (`isInsideDir`), the static check uses a separator,
+  and a query token is accepted only on `/agent/stream`
+  (`server/standalone.ts`, `server/agentBridge.ts`).
+- **Dev/prod parity** — the Vite plugin mounts `/api/security` and `/api/songs`
+  (`server/agentBridge.ts`).
+- **Library sync** — `documentKey` compares the whole schema-2 document, a push
+  writes each `diskPath` back onto its row, `saveProject` keeps `diskPath` and
+  `pinned`, and a restore pushes one row instead of the whole library
+  (`src/state/librarySync.ts`, `src/hooks/useStudioDeck.ts`).
+- **Bridge auth in the studio** — `/agent/dna` and `/agent/locks` send the token,
+  SSE passes it in the query, and a non-local host probes `/api/health` before
+  reporting `hosted` (`src/hooks/useStudioDeck.ts`).
+- **Agent macros** — `set_macros` tweens with `{ manual: false }`, so it no longer
+  locks itself and section automation out (`src/audio/AudioEngine.ts`).
+- **Agent timeline log** — `arrange_timeline` captures the old section and bar
+  counts before the commit, and the `/agent/dna` effect re-runs on
+  `dynamicChannels` (`src/hooks/useStudioDeck.ts`).
+- **Share links** — a `v: 2` payload runs through `migrateProject()` before it is
+  trusted (`src/share/shareLink.ts`).
+- **CLI / MCP** — `composeTool` accepts an object `lead` and the string `'false'`,
+  and `editTool` keeps the project id (`server/tools.ts`); `listSongFiles`
+  prefers the envelope `savedAt` (`server/songFiles.ts`).
+- **Music** — `parseKey` keeps sharps and flats (`src/music/promptComposer.ts`);
+  chord edits keep `pitch` and `velocity` paired (`src/music/noteEditing.ts`);
+  all 13 ensembles have a recipe, `swing: 0` survives, an authored
+  `section.energy` wins over the arc, and `refineComposedProject` now re-sorts,
+  clamps every chord tone to its instrument range and runs a `spectralClash()`
+  thinning pass that keeps at least 70% of a part
+  (`src/music/patternSearch.ts`); `analyzeProject` reads that energy
+  (`src/music/analysis/analyze.ts`).
+- **Studio UI** — the piano roll draws/pastes on the chosen grid and no longer
+  leaks MIDI listeners; the rhythm game anchors each bar once, walks section
+  lengths for lookahead, and submits one score per run; the 3D stage revokes
+  custom avatar URLs and reuses camera vectors; the 2D stage accepts 3-digit hex;
+  the timeline renames sections inline instead of `window.prompt`.
+- **Bundle** — `vite.config.ts` splits `three`, `three-vrm`, React and icons into
+  their own chunks.
+
+### Added
+- **Audit regression tests** — `tests/auditFixes.test.ts` covers key accidentals,
+  chord velocity pairing, grid paste, authored energy, range/sort invariants,
+  spectral-clash thinning and migration clamping.
+
 ## [3.6.0] — A library that survives two tabs, a reload and a disk conflict
 
 Closes the ten follow-ups left after phase 5, and carries the v3.5 groundwork

@@ -869,8 +869,13 @@ sync writes only what changed.
 - The gate was also run on the pushed `main` commit itself, with the worktree
   clean before and after.
 
-## Still open
+## Still open & Next Implementation Plan
 
+- **Post-v3.6 Codebase Audit & 4-Phase Fix Plan**: See [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md) for 27 verified issues and the phased stabilization plan covering:
+  1. **Phase 1 (Audio & Export)**: `renderStemBundle` stem-bleed fix (`onlyLegacyLane: null` / `onlyChannelIds: null`), `ChannelRack.duck()`/`applyAutomation()` solo & mute respect, pre-drop gap parity in `wavExporter`, `SmplrLoader` timeout cleanup, and `AudioEngine.stop` suspend timer guard.
+  2. **Phase 2 (Security, Auth & Sync)**: `POST /agent/render` path containment, CORS `x-pulsedeck-token` header, Windows case-insensitive path checks, `bridgeToken` in `useStudioDeck` SSE/DNA/locks, `documentKey` universal diffing, `diskPath`/`pinned` preservation, `v: 2` share link migration, and CLI/MCP `lead` + `editTool` `id` fixes.
+  3. **Phase 3 (Music Engine & Macros)**: `parseKey` sharp/flat capture, `noteEditing` `pitch`/`velocity` pairing, agent `set_macros` manual-lock fix, `patternSearch` 13-style mapping & `swing ??`, and `analyzeProject` `section.energy` support.
+  4. **Phase 4 (UI Polish & E2E)**: `PianoRoll` grid/listener/Web MIDI fixes, `PlayAlongGame` timing/lookahead/score dedupe, `ClubStage3D` Blob URL cleanup, and full Playwright E2E verification.
 - Undone **Scope** from v3.0: `docs/ROADMAP_V3.md` L43–L44 name
   `useProjectStore`, `useAudioTransport`, `useAgentBridge` and `useSonicDna`.
   The phase's **Exit Criteria** (L49–L51) are met, so the four-file split stays
@@ -878,4 +883,4 @@ sync writes only what changed.
 - The two-page browser check makes the stale tab deterministic on purpose: its
   `BroadcastChannel` is removed before load. A real race between two live tabs
   is not exercised here.
-- Not verifiable here: listening by ear, pixel layout, real pointer gestures.
+- Listening by ear and subjective design judgement remain outside automated checks.
