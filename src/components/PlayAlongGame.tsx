@@ -164,8 +164,12 @@ export function PlayAlongGame({
     onJudge,
   };
 
+  /** One score submit per run; transport stop and a difficulty change can both fire. */
+  const runSubmittedRef = useRef(false);
+
   /** New run: zero the counters, drop any charted notes. */
   const resetRun = () => {
+    runSubmittedRef.current = false;
     const s = statsRef.current;
     s.score = 0;
     s.combo = 0;
@@ -183,9 +187,11 @@ export function PlayAlongGame({
 
   /** Store the finished run for this song and difficulty. */
   const submitRun = () => {
+    if (runSubmittedRef.current) return;
     const s = statsRef.current;
     const judged = s.perfect + s.great + s.good + s.miss;
     if (s.score <= 0 || judged === 0) return;
+    runSubmittedRef.current = true;
     const accuracy = Math.round(((s.perfect + s.great * 0.8 + s.good * 0.5) / judged) * 100);
     scoreboard.submit(songKey, {
       score: s.score,
@@ -340,7 +346,9 @@ export function PlayAlongGame({
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
     };
-  });
+    // Handlers read live refs, so one registration is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Main render + chart loop
   useEffect(() => {
@@ -348,6 +356,18 @@ export function PlayAlongGame({
     let lastChartAt = 0;
     let barAnchor = -1;
     let songBarSeq = 0;
+    let barStartSec = 0;
+
+    /** Bar index in the song, 0-based, walked across the real section lengths. */
+    const sectionForBar = (bar: number, sections: { bars: number }[]): number => {
+      let cursor = 0;
+      for (let index = 0; index < sections.length; index += 1) {
+        const bars = Math.max(1, sections[index]?.bars ?? 1);
+        if (bar < cursor + bars) return index;
+        cursor += bars;
+      }
+      return Math.max(0, sections.length - 1);
+    };
 
     const frame = () => {
       raf = window.requestAnimationFrame(frame);
@@ -360,21 +380,23 @@ export function PlayAlongGame({
 
       if (state.playing && perf - lastChartAt > 160) {
         lastChartAt = perf;
-        const { project: proj, dynamicChannels: dyn, step: curStep, bar: curBar, sectionIndex: secIdx, barSteps: bSteps } = state;
+        const { project: proj, dynamicChannels: dyn, step: curStep, bar: curBar, barSteps: bSteps } = state;
         const stepSec = stepDurationSec(proj.bpm);
         const barSec = stepSec * bSteps;
         const safeStep = Math.max(0, curStep);
-        const curBarStart = now - safeStep * stepSec;
-
+        // Anchor the bar clock once per bar. Recomputing `now - step * stepSec`
+        // on every poll made the chart drift against the music.
         if (barAnchor !== curBar) {
           barAnchor = curBar;
           songBarSeq += 1;
+          barStartSec = now - safeStep * stepSec;
         }
+        const curBarStart = barStartSec;
 
         const sections = proj.sections;
         if (sections.length > 0) {
           for (let offset = 0; offset <= 3; offset += 1) {
-            const targetSecIdx = (secIdx + Math.floor((Math.max(1, curBar) - 1 + offset) / Math.max(1, sections[secIdx]?.bars ?? 4))) % sections.length;
+            const targetSecIdx = sectionForBar(Math.max(0, songBarSeq - 1 + offset), sections);
             const charted = buildRhythmBarChart({
               project: proj,
               dynamicChannels: dyn,

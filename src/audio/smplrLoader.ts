@@ -180,6 +180,9 @@ export class SmplrLoader {
       cached: false,
     });
 
+    // Held so a timeout can dispose the in-flight sampler.
+    let samplerRef: Smplr | null = null;
+
     const task = new Promise<Smplr | null>((resolve) => {
       let settled = false;
       const timer = setTimeout(() => {
@@ -193,6 +196,11 @@ export class SmplrLoader {
           error: 'Sample download timed out.',
           cached: false,
         });
+        try {
+          samplerRef?.dispose();
+        } catch {
+          // Already disposed.
+        }
         resolve(null);
       }, LOAD_TIMEOUT_MS);
 
@@ -224,6 +232,7 @@ export class SmplrLoader {
           notesToLoad: { notes: ['C2', 'C3', 'C4', 'C5', 'C6', 'C7'] },
           volume: 100,
         });
+        samplerRef = sampler;
 
         void sampler.ready
           .then(() => {
@@ -250,6 +259,7 @@ export class SmplrLoader {
             } catch {
               // Already disposed.
             }
+            samplerRef = null;
             finish(null);
           });
       } catch (error) {
@@ -266,6 +276,13 @@ export class SmplrLoader {
     });
 
     byContext.set(instrument.instrumentId, task);
+    // A failed load must not stay cached, or one network hiccup breaks the
+    // instrument for the life of this AudioContext.
+    void task.then((sampler) => {
+      if (sampler === null && byContext?.get(instrument.instrumentId) === task) {
+        byContext.delete(instrument.instrumentId);
+      }
+    });
     return task;
   }
 

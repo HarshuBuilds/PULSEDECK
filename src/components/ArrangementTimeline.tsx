@@ -141,6 +141,8 @@ export function ArrangementTimeline({
   const totalBars = sections.reduce((total, section) => total + section.bars, 0);
   const barSteps = stepsPerBar(meter);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  /** Inline rename draft; `window.prompt` is blocked in sandboxed frames. */
+  const [renameDraft, setRenameDraft] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
   const resize = useRef<{ id: string; startX: number; bars: number; perBar: number } | null>(
@@ -150,9 +152,12 @@ export function ArrangementTimeline({
 
   useEffect(() => {
     if (!menu) return;
-    const close = () => setMenu(null);
+    const close = () => {
+      setMenu(null);
+      setRenameDraft(null);
+    };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenu(null);
+      if (event.key === 'Escape') close();
     };
     window.addEventListener('pointerdown', close);
     window.addEventListener('keydown', escape);
@@ -611,18 +616,42 @@ export function ArrangementTimeline({
                     +1 bar
                   </button>
                 </div>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    const name = window.prompt('Section name', section.name);
-                    if (name) rename(menu.id, name.slice(0, 24));
-                    setMenu(null);
-                  }}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-ink hover:bg-white/[0.06]"
-                >
-                  Rename
-                </button>
+                {renameDraft !== null ? (
+                  <form
+                    className="flex items-center gap-1 px-2 py-1.5"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const name = renameDraft.trim();
+                      if (name) rename(menu.id, name.slice(0, 24));
+                      setRenameDraft(null);
+                      setMenu(null);
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      value={renameDraft}
+                      maxLength={24}
+                      onChange={(event) => setRenameDraft(event.target.value)}
+                      aria-label="Section name"
+                      className="min-w-0 flex-1 rounded border border-white/15 bg-deck-950 px-1.5 py-1 font-mono text-[9px] text-ink"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded border border-white/15 px-1.5 py-1 font-mono text-[9px] uppercase text-ink hover:border-white/30"
+                    >
+                      OK
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setRenameDraft(section.name)}
+                    className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-ink hover:bg-white/[0.06]"
+                  >
+                    Rename
+                  </button>
+                )}
                 <div className="my-1 h-px bg-white/[0.07]" />
                 <button
                   type="button"

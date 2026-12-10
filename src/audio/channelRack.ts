@@ -53,6 +53,10 @@ interface ChannelNodes {
   strip: StripGraph;
   /** v3.2 — automation swell at the bar being scheduled (1 = none). */
   swell: number;
+  /** Admitted by the section cast for the step being scheduled. */
+  sectionAudible: boolean;
+  /** Final mute/solo/section verdict, so ducking never lifts a silent channel. */
+  audible: boolean;
 }
 
 /** Noise-shaped convolution tail with exponential decay and damping. */
@@ -182,7 +186,7 @@ export class ChannelRack {
     send.connect(this.routing.reverb);
 
     const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
-    return { channel, gain, pan, send, instrument, strip, swell: 1 };
+    return { channel, gain, pan, send, instrument, strip, swell: 1, sectionAudible: true, audible: !channel.mute };
   }
 
   /** v3.2 — the strip graph for a channel, so the mixer can describe it. */
@@ -225,12 +229,27 @@ export class ChannelRack {
     bar: number,
     time: number,
   ): void {
+    const anySolo = this.nodes.some((entry) => entry.channel.solo);
     for (const entry of this.nodes) {
       const swell = channelSwellAt(source, entry.channel.id, bar);
       entry.swell = swell;
-      const audible = !entry.channel.mute;
-      entry.gain.gain.setTargetAtTime(audible ? entry.channel.volume * swell : 0, time, 0.01);
+      entry.audible = this.audibleNow(entry.channel, anySolo, entry.sectionAudible);
+      entry.gain.gain.setTargetAtTime(
+        entry.audible ? entry.channel.volume * swell : 0,
+        time,
+        0.01,
+      );
     }
+  }
+
+  /** One mute/solo/section verdict shared by every scheduling path. */
+  private audibleNow(
+    channel: TrackChannel,
+    anySolo: boolean,
+    sectionAudible: boolean,
+  ): boolean {
+    if (channel.mute || !sectionAudible) return false;
+    return !anySolo || channel.solo;
   }
 
   applyMix(channels: TrackChannel[]): void {
@@ -241,7 +260,8 @@ export class ChannelRack {
       entry.channel = next;
       entry.instrument.setChannel(next);
       const now = this.ctx.currentTime;
-      const audible = !next.mute && (!anySolo || next.solo);
+      const audible = this.audibleNow(next, anySolo, entry.sectionAudible);
+      entry.audible = audible;
       // v3.2 — strip edits are live, ramped, and never rebuild the voice.
       applyChannelStrip(entry.strip, stripSpec(next), now);
       entry.gain.gain.setTargetAtTime(
@@ -264,11 +284,13 @@ export class ChannelRack {
 
   wake(activeIds?: readonly string[]): void {
     const now = this.ctx.currentTime;
+    const anySolo = this.nodes.some((entry) => entry.channel.solo);
     for (const entry of this.nodes) {
       entry.gain.gain.cancelScheduledValues(now);
-      const admitted = activeIds ? activeIds.includes(entry.channel.id) : true;
+      if (activeIds) entry.sectionAudible = activeIds.includes(entry.channel.id);
+      entry.audible = this.audibleNow(entry.channel, anySolo, entry.sectionAudible);
       entry.gain.gain.setTargetAtTime(
-        entry.channel.mute || !admitted ? 0 : entry.channel.volume * entry.swell,
+        entry.audible ? entry.channel.volume * entry.swell : 0,
         now,
         0.012,
       );
@@ -280,6 +302,7 @@ export class ChannelRack {
     if (projectDepth <= 0) return;
 
     for (const entry of this.nodes) {
+      if (!entry.audible) continue;
       const amount = clamp01(entry.channel.sidechainAmount);
       const depth = 1 - projectDepth * amount * 0.85;
       if (depth >= 0.999) continue;
@@ -304,8 +327,11 @@ export class ChannelRack {
     stepSeconds: number,
     activeIds: readonly string[],
   ): void {
+    const anySolo = this.nodes.some((entry) => entry.channel.solo);
     for (const entry of this.nodes) {
-      const audible = !entry.channel.mute && activeIds.includes(entry.channel.id);
+      entry.sectionAudible = activeIds.includes(entry.channel.id);
+      const audible = this.audibleNow(entry.channel, anySolo, entry.sectionAudible);
+      entry.audible = audible;
       const now = this.ctx.currentTime;
       entry.gain.gain.setTargetAtTime(
         audible ? entry.channel.volume * entry.swell : 0,

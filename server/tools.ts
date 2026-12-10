@@ -189,12 +189,26 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
     bars: asNumber(args.bars),
     structure: structureList(args.structure),
     instruments: asList(args.instruments ?? args.instrument),
-    lead:
-      args.lead === false
-        ? false
-        : asString(args.lead)
-          ? { instrumentId: asString(args.lead), density: asNumber(args.density) }
-          : undefined,
+    lead: (() => {
+      const lead = args.lead;
+      // `false` and the CLI string 'false' both disable the lead.
+      if (lead === false || lead === 'false') return false;
+      if (typeof lead === 'string') {
+        return lead.trim().toLowerCase() === 'false'
+          ? false
+          : { instrumentId: lead, density: asNumber(args.density) };
+      }
+      // MCP callers pass the schema object `{ instrumentId, density }`.
+      if (isRecord(lead)) {
+        const instrumentId = asString(lead.instrumentId) ?? asString(lead.id);
+        if (!instrumentId) return undefined;
+        return {
+          instrumentId,
+          density: asNumber(lead.density) ?? asNumber(args.density),
+        };
+      }
+      return undefined;
+    })(),
     seed: asNumber(args.seed),
     persona: asString(args.persona) as SongBrief['persona'],
   };
@@ -444,6 +458,8 @@ export async function editTool(args: Record<string, unknown> = {}): Promise<Reco
 
   const saved = await saveSongFile(project, {
     path: loaded.path,
+    // Keep the project id, so the browser row and the file stay one song.
+    id: loaded.meta.id,
     brief: loaded.meta.brief,
     seed: loaded.meta.seed,
     persona: project.metadata.persona,

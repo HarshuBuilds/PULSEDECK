@@ -29,6 +29,7 @@ import {
   selectInRect,
   setEventDuration,
   setEventVelocity,
+  snapTickTo,
   stampChordProgression,
   toggleNoteAt,
   transposeSelection,
@@ -99,6 +100,9 @@ export function PianoRoll({
   const [grid, setGrid] = useState('1/16');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
+  /** The record callback reads the cursor through a ref, so MIDI never tears down. */
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
   const [marquee, setMarquee] = useState<Marquee | null>(null);
   const [clipboard, setClipboard] = useState<NoteClipboard | null>(null);
   const [recording, setRecording] = useState(false);
@@ -153,7 +157,9 @@ export function PianoRoll({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
     };
-  });
+    // `endMarqueeDrag` reads refs only; re-running on every render leaked listeners.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marquee]);
 
   const selectedEvents = channel
     ? channel.notes.filter((note) => selectedIds.includes(note.id))
@@ -168,7 +174,13 @@ export function PianoRoll({
   const paste = () => {
     if (!channel || !clipboard) return;
     onChange(
-      pasteSelection(channel.notes, clipboard, cursor * TICKS_PER_STEP, channel.loopTicks),
+      pasteSelection(
+        channel.notes,
+        clipboard,
+        cursor * TICKS_PER_STEP,
+        channel.loopTicks,
+        gridTicks,
+      ),
       'Pasted notes',
     );
   };
@@ -196,19 +208,21 @@ export function PianoRoll({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, clipboard, selectedIds, channel, cursor, onChange, onClose]);
 
   // Live recording: QWERTY always, Web MIDI when the browser offers it.
   useEffect(() => {
     if (!open || !recording || !channel) return;
     let detach = () => undefined as void;
     let disconnect = () => undefined as void;
+    let cancelled = false;
 
     const record = (pitch: number) => {
       onChange(
         recordStepInput(channel.notes, {
           pitch,
-          step: cursor,
+          step: cursorRef.current,
           grid,
           velocity,
           loopTicks: channel.loopTicks,
@@ -226,15 +240,20 @@ export function PianoRoll({
     void requestMidiAccess((note) => {
       if (note.on) record(note.pitch);
     }).then((connection) => {
+      if (cancelled) {
+        connection.disconnect();
+        return;
+      }
       setMidiStatus(connection.status);
       disconnect = connection.disconnect;
     });
 
     return () => {
+      cancelled = true;
       detach();
       disconnect();
     };
-  }, [open, recording, channel, cursor, grid, velocity, onChange, onPreview]);
+  }, [open, recording, channel, grid, velocity, onChange, onPreview]);
 
   if (!open || !channel) return null;
 
@@ -243,7 +262,8 @@ export function PianoRoll({
       skipClick.current = false;
       return;
     }
-    const tick = step * TICKS_PER_STEP;
+    // Draw on the selected grid, not always on the 16th.
+    const tick = snapTickTo(step * TICKS_PER_STEP, gridTicks);
     setCursor(step);
     const existing = channel.notes.find(
       (note) => note.tick === tick && note.pitch.includes(pitch),
@@ -284,6 +304,7 @@ export function PianoRoll({
       addChordAt(channel.notes, cursor * TICKS_PER_STEP, chord.notes, {
         durationTicks: Math.max(lengthTicks, TICKS_PER_STEP * 2),
         velocity: 0.68,
+        gridTicks,
       }),
       'Added chord',
     );

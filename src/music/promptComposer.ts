@@ -77,11 +77,12 @@ export function parseBpm(prompt: string): number | undefined {
 export function parseKey(prompt: string): string | undefined {
   const lower = prompt.toLowerCase();
   const modes = MODE_WORDS.join('|');
-  const match = new RegExp(`(?:\\bin\\s+)?\\b([a-g])(?:\\s*(?:#|sharp|b|flat))?\\s*(${modes})\\b`).exec(
-    lower,
-  );
+  const match = new RegExp(
+    `(?:\\bin\\s+)?\\b([a-g])(?:\\s*(#|sharp|b|flat))?\\s*(${modes})\\b`,
+  ).exec(lower);
   if (!match) return undefined;
-  return `${match[1]!.toUpperCase()} ${match[2]}`;
+  const accidental = match[2] === 'sharp' ? '#' : match[2] === 'flat' ? 'b' : (match[2] ?? '');
+  return `${match[1]!.toUpperCase()}${accidental} ${match[3]}`;
 }
 
 /** A catalog instrument named in the prompt becomes the generated lead line. */

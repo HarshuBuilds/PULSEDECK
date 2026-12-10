@@ -51,6 +51,7 @@ import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from '.
 interface BridgeRequest {
   method?: string;
   url?: string;
+  headers?: Record<string, string | string[] | undefined>;
   on(event: string, listener: (...args: unknown[]) => void): unknown;
   destroy?(): void;
 }
@@ -82,8 +83,20 @@ let studioLocks: { tracks: Record<string, boolean>; arrangement: boolean } | nul
 function cors(res: BridgeResponse): void {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-pulsedeck-token');
   res.setHeader('Access-Control-Max-Age', '86400');
+}
+
+/**
+ * True when `target` is inside `root` (or is `root` itself). Windows drive and
+ * path casing is ignored, because `resolve()` keeps whatever case it was given.
+ */
+export function isInsideDir(target: string, root: string): boolean {
+  const normalizeCase = (value: string): string =>
+    process.platform === 'win32' ? value.toLowerCase() : value;
+  const dir = normalizeCase(resolve(root));
+  const file = normalizeCase(resolve(target));
+  return file === dir || file.startsWith(dir + sep);
 }
 
 function sendJson(res: BridgeResponse, status: number, body: unknown): void {
@@ -629,7 +642,7 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
             const target = resolve(
               typeof entry.diskPath === 'string' ? entry.diskPath : songPath(name),
             );
-            if (target !== dir && !target.startsWith(dir + sep)) {
+            if (!isInsideDir(target, dir)) {
               throw new Error('Project path must stay inside .pulsedeck/songs.');
             }
             const saved = await saveSongFile(project, {
@@ -667,7 +680,7 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
     void (async () => {
       const dir = songsDir();
       const file = resolve(target);
-      if (file !== dir && !file.startsWith(dir + sep)) {
+      if (!isInsideDir(file, dir)) {
         sendJson(res, 403, { ok: false, error: 'Project path must stay inside .pulsedeck/songs.' });
         return;
       }
@@ -705,24 +718,61 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
  * Vite plugin
  * ------------------------------------------------------------------ */
 
+/** Dev/preview parity with `npm run serve`: the Bridge panel reads both. */
+function handleSecurityFacts(req: BridgeRequest, res: BridgeResponse): void {
+  const info = describeBridgeSecurity('vite', process.env);
+  const rawHeader = req.headers?.['x-pulsedeck-token'];
+  const presented = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+  const requestAuthorized = !info.tokenRequired || presented === process.env.PULSEDECK_TOKEN;
+  sendJson(res, 200, {
+    ok: true,
+    ...info,
+    authDiagnostics: {
+      tokenRequired: info.tokenRequired,
+      requestAuthorized,
+      refusedWithoutToken: info.tokenRequired && !requestAuthorized,
+    },
+  });
+}
+
+function handleSongsRoute(req: BridgeRequest, res: BridgeResponse): void {
+  if ((req.method ?? 'GET').toUpperCase() !== 'GET') {
+    sendJson(res, 405, { ok: false, error: 'Use GET /api/songs.' });
+    return;
+  }
+  void listSongFiles()
+    .then((songs) => sendJson(res, 200, { ok: true, songs }))
+    .catch((error: unknown) =>
+      sendJson(res, 500, {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Could not list songs.',
+      }),
+    );
+}
+
+function mountApiRoutes(server: {
+  middlewares: { use(path: string, fn: (req: unknown, res: unknown) => void): void };
+}): void {
+  const mount = (path: string, handler: (req: BridgeRequest, res: BridgeResponse) => void) => {
+    server.middlewares.use(path, (req: unknown, res: unknown) => {
+      handler(req as BridgeRequest, res as BridgeResponse);
+    });
+  };
+  mount('/agent', handleBridge);
+  mount('/api/library', handleLibrary);
+  // v3.6 — BridgeWorkspace fetches these in dev; without them Vite served HTML.
+  mount('/api/security', handleSecurityFacts);
+  mount('/api/songs', handleSongsRoute);
+}
+
 export function agentBridge(): Plugin {
   return {
     name: 'pulsedeck-agent-bridge',
     configureServer(server) {
-      server.middlewares.use('/agent', (req: unknown, res: unknown) => {
-        handleBridge(req as BridgeRequest, res as BridgeResponse);
-      });
-      server.middlewares.use('/api/library', (req: unknown, res: unknown) => {
-        handleLibrary(req as BridgeRequest, res as BridgeResponse);
-      });
+      mountApiRoutes(server);
     },
     configurePreviewServer(server) {
-      server.middlewares.use('/agent', (req: unknown, res: unknown) => {
-        handleBridge(req as BridgeRequest, res as BridgeResponse);
-      });
-      server.middlewares.use('/api/library', (req: unknown, res: unknown) => {
-        handleLibrary(req as BridgeRequest, res as BridgeResponse);
-      });
+      mountApiRoutes(server);
     },
   };
 }

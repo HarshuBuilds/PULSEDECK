@@ -202,6 +202,8 @@ export function analyzeProject(project: UniversalProject): ProjectAudit {
 
   const soundingIds = new Set(sounding.map((channel) => channel.id));
   const energy = project.sections.map((section) => {
+    // An authored block energy wins; only derive one when the document has none.
+    if (typeof section.energy === 'number') return round(clamp01(section.energy), 2);
     const cast = section.activeTrackIds.filter((id) => soundingIds.has(id)).length;
     const density = sounding.length > 0 ? cast / sounding.length : 0;
     return round(clamp01(density * 0.65 + clamp01(section.driveTarget) * 0.35), 2);

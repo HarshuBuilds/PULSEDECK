@@ -75,7 +75,7 @@ export interface DiskSyncState {
 const TOKEN_HEADER = 'x-pulsedeck-token';
 
 /** A token lives in this tab's memory only; it is never written to storage. */
-function authHeaders(token?: string): Record<string, string> {
+export function bridgeAuthHeaders(token?: string): Record<string, string> {
   const clean = token?.trim();
   return clean ? { [TOKEN_HEADER]: clean } : {};
 }
@@ -127,9 +127,12 @@ export function savedProjectFromDiskSong(meta: DiskSong, now = Date.now()): Save
 function documentKey(project: UniversalProject | undefined, fallback: SavedProject): string {
   if (project) {
     try {
-      return JSON.stringify(projectToLegacy(project));
+      // Compare the whole document, not just the four 1.0 lanes, so dynamic
+      // tracks, meter, strips and automation reach disk. `updatedAt` is
+      // volatile; a save that changes nothing else must look unchanged.
+      return JSON.stringify({ ...project, metadata: { ...project.metadata, updatedAt: 0 } });
     } catch {
-      // A document this app cannot project is compared by its row instead.
+      // A document that cannot be serialised is compared by its row instead.
     }
   }
   return JSON.stringify(fallback.project);
@@ -248,7 +251,7 @@ export async function fetchDiskLibrary(token?: string): Promise<DiskLibraryListi
   try {
     const response = await fetch('/api/library?full=1', {
       cache: 'no-store',
-      headers: authHeaders(token),
+      headers: bridgeAuthHeaders(token),
     });
     if (!response.ok) {
       return {
@@ -285,7 +288,7 @@ export async function pushLibraryToDisk(
   try {
     const response = await fetch('/api/library', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...authHeaders(token) },
+      headers: { 'content-type': 'application/json', ...bridgeAuthHeaders(token) },
       body: buildDiskPayload(projects),
     });
     const payload = (await response.json().catch(() => null)) as
@@ -334,6 +337,9 @@ export async function syncLibraryWithDisk(
   const { projects: merged, imported, conflicts } = mergeDiskLibrary(projects, listing.songs);
   const changed = selectChangedProjects(merged, listing.songs);
   const written: string[] = [];
+  // The server writes one file per pushed row, in order, so the row can learn
+  // its path without a second listing.
+  const pathById = new Map<string, string>();
   let pushError: string | undefined;
   let unauthorized = false;
   for (const batch of chunkProjects(changed)) {
@@ -343,8 +349,16 @@ export async function syncLibraryWithDisk(
       unauthorized = Boolean(pushed.unauthorized);
       break;
     }
+    batch.forEach((entry, index) => {
+      const path = pushed.written[index];
+      if (path) pathById.set(entry.id, path);
+    });
     written.push(...pushed.written);
   }
+  const withPaths = merged.map((entry) => {
+    const diskPath = pathById.get(entry.id);
+    return diskPath && diskPath !== entry.diskPath ? { ...entry, diskPath } : entry;
+  });
   // Count after the write: a written file may be new or overwritten in place.
   const onDisk = new Set(listing.songs.map((song) => song.path));
   for (const path of written) onDisk.add(path);
@@ -364,7 +378,7 @@ export async function syncLibraryWithDisk(
         syncedAt: Date.now(),
         needsToken: unauthorized,
       },
-      projects: merged,
+      projects: withPaths,
       conflicts,
     };
   }
@@ -376,7 +390,7 @@ export async function syncLibraryWithDisk(
       diskCount,
       syncedAt: Date.now(),
     },
-    projects: merged,
+    projects: withPaths,
     conflicts,
   };
 }
@@ -394,7 +408,7 @@ export async function deleteDiskProject(
     const query = `path=${encodeURIComponent(path)}${id ? `&id=${encodeURIComponent(id)}` : ''}`;
     const response = await fetch(`/api/library?${query}`, {
       method: 'DELETE',
-      headers: authHeaders(token),
+      headers: bridgeAuthHeaders(token),
     });
     const payload = (await response.json().catch(() => null)) as
       | { ok?: boolean; error?: string; removed?: string }

@@ -54,14 +54,50 @@ function sanitize(notes: NoteEvent[]): NoteEvent[] {
   return sortNotes(
     notes
       .filter((note) => note.pitch.length > 0)
-      .map((note) => ({
-        ...note,
-        tick: Math.max(0, Math.round(note.tick)),
-        pitch: [...new Set(note.pitch.map((pitch) => Math.round(pitch)))].sort((a, b) => a - b),
-        velocity: note.velocity.map((value) => clamp(value, 0.01, 1)),
-        durationTicks: Math.max(TICKS_PER_STEP, Math.round(note.durationTicks)),
-      })),
+      .map((note) => {
+        // Pitch and velocity are parallel arrays: dedupe and sort them as pairs
+        // so a chord keeps each note's own loudness.
+        const byPitch = new Map<number, number>();
+        note.pitch.forEach((value, index) => {
+          const pitch = Math.round(value);
+          const velocity = clamp(note.velocity[index] ?? note.velocity[0] ?? 0.8, 0.01, 1);
+          if (!byPitch.has(pitch)) byPitch.set(pitch, velocity);
+        });
+        const sorted = [...byPitch.entries()].sort((a, b) => a[0] - b[0]);
+        return {
+          ...note,
+          tick: Math.max(0, Math.round(note.tick)),
+          pitch: sorted.map(([pitch]) => pitch),
+          velocity: sorted.map(([, velocity]) => velocity),
+          durationTicks: Math.max(TICKS_PER_STEP, Math.round(note.durationTicks)),
+        };
+      }),
   );
+}
+
+/** Append a pitch together with its velocity, keeping both arrays aligned. */
+function addPitchPair(note: NoteEvent, pitch: number, velocity?: number): NoteEvent {
+  const rounded = Math.round(pitch);
+  if (note.pitch.includes(rounded)) return note;
+  return {
+    ...note,
+    pitch: [...note.pitch, rounded],
+    velocity: [
+      ...note.velocity,
+      clamp(velocity ?? note.velocity[0] ?? 0.8, 0.01, 1),
+    ],
+  };
+}
+
+/** Remove one pitch and its matching velocity from the same index. */
+function removePitchPair(note: NoteEvent, pitch: number): NoteEvent {
+  const index = note.pitch.indexOf(pitch);
+  if (index < 0) return note;
+  return {
+    ...note,
+    pitch: note.pitch.filter((_, at) => at !== index),
+    velocity: note.velocity.filter((_, at) => at !== index),
+  };
 }
 
 /** Add or remove one pitch at a tick. Clicking an existing note removes it. */
@@ -79,9 +115,7 @@ export function toggleNoteAt(
     return sanitize(
       notes
         .map((note) =>
-          note.id === existing.id
-            ? { ...note, pitch: note.pitch.filter((value) => value !== Math.round(pitch)) }
-            : note,
+          note.id === existing.id ? removePitchPair(note, Math.round(pitch)) : note,
         )
         .filter((note) => note.pitch.length > 0),
     );
@@ -92,7 +126,7 @@ export function toggleNoteAt(
     return sanitize(
       notes.map((note) =>
         note.id === carrier.id
-          ? { ...note, pitch: [...note.pitch, Math.round(pitch)] }
+          ? addPitchPair(note, pitch, options.velocity)
           : note,
       ),
     );
@@ -115,9 +149,9 @@ export function addChordAt(
   notes: NoteEvent[],
   tick: number,
   pitches: number[],
-  options: { durationTicks?: number; velocity?: number } = {},
+  options: { durationTicks?: number; velocity?: number; gridTicks?: number } = {},
 ): NoteEvent[] {
-  const at = snapTick(tick);
+  const at = snapTick(tick, options.gridTicks);
   const clean = [...new Set(pitches.map((pitch) => Math.round(pitch)))].sort((a, b) => a - b);
   if (clean.length === 0) return notes;
 
@@ -126,7 +160,10 @@ export function addChordAt(
     return sanitize(
       notes.map((note) =>
         note.id === carrier.id
-          ? { ...note, pitch: [...new Set([...note.pitch, ...clean])].sort((a, b) => a - b) }
+          ? clean.reduce(
+              (next, value) => addPitchPair(next, value, options.velocity),
+              note,
+            )
           : note,
       ),
     );
@@ -147,11 +184,7 @@ export function addChordAt(
 export function removePitch(notes: NoteEvent[], eventId: string, pitch: number): NoteEvent[] {
   return sanitize(
     notes
-      .map((note) =>
-        note.id === eventId
-          ? { ...note, pitch: note.pitch.filter((value) => value !== pitch) }
-          : note,
-      )
+      .map((note) => (note.id === eventId ? removePitchPair(note, pitch) : note))
       .filter((note) => note.pitch.length > 0),
   );
 }
@@ -310,9 +343,10 @@ export function pasteSelection(
   clipboard: NoteClipboard,
   atTick: number,
   loopTicks = TICKS_PER_QUARTER * 16,
+  gridTicks = TICKS_PER_STEP,
 ): NoteEvent[] {
   if (clipboard.notes.length === 0) return notes;
-  const base = snapTickTo(Math.max(0, atTick), TICKS_PER_STEP);
+  const base = snapTickTo(Math.max(0, atTick), gridTicks);
   const loop = Math.max(TICKS_PER_STEP, Math.round(loopTicks));
 
   const pasted = clipboard.notes.map((note) => ({

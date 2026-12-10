@@ -460,15 +460,30 @@ export default function ClubStage3D(props: ClubStage3DProps) {
   }, []);
 
   useEffect(() => {
+    const urls = customRecords.map((record) =>
+      URL.createObjectURL(new Blob([record.bytes], { type: 'model/gltf-binary' })),
+    );
     avatarOptionsRef.current = [
       ...AVATARS,
-      ...customRecords.map((record) => ({
+      ...customRecords.map((record, index) => ({
         id: record.id,
         label: record.label,
-        url: URL.createObjectURL(new Blob([record.bytes], { type: 'model/gltf-binary' })),
+        url: urls[index]!,
       })),
     ];
+    // Uploads can be large; do not leak a blob URL per library reload.
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
   }, [customRecords]);
+
+  useEffect(
+    () => () => {
+      if (noteTimerRef.current !== null) window.clearTimeout(noteTimerRef.current);
+      noteTimerRef.current = null;
+    },
+    [],
+  );
 
   // A freshly added avatar loads as soon as its blob URL exists.
   useEffect(() => {
@@ -1129,6 +1144,9 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     let lastReactionAt = 0;
     const camPos = new THREE.Vector3(0, 2, 0.35);
     const camLook = new THREE.Vector3(0, 1.98, DJ_Z);
+    // Reused every frame; the camera loop must not allocate.
+    const targetPos = new THREE.Vector3(0, 2, 0.35);
+    const targetLook = new THREE.Vector3(0, 1.98, DJ_Z);
     let camFov = 44;
 
     const headEuler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -1384,8 +1402,8 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         const cycle = Math.max(0.01, camShot.bars * barSec);
         const prog = (camTimer % cycle) / cycle;
         const easeProg = prog * prog * (3 - 2 * prog);
-        const targetPos = new THREE.Vector3(0, 2, 0.35);
-        const targetLook = new THREE.Vector3(0, 1.98, DJ_Z);
+        targetPos.set(0, 2, 0.35);
+        targetLook.set(0, 1.98, DJ_Z);
 
         if (camShot.kind === 'orbit') {
           const a = (camShot.phase ?? 0) + Math.sin(t * (camShot.speed ?? 0.1)) * (camShot.arc ?? 0.8);

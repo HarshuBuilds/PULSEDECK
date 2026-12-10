@@ -14,6 +14,7 @@ import { getGroove, type GrooveDefinition } from './rhythm/grooves';
 import { phrasePlan, type PhraseBar } from './melody/phrase';
 import { energyArc, type EnergyShape } from './arrangement/energy';
 import { humanizeFor, jitter } from './humanize';
+import { getInstrument } from '../audio/instrumentCatalog';
 import { DRUM_BANDS } from '../audio/voices/drums';
 import {
   TRACK_IDS,
@@ -462,6 +463,13 @@ const STYLE_RECIPE_MAP: Record<string, StyleRecipeMapping> = {
   phonk_rig: { progressionId: 'andalusian', grooveId: 'trap_rolls', energyShape: 'wave' },
   rock_band: { progressionId: 'rock_open', grooveId: 'backbeat', energyShape: 'verse_chorus' },
   world_ensemble: { progressionId: 'raga_cell', grooveId: 'tabla_pulse', energyShape: 'wave' },
+  // v3.6 — all 13 ensembles map to a recipe, so no style silently gets house.
+  lofi_den: { progressionId: 'pop_axis', grooveId: 'boom_bap', energyShape: 'wave' },
+  trap_night: { progressionId: 'modal_vamp', grooveId: 'trap_rolls', energyShape: 'verse_chorus' },
+  metal_stack: { progressionId: 'rock_open', grooveId: 'double_kick', energyShape: 'verse_chorus' },
+  pop_stage: { progressionId: 'pop_axis', grooveId: 'four_floor', energyShape: 'verse_chorus' },
+  house_club: { progressionId: 'house_loop', grooveId: 'four_floor', energyShape: 'rise' },
+  blues_hall: { progressionId: 'blues_twelve', grooveId: 'swing_ride', energyShape: 'arch' },
 };
 
 export function recipeForStyle(styleId: string): {
@@ -501,7 +509,9 @@ export function refineComposedProject(
 
   // Shape section filter/drive targets along the v2.6 energy arc
   const sections = project.sections.map((section, idx) => {
-    const e = energies[idx] ?? 0.65;
+    // An energy target authored by a SongScript wins over the generic arc.
+    const e =
+      typeof section.energy === 'number' ? clamp01(section.energy) : (energies[idx] ?? 0.65);
     return {
       ...section,
       filterTargetHz: Math.round(2800 + e * 13500),
@@ -545,7 +555,11 @@ export function refineComposedProject(
 
     return {
       ...channel,
-      notes: refined.length > 0 ? refined : channel.notes,
+      // Humanization moves ticks; re-sort after it so notes stay in order.
+      notes:
+        refined.length > 0
+          ? [...refined].sort((a, b) => a.tick - b.tick || (a.pitch[0] ?? 0) - (b.pitch[0] ?? 0))
+          : channel.notes,
     };
   });
 
@@ -553,9 +567,88 @@ export function refineComposedProject(
     ...project,
     musical: {
       ...project.musical,
-      swing: project.musical.swing || recipe.groove.swing,
+      // `0` is a deliberate straight-groove choice, not a missing value.
+      swing: project.musical.swing ?? recipe.groove.swing,
     },
     sections,
-    tracks,
+    // Masking first, then the range clamp: jitter can push a note out of range.
+    tracks: thinMaskedParts(tracks, barTicks).map(clampChannelRange),
   };
+}
+
+/** Per-step strength of a part, for the 6-band masking check. */
+function channelStrengths(channel: TrackChannel, barTicks: number, barSteps: number): number[] {
+  const strengths = new Array<number>(barSteps).fill(0);
+  for (const note of channel.notes) {
+    const step = Math.floor((note.tick % barTicks) / TICKS_PER_STEP);
+    if (step < 0 || step >= barSteps) continue;
+    strengths[step] = Math.max(strengths[step]!, clamp01(note.velocity[0] ?? 0.8));
+  }
+  return strengths;
+}
+
+/**
+ * 6-band masking pass. A part that clashes above 0.5 loses some off-beat notes,
+ * spread across it and never below 70% of its notes. Melody parts stay whole:
+ * they carry the melody-coverage gate.
+ */
+function thinMaskedParts(tracks: TrackChannel[], barTicks: number): TrackChannel[] {
+  const barSteps = Math.max(1, Math.round(barTicks / TICKS_PER_STEP));
+  const pitched = tracks.filter(
+    (channel) =>
+      !channel.legacyTrackId &&
+      channel.notes.length > 0 &&
+      channel.role !== 'drums' &&
+      channel.category !== 'drums',
+  );
+  const strengths = new Map(
+    pitched.map((channel) => [channel.id, channelStrengths(channel, barTicks, barSteps)]),
+  );
+
+  return tracks.map((channel) => {
+    const mine = strengths.get(channel.id);
+    if (!mine || channel.role === 'melody') return channel;
+    const others = pitched
+      .filter((part) => part.id !== channel.id)
+      .map((part) => ({ role: part.role, strengths: strengths.get(part.id)! }));
+    if (others.length === 0 || spectralClash(channel.role, mine, others) <= 0.5) return channel;
+
+    const budget = Math.max(0, channel.notes.length - Math.ceil(channel.notes.length * 0.7));
+    const droppable = channel.notes.filter((note) => {
+      const step = Math.floor((note.tick % barTicks) / TICKS_PER_STEP);
+      return step % 2 === 1 && note.tick % barTicks !== 0;
+    });
+    // Every other droppable note, so the cut spreads across the part.
+    const dropIds = new Set(
+      droppable
+        .filter((_, index) => index % 2 === 1)
+        .slice(0, budget)
+        .map((note) => note.id),
+    );
+    return dropIds.size === 0
+      ? channel
+      : { ...channel, notes: channel.notes.filter((note) => !dropIds.has(note.id)) };
+  });
+}
+
+/** Clamp each chord tone into the instrument's range, without desyncing velocity. */
+function clampChannelRange(channel: TrackChannel): TrackChannel {
+  const range = getInstrument(channel.instrumentId)?.noteRange;
+  if (!range || channel.notes.length === 0) return channel;
+  let changed = false;
+  const notes = channel.notes.map((note) => {
+    const pairs = new Map<number, number>();
+    note.pitch.forEach((value, index) => {
+      const clamped = Math.max(range[0], Math.min(range[1], Math.round(value)));
+      if (clamped !== value) changed = true;
+      if (!pairs.has(clamped)) pairs.set(clamped, clamp01(note.velocity[index] ?? 0.8));
+    });
+    const sorted = [...pairs.entries()].sort((a, b) => a[0] - b[0]);
+    return {
+      ...note,
+      pitch: sorted.map(([pitch]) => pitch),
+      velocity: sorted.map(([, velocity]) => velocity),
+    };
+  });
+  return changed ? { ...channel, notes } : channel;
 }

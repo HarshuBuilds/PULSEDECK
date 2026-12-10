@@ -110,10 +110,19 @@ export const STAGE_PAINT_ORDER = ['skin', 'trace', 'director'] as const;
 
 function rgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '');
-  const red = Number.parseInt(clean.slice(0, 2), 16);
-  const green = Number.parseInt(clean.slice(2, 4), 16);
-  const blue = Number.parseInt(clean.slice(4, 6), 16);
-  return `rgba(${red}, ${green}, ${blue}, ${Math.max(0, Math.min(1, alpha))})`;
+  // Expand #abc to #aabbcc so a short skin colour still paints.
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((part) => part + part)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+  const channel = (start: number): number => {
+    const value = Number.parseInt(full.slice(start, start + 2), 16);
+    return Number.isFinite(value) ? value : 0;
+  };
+  return `rgba(${channel(0)}, ${channel(2)}, ${channel(4)}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 
 /** Shared beat indicator along the bottom of the stage, one cell per step. */

@@ -191,7 +191,8 @@ export async function listSongFiles(directory = songsDir()): Promise<SongFileMet
         metaFor(
           path,
           loaded.project,
-          info.mtime.toISOString(),
+          // Conflict resolution must follow the saved stamp, not a copy's mtime.
+          loaded.meta.savedAt ?? info.mtime.toISOString(),
           loaded.meta.seed ?? null,
           loaded.meta.id,
         ),

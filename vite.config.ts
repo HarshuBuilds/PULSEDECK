@@ -20,4 +20,21 @@ export default defineConfig({
     port: 4400,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep the 3D engine out of the studio chunk: the stage lazy-loads, but
+        // three + VRM used to land in one 860 kB bundle.
+        manualChunks(id: string) {
+          if (id.includes('node_modules/three/')) return 'three';
+          if (id.includes('@pixiv/three-vrm')) return 'three-vrm';
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+            return 'react';
+          }
+          if (id.includes('node_modules/lucide-react')) return 'icons';
+          return undefined;
+        },
+      },
+    },
+  },
 });

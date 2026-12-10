@@ -613,9 +613,11 @@ export async function renderSongExport(
 
   // One periodic bar per lane, and one 808 bar per distinct section drive.
   const lanes: Partial<Record<TrackId, AudioBuffer>> = {};
-  const exportLanes: TrackId[] = options.onlyLegacyLane
-    ? [options.onlyLegacyLane]
-    : [...TRACK_IDS];
+  // `null` means "no shipped lane" (a dynamic-only stem); `undefined` means
+  // "every lane" (the master or a legacy stem). Falsiness must not confuse them.
+  const laneScope = options.onlyLegacyLane;
+  const exportLanes: TrackId[] =
+    laneScope === null ? [] : laneScope ? [laneScope] : [...TRACK_IDS];
 
   for (const trackId of TRACK_IDS) {
     if (!exportLanes.includes(trackId)) continue;
@@ -678,8 +680,10 @@ export async function renderSongExport(
     duckUntil = time + 0.164;
   };
 
-  const dynamicChannels = (options.dynamicChannels ?? []).filter(
-    (channel) => !options.onlyChannelIds || options.onlyChannelIds.includes(channel.id),
+  const dynamicChannels = (options.dynamicChannels ?? []).filter((channel) =>
+    options.onlyChannelIds === null
+      ? false
+      : !options.onlyChannelIds || options.onlyChannelIds.includes(channel.id),
   );
   const rack =
     dynamicChannels.length > 0
@@ -699,12 +703,18 @@ export async function renderSongExport(
   if (rack) await rack.preload();
   const dynamicActiveIds = audibleDynamicIds(dynamicChannels, undefined);
 
-  const place = (buffer: AudioBuffer | undefined, destination: AudioNode, time: number): void => {
+  const place = (
+    buffer: AudioBuffer | undefined,
+    destination: AudioNode,
+    time: number,
+    stopTime?: number,
+  ): void => {
     if (!buffer) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(destination);
     source.start(time);
+    if (stopTime !== undefined) source.stop(stopTime);
   };
 
   const kicks: RemotionKick[] = [];
@@ -716,9 +726,11 @@ export async function renderSongExport(
   for (const [sectionIndex, section] of project.sections.entries()) {
     const sectionStartSec = barCursor * barSec + START_OFFSET_SEC;
     const audible = new Set<TrackId>(
-      options.onlyLegacyLane
-        ? section.activeTracks.filter((trackId) => trackId === options.onlyLegacyLane)
-        : section.activeTracks,
+      laneScope === null
+        ? []
+        : laneScope
+          ? section.activeTracks.filter((trackId) => trackId === laneScope)
+          : section.activeTracks,
     );
     // Casts are optional so existing callers keep the mute-only behaviour; the
     // resolution itself lives in one place (`sectionCasting.ts`).
@@ -810,15 +822,23 @@ export async function renderSongExport(
           place(lanes.drums, trackGains.drums, barStart);
         }
       }
-      if (audible.has('bass808')) place(bassBuffer, trackGains.bass808, barStart);
-      if (audible.has('hook')) place(lanes.hook, trackGains.hook, barStart);
-      if (audible.has('pad')) place(lanes.pad, trackGains.pad, barStart);
+      // Pre-drop gap: live playback returns early from `gapFromStep`, so the
+      // full-bar buffers stop where the drums stop instead of ringing through.
+      const gapStep = transitionPlan ? transitionPlan.gapFromStep : barSteps;
+      const gapStop =
+        gapStep < barSteps
+          ? barStart + gapStep * stepSec
+          : undefined;
+      if (audible.has('bass808')) place(bassBuffer, trackGains.bass808, barStart, gapStop);
+      if (audible.has('hook')) place(lanes.hook, trackGains.hook, barStart, gapStop);
+      if (audible.has('pad')) place(lanes.pad, trackGains.pad, barStart, gapStop);
 
       // The beat map is read from the same pattern the bounced lanes play,
       // including a short drums loop folded inside the bar.
       const drumLength = Math.min(barSteps, trackLength(project, 'drums'));
       for (let stepInBar = 0; stepInBar < barSteps; stepInBar += 1) {
         if (!audible.has('drums')) continue;
+        if (stepInBar >= gapStep) continue;
         const event = project.tracks.drums[stepInBar % drumLength];
         if (!event?.active) continue;
 
@@ -843,6 +863,7 @@ export async function renderSongExport(
       if (rack) {
         const songBar = barCursor + bar;
         for (let stepInBar = 0; stepInBar < barSteps; stepInBar += 1) {
+          if (stepInBar >= gapStep) continue;
           const time =
             barStart + stepInBar * stepSec + getSwingOffsetSec(stepInBar, project.bpm, project.swing);
           const stepInSong = songBar * barSteps + stepInBar;

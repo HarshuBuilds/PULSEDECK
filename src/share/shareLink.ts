@@ -18,7 +18,7 @@
 import { normalizeSteps, sanitizeSections } from '../agent/actionDispatcher';
 import { PERSONA_IDS } from '../dna/sonicDna';
 import { SCALES } from '../music/scales';
-import { projectToLegacy } from '../state/migrations';
+import { migrateProject, projectToLegacy } from '../state/migrations';
 import { PROJECT_SCHEMA_VERSION, type UniversalProject } from '../types/universal';
 import {
   TRACK_IDS,
@@ -337,9 +337,11 @@ export function decodeSharedSong(payload: string): SharedSong | null {
 
   // v2 — the full schema-2 document.
   if (isRecord(parsed) && parsed.v === 2) {
-    const document = parsed.p;
-    if (!isUniversalShare(document)) return null;
+    const rawDocument = parsed.p;
+    if (!isUniversalShare(rawDocument)) return null;
     try {
+      // Run the payload through the same migration + clamping path as a file.
+      const document = migrateProject(rawDocument, { source: 'share-link' }).project;
       return {
         project: projectToLegacy(document),
         universal: document,

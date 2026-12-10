@@ -38,6 +38,7 @@ import { getScale } from '.././music/scales';
 import { buildShareUrlForProject, readShareFromLocation } from '.././share/shareLink';
 import { clearSession, hydrateLibrary, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, pruneTrash, saveSession, serializeProjectFile, subscribeLibrary, type SavedProject, type SavedSession, type TrashEntry } from '.././state/projectLibrary';
 import {
+  bridgeAuthHeaders,
   deleteDiskProject,
   fetchDiskLibrary,
   pushLibraryToDisk,
@@ -769,12 +770,12 @@ export function useStudioDeck() {
     const timer = window.setTimeout(() => {
       void fetch('/agent/locks', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...bridgeAuthHeaders(bridgeToken) },
         body: JSON.stringify({ tracks: locks.tracks, arrangement: locks.arrangement }),
       }).catch(() => undefined);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [locks, bridgeStatus]);
+  }, [locks, bridgeStatus, bridgeToken]);
 
   const listened = useRef({ bpm: 0, seconds: 0 });
   useEffect(() => {
@@ -1371,7 +1372,9 @@ export function useStudioDeck() {
               from: `${Math.round(current.drive * 100)}%`,
               to: `${Math.round(action.drive * 100)}%`,
             });
-            tweenMacro('drive', current.drive, action.drive, (value) => engine.setDrive(value));
+            tweenMacro('drive', current.drive, action.drive, (value) =>
+              engine.setDrive(value, { manual: false }),
+            );
             touchMacro('drive');
             applied += 1;
           }
@@ -1419,7 +1422,7 @@ export function useStudioDeck() {
               'filter',
               filterToSlider(current.filterHz) / 100,
               filterToSlider(action.filterHz) / 100,
-              (value) => engine.setFilterHz(sliderToFilter(value * 100)),
+              (value) => engine.setFilterHz(sliderToFilter(value * 100), { manual: false }),
             );
             touchMacro('filter');
             applied += 1;
@@ -1604,20 +1607,20 @@ export function useStudioDeck() {
           return;
         }
         const sections = sanitizeSections(action.sections);
+        // Capture the old counts before `commitProject` replaces the song.
+        const beforeSections = projectRef.current.sections.length;
+        const beforeBars = projectRef.current.sections.reduce(
+          (sum, section) => sum + section.bars,
+          0,
+        );
         engine.setSections(sections);
         commitProject({ ...projectRef.current, sections }, 'Agent arranged the timeline');
         setSelectedSectionId(sections[0]?.id ?? null);
         finish('completed', [
-          {
-            label: 'Sections',
-            from: String(projectRef.current.sections.length),
-            to: String(sections.length),
-          },
+          { label: 'Sections', from: String(beforeSections), to: String(sections.length) },
           {
             label: 'Bars',
-            from: String(
-              projectRef.current.sections.reduce((sum, section) => sum + section.bars, 0),
-            ),
+            from: String(beforeBars),
             to: String(sections.reduce((sum, section) => sum + section.bars, 0)),
           },
         ]);
@@ -1661,9 +1664,13 @@ export function useStudioDeck() {
         window.location.hostname === '127.0.0.1' ||
         window.location.hostname === '[::1]');
 
+    // EventSource cannot send headers, so a bridge token rides in the query.
+    const streamUrl = bridgeToken
+      ? `/agent/stream?token=${encodeURIComponent(bridgeToken)}`
+      : '/agent/stream';
     let source: EventSource;
     try {
-      source = new EventSource('/agent/stream');
+      source = new EventSource(streamUrl);
     } catch {
       setBridgeStatus(localDev ? 'offline' : 'hosted');
       return;
@@ -1675,8 +1682,12 @@ export function useStudioDeck() {
         setBridgeStatus('offline');
         return;
       }
-      setBridgeStatus('hosted');
       source.close();
+      // A LAN address or reverse proxy can still serve the bridge; ask the
+      // health route before treating this build as hosted.
+      void fetch('/api/health')
+        .then((response) => setBridgeStatus(response.ok ? 'offline' : 'hosted'))
+        .catch(() => setBridgeStatus('hosted'));
     };
 
     const handleFrame = (event: Event) => {
@@ -1702,7 +1713,7 @@ export function useStudioDeck() {
       source.removeEventListener('action', handleFrame);
       source.close();
     };
-  }, [dispatcher]);
+  }, [dispatcher, bridgeToken]);
 
   /** Keep the bridge's copy of the studio in sync, so `curl /agent` is live. */
   useEffect(() => {
@@ -1711,7 +1722,7 @@ export function useStudioDeck() {
     const timer = window.setTimeout(() => {
       void fetch('/agent/dna', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...bridgeAuthHeaders(bridgeToken) },
         body: JSON.stringify({ dna, project, universal: universalRef.current }),
       })
         .then((response) => {
@@ -1721,7 +1732,7 @@ export function useStudioDeck() {
     }, 450);
 
     return () => window.clearTimeout(timer);
-  }, [bridgeStatus, dna, project]);
+  }, [bridgeStatus, dna, project, dynamicChannels, bridgeToken]);
 
   const runDemo = () => {
     setDemoRunning(true);
@@ -2073,7 +2084,13 @@ export function useStudioDeck() {
       restorePoint: options.restorePoint ? true : undefined,
     };
     const previous = projects.find((item) => item.id === entry.id) ?? null;
-    const next = [entry, ...projects.filter((item) => item.id !== entry.id)];
+    // A re-save keeps the row's disk path and pin, or the next sync forks a copy.
+    const kept: SavedProject = {
+      ...entry,
+      diskPath: previous?.diskPath,
+      pinned: previous?.pinned,
+    };
+    const next = [kept, ...projects.filter((item) => item.id !== entry.id)];
     setProjects(next);
     persistProjects(next);
     setCurrentProjectId(entry.id);
@@ -2173,7 +2190,8 @@ export function useStudioDeck() {
       return;
     }
 
-    const pushed = await pushLibraryToDisk(next, bridgeToken);
+    // Only the restored row is new; pushing the whole library fails above 200.
+    const pushed = await pushLibraryToDisk([restored], bridgeToken);
     if (!pushed.ok) {
       setDiskSync((current) => ({
         ...current,

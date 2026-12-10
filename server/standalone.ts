@@ -17,8 +17,8 @@
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
-import { handleBridge, handleLibrary } from './agentBridge';
+import { extname, join, normalize, resolve } from 'node:path';
+import { handleBridge, handleLibrary, isInsideDir } from './agentBridge';
 import { describeBridgeSecurity } from './securityInfo';
 import { renderProjectToFiles } from './render';
 import { listSongFiles, loadSongFile, songPath } from './songFiles';
@@ -44,6 +44,8 @@ if (!TOKEN && !LOOPBACK_HOSTS.has(HOST)) {
   process.exit(1);
 }
 const DIST = resolve('dist');
+/** Every HTTP read and render write must stay under the workspace. */
+const WORKSPACE_ROOT = resolve('.');
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -92,8 +94,10 @@ function authorized(req: IncomingMessage): boolean {
   if (!TOKEN) return true;
   const header = req.headers['x-pulsedeck-token'];
   if (header === TOKEN) return true;
+  // EventSource cannot send headers, so only the SSE stream may take a query
+  // token. Every other route stays header-only, keeping tokens out of logs.
   const url = new URL(req.url ?? '/', 'http://localhost');
-  return url.searchParams.get('token') === TOKEN;
+  return url.pathname === '/agent/stream' && url.searchParams.get('token') === TOKEN;
 }
 
 async function serveStatic(res: ServerResponse, pathname: string): Promise<void> {
@@ -101,7 +105,7 @@ async function serveStatic(res: ServerResponse, pathname: string): Promise<void>
   const safe = normalize(requested).replace(/^(\.\.[/\\])+/, '');
   let file = resolve(join(DIST, safe));
 
-  if (!file.startsWith(DIST)) {
+  if (!isInsideDir(file, DIST)) {
     res.writeHead(403).end('Forbidden');
     return;
   }
@@ -156,9 +160,19 @@ const server = createServer(async (req, res) => {
         if (typeof body.project === 'object' && body.project !== null) {
           project = migrateProject(body.project, { source: 'standalone-render' }).project;
         } else if (typeof body.song === 'string') {
-          project = (await loadSongFile(body.song)).project;
+          // An HTTP caller reads and writes inside the workspace only.
+          const requested = songPath(body.song);
+          if (!isInsideDir(requested, WORKSPACE_ROOT)) {
+            sendJson(res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
+            return;
+          }
+          project = (await loadSongFile(requested)).project;
         } else {
           sendJson(res, 400, { ok: false, error: 'Send {"song": "<path>"} or {"project": {...}}.' });
+          return;
+        }
+        if (typeof body.out === 'string' && !isInsideDir(resolve(body.out), WORKSPACE_ROOT)) {
+          sendJson(res, 403, { ok: false, error: 'Output directory must stay inside the workspace.' });
           return;
         }
         const result = await renderProjectToFiles(project, {
@@ -231,8 +245,7 @@ const server = createServer(async (req, res) => {
       // Contain HTTP reads to the workspace: the local CLI may open any file it
       // is pointed at, but a bridge request must not walk the filesystem.
       const requested = songPath(path);
-      const root = resolve('.');
-      if (requested !== root && !requested.startsWith(root + sep)) {
+      if (!isInsideDir(requested, WORKSPACE_ROOT)) {
         sendJson(res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
         return;
       }

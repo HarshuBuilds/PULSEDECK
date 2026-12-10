@@ -257,6 +257,8 @@ export class AudioEngine {
   private stepsPerBar = 16;
 
   private playing = false;
+  /** Pending "suspend after stop" timer, cancelled by any later sound. */
+  private suspendTimer: number | null = null;
   private readonly ticker = new WorkerTicker();
   private visibilityListener: (() => void) | null = null;
   private nextNoteTime = 0;
@@ -309,6 +311,7 @@ export class AudioEngine {
 
   async start(): Promise<void> {
     if (this.playing) return;
+    this.cancelSuspend();
 
     const ctx = this.ensureGraph();
     if (ctx.state === 'suspended') {
@@ -402,7 +405,9 @@ export class AudioEngine {
       this.trackGains[trackId].gain.setTargetAtTime(0, now, 0.004);
     }
 
-    window.setTimeout(() => {
+    this.cancelSuspend();
+    this.suspendTimer = window.setTimeout(() => {
+      this.suspendTimer = null;
       if (!this.playing && ctx.state === 'running') {
         void ctx.suspend();
       }
@@ -601,6 +606,7 @@ export class AudioEngine {
    */
   playHitSfx(grade: 'perfect' | 'great' | 'good' | 'miss'): void {
     if (!this.uiSounds) return;
+    this.cancelSuspend();
     const ctx = this.ensureGraph();
     if (ctx.state === 'suspended') void ctx.resume();
 
@@ -623,9 +629,20 @@ export class AudioEngine {
     osc.stop(now + spec.decaySec + 0.02);
   }
 
-  /** Move the 808 drive macro and hand it to the user (no more section sweeps). */
-  setDrive(drive: number): void {
-    this.driveManual = true;
+  /** Cancel a pending post-stop suspend so a new sound is not cut off. */
+  private cancelSuspend(): void {
+    if (this.suspendTimer === null) return;
+    window.clearTimeout(this.suspendTimer);
+    this.suspendTimer = null;
+  }
+
+  /**
+   * Move the 808 drive macro. By default the user now owns the knob (no more
+   * section sweeps); `{ manual: false }` lets an agent move it without locking
+   * itself or the automation out.
+   */
+  setDrive(drive: number, options: { manual?: boolean } = {}): void {
+    if (options.manual !== false) this.driveManual = true;
     this.drive = clamp01(drive);
     if (this.ctx) this.legacy?.setDrive(this.drive);
     this.emit(this.getSnapshot());
@@ -636,9 +653,12 @@ export class AudioEngine {
     this.emit(this.getSnapshot());
   }
 
-  /** Move the master cut macro and hand it to the user (no more section sweeps). */
-  setFilterHz(filterHz: number): void {
-    this.filterManual = true;
+  /**
+   * Move the master cut macro. By default the user now owns the knob;
+   * `{ manual: false }` keeps section automation in control.
+   */
+  setFilterHz(filterHz: number, options: { manual?: boolean } = {}): void {
+    if (options.manual !== false) this.filterManual = true;
     this.filterHz = clamp(filterHz, 60, 18000);
     if (this.ctx) {
       const now = this.ctx.currentTime;
@@ -741,6 +761,7 @@ export class AudioEngine {
   async previewInstrument(instrumentId: string, rootMidi = 60): Promise<boolean> {
     const definition = getInstrument(instrumentId);
     if (!definition) return false;
+    this.cancelSuspend();
 
     const ctx = this.ensureGraph();
     if (ctx.state === 'suspended') await ctx.resume();
@@ -858,6 +879,7 @@ export class AudioEngine {
    */
   playUiClick(kind: 'pad' | 'toggle' | 'section' = 'toggle'): void {
     if (!this.uiSounds) return;
+    this.cancelSuspend();
 
     const ctx = this.ensureGraph();
     if (ctx.state === 'suspended') void ctx.resume();
