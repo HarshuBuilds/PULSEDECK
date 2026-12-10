@@ -7,7 +7,7 @@
 2. **Better at making songs** (voice leading, motif development, transition ear candy, anti-mud orchestration, loudness feedback)
 3. **Faster and easier for instrument access** (`Cmd/Ctrl + K` auto-audition palette, semantic aliases/tags, multi-instrument prompt casting, inline role swap, sample pre-warming)
 
-> **Relationship to existing docs:** [`docs/ROADMAP_V3.md`](ROADMAP_V3.md) and [`docs/AUDIT_AND_FIX_PLAN.md`](AUDIT_AND_FIX_PLAN.md) cover the `v3.0`–`v3.6` core unification and bug-fix baseline. This document maps the **next architectural layer (`v3.7`–`v3.9`)** on top of that verified baseline.
+> **Baseline note:** All `v0.1`–`v3.6` roadmap and stabilization work is shipped and recorded in [`CHANGELOG.md`](../CHANGELOG.md) (the superseded `PLAN.md`, `docs/ROADMAP_V3.md`, `docs/AUDIT_AND_FIX_PLAN.md`, and `docs/P0-LISTENING.md` were retired). The one previously deferred architecture refactor—splitting `src/hooks/useStudioDeck.ts` into focused domain hooks—remains an optional cleanup alongside `v3.7`–`v3.9`.
 
 ---
 

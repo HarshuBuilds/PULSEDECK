@@ -95,8 +95,7 @@ agent authoring, use the
 [`pulsedeck-music-scripter` skill](skills/pulsedeck-music-scripter/SKILL.md),
 the [full guide](skills/pulsedeck/GUIDE.md), or `pulsedeck_script_guide` /
 `npm run deck -- guide`; complete starters are in [`examples/`](examples) and
-[`templates/genres/`](templates/genres). The P0 listening and tuning guide is
-[`docs/P0-LISTENING.md`](docs/P0-LISTENING.md).
+[`templates/genres/`](templates/genres).
 
 ## Genre templates
 
@@ -192,10 +191,8 @@ required). On a bare Linux image the first run unpacks what Chromium needs into
 `scripts/setup-browser-deps.sh`) to do it up front. Listening by ear and
 subjective design judgement remain outside automated checks.
 
-## Roadmap, Changelog & Active Audit Plan
+## Roadmap & Changelog
 
-- [`PLAN.md`](PLAN.md) — full architecture & milestone delivery log (`v0.1`–`v3.6`)
-- [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) — `v3.0`–`v3.4` core architecture roadmap
-- [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md) — 27-item codebase audit & 4-phase stabilization plan
 - [`docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`](docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md) — agentic loop, songwriting quality & instrument access plan (`v3.7`–`v3.9`)
+- [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md) — SongScript reference manual
 - [`CHANGELOG.md`](CHANGELOG.md) — release-by-release history

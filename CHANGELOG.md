@@ -20,8 +20,16 @@ implementation plan (`v3.7`–`v3.9`).
 
 ### Changed
 - **Documentation index** — `README.md` links
-  `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md` alongside the existing roadmap
-  and audit documents.
+  `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md` alongside `docs/SONG-SCRIPT.md`
+  and `CHANGELOG.md`, and drops retired doc links.
+
+### Removed
+- **Completed planning docs & old milestone artifacts** — Retired
+  `PLAN.md`, `docs/ROADMAP_V3.md`, `docs/AUDIT_AND_FIX_PLAN.md`, and
+  `docs/P0-LISTENING.md` (already shipped and recorded in `CHANGELOG.md`),
+  along with old milestone verification captures under `artifacts/`
+  (`artifacts/band/`, `v0.*`, `v1.*`, `fix-*`, `repro*`, `ui-*`,
+  `card-zoom*`), keeping `artifacts/templates/` for `npm run templates:audit`.
 
 ## [3.6.3] — Split the last large chunks and close the audit
 
