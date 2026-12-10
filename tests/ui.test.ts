@@ -375,9 +375,9 @@ async function paletteWalk(
   });
 
   const palette = () => document.querySelector('[role="dialog"][aria-label="Quick instrument palette"]');
-  const pressShortcut = async (): Promise<void> => {
+  const pressShortcut = async (target: EventTarget = window): Promise<void> => {
     await act(async () => {
-      window.dispatchEvent(
+      target.dispatchEvent(
         new window.KeyboardEvent('keydown', {
           key: 'k',
           metaKey: true,
@@ -393,16 +393,19 @@ async function paletteWalk(
   await pressShortcut();
   assert(palette(), 'palette: Cmd/Ctrl+K did not open it');
   expectText('toggles this palette', 'palette/open');
+  const search = palette()!.querySelector('input[aria-label="Search instruments"]');
+  assert(search, 'palette: search field missing');
 
-  await pressShortcut();
+  // The real case: the search box has focus when the shortcut is pressed again.
+  await pressShortcut(search);
   assert(!palette(), 'palette: a second Cmd/Ctrl+K did not close it');
 
   await pressShortcut();
   assert(palette(), 'palette: Cmd/Ctrl+K did not reopen it');
-  const search = palette()!.querySelector('input[aria-label="Search instruments"]');
-  assert(search, 'palette: search field missing');
+  const searchAgain = palette()!.querySelector('input[aria-label="Search instruments"]');
+  assert(searchAgain, 'palette: search field missing after reopen');
   await act(async () => {
-    search.dispatchEvent(
+    searchAgain.dispatchEvent(
       new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );
     await Promise.resolve();

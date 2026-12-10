@@ -15,6 +15,9 @@ export default defineConfig({
     port: 4400,
     strictPort: true,
     host: true,
+    // Rootless browser deps live in .cache with recursive symlinks; watching
+    // them crashes the dev server. Keep both caches out of the watcher.
+    watch: { ignored: ['**/.tmp/**', '**/.cache/**'] },
   },
   preview: {
     port: 4400,

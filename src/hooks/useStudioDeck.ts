@@ -2494,13 +2494,29 @@ export function useStudioDeck() {
   shortcutRef.current = (event) => {
     if (event.defaultPrevented || event.repeat) return;
 
+    const mod = event.metaKey || event.ctrlKey;
+
+    // v3.9 — the palette toggle must also fire while its search box has focus,
+    // so it runs before the text-input guard. Shift swaps the selected track.
+    if (mod && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (palette) {
+        setPalette(null);
+        return;
+      }
+      setPalette(
+        event.shiftKey && selectedChannelId
+          ? { mode: 'swap', channelId: selectedChannelId }
+          : { mode: 'add' },
+      );
+      return;
+    }
+
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
     if (target?.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
       return;
     }
-
-    const mod = event.metaKey || event.ctrlKey;
 
     if (mod && event.key.toLowerCase() === 'z') {
       event.preventDefault();
@@ -2516,21 +2532,6 @@ export function useStudioDeck() {
     if (mod && event.key.toLowerCase() === 's') {
       event.preventDefault();
       saveProject(projectRef.current.title);
-      return;
-    }
-    // v3.9 — Cmd/Ctrl+K toggles the quick instrument palette. Shift swaps the
-    // selected track instead of adding a new one.
-    if (mod && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      if (palette) {
-        setPalette(null);
-        return;
-      }
-      setPalette(
-        event.shiftKey && selectedChannelId
-          ? { mode: 'swap', channelId: selectedChannelId }
-          : { mode: 'add' },
-      );
       return;
     }
     if (mod) return;

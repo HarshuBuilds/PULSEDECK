@@ -68,8 +68,12 @@ transition ear candy and orchestrated anti-mud; and instruments are reachable by
 
 ### Fixed
 - **Palette shortcut now toggles** — a second `Cmd/Ctrl+K` closes the open
-  palette (Escape and the close button still work), matching the footer hint;
-  covered by the real-App `paletteWalk` in `tests/ui.test.ts`.
+  palette (Escape and the close button still work), matching the footer hint.
+  The shortcut is handled before the text-input guard, so it also fires while
+  the palette's own search box has focus; covered by `paletteWalk` in
+  `tests/ui.test.ts` and the browser suite in `scripts/e2e-studio.mjs`.
+- **Dev server ignores caches** — `vite.config.ts` keeps `.cache` and `.tmp` out
+  of the watcher, so the recursive browser-deps symlinks cannot crash `npm run dev`.
 - **Mix strip never applied** — `set_track_mix` / channel strip patches were
   silently dropped by `updateTrackChannel`; they now reach the channel.
 - **Instrument role swap** — a prompt swap keeps the part's role (a rhodes lead

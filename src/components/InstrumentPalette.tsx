@@ -122,8 +122,8 @@ export function InstrumentPalette({
             onKeyDown={onKeyDown}
             placeholder={
               mode === 'swap'
-                ? `Swap${targetName ? ` ${targetName}` : ' track'} — try "warm rhodes", "fiddle", "808"`
-                : 'Add an instrument — try "warm rhodes", "fiddle", "808"'
+                ? `Swap${targetName ? ` ${targetName}` : ' track'} — try "rhodes" or "808"`
+                : 'Add an instrument — try "rhodes" or "808"'
             }
             aria-label="Search instruments"
             className="min-w-0 flex-1 bg-transparent font-mono text-[11px] text-ink outline-none placeholder:text-zinc-600"

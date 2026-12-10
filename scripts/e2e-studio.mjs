@@ -486,6 +486,23 @@ try {
     `${reloadedGame.replace(/\s+/g, ' ').slice(0, 80)} · panel=${panelKey} · keys=${storedKeys.join(',')}`,
   );
 
+  // v3.9 — the quick palette opens by keyboard, searches and adds a track.
+  // Runs last so the extra track cannot change earlier mixer counts.
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('[role="dialog"][aria-label="Quick instrument palette"]', {
+    timeout: 10_000,
+  });
+  check(true, 'Cmd/Ctrl+K opens the instrument palette');
+  await page.fill('input[aria-label="Search instruments"]', 'cello');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () => !document.querySelector('[role="dialog"][aria-label="Quick instrument palette"]'),
+  );
+  await page.waitForFunction(() => /Added Cello/i.test(document.body.textContent ?? ''), {
+    timeout: 10_000,
+  });
+  check(true, 'palette search + Enter adds the instrument track');
+
   check(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 2).join(' | '));
 } finally {
   await browser.close();
