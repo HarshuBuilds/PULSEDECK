@@ -3,6 +3,26 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.6.4] — Document agentic, musicality, and instrument access roadmap
+
+Audits the `d86bae2` codebase across unused files, agentic feedback loops,
+composition/mix quality, and instrument accessibility, and maps the phased
+implementation plan (`v3.7`–`v3.9`).
+
+### Added
+- **Architecture map & implementation plan** —
+  `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md` maps exact files and symbols for
+  closed-loop `auditTool` / `pulsedeck_audit`, live MCP-to-bridge studio sync,
+  surgical `editTool` operations, smooth voice leading (`theory.ts`), motif
+  development (`melody/phrase.ts`), orchestrated anti-mud balancing
+  (`patternSearch.ts`), and `Cmd/Ctrl + K` quick instrument access + semantic
+  aliases/tags (`instrumentCatalog.ts`, `promptComposer.ts`).
+
+### Changed
+- **Documentation index** — `README.md` links
+  `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md` alongside the existing roadmap
+  and audit documents.
+
 ## [3.6.3] — Split the last large chunks and close the audit
 
 `npm run build` no longer prints the chunk-size advisory, and the audit plan has

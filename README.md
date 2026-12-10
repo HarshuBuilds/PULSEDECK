@@ -197,4 +197,5 @@ subjective design judgement remain outside automated checks.
 - [`PLAN.md`](PLAN.md) — full architecture & milestone delivery log (`v0.1`–`v3.6`)
 - [`docs/ROADMAP_V3.md`](docs/ROADMAP_V3.md) — `v3.0`–`v3.4` core architecture roadmap
 - [`docs/AUDIT_AND_FIX_PLAN.md`](docs/AUDIT_AND_FIX_PLAN.md) — 27-item codebase audit & 4-phase stabilization plan
+- [`docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`](docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md) — agentic loop, songwriting quality & instrument access plan (`v3.7`–`v3.9`)
 - [`CHANGELOG.md`](CHANGELOG.md) — release-by-release history
