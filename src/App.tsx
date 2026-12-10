@@ -63,7 +63,7 @@ export default function App() {
     stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock,
     toggleFavorite, toggleMacroLock, toggleTrackLock, toggleTransitions, toggleTransport,
     toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation,
-    vault, palette, setPalette, previewPrompt, workspace,
+    vault, palette, setPalette, previewPrompt, previewEnsembleSamples, workspace,
   } = useStudioDeck();
 
   const editor = selectedTrack ? (
@@ -286,6 +286,7 @@ export default function App() {
                   onMeter={changeMeter}
                   onAcoustic={changeAcousticSpace}
                   onEnsemble={loadEnsemble}
+                  onPreviewInstruments={previewEnsembleSamples}
                 />
 
                 <div className="grid gap-2.5 xl:grid-cols-[minmax(0,1fr)_360px]">

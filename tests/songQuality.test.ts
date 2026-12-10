@@ -9,6 +9,12 @@ import { composeSong } from '../src/music/composer';
 import { buildChord, voiceLeadChord } from '../src/music/theory';
 import { createMotif, developMotif, motifPlan, phrasePlan } from '../src/music/melody/phrase';
 import { refineComposedProject, thinMaskedParts } from '../src/music/patternSearch';
+import { compileSongScript } from '../src/music/script';
+import { progressionHarmony, getProgression } from '../src/music/harmony/progressions';
+import { STARTER_PRESETS } from '../src/music/presets';
+import { migrateProject } from '../src/state/migrations';
+import { addTrackChannel } from '../src/state/universalProject';
+import { TICKS_PER_STEP } from '../src/types/universal';
 import { searchInstruments } from '../src/audio/instrumentCatalog';
 import {
   applyPromptEdits,
@@ -168,6 +174,110 @@ test('[V3.8] a prompt edit changes the open song instead of replacing it', () =>
       'no drum channel is active in the intro',
     );
   }
+});
+
+test('[V3.8] the masking pass moves colliding inner parts an octave before panning', () => {
+  const barTicks = ticksPerBar('4/4');
+  const chordNotes = Array.from({ length: 4 }, (_, step) => ({
+    id: `n${step}`,
+    tick: step * TICKS_PER_STEP * 4,
+    pitch: [48, 55, 60],
+    velocity: [1, 1, 1],
+    durationTicks: TICKS_PER_STEP * 4,
+  }));
+  let project = migrateProject(STARTER_PRESETS[0]!.project, { now: 1, persona: 'jazz' }).project;
+  for (const [id, instrumentId] of [
+    ['keys-a', 'steinway_grand'],
+    ['keys-b', 'rhodes'],
+  ] as const) {
+    project = addTrackChannel(project, {
+      role: 'keys',
+      name: id,
+      instrumentId,
+      notes: chordNotes.map((note) => ({ ...note, id: `${id}-${note.id}` })),
+    });
+  }
+  const before = project.tracks.find((channel) => channel.instrumentId === 'steinway_grand')!;
+  const beforeRhodes = project.tracks.find((channel) => channel.instrumentId === 'rhodes')!;
+  const after = thinMaskedParts(project.tracks, barTicks);
+  const grand = after.find((channel) => channel.id === before.id)!;
+  const rhodes = after.find((channel) => channel.id === beforeRhodes.id)!;
+  const shifted =
+    grand.notes[0]!.pitch[0]! - before.notes[0]!.pitch[0]! === 12 ||
+    rhodes.notes[0]!.pitch[0]! - beforeRhodes.notes[0]!.pitch[0]! === 12;
+  ok(shifted, 'a colliding keys part is lifted an octave');
+  ok(grand.pan !== 0 || rhodes.pan !== 0, 'the parts also spread across the stereo field');
+  const range = [21, 108] as const;
+  for (const channel of [grand, rhodes]) {
+    ok(
+      channel.notes.every((note) => note.pitch.every((pitch) => pitch >= range[0] && pitch <= range[1])),
+      'the octave move stays inside the piano range',
+    );
+  }
+});
+
+test('[V3.8] SongScript harmony voices a borrowed major chord', () => {
+  const compiled = compileSongScript({
+    id: 'borrowed',
+    title: 'BORROWED',
+    key: 'C_major',
+    bpm: 100,
+    meter: '4/4',
+    harmony: { progression: [1, 0], borrowed: true, chordsPerBar: 1 },
+    form: [{ name: 'A', bars: 4, parts: ['keys'] }],
+    parts: [{ id: 'keys', name: 'KEYS', role: 'keys', instrumentId: 'steinway_grand', pattern: 'comp' }],
+  }).project;
+  const pitches = compiled.tracks.flatMap((channel) => channel.notes.flatMap((note) => note.pitch));
+  ok(
+    pitches.some((pitch) => ((pitch % 12) + 12) % 12 === 6),
+    'the borrowed II chord carries F# (pitch class 6), not the diatonic F',
+  );
+
+  const harmony = progressionHarmony(getProgression('pop_borrowed'));
+  ok(harmony.borrowedDegrees?.includes(6), 'the borrowed progression exposes its degrees');
+  const pedal = progressionHarmony(getProgression('cinematic_pedal'));
+  ok(pedal.slashBassDegree === 0 && pedal.chordsPerBar === 1, 'the pedal progression exposes its bass and rhythm');
+});
+
+test('[V3.8] scripted leads develop a motif and counters answer in rests', () => {
+  const compiled = compileSongScript({
+    id: 'motif',
+    title: 'MOTIF',
+    key: 'A_dorian',
+    bpm: 110,
+    meter: '4/4',
+    seed: 909,
+    form: [
+      { name: 'A', bars: 8, parts: ['lead', 'counter'] },
+      { name: 'B', bars: 8, parts: ['lead', 'counter'] },
+      { name: 'C', bars: 8, parts: ['lead', 'counter'] },
+      { name: 'D', bars: 8, parts: ['lead', 'counter'] },
+    ],
+    parts: [
+      { id: 'lead', name: 'LEAD', role: 'melody', instrumentId: 'violin', pattern: 'lead' },
+      { id: 'counter', name: 'COUNTER', role: 'strings', instrumentId: 'cello', pattern: 'counter' },
+    ],
+  }).project;
+  const lead = compiled.tracks.find((channel) => channel.instrumentId === 'violin');
+  const counter = compiled.tracks.find((channel) => channel.instrumentId === 'cello');
+  ok(lead && lead.notes.length > 0, 'the scripted lead has notes');
+  ok(counter && counter.notes.length > 0, 'the counter part has notes');
+  const barTicks = ticksPerBar('4/4');
+  ok(
+    counter!.notes.some((note) => note.durationTicks < barTicks / 2),
+    'the counter answers with short notes in phrase rests',
+  );
+  const firstBarPitches = lead!.notes
+    .filter((note) => note.tick < barTicks)
+    .map((note) => note.pitch[0]);
+  const lifted = lead!.notes
+    .filter((note) => note.tick >= barTicks * 24)
+    .map((note) => note.pitch[0] ?? 0);
+  ok(
+    new Set(lead!.notes.map((note) => note.pitch[0])).size > 1 &&
+      Math.max(...lifted) > Math.max(...firstBarPitches),
+    'the lead develops and the last section lifts the motif',
+  );
 });
 
 void run();

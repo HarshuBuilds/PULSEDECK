@@ -140,11 +140,15 @@ export function getProgression(id: string): ProgressionDefinition {
 export function progressionHarmony(progression: ProgressionDefinition): {
   chordsPerBar: 1 | 2 | 4;
   slashBassDegree?: number;
+  borrowedDegrees?: number[];
 } {
   return {
     chordsPerBar: progression.harmonicRhythm === 2 ? 2 : 1,
     ...(progression.slashBassDegree !== undefined
       ? { slashBassDegree: progression.slashBassDegree }
+      : {}),
+    ...(progression.borrowedDegrees && progression.borrowedDegrees.length > 0
+      ? { borrowedDegrees: [...progression.borrowedDegrees] }
       : {}),
   };
 }

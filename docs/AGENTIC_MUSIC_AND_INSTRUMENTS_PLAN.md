@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Baseline commit:** `d86bae2` (`main`)  
-**Status:** **implemented in v3.9.0** (2026-12-10). See `CHANGELOG.md` and section 3.  
+**Status:** **implemented in v3.9.0** (2026-12-10) and audited against the shipped code on 2026-12-10. See `CHANGELOG.md` and section 3. The optional `useStudioDeck` hook split stays out of scope.  
 **Scope:** Findings map and phased implementation plan to make PulseDeck:
 1. **More agentic** (closed-loop audio/theory feedback, live studio sync, surgical editing, conversational co-production)
 2. **Better at making songs** (voice leading, motif development, transition ear candy, anti-mud orchestration, loudness feedback)
@@ -65,7 +65,7 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
 
 1. **Add `auditTool` + `pulsedeck_audit` + `deck audit`**
    - **Files:** `server/tools.ts`, `server/mcp.ts`, `cli/main.ts`, `src/music/analysis/analyze.ts`.
-   - **Behavior:** Return `ProjectAudit` (`notes`, `drumHits`, `notesPerBar`, `melodyCoverage`, `energyDelta`, `clash`, `outOfRange`, `silentBars`), `auditFailures`, and actionable machine-readable `recommendations` (e.g. `{ type: 'shift_octave', trackId, delta: 12, reason: 'midrange clash 0.64' }`). Optional `audio: true` runs a fast render check via `server/render.ts` for `peak`, `rms`, and clipping warnings.
+   - **Behavior:** Return `ProjectAudit` (`notes`, `drumHits`, `notesPerBar`, `melodyCoverage`, `energyDelta`, `clash`, `outOfRange`, `silentBars`), `auditFailures`, and actionable machine-readable `recommendations` (e.g. `{ action: 'shift_octave', trackId, delta: 12, reason: 'midrange clash 0.64' }`). Optional `audio: true` runs a fast render check via `server/render.ts` for `peak`, `rms`, clipping, quiet and headroom warnings.
 2. **Add bounded self-repair (`autoFix` / `refine`)**
    - **Files:** `server/tools.ts`, `src/music/patternSearch.ts`.
    - **Behavior:** Optional `autoRepair: true` on `composeTool` / `compileScriptTool` runs `refineComposedProject` + deterministic fix passes (fill silent post-intro bars from neighboring bars, clamp/octave-fold out-of-range notes, widen section energy contrast if `< 0.2`) and reports every repair in `warnings` / `repairs`.
@@ -81,7 +81,8 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
    - Update `scripts/verify-tool.mjs`, `README.md`, and `skills/` so `pulsedeck-scripter` and `pulsedeck-music-scripter` are consolidated into one authoritative skill without breaking `npm run verify:tool`.
 
 **Phase 1 Exit Criteria & Tests:**
-- New `tests/agentLoop.test.ts` verifying `auditTool` recommendations, `autoRepair` fixing an intentionally silent/clashing `SongScript`, and all new `editTool` operations.
+- New `tests/agentLoop.test.ts` verifying audit recommendations, `autoRepair` filling silent bars, folding out-of-range notes and widening energy, the note-edit helpers and `load_project`.
+- `npm run verify:tool` drives `auditTool`, `autoRepair`, all six surgical `editTool` operations and the bridge compose/load routes.
 - `npm run verify:tool`, `npm run typecheck`, `npm test` pass.
 
 ---
@@ -93,12 +94,12 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
    - **Files:** `src/music/theory.ts`, `src/music/harmony/progressions.ts`, `src/music/script.ts`, `src/music/composer.ts`.
    - **Implementation:**
      - Add `voiceLeadChord(prevMidi: number[], targetChordPitchClasses: number[], range: [number, number]): number[]` in `src/music/theory.ts` to minimize total voice movement between bars.
-     - Add optional `slashBassDegree`, `borrowed`, and `harmonicRhythm` (`1 | 2` chords/bar) support to `SongScript` harmony and `PROGRESSIONS`.
+     - Add optional `slashBassDegree`, `borrowed` / `borrowedDegrees` (major-quality borrowed colour), and `harmonicRhythm` (`1 | 2` chords/bar) support to `SongScript` harmony; `PROGRESSIONS` carries and exposes the same metadata through `progressionHarmony`.
 2. **Motif Engine & Call-and-Response Counter-Melody**
    - **Files:** `src/music/melody/phrase.ts`, `src/music/composer.ts`, `src/music/script.ts`.
    - **Implementation:**
      - Generate a 2-bar seed motif in `melody/phrase.ts` (`createMotif`, `developMotif`) with deterministic transforms (`repeat`, `sequence`, `invert`, `rhythmic_var`, `octave_lift`).
-     - In `composer.ts` and `script.ts`, have high-energy sections lift or ornament the motif while secondary `counter` parts answer during `rest` slots.
+     - In `composer.ts` and `script.ts`, have high-energy sections lift or ornament the motif; scripted `counter` parts answer with short notes during `rest` slots and otherwise hold the chord root.
 3. **Transition Ear Candy**
    - **Files:** `src/music/composer.ts`, `src/audio/voices/transitions.ts`, `src/audio/AudioEngine.ts`, `src/audio/wavExporter.ts`.
    - **Implementation:** Ensure `UniversalSection` transitions emit deterministic drum fills (`bar` final 2–4 beats), crash/impact hits on section entry, and subtle HPF/riser sweeps before high-energy drops—with strict live-to-offline parity.
@@ -112,7 +113,7 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
    - **Files:** `src/music/promptComposer.ts`, `src/components/PromptComposerBar.tsx`, `src/components/GhostProducerPanel.tsx`, `src/dna/adaptivePreferences.ts`, `src/hooks/useStudioDeck.ts`.
    - **Implementation:**
      - Detect **edit vs. compose** intent in `promptComposer.ts` (e.g., *"make it faster"*, *"darker"*, *"swap lead to sax"*, *"add cello"* → emits targeted `AgentAction[]` instead of wiping the whole song).
-     - Add a **Plan / Diff Preview** card in `GhostProducerPanel.tsx` before applying multi-step changes (respecting `StudioLocks`).
+     - Add a **Plan / Diff Preview** card in `PromptComposerBar.tsx` (the in-studio prompt surface) before applying multi-step edits; agent-driven changes still pass through `GhostProducerPanel` and `StudioLocks`.
      - Feed `favoriteInstruments` and `favoriteGenres` from `AdaptivePreferences` as soft tie-breakers in `briefFromPrompt` when the user omits specific instruments/styles.
 
 **Phase 2 Exit Criteria & Tests:**
@@ -143,7 +144,7 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
    - **Files:** `src/components/InstrumentRack.tsx`, `src/components/TrackMixer.tsx`, `src/audio/smplrLoader.ts`.
    - **Implementation:**
      - Add a compact inline popover/dropdown on each track card showing same-`role` instruments + user favorites (`vaultPrefs` / `AdaptivePreferences`) for 1-click swapping without opening the full `InstrumentVault`.
-     - Add `prewarmInstruments(ctx, instrumentIds)` in `smplrLoader.ts` triggered when loading a song/ensemble or hovering a template, so soundfont samples are cached before the user clicks play or audition.
+     - Add `SmplrLoader.prewarm(ctx, definitions)`, wrapped by `AudioEngine.prewarmInstruments(ids)` with a pending queue that flushes when the graph starts, triggered when loading a song/ensemble or hovering an ensemble template, so soundfont samples are cached before the user clicks play or audition.
 
 **Phase 3 Exit Criteria & Tests:**
 - Unit tests for `aliases`/`tags` search ranking and multi-instrument `briefFromPrompt`.
@@ -163,14 +164,14 @@ Every phase below is implemented and verified. The map from plan item to code:
 | A3 unified bridge | `POST /agent/compose`, `POST /agent/load`, SSE `project`, `load_project`, `pulsedeck_push_to_studio` |
 | A4 surgical edits | `transpose_section`, `set_section_energy`, `regenerate_part`, `humanize_track`, `set_track_mix`, `edit_notes`, `thin_notes` (`server/tools.ts`, `src/music/noteEditing.ts`) |
 | A5 iterative prompts & taste | `applyPromptEdits`, `isEditPrompt`, Plan/Diff card (`src/music/promptComposer.ts`, `src/components/PromptComposerBar.tsx`) |
-| B1 voice leading & harmony | `voiceLeadChord` (`src/music/theory.ts`), slash bass/harmonic rhythm, four new progressions |
-| B2 motif development | `createMotif`, `developMotif`, `motifPlan` (`src/music/melody/phrase.ts`), `generatedLead` |
+| B1 voice leading & harmony | `voiceLeadChord` (`src/music/theory.ts`), slash bass/harmonic rhythm and borrowed major colour in `SongScript`, four new progressions |
+| B2 motif development | `createMotif`, `developMotif`, `motifPlan` (`src/music/melody/phrase.ts`), `generatedLead`, script lead + `counter` answers |
 | B3 transition ear candy | section-entry crash/impact + fills (`throughCompose`) |
-| B4 orchestrated anti-mud | pan spread, 160 Hz HPF and chord thinning before any drop (`thinMaskedParts`) |
+| B4 orchestrated anti-mud | octave separation, pan spread, 160 Hz HPF and chord thinning before any drop (`thinMaskedParts`) |
 | B5 loudness feedback | `auditTool({ audio: true })` reports peak, RMS, clipping and headroom |
 | C1 Cmd/Ctrl+K palette | `src/components/InstrumentPalette.tsx`, shortcut in `useStudioDeck` |
 | C2 aliases/tags & multi-cast | `aliases`/`tags`, `rankInstruments`, `parsePromptInstruments` |
-| C3 inline swap & pre-warm | `InstrumentRack` quick swap, `SmplrLoader.prewarm` |
+| C3 inline swap & pre-warm | `InstrumentRack` quick swap, hover pre-warm in `EnsembleBar`, `SmplrLoader.prewarm` via `AudioEngine.prewarmInstruments` |
 
 Verification: `npm run typecheck`, `npm test`, `npm run build`,
 `npm run templates:audit` (13/13) and `npm run verify:tool` (82/82) pass.

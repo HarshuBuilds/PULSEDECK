@@ -253,6 +253,8 @@ export class AudioEngine {
   private acousticWidth = 0.85;
   /** v1.2 — shared sample loader (smplr cache + progress across channels). */
   private readonly sampleLoader = new SmplrLoader();
+  /** v3.9 — ids requested before the graph exists; loaded once it starts. */
+  private readonly pendingPrewarm = new Set<string>();
   /** v1.4 — meter-aware bar length, in 16th steps. */
   private stepsPerBar = 16;
 
@@ -742,8 +744,11 @@ export class AudioEngine {
    * Only runs once the audio graph exists; a page with no gesture stays silent.
    */
   prewarmInstruments(instrumentIds: readonly string[]): void {
+    for (const instrumentId of instrumentIds) this.pendingPrewarm.add(instrumentId);
     if (!this.ctx) return;
-    const definitions = [...new Set(instrumentIds)]
+    const pending = [...this.pendingPrewarm];
+    this.pendingPrewarm.clear();
+    const definitions = pending
       .map((instrumentId) => getInstrument(instrumentId))
       .filter((definition): definition is NonNullable<typeof definition> => Boolean(definition));
     this.sampleLoader.prewarm(this.ctx, definitions);
@@ -1398,6 +1403,7 @@ export class AudioEngine {
     );
 
     if (this.crackleEnabled) this.ensureCrackle();
+    this.prewarmInstruments([]);
 
     return ctx;
   }

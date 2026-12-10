@@ -2730,6 +2730,8 @@ export function useStudioDeck() {
     palette,
     setPalette,
     previewPrompt,
+    previewEnsembleSamples: (instrumentIds: string[]) =>
+      engine.prewarmInstruments(instrumentIds),
     workspace,
   };
 }

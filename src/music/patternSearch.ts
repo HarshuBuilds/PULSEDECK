@@ -589,11 +589,12 @@ function channelStrengths(channel: TrackChannel, barTicks: number, barSteps: num
 
 /**
  * 6-band masking pass (v3.8 orchestrated). A part that clashes above 0.5 is
- * first fixed without deleting anything: spread it across the stereo field,
- * high-pass the low mud out of non-bass parts, and thin dense chords to their
- * three strongest tones. Only a part that still clashes above 0.75 loses a
- * small share of off-beat notes, and never below 90% of its notes. Melody parts
- * stay whole: they carry the melody-coverage gate.
+ * first fixed without deleting anything: move it an octave into a freer
+ * register, spread it across the stereo field, high-pass the low mud out of
+ * non-bass parts, and thin dense chords to their three strongest tones. Only a
+ * part that still clashes above 0.75 loses a small share of off-beat notes, and
+ * never below 90% of its notes. Melody parts stay whole: they carry the
+ * melody-coverage gate.
  */
 export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): TrackChannel[] {
   const barSteps = Math.max(1, Math.round(barTicks / TICKS_PER_STEP));
@@ -621,12 +622,34 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
 
     const isLow = channel.role === 'bass' || channel.category === 'drums';
 
-    // 1. Pan spread: an inner part that still sits dead centre moves aside.
+    // 1. Octave separation: a colliding inner part moves into a freer register
+    //    when its whole voicing still fits the instrument range.
+    let notes = channel.notes;
+    if (!isLow) {
+      const range = getInstrument(channel.instrumentId)?.noteRange;
+      const average =
+        channel.notes.reduce((sum, note) => sum + (note.pitch[0] ?? 60), 0) /
+        Math.max(1, channel.notes.length);
+      const direction = average < 60 ? 12 : -12;
+      if (
+        range &&
+        channel.notes.every((note) =>
+          note.pitch.every((pitch) => pitch + direction >= range[0] && pitch + direction <= range[1]),
+        )
+      ) {
+        notes = channel.notes.map((note) => ({
+          ...note,
+          pitch: note.pitch.map((pitch) => pitch + direction),
+        }));
+      }
+    }
+
+    // 2. Pan spread: an inner part that still sits dead centre moves aside.
     panIndex += 1;
     const pan =
       isLow || channel.pan !== 0 ? channel.pan : panIndex % 2 === 1 ? -0.3 : 0.3;
 
-    // 2. Gentle HPF on non-bass pitched parts, never below 160 Hz.
+    // 3. Gentle HPF on non-bass pitched parts, never below 160 Hz.
     const strip = channel.strip;
     const hpfHz = isLow ? strip?.hpfHz ?? 0 : Math.max(strip?.hpfHz ?? 0, 160);
     const nextStrip = strip
@@ -635,8 +658,7 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
         ? { lowDb: 0, midDb: 0, highDb: 0, hpfHz, lpfHz: 0, delaySend: 0, drive: 0 }
         : undefined;
 
-    // 3. Chord thinning: a busy chord keeps its three strongest tones.
-    let notes = channel.notes;
+    // 4. Chord thinning: a busy chord keeps its three strongest tones.
     const dense = notes.some((note) => note.pitch.length > 3);
     if (dense) {
       const loudest = new Map<string, number[]>();
@@ -656,7 +678,7 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
       });
     }
 
-    // 4. Last resort: a small off-beat trim only for heavy residual clash.
+    // 5. Last resort: a small off-beat trim only for heavy residual clash.
     if (clash > 0.75) {
       const budget = Math.max(0, notes.length - Math.ceil(notes.length * 0.9));
       const droppable = notes.filter((note) => {

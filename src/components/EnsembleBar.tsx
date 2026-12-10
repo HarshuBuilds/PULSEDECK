@@ -9,6 +9,8 @@ interface EnsembleBarProps {
   onMeter: (signature: TimeSignature) => void;
   onAcoustic: (space: AcousticSpaceId) => void;
   onEnsemble: (id: EnsembleId, mode: EnsembleMode) => void;
+  /** v3.9 — warm the ensemble's soundfonts on hover, before the first click. */
+  onPreviewInstruments?: (instrumentIds: string[]) => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export function EnsembleBar({
   onMeter,
   onAcoustic,
   onEnsemble,
+  onPreviewInstruments,
 }: EnsembleBarProps) {
   return (
     <section
@@ -85,6 +88,9 @@ export function EnsembleBar({
             <article
               key={id}
               className="rounded-lg border border-white/[0.07] bg-deck-950/60 p-2"
+              onMouseEnter={() =>
+                onPreviewInstruments?.(ensemble.tracks.map((track) => track.instrumentId))
+              }
             >
               <div className="flex items-start gap-1.5">
                 <Layers size={11} style={{ color: accent }} className="mt-0.5 shrink-0" />

@@ -37,10 +37,20 @@ import {
   buildChord,
   degreeToMidiTheory,
   diatonicChord,
+  snapToScale,
   theoryForLegacyScale,
   voiceLeadChord,
   type ChordQuality,
 } from './theory';
+import {
+  createMotif,
+  developMotif,
+  motifPlan,
+  phrasePlan,
+  type Motif,
+  type MotifTransform,
+  type PhraseBar,
+} from './melody/phrase';
 import { SCALES, keyTonic } from './scales';
 import { createRng, seedFrom, type Rng } from './random';
 import {
@@ -116,6 +126,10 @@ export interface ScriptHarmony {
   seventh?: boolean;
   /** v3.8 — hold this scale degree in the bass under every chord. */
   slashBassDegree?: number;
+  /** v3.8 — voice a borrowed (major) colour, e.g. a II chord. */
+  borrowed?: boolean;
+  /** Exact scale degrees that take the borrowed major quality. */
+  borrowedDegrees?: number[];
 }
 
 export interface ScriptMix {
@@ -414,6 +428,15 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
   if (slashRaw !== undefined && slashBassDegree === undefined) {
     warnings.push({ field: 'harmony.slashBassDegree', message: 'slashBassDegree must be a scale degree — ignored.' });
   }
+  const borrowedRaw = harmonyRaw.borrowedDegrees;
+  const borrowedDegrees = Array.isArray(borrowedRaw)
+    ? [...new Set(degrees(borrowedRaw, []))]
+    : harmonyRaw.borrowed === true
+      ? [1]
+      : [];
+  if (borrowedRaw !== undefined && !Array.isArray(borrowedRaw)) {
+    warnings.push({ field: 'harmony.borrowedDegrees', message: 'borrowedDegrees must be an array — ignored.' });
+  }
 
   const mixRaw = isRecord(raw.mix) ? raw.mix : {};
   const spaceRaw = text(mixRaw.space, 24) as AcousticSpaceId | undefined;
@@ -437,6 +460,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       chordsPerBar,
       seventh: harmonyRaw.seventh === true,
       ...(slashBassDegree !== undefined ? { slashBassDegree } : {}),
+      ...(borrowedDegrees.length > 0 ? { borrowedDegrees } : {}),
     },
     parts,
     mix: {
@@ -475,6 +499,12 @@ interface Context {
   seventh: boolean;
   /** v3.8 — optional pedal bass degree and the previous voicing per part. */
   slashBassDegree?: number;
+  /** v3.8 — degrees that take a borrowed major quality. */
+  borrowedDegrees: number[];
+  /** v3.8 — one seed motif, a development plan and the phrase map. */
+  motif: Motif;
+  development: MotifTransform[];
+  phrases: PhraseBar[];
   voicing: Map<string, number[]>;
   rng: Rng;
   warnings: ScriptWarning[];
@@ -490,7 +520,14 @@ function chordAt(
   const index = (globalBar * context.chordsPerBar + segment) % progression.length;
   const degree = progression[index] ?? 0;
   const triad = diatonicChord(context.theory.rootMidi, context.theory.scale, degree);
-  const quality = context.seventh ? SEVENTH[triad.quality] ?? triad.quality : triad.quality;
+  const borrowed = context.borrowedDegrees.includes(degree);
+  const quality = borrowed
+    ? context.seventh
+      ? 'major7'
+      : 'major'
+    : context.seventh
+      ? SEVENTH[triad.quality] ?? triad.quality
+      : triad.quality;
   const root = degreeToMidiTheory(context.theory.rootMidi + 12, context.theory.scale, degree);
   // v3.8 — a slash/pedal bass keeps the root motion while one degree anchors.
   const bass =
@@ -706,36 +743,62 @@ function generatePartBar(
 
     case 'lead':
     case 'counter': {
+      const sectionIndex = Math.max(0, context.script.form.indexOf(section));
+      const lastSection = context.script.form.length - 1;
+      const development =
+        sectionIndex === lastSection || energy >= 0.85
+          ? 'octave_lift'
+          : context.development[sectionIndex] ?? 'repeat';
+      const motif = developMotif(context.motif, development);
+      const [minPitch, maxPitch] = getInstrument(part.instrumentId)?.noteRange ?? [0, 127];
+      const fit = (value: number): number => {
+        let next = value;
+        while (next > maxPitch) next -= 12;
+        while (next < minPitch) next += 12;
+        return Math.min(maxPitch, Math.max(minPitch, next));
+      };
+
       if (pattern === 'counter') {
-        emit(barStart, [chordNotes[0] ?? chord.root + shift], velocity(0.4), Math.round(barTicks * 0.9));
+        // Answer only while the lead rests; otherwise hold the chord root.
+        if (context.phrases[globalBar]?.role === 'rest') {
+          const answer = chordNotes[1] ?? chordNotes[0] ?? chord.root + shift;
+          emit(
+            barStart + Math.round(barTicks / 2),
+            [fit(answer)],
+            velocity(0.34),
+            Math.round(beat * 0.6),
+          );
+          emit(
+            barStart + Math.round(barTicks * 0.75),
+            [fit(chordNotes[0] ?? chord.root + shift)],
+            velocity(0.3),
+            Math.round(beat * 0.5),
+          );
+        } else {
+          emit(barStart, [chordNotes[0] ?? chord.root + shift], velocity(0.4), Math.round(barTicks * 0.9));
+        }
         break;
       }
+
       const slots = Math.max(4, Math.round(stepsPerBar / 2));
-      const [minPitch, maxPitch] = getInstrument(part.instrumentId)?.noteRange ?? [0, 127];
-      const fit = (value: number): number =>
-        value > maxPitch ? value - 12 : value < minPitch ? value + 12 : value;
       for (let slot = 0; slot < slots; slot += 1) {
         const strong = slot === 0 || slot === Math.floor(slots / 2);
         const chance = strong ? Math.max(0.5, density) : density * (0.55 + energy * 0.35);
         if (context.rng() > chance) continue;
 
-        const current = chords[segmentOf(slot * eighth)]!;
-        const tones = current.notes.map((note) => note + shift);
-        const toneIndex = (slot + globalBar * 2) % tones.length;
-        let pitch = (tones[toneIndex] ?? current.root + shift) + 12;
-        // Occasional scale step for contour instead of endless chord tones.
-        if (slot % 3 === 1) {
-          pitch = degreeToMidiTheory(
-            context.theory.rootMidi + 24 + shift,
-            context.theory.scale,
-            (globalBar + slot) % 7,
-          );
-        }
+        const motifIndex = (globalBar * 2 + slot) % motif.degrees.length;
+        const degree = motif.degrees[motifIndex] ?? 0;
+        const pitch = snapToScale(
+          context.theory.rootMidi + 24 + shift,
+          context.theory.scale,
+          degreeToMidiTheory(context.theory.rootMidi + 24 + shift, context.theory.scale, degree),
+        );
+        const gate = motif.rhythms[motifIndex] ?? 1;
         emit(
           barStart + slot * eighth,
           [fit(pitch)],
           velocity(strong ? 0.62 : 0.48),
-          Math.round(eighth * (context.rng() < 0.3 ? 1.8 : 1)),
+          Math.round(TICKS_PER_STEP * gate),
         );
       }
       break;
@@ -776,6 +839,10 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     ...(script.harmony?.slashBassDegree !== undefined
       ? { slashBassDegree: script.harmony.slashBassDegree }
       : {}),
+    borrowedDegrees: script.harmony?.borrowedDegrees ?? [],
+    motif: createMotif(seed >>> 0, { length: 5 }),
+    development: motifPlan(script.form.length, seed + 1),
+    phrases: phrasePlan(totalBars, seed + 2),
     voicing: new Map(),
     rng,
     warnings,
@@ -995,7 +1062,7 @@ export const SONG_SCRIPT_SCHEMA = {
   key: 'any of the 96 keys (root_mode: 12 roots × 8 modes) or an alias like "A minor"',
   seed: 'number — same script + seed = identical project',
   form: 'ScriptSection[] — { name, bars 1–64, energy 0–1, parts?: partId[], progression?: degrees[], why?: string }',
-  harmony: '{ progression: degrees[], chordsPerBar: 1|2|4 (or harmonicRhythm: 1|2), seventh: boolean, slashBassDegree: 0–13 }',
+  harmony: '{ progression: degrees[], chordsPerBar: 1|2|4 (or harmonicRhythm: 1|2), seventh: boolean, slashBassDegree: 0–13, borrowed: boolean, borrowedDegrees: degrees[] }',
   parts:
     'ScriptPart[] — { id, role, instrumentId, pattern, octave −2…2, density 0.1–1, volume, pan, reverbSend }',
   patterns: PATTERNS,

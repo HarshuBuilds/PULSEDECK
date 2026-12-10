@@ -58,6 +58,18 @@ transition ear candy and orchestrated anti-mud; and instruments are reachable by
   new CLI/MCP/bridge checks in `scripts/verify-tool.mjs`.
 
 ### Changed
+- **SongScript develops one motif** — `lead` parts now follow a seeded 2-bar
+  motif through `developMotif`, lift it in high-energy and final sections, and
+  `counter` parts answer with short notes in phrase rests (`src/music/script.ts`).
+- **Borrowed harmony is playable** — `harmony.borrowed` / `borrowedDegrees`
+  voice a major-quality borrowed chord, and `progressionHarmony` exposes the
+  progression's borrowed, slash-bass and harmonic-rhythm metadata.
+- **Octave separation before panning** — `thinMaskedParts` first lifts or drops a
+  clashing inner part by an octave inside its `noteRange`, then pans and
+  high-passes it (`src/music/patternSearch.ts`).
+- **Ensemble hover pre-warm** — `EnsembleBar` asks the engine to pre-warm an
+  ensemble's soundfonts on hover; `AudioEngine` queues ids until the audio graph
+  exists, then loads them (`src/audio/AudioEngine.ts`).
 - **One scripter skill** — `skills/pulsedeck-music-scripter` was removed;
   `skills/pulsedeck-scripter/SKILL.md` is the single authoritative skill and
   `README.md` links to it. `npm run verify:tool` still checks it.

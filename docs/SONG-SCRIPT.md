@@ -58,6 +58,8 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 | `harmony.chordsPerBar` | 1 \| 2 \| 4 | Chord rhythm (`harmonicRhythm: 1 \| 2` is an alias). |
 | `harmony.seventh` | boolean | Add the diatonic seventh. |
 | `harmony.slashBassDegree` | degree | Hold this scale degree in the bass under every chord. |
+| `harmony.borrowed` | boolean | Voice the II chord as a borrowed major colour. |
+| `harmony.borrowedDegrees` | degree[] | Exact degrees that take the borrowed major quality. |
 | `parts` | part[] | 1–16 unique ids. |
 | `parts[].id` | string | Stable id used by casts. |
 | `parts[].role` | role | `drums, bass, keys, melody, strings, brass, choir, pads, guitars, world`. |
