@@ -2518,10 +2518,14 @@ export function useStudioDeck() {
       saveProject(projectRef.current.title);
       return;
     }
-    // v3.9 — Cmd/Ctrl+K opens the quick instrument palette. Shift swaps the
+    // v3.9 — Cmd/Ctrl+K toggles the quick instrument palette. Shift swaps the
     // selected track instead of adding a new one.
     if (mod && event.key.toLowerCase() === 'k') {
       event.preventDefault();
+      if (palette) {
+        setPalette(null);
+        return;
+      }
       setPalette(
         event.shiftKey && selectedChannelId
           ? { mode: 'swap', channelId: selectedChannelId }
