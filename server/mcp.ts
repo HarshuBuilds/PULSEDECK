@@ -15,6 +15,7 @@
 
 import { createInterface } from 'node:readline';
 import {
+  auditTool,
   compileScriptTool,
   composeTool,
   editTool,
@@ -29,6 +30,43 @@ import {
   validateScriptTool,
 } from './tools';
 import { genreTemplate } from '../src/music/recipes';
+import { loadSongFile } from './songFiles';
+import type { UniversalProject } from '../src/types/universal';
+
+/** v3.7 — the local studio bridge MCP can push a finished song into. */
+const BRIDGE_ORIGIN = process.env.PULSEDECK_BRIDGE ?? 'http://localhost:4400';
+
+interface FetchLike {
+  (url: string, init?: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+  }): Promise<{ ok: boolean; status?: number; json(): Promise<unknown> }>;
+}
+
+/**
+ * Send a project to the open browser studio. A headless run has no studio, so
+ * the push is best-effort and always says whether it landed.
+ */
+async function pushProject(project: UniversalProject): Promise<Record<string, unknown>> {
+  const fetchImpl = (globalThis as unknown as { fetch?: FetchLike }).fetch;
+  if (!fetchImpl) return { ok: false, reason: 'This runtime has no fetch — studio push skipped.' };
+  try {
+    const response = await fetchImpl(`${BRIDGE_ORIGIN}/agent/load`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ project, live: true }),
+    });
+    const body = (await response.json()) as Record<string, unknown>;
+    return { ok: response.ok && body.ok === true, ...body, bridge: BRIDGE_ORIGIN };
+  } catch {
+    return {
+      ok: false,
+      reason: `No open studio at ${BRIDGE_ORIGIN} — the song was still saved to disk.`,
+      bridge: BRIDGE_ORIGIN,
+    };
+  }
+}
 
 interface JsonRpcRequest {
   jsonrpc?: string;
@@ -110,6 +148,8 @@ const TOOLS: ToolDefinition[] = [
         ...BRIEF_PROPERTIES,
         out: { type: 'string', description: 'Target .json path (default .pulsedeck/songs/<title>.json).' },
         render: { type: 'boolean', description: 'Render the WAV immediately.' },
+        autoRepair: { type: 'boolean', description: 'Run deterministic repair passes before saving.' },
+        live: { type: 'boolean', description: 'Push the composed song into the open studio.' },
       },
     },
   },
@@ -203,9 +243,30 @@ const TOOLS: ToolDefinition[] = [
         script: { type: 'object', description: 'SongScript object.' },
         out: { type: 'string', description: 'Target .json path.' },
         render: { type: 'boolean', description: 'Render the WAV immediately.' },
+        autoRepair: { type: 'boolean', description: 'Run deterministic repair passes before saving.' },
+        live: { type: 'boolean', description: 'Push the compiled song into the open studio.' },
       },
       required: ['script'],
     },
+  },
+  {
+    name: 'pulsedeck_audit',
+    description:
+      'Audit a saved song against the quality gates: notes, melody coverage, section energy, silent bars, out-of-range notes, 6-band spectral masking, actionable recommendations, and optional render peak/RMS/clipping (audio=true).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...SONG_ARG,
+        audio: { type: 'boolean', description: 'Render the WAV and report peak/RMS/clipping.' },
+      },
+      required: ['song'],
+    },
+  },
+  {
+    name: 'pulsedeck_push_to_studio',
+    description:
+      'Load a saved song into the open PulseDeck browser studio (live 3D stage and playback). Best-effort: a headless run reports that no studio is listening.',
+    inputSchema: { type: 'object', properties: SONG_ARG, required: ['song'] },
   },
   {
     name: 'pulsedeck_list_songs',
@@ -225,14 +286,34 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       return stylesTool();
     case 'pulsedeck_instruments':
       return instrumentsTool(args);
-    case 'pulsedeck_compose':
-      return composeTool(args);
+    case 'pulsedeck_compose': {
+      const result = await composeTool(args);
+      if (args.live === true && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProject(loaded.project);
+      }
+      return result;
+    }
+    case 'pulsedeck_audit':
+      return auditTool(args);
+    case 'pulsedeck_push_to_studio': {
+      const target = typeof args.song === 'string' ? args.song : '';
+      if (!target) throw new Error('pulsedeck_push_to_studio needs a song path.');
+      const loaded = await loadSongFile(target);
+      return { ok: true, song: loaded.path, pushed: await pushProject(loaded.project) };
+    }
     case 'pulsedeck_script_guide':
       return scriptGuideTool();
     case 'pulsedeck_validate_script':
       return validateScriptTool(args);
-    case 'pulsedeck_compile_script':
-      return compileScriptTool(args);
+    case 'pulsedeck_compile_script': {
+      const result = await compileScriptTool(args);
+      if (args.live === true && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProject(loaded.project);
+      }
+      return result;
+    }
     case 'pulsedeck_templates':
       return templatesTool(args);
     case 'pulsedeck_inspect':

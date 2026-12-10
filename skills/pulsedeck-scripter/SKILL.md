@@ -25,7 +25,13 @@ feeling, a tempo, a key, an instrument combination or a revision.
 - `pulsedeck_validate_script` — normalize and validate; read every warning.
 - `pulsedeck_compile_script` — compile, save the song, optionally render.
 - `pulsedeck_inspect`, `pulsedeck_render` — check and produce files.
+- `pulsedeck_audit` — measure the song, list failed gates and read actionable
+  repair recommendations (`audio: true` adds peak/RMS/clipping).
+- `pulsedeck_push_to_studio` — load the saved song into the open browser studio.
 - `pulsedeck_styles` — ensembles, moods, meters and the SongScript schema.
+
+`pulsedeck_compose` and `pulsedeck_compile_script` accept `autoRepair: true`
+(CLI `--auto-repair`); read the `repairs` and `audit` fields they return.
 
 If MCP is unavailable, the same operations exist as CLI commands:
 

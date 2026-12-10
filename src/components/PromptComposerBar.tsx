@@ -1,31 +1,56 @@
 import { useState } from 'react';
-import { Sparkles, Wand2 } from 'lucide-react';
+import { Check, Sparkles, Wand2, X } from 'lucide-react';
 
 interface PromptComposerBarProps {
   accent: string;
   /** True while the deck is rendering an export; composing waits. */
   busy?: boolean;
   onCompose: (prompt: string) => void;
+  /**
+   * v3.8 — return the diff an edit sentence would make, or null when the
+   * sentence composes a new song. The bar then shows Plan → Diff → Apply.
+   */
+  onPreview?: (prompt: string) => string[] | null;
 }
 
 const EXAMPLES = [
-  'dark phonk 140 bpm 24 bars F minor',
-  'smoky jazz quartet 132 bpm 16 bars A dorian',
-  'cinematic orchestral 3/4 32 bars',
-];
+            'dark phonk 140 bpm 24 bars F minor',
+          'smoky jazz quartet 132 bpm 16 bars A dorian',
+          'make it faster and darker',
+          'swap lead to warm rhodes',
+        ];
 
 /**
  * v3.1 — the studio's plain-English brief bar. A sentence compiles straight into
  * the open project through the same composer the CLI and MCP server use, so the
  * browser is no longer a separate composition path.
  */
-export function PromptComposerBar({ accent, busy = false, onCompose }: PromptComposerBarProps) {
+export function PromptComposerBar({
+  accent,
+  busy = false,
+  onCompose,
+  onPreview,
+}: PromptComposerBarProps) {
   const [text, setText] = useState('');
+  const [pending, setPending] = useState<{ prompt: string; changes: string[] } | null>(null);
 
   const submit = () => {
     const prompt = text.trim();
     if (!prompt || busy) return;
+    // An edit shows its diff first; a fresh brief composes immediately.
+    const changes = onPreview?.(prompt) ?? null;
+    if (changes && changes.length > 0) {
+      setPending({ prompt, changes });
+      return;
+    }
     onCompose(prompt);
+  };
+
+  const apply = () => {
+    if (!pending) return;
+    onCompose(pending.prompt);
+    setPending(null);
+    setText('');
   };
 
   return (
@@ -66,6 +91,43 @@ export function PromptComposerBar({ accent, busy = false, onCompose }: PromptCom
           Compose
         </button>
       </div>
+
+      {pending ? (
+        <div className="mt-2 rounded-md border border-white/10 bg-black/30 p-2">
+          <div className="flex items-center gap-1">
+            <span className="font-mono text-[7px] uppercase tracking-[0.16em]" style={{ color: accent }}>
+              Plan · {pending.changes.length} change{pending.changes.length === 1 ? '' : 's'}
+            </span>
+            <span className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={apply}
+                className="flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+                style={{ borderColor: `${accent}66`, color: accent }}
+              >
+                <Check size={8} /> Apply
+              </button>
+              <button
+                type="button"
+                onClick={() => setPending(null)}
+                className="flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-muted hover:border-white/25"
+              >
+                <X size={8} /> Cancel
+              </button>
+            </span>
+          </div>
+          <ul className="mt-1 space-y-0.5">
+            {pending.changes.map((change) => (
+              <li key={change} className="font-mono text-[8px] text-ink">
+                → {change}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.1em] text-muted">
+            Undo restores the previous song after Apply.
+          </p>
+        </div>
+      ) : null}
 
       <div className="mt-2 flex flex-wrap items-center gap-1">
         <span className="mr-1 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">Try</span>

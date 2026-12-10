@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-11  
 **Baseline commit:** `d86bae2` (`main`)  
+**Status:** **implemented in v3.9.0** (2026-12-10). See `CHANGELOG.md` and section 4.  
 **Scope:** Findings map and phased implementation plan to make PulseDeck:
 1. **More agentic** (closed-loop audio/theory feedback, live studio sync, surgical editing, conversational co-production)
 2. **Better at making songs** (voice leading, motif development, transition ear candy, anti-mud orchestration, loudness feedback)
@@ -17,7 +18,7 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
 
 - **`src/` and `server/` TypeScript/TSX modules:** **0 orphan files.** Every `.ts` / `.tsx` file under `src/` is imported in the live app/server/CLI dependency graph (`server/mcp.ts` and `server/standalone.ts` are the two server entrypoints invoked via `scripts/mcp.mjs` and `scripts/serve.mjs`).
 - **`scripts/` and `skills/`:** All `.mjs` / `.sh` scripts are wired into `package.json` or `scripts/run-tests.mjs`.
-  - **Note on duplicate skill names:** Both [`skills/pulsedeck-scripter/SKILL.md`](../skills/pulsedeck-scripter/SKILL.md) and [`skills/pulsedeck-music-scripter/SKILL.md`](../skills/pulsedeck-music-scripter/SKILL.md) exist. Do **not** delete `pulsedeck-scripter` without updating [`scripts/verify-tool.mjs`](../scripts/verify-tool.mjs) (which asserts `skills/pulsedeck-scripter/SKILL.md`), and do **not** delete `pulsedeck-music-scripter` without updating [`README.md`](../README.md). Consolidating them is tracked as a cleanup task in Phase 1 below.
+  - **Note on duplicate skill names (resolved in v3.9.0):** `pulsedeck-scripter` and `pulsedeck-music-scripter` used to both exist. The duplicate was removed; [`skills/pulsedeck-scripter/SKILL.md`](../skills/pulsedeck-scripter/SKILL.md) is now the one authoritative skill, and both [`scripts/verify-tool.mjs`](../scripts/verify-tool.mjs) and [`README.md`](../README.md) point at it.
 
 ---
 
@@ -151,7 +152,30 @@ Before mapping changes, the repository (`src/`, `server/`, `cli/`, `scripts/`, `
 
 ---
 
-## 3. Quick Verification Checklist (After Each Phase)
+## 3. Implementation Status (v3.9.0)
+
+Every phase below is implemented and verified. The map from plan item to code:
+
+| Plan item | Code |
+|---|---|
+| A1 audit in every agent surface | `auditTool` / `buildRecommendations` (`server/tools.ts`, `src/music/analysis/analyze.ts`), `pulsedeck_audit`, `deck audit` |
+| A2 bounded self-repair | `autoRepairProject` (`src/music/repair.ts`), `autoRepair: true` / `--auto-repair` |
+| A3 unified bridge | `POST /agent/compose`, `POST /agent/load`, SSE `project`, `load_project`, `pulsedeck_push_to_studio` |
+| A4 surgical edits | `transpose_section`, `set_section_energy`, `regenerate_part`, `humanize_track`, `set_track_mix`, `edit_notes`, `thin_notes` (`server/tools.ts`, `src/music/noteEditing.ts`) |
+| A5 iterative prompts & taste | `applyPromptEdits`, `isEditPrompt`, Plan/Diff card (`src/music/promptComposer.ts`, `src/components/PromptComposerBar.tsx`) |
+| B1 voice leading & harmony | `voiceLeadChord` (`src/music/theory.ts`), slash bass/harmonic rhythm, four new progressions |
+| B2 motif development | `createMotif`, `developMotif`, `motifPlan` (`src/music/melody/phrase.ts`), `generatedLead` |
+| B3 transition ear candy | section-entry crash/impact + fills (`throughCompose`) |
+| B4 orchestrated anti-mud | pan spread, 160 Hz HPF and chord thinning before any drop (`thinMaskedParts`) |
+| B5 loudness feedback | `auditTool({ audio: true })` reports peak, RMS, clipping and headroom |
+| C1 Cmd/Ctrl+K palette | `src/components/InstrumentPalette.tsx`, shortcut in `useStudioDeck` |
+| C2 aliases/tags & multi-cast | `aliases`/`tags`, `rankInstruments`, `parsePromptInstruments` |
+| C3 inline swap & pre-warm | `InstrumentRack` quick swap, `SmplrLoader.prewarm` |
+
+Verification: `npm run typecheck`, `npm test`, `npm run build`,
+`npm run templates:audit` (13/13) and `npm run verify:tool` (81/81) pass.
+
+## 4. Quick Verification Checklist (After Each Phase)
 
 ```powershell
 npm run typecheck

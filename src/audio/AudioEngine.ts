@@ -737,6 +737,18 @@ export class AudioEngine {
     return this.sampleLoader.getStatus(instrumentId);
   }
 
+  /**
+   * v3.9 — cache the soundfonts of a whole song or ensemble in the background.
+   * Only runs once the audio graph exists; a page with no gesture stays silent.
+   */
+  prewarmInstruments(instrumentIds: readonly string[]): void {
+    if (!this.ctx) return;
+    const definitions = [...new Set(instrumentIds)]
+      .map((instrumentId) => getInstrument(instrumentId))
+      .filter((definition): definition is NonNullable<typeof definition> => Boolean(definition));
+    this.sampleLoader.prewarm(this.ctx, definitions);
+  }
+
   /** v3.2 — SMPLR / LOCAL / DSP badge for a dynamic channel. */
   getChannelBackend(channelId: string): ChannelBackend {
     return this.rack?.getBackend(channelId) ?? 'DSP';

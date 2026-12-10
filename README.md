@@ -50,11 +50,12 @@ npm run mcp
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
-`pulsedeck_render`, `pulsedeck_list_songs`, `pulsedeck_load_song`.
+`pulsedeck_audit`, `pulsedeck_push_to_studio`, `pulsedeck_render`,
+`pulsedeck_list_songs`, `pulsedeck_load_song`.
 Resources: `pulsedeck://guide` and `pulsedeck://templates`.
 
-The dedicated music-scripter skill lives in
-[`skills/pulsedeck-music-scripter/SKILL.md`](skills/pulsedeck-music-scripter/SKILL.md);
+The one authoritative scripter skill lives in
+[`skills/pulsedeck-scripter/SKILL.md`](skills/pulsedeck-scripter/SKILL.md);
 the full manual is [`skills/pulsedeck/GUIDE.md`](skills/pulsedeck/GUIDE.md).
 
 Instructions for the agent live in [`skills/pulsedeck/SKILL.md`](skills/pulsedeck/SKILL.md).
@@ -68,6 +69,8 @@ npm run deck -- render songs/film.json --out renders
 npm run deck -- inspect songs/film.json
 npm run deck -- guide
 npm run deck -- edit songs/film.json --ops '[{"op":"set_bpm","bpm":96}]'
+npm run deck -- audit songs/film.json --audio
+npm run deck -- compose --style lofi --bars 16 --auto-repair --out songs/low.json
 npm run deck -- validate-script examples/rock-script.json
 npm run deck -- script examples/rock-script.json --out songs/signal.json --render
 npm run deck -- compile examples/rock-script.json     # alias of script
@@ -92,7 +95,7 @@ npm run deck -- script examples/rock-script.json --render
 
 Read the full reference in [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md). For
 agent authoring, use the
-[`pulsedeck-music-scripter` skill](skills/pulsedeck-music-scripter/SKILL.md),
+[`pulsedeck-scripter` skill](skills/pulsedeck-scripter/SKILL.md),
 the [full guide](skills/pulsedeck/GUIDE.md), or `pulsedeck_script_guide` /
 `npm run deck -- guide`; complete starters are in [`examples/`](examples) and
 [`templates/genres/`](templates/genres).

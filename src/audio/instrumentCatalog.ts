@@ -16,6 +16,129 @@
 import type { GenreId, InstrumentDefinition } from '../types/instruments';
 import { GENRE_IDS } from '../types/instruments';
 
+/**
+ * v3.9 — semantic catalog metadata. Aliases are extra names, tags are timbre or
+ * use-case words. Both are searched by the vault, the quick palette and every
+ * agent `instruments` query, so "warm rhodes" or "fiddle" finds the right sound.
+ */
+export const INSTRUMENT_ALIASES: Record<string, string[]> = {
+  steinway_grand: ['grand piano', 'piano', 'concert piano'],
+  bright_piano: ['upright piano', 'pop piano', 'piano'],
+  harpsichord: ['baroque', 'clavichord', 'plucked keys'],
+  pipe_organ: ['church organ', 'organ', 'cathedral'],
+  celesta: ['bells', 'bell keyboard', 'twinkle'],
+  concert_harp: ['harp', 'glissando'],
+  violin: ['fiddle', 'strings', 'bowed'],
+  viola: ['strings', 'bowed', 'inner voice'],
+  cello: ['strings', 'bowed', 'low strings'],
+  double_bass: ['contrabass', 'standup bass', 'upright'],
+  string_ensemble: ['strings', 'section', 'orchestra'],
+  slow_strings: ['string pad', 'strings', 'legato'],
+  timpani: ['kettle drums', 'orchestral drums'],
+  choir_aah: ['choir', 'voices', 'vocal', 'aah'],
+  choir_ooh: ['choir', 'voices', 'vocal', 'ooh'],
+  mellotron_choir: ['mellotron', 'tape choir', 'choir'],
+  french_horn: ['horn', 'brass'],
+  trumpet: ['brass', 'horn', 'lead brass'],
+  trombone: ['brass', 'low brass'],
+  tuba: ['brass', 'bass brass'],
+  brass_section: ['brass', 'horns', 'stabs'],
+  soprano_lead: ['soprano', 'opera vocal', 'female vocal'],
+  upright_bass: ['standup bass', 'jazz bass', 'double bass'],
+  rhodes: ['epiano', 'fender', 'neo soul', 'electric piano'],
+  wurlitzer: ['epiano', 'electric piano', 'reed piano'],
+  vibraphone: ['vibes', 'mallet', 'jazz bells'],
+  jazz_guitar: ['hollow body', 'comping guitar', 'jazz'],
+  tenor_sax: ['sax', 'saxophone', 'jazz lead'],
+  alto_sax: ['sax', 'saxophone', 'bright sax'],
+  jazz_kit: ['brushes', 'jazz drums', 'kit'],
+  nylon_guitar: ['classical guitar', 'fingerstyle', 'acoustic'],
+  steel_guitar: ['acoustic guitar', 'strum', 'folk'],
+  finger_bass: ['electric bass', 'fingerstyle bass', 'bass'],
+  warm_pad: ['pad', 'analog pad', 'chords'],
+  kalimba: ['thumb piano', 'mbira', 'mallet'],
+  acoustic_kit: ['drums', 'acoustic drums', 'kit'],
+  flute: ['woodwind', 'air', 'breathy'],
+  overdrive_guitar: ['crunch guitar', 'rhythm guitar', 'rock'],
+  distortion_guitar: ['lead guitar', 'heavy guitar', 'rock'],
+  pick_bass: ['electric bass', 'picked bass', 'rock bass'],
+  rock_organ: ['organ', 'drawbar', 'rock'],
+  rock_kit: ['drums', 'rock drums', 'kit'],
+  sitar: ['india', 'raga', 'plucked strings'],
+  koto: ['japan', 'zither', 'plucked strings'],
+  shamisen: ['japan', 'lute', 'plucked strings'],
+  pan_flute: ['panpipes', 'flute', 'andes'],
+  marimba: ['mallet', 'wooden percussion'],
+  steel_drums: ['steel pans', 'caribbean', 'mallet'],
+  world_percussion: ['hand drums', 'frame drum', 'percussion'],
+  titan_808: ['808', 'sub', 'phonk', 'trap', 'heavy'],
+  tr808_cowbell: ['cowbell', '808', 'phonk hook'],
+  supersaw: ['saw', 'synthwave', 'lead'],
+  acid_303: ['303', 'acid', 'squelch', 'bass'],
+  fm_pluck: ['fm', 'bell pluck', 'lofi lead'],
+  trap_drums: ['trap', 'drums', 'phonk kit', 'hi hats'],
+  atmos_pad: ['pad', 'atmosphere', 'wide chords'],
+};
+
+export const INSTRUMENT_TAGS: Record<string, string[]> = {
+  steinway_grand: ['warm', 'acoustic', 'classical', 'expressive'],
+  bright_piano: ['bright', 'acoustic', 'pop'],
+  harpsichord: ['bright', 'vintage', 'baroque'],
+  pipe_organ: ['sustained', 'sacred', 'big'],
+  celesta: ['bright', 'delicate', 'bells'],
+  concert_harp: ['soft', 'arpeggio', 'romantic'],
+  violin: ['expressive', 'lead', 'legato'],
+  viola: ['warm', 'mid', 'legato'],
+  cello: ['warm', 'low', 'cinematic'],
+  double_bass: ['low', 'acoustic', 'jazz'],
+  string_ensemble: ['wide', 'cinematic', 'lush'],
+  slow_strings: ['soft', 'pad', 'cinematic'],
+  timpani: ['low', 'impact', 'orchestral'],
+  choir_aah: ['vocal', 'lush', 'cinematic'],
+  choir_ooh: ['vocal', 'soft', 'bed'],
+  mellotron_choir: ['vintage', 'vocal', 'tape'],
+  french_horn: ['warm', 'noble', 'cinematic'],
+  trumpet: ['bright', 'lead', 'brass'],
+  trombone: ['warm', 'low', 'brass'],
+  tuba: ['low', 'heavy', 'brass'],
+  brass_section: ['loud', 'stabs', 'cinematic'],
+  soprano_lead: ['vocal', 'high', 'dramatic'],
+  upright_bass: ['warm', 'jazz', 'walking'],
+  rhodes: ['warm', 'electric', 'soul', 'mellow'],
+  wurlitzer: ['gritty', 'electric', 'vintage'],
+  vibraphone: ['bright', 'jazz', 'shimmer'],
+  jazz_guitar: ['warm', 'comping', 'jazz'],
+  tenor_sax: ['smoky', 'jazz', 'lead'],
+  alto_sax: ['bright', 'jazz', 'lead'],
+  jazz_kit: ['soft', 'swing', 'brushes'],
+  nylon_guitar: ['soft', 'acoustic', 'fingerstyle'],
+  steel_guitar: ['bright', 'acoustic', 'strum'],
+  finger_bass: ['round', 'electric', 'bass'],
+  warm_pad: ['warm', 'wide', 'analog'],
+  kalimba: ['bright', 'organic', 'pluck'],
+  acoustic_kit: ['natural', 'drums', 'room'],
+  flute: ['airy', 'breathy', 'lead'],
+  overdrive_guitar: ['crunch', 'rock', 'rhythm'],
+  distortion_guitar: ['heavy', 'rock', 'lead'],
+  pick_bass: ['bright', 'rock', 'bass'],
+  rock_organ: ['driven', 'rock', 'organ'],
+  rock_kit: ['punchy', 'rock', 'drums'],
+  sitar: ['india', 'buzz', 'pluck'],
+  koto: ['japan', 'pluck', 'delicate'],
+  shamisen: ['japan', 'percussive', 'pluck'],
+  pan_flute: ['airy', 'world', 'lead'],
+  marimba: ['wooden', 'warm', 'mallet'],
+  steel_drums: ['bright', 'caribbean', 'tropical'],
+  world_percussion: ['organic', 'hand', 'rhythm'],
+  titan_808: ['sub', 'heavy', 'dark', 'distorted'],
+  tr808_cowbell: ['metallic', 'hook', 'vintage'],
+  supersaw: ['wide', 'bright', 'synth'],
+  acid_303: ['resonant', 'squelch', 'dark'],
+  fm_pluck: ['bright', 'bell', 'lofi'],
+  trap_drums: ['dark', 'tight', 'hi hats'],
+  atmos_pad: ['wide', 'dark', 'atmosphere'],
+};
+
 const def = (
   instrumentId: string,
   name: string,
@@ -33,6 +156,8 @@ const def = (
   category,
   role,
   genres,
+  aliases: INSTRUMENT_ALIASES[instrumentId] ?? [],
+  tags: INSTRUMENT_TAGS[instrumentId] ?? [],
   backend: options.backend ?? 'sampled',
   soundfont: options.soundfont ?? null,
   voice: options.voice ?? 'pad',
@@ -537,6 +662,111 @@ export function instrumentsByCategory(
 
 export function instrumentsByGenre(genre: GenreId): InstrumentDefinition[] {
   return INSTRUMENT_CATALOG.filter((instrument) => instrument.genres.includes(genre));
+}
+
+/* ------------------------------------------------------------------ *
+ * v3.9 — semantic search and role-filtered discovery
+ * ------------------------------------------------------------------ */
+
+export interface InstrumentMatch {
+  instrument: InstrumentDefinition;
+  score: number;
+  /** Human-readable reasons the result matched, strongest first. */
+  matched: string[];
+}
+
+const norm = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/[^a-z0-9# ]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Rank the catalog for a free-text query across id, name, aliases, tags and
+ * genre. Exact id and name hits win, then aliases, then tags, then substrings.
+ * An empty query returns the whole catalog in its curated order.
+ */
+export function searchInstruments(
+  query: string,
+  options: { role?: InstrumentDefinition['role']; genre?: GenreId; limit?: number } = {},
+): InstrumentDefinition[] {
+  return rankInstruments(query, options).map((match) => match.instrument);
+}
+
+export function rankInstruments(
+  query: string,
+  options: { role?: InstrumentDefinition['role']; genre?: GenreId; limit?: number } = {},
+): InstrumentMatch[] {
+  const needle = norm(query);
+  const words = needle === '' ? [] : needle.split(' ');
+  const limit = Math.max(1, Math.min(200, Math.round(options.limit ?? 200)));
+
+  const matches: InstrumentMatch[] = [];
+  for (const instrument of INSTRUMENT_CATALOG) {
+    if (options.role && instrument.role !== options.role) continue;
+    if (options.genre && !instrument.genres.includes(options.genre)) continue;
+
+    if (needle === '') {
+      matches.push({ instrument, score: 0, matched: [] });
+      continue;
+    }
+
+    const id = norm(instrument.instrumentId);
+    const name = norm(instrument.name);
+    const aliases = (instrument.aliases ?? []).map(norm);
+    const tags = (instrument.tags ?? []).map(norm);
+    const genres = instrument.genres.map(norm);
+    const description = norm(instrument.description);
+    const haystack = `${id} ${name} ${aliases.join(' ')} ${tags.join(' ')} ${genres.join(' ')} ${description}`;
+
+    // Every word must appear somewhere; this keeps "warm rhodes" specific.
+    if (words.length > 0 && !words.every((word) => haystack.includes(word))) continue;
+
+    let score = 0;
+    const matched: string[] = [];
+    if (id === needle) {
+      score += 120;
+      matched.push('id');
+    } else if (id.includes(needle)) {
+      score += 60;
+      matched.push('id');
+    }
+    if (name === needle) {
+      score += 110;
+      matched.push('name');
+    } else if (name.includes(needle)) {
+      score += 55;
+      matched.push('name');
+    }
+    if (aliases.some((alias) => alias === needle)) {
+      score += 80;
+      matched.push('alias');
+    } else if (aliases.some((alias) => alias.includes(needle))) {
+      score += 40;
+      matched.push('alias');
+    }
+    const tagHits = tags.filter((tag) => needle.split(' ').includes(tag)).length;
+    if (tagHits > 0) {
+      score += 28 * tagHits;
+      matched.push('tags');
+    }
+    if (genres.includes(needle)) {
+      score += 22;
+      matched.push('genre');
+    }
+    for (const word of words) {
+      if (name.startsWith(word)) score += 6;
+      if (aliases.some((alias) => alias.startsWith(word))) score += 3;
+    }
+
+    matches.push({ instrument, score, matched: [...new Set(matched)] });
+  }
+
+  return matches
+    .sort((a, b) => b.score - a.score || a.instrument.name.localeCompare(b.instrument.name))
+    .slice(0, limit);
 }
 
 /** Every curated genre that has at least one instrument. */

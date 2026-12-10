@@ -32,7 +32,7 @@ import { BPM_LISTEN_THRESHOLD_SEC, KEEP_BONUS, SKINS, clearStoredDna, createDefa
 import { channelDefaultsFor, getInstrument } from '.././audio/instrumentCatalog';
 import { applyEnsemble, getEnsemble, type EnsembleId, type EnsembleMode } from '.././music/genreEnsembles';
 import { stepDurationSec } from '.././music/groove';
-import { composeFromPrompt } from '.././music/promptComposer';
+import { applyPromptEdits, composeFromPrompt } from '.././music/promptComposer';
 import { STARTER_PRESETS } from '.././music/presets';
 import { getScale } from '.././music/scales';
 import { buildShareUrlForProject, readShareFromLocation } from '.././share/shareLink';
@@ -270,6 +270,8 @@ export function useStudioDeck() {
 
   // v1.3–1.5 — instrument rack, vault, note editing, ensembles and preferences.
   const [vault, setVault] = useState<{ mode: VaultMode; channelId?: string } | null>(null);
+  /** v3.9 — Cmd/Ctrl+K quick instrument palette (add, or swap the selected track). */
+  const [palette, setPalette] = useState<{ mode: VaultMode; channelId?: string } | null>(null);
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null);
   const [pianoRollOpen, setPianoRollOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
@@ -545,9 +547,25 @@ export function useStudioDeck() {
    * is exactly what plays.
    */
   const composePrompt = (prompt: string) => {
+    // v3.8 — an edit sentence changes the open song instead of replacing it.
+    const edit = applyPromptEdits(prompt, universalRef.current);
+    if (edit) {
+      const previousUniversal = universalRef.current;
+      applyUniversalDocument(edit.project, { record: 'Edited from prompt' });
+      const legacy = projectToLegacy(edit.project);
+      commitProject(legacy, 'Edited from prompt', undefined, previousUniversal);
+      engine.setBpm(legacy.bpm);
+      engine.setSwing(legacy.swing);
+      engine.setScale(legacy.scale);
+      engine.setSections(legacy.sections);
+      engine.prewarmInstruments(edit.project.tracks.map((channel) => channel.instrumentId));
+      pushPill(`✏️ ${edit.changes.join(' · ')}`, 'success');
+      return;
+    }
+
     let result: ReturnType<typeof composeFromPrompt>;
     try {
-      result = composeFromPrompt(prompt, { persona: deckPersona });
+      result = composeFromPrompt(prompt, { persona: deckPersona }, preferences);
     } catch (error) {
       pushPill(
         `⚠️ Could not compose that brief — ${error instanceof Error ? error.message : 'unknown error'}`,
@@ -576,6 +594,7 @@ export function useStudioDeck() {
     setSelectedSectionId(result.legacy.sections[0]?.id ?? null);
     setSelectedChannelId(extras[0]?.id ?? null);
     setDeckPersona(result.summary.persona);
+    engine.prewarmInstruments(result.project.tracks.map((channel) => channel.instrumentId));
     pushPill(
       `🎼 ${result.summary.title} · ${result.summary.style} · ${result.summary.bpm} BPM · ${result.summary.bars} bars`,
       'success',
@@ -605,6 +624,10 @@ export function useStudioDeck() {
     );
     pushPill(`🏛 Space · ${ACOUSTIC_SPACES[spaceId].name}`, 'info');
   };
+
+  /** v3.8 — the diff card's read-only preview of a prompt edit. */
+  const previewPrompt = (prompt: string): string[] | null =>
+    applyPromptEdits(prompt, universalRef.current)?.changes ?? null;
 
   const undo = () => {
     const current = historyRef.current;
@@ -1627,6 +1650,28 @@ export function useStudioDeck() {
         return;
       }
 
+      case 'load_project': {
+        // v3.7 — an agent may hand the studio a whole validated document.
+        if (locks.arrangement) {
+          blocked('🔒 Blocked · the arrangement is locked by you');
+          return;
+        }
+        const previousTitle = projectRef.current.title;
+        const extras = applyUniversalDocument(action.project);
+        engine.setBpm(action.project.musical.bpm);
+        engine.setSwing(action.project.musical.swing);
+        engine.setScale(action.project.musical.scale);
+        engine.setSections(projectToLegacy(action.project).sections);
+        setSelectedSectionId(action.project.sections[0]?.id ?? null);
+        setSelectedChannelId(extras[0]?.id ?? null);
+        setDeckPersona(action.project.metadata.persona);
+        finish('completed', [
+          { label: 'Song', from: previousTitle, to: action.project.title },
+          { label: 'Tracks', from: '—', to: String(action.project.tracks.length) },
+        ]);
+        return;
+      }
+
       case 'transport': {
         if (action.command === 'play') {
           void engine.start();
@@ -1706,11 +1751,35 @@ export function useStudioDeck() {
       }
     };
 
+    // v3.7 — POST /agent/load (or a live MCP compose) resolves a song and the
+    // bridge pushes the whole document here, so the open stage follows along.
+    const handleProjectFrame = (event: Event) => {
+      const frame = event as MessageEvent<string>;
+      try {
+        const payload = JSON.parse(frame.data) as { project?: unknown };
+        if (!payload.project) return;
+        const document = migrateProject(payload.project, { source: 'bridge-load' }).project;
+        const extras = applyUniversalDocument(document);
+        engine.setBpm(document.musical.bpm);
+        engine.setSwing(document.musical.swing);
+        engine.setScale(document.musical.scale);
+        engine.setSections(projectToLegacy(document).sections);
+        setSelectedSectionId(document.sections[0]?.id ?? null);
+        setSelectedChannelId(extras[0]?.id ?? null);
+        setDeckPersona(document.metadata.persona);
+        pushPill(`📥 Agent loaded ${document.title}`, 'success');
+      } catch {
+        // A malformed document is never allowed to break the deck.
+      }
+    };
+
     source.addEventListener('action', handleFrame);
+    source.addEventListener('project', handleProjectFrame);
     source.addEventListener('hello', () => setBridgeStatus('online'));
 
     return () => {
       source.removeEventListener('action', handleFrame);
+      source.removeEventListener('project', handleProjectFrame);
       source.close();
     };
   }, [dispatcher, bridgeToken]);
@@ -2449,6 +2518,17 @@ export function useStudioDeck() {
       saveProject(projectRef.current.title);
       return;
     }
+    // v3.9 — Cmd/Ctrl+K opens the quick instrument palette. Shift swaps the
+    // selected track instead of adding a new one.
+    if (mod && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      setPalette(
+        event.shiftKey && selectedChannelId
+          ? { mode: 'swap', channelId: selectedChannelId }
+          : { mode: 'add' },
+      );
+      return;
+    }
     if (mod) return;
 
     if (event.code === 'Space') {
@@ -2642,6 +2722,9 @@ export function useStudioDeck() {
     undo,
     universalRef,
     vault,
+    palette,
+    setPalette,
+    previewPrompt,
     workspace,
   };
 }

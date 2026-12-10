@@ -1,7 +1,8 @@
-import { Headphones, Music4, Pencil, Plus, Trash2, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Headphones, Music4, Pencil, Plus, Trash2, VolumeX } from 'lucide-react';
 import type { TrackChannel } from '../types/universal';
 import type { SampleLoadState } from '../audio/smplrLoader';
-import { getInstrument } from '../audio/instrumentCatalog';
+import { INSTRUMENT_CATALOG, getInstrument } from '../audio/instrumentCatalog';
 
 interface InstrumentRackProps {
   channels: TrackChannel[];
@@ -18,6 +19,9 @@ interface InstrumentRackProps {
     patch: { volume?: number; pan?: number; mute?: boolean; solo?: boolean },
   ) => void;
   onAudition: (channelId: string) => void;
+  /** v3.9 — one-click role-filtered swap without opening the full vault. */
+  onQuickSwap?: (channelId: string, instrumentId: string) => void;
+  favorites?: string[];
 }
 
 function statusLabel(instrumentId: string, status: SampleLoadState): string {
@@ -49,7 +53,11 @@ export function InstrumentRack({
   onEdit,
   onMix,
   onAudition,
+  onQuickSwap,
+  favorites = [],
 }: InstrumentRackProps) {
+  const [quickSwap, setQuickSwap] = useState<string | null>(null);
+
   return (
     <section
       aria-label="Instrument rack"
@@ -122,10 +130,15 @@ export function InstrumentRack({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSwap(channel.id)}
+                    onClick={() =>
+                      onQuickSwap
+                        ? setQuickSwap((current) => (current === channel.id ? null : channel.id))
+                        : onSwap(channel.id)
+                    }
                     className="flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-ink hover:border-white/25"
+                    aria-expanded={quickSwap === channel.id}
                   >
-                    Swap
+                    Swap <ChevronDown size={7} />
                   </button>
                   <button
                     type="button"
@@ -143,6 +156,49 @@ export function InstrumentRack({
                     <Trash2 size={9} />
                   </button>
                 </div>
+
+                {quickSwap === channel.id ? (
+                  <div className="mt-1.5 rounded-md border border-white/10 bg-black/40 p-1">
+                    <p className="px-1 pb-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+                      Same role · one click
+                    </p>
+                    {[...new Set([
+                      ...favorites
+                        .map((id) => getInstrument(id))
+                        .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+                        .filter((entry) => entry.role === channel.role),
+                      ...INSTRUMENT_CATALOG.filter(
+                        (entry) => entry.role === channel.role && entry.instrumentId !== channel.instrumentId,
+                      ),
+                    ])]
+                      .filter((entry) => entry.instrumentId !== channel.instrumentId)
+                      .slice(0, 6)
+                      .map((entry) => (
+                        <button
+                          key={entry.instrumentId}
+                          type="button"
+                          onClick={() => {
+                            onQuickSwap?.(channel.id, entry.instrumentId);
+                            setQuickSwap(null);
+                          }}
+                          className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left font-mono text-[7px] uppercase tracking-[0.08em] text-ink hover:bg-white/10"
+                        >
+                          <span className="h-1 w-1 rounded-full" style={{ backgroundColor: accent }} />
+                          <span className="truncate">{entry.name}</span>
+                        </button>
+                      ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickSwap(null);
+                        onSwap(channel.id);
+                      }}
+                      className="mt-1 w-full rounded border border-white/10 px-1 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-muted hover:border-white/25"
+                    >
+                      Full vault…
+                    </button>
+                  </div>
+                ) : null}
 
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <input

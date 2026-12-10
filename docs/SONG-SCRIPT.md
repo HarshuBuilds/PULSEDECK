@@ -55,8 +55,9 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 | `form[].parts` | id[] | Cast list. Omitted = every part. |
 | `form[].progression` | degree[] | Optional chord override for this section. |
 | `harmony.progression` | degree[] | Diatonic scale degrees, one chord per entry (`[0,5,3,4]`). |
-| `harmony.chordsPerBar` | 1 \| 2 \| 4 | Chord rhythm. |
+| `harmony.chordsPerBar` | 1 \| 2 \| 4 | Chord rhythm (`harmonicRhythm: 1 \| 2` is an alias). |
 | `harmony.seventh` | boolean | Add the diatonic seventh. |
+| `harmony.slashBassDegree` | degree | Hold this scale degree in the bass under every chord. |
 | `parts` | part[] | 1–16 unique ids. |
 | `parts[].id` | string | Stable id used by casts. |
 | `parts[].role` | role | `drums, bass, keys, melody, strings, brass, choir, pads, guitars, world`. |

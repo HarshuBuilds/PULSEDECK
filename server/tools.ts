@@ -6,7 +6,20 @@
  * a terminal command always do exactly the same thing.
  */
 
-import { INSTRUMENT_CATALOG, catalogSummary, getInstrument } from '../src/audio/instrumentCatalog';
+import { catalogSummary, getInstrument, rankInstruments } from '../src/audio/instrumentCatalog';
+import {
+  analyzeProject,
+  auditFailures,
+  buildRecommendations,
+  type AuditRecommendation,
+} from '../src/music/analysis/analyze';
+import { autoRepairProject } from '../src/music/repair';
+import {
+  editNotesAt,
+  humanizeNotesInRange,
+  thinNotesInRange,
+  transposeNotesInRange,
+} from '../src/music/noteEditing';
 import {
   MOODS,
   SONG_BRIEF_SCHEMA,
@@ -33,6 +46,9 @@ import { describeChannels } from '../src/agent/session';
 import { addTrackChannel, removeTrackChannel, updateTrackChannel } from '../src/state/universalProject';
 import {
   ACOUSTIC_SPACES,
+  TICKS_PER_QUARTER,
+  TICKS_PER_STEP,
+  ticksPerBar,
   type AcousticSpaceId,
   type TimeSignature,
   type UniversalProject,
@@ -150,24 +166,24 @@ export function instrumentsTool(args: Record<string, unknown> = {}): Record<stri
   const genre = asString(args.genre)?.toLowerCase();
   const limit = Math.max(1, Math.min(200, Math.round(asNumber(args.limit) ?? 200)));
 
-  const instruments = INSTRUMENT_CATALOG.filter((instrument) => {
-    if (category && instrument.category !== category) return false;
-    if (genre && !instrument.genres.includes(genre as never)) return false;
-    if (query) {
-      const haystack = `${instrument.instrumentId} ${instrument.name} ${instrument.description}`.toLowerCase();
-      if (!haystack.includes(query)) return false;
-    }
-    return true;
+  // v3.9 — alias/tag ranked search: "warm rhodes", "fiddle", "sub bass".
+  const instruments = rankInstruments(query ?? '', {
+    genre: genre ? (genre as never) : undefined,
+    limit: 200,
   })
+    .filter((match) => !category || match.instrument.category === category)
     .slice(0, limit)
-    .map((instrument) => ({
-      instrumentId: instrument.instrumentId,
-      name: instrument.name,
-      category: instrument.category,
-      role: instrument.role,
-      genres: instrument.genres,
-      noteRange: instrument.noteRange,
-      backend: instrument.backend,
+    .map((match) => ({
+      instrumentId: match.instrument.instrumentId,
+      name: match.instrument.name,
+      category: match.instrument.category,
+      role: match.instrument.role,
+      genres: match.instrument.genres,
+      aliases: match.instrument.aliases ?? [],
+      tags: match.instrument.tags ?? [],
+      noteRange: match.instrument.noteRange,
+      backend: match.instrument.backend,
+      matched: match.matched,
     }));
 
   return { ok: true, summary: catalogSummary(), count: instruments.length, instruments };
@@ -214,12 +230,19 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
   };
 
   const result = composeSong(brief);
-  const path = songPath(asString(args.out) ?? result.project.title);
-  const saved = await saveSongFile(result.project, {
+  let project = result.project;
+  let repairs: string[] = [];
+  if (args.autoRepair === true) {
+    const repaired = autoRepairProject(project, result.style, result.seed);
+    project = repaired.project;
+    repairs = repaired.repairs;
+  }
+  const path = songPath(asString(args.out) ?? project.title);
+  const saved = await saveSongFile(project, {
     path,
     brief,
     seed: result.seed,
-    persona: result.project.metadata.persona,
+    persona: project.metadata.persona,
   });
 
   const response: Record<string, unknown> = {
@@ -227,13 +250,19 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
     path: saved.path,
     style: result.style,
     seed: result.seed,
-    summary: result.summary,
+    summary:
+      args.autoRepair === true
+        ? summaryFor(project, result.summary as Record<string, unknown>)
+        : result.summary,
     warnings: result.warnings,
+    ...(args.autoRepair === true
+      ? { repairs, audit: analyzeProject(project) }
+      : {}),
   };
 
   if (args.render === true) {
-    response.render = await renderProjectToFiles(result.project, {
-      name: result.project.title,
+    response.render = await renderProjectToFiles(project, {
+      name: project.title,
       seed: result.seed,
     });
   }
@@ -278,11 +307,105 @@ export async function loadTool(args: Record<string, unknown> = {}): Promise<Reco
 }
 
 /* ------------------------------------------------------------------ *
+ * Audit (v3.7)
+ * ------------------------------------------------------------------ */
+
+/**
+ * Measure the open song the same way the studio audit badge and the template
+ * gate do, then return machine-readable repair recommendations. `audio: true`
+ * also renders a WAV and reports peak/RMS/clipping, so an agent can close the
+ * mix loop as well as the theory loop.
+ */
+export async function auditTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const target = asString(args.song ?? args.path);
+  if (!target) throw new Error('audit needs a song path (or a title from the library).');
+  const loaded = await loadSongFile(target);
+  const audit = analyzeProject(loaded.project);
+  const failures = auditFailures(audit);
+  const recommendations: AuditRecommendation[] = buildRecommendations(audit, loaded.project);
+
+  const response: Record<string, unknown> = {
+    ok: true,
+    path: loaded.path,
+    title: loaded.project.title,
+    bars: audit.bars,
+    audit,
+    failures,
+    pass: failures.length === 0 && audit.clash <= 0.45,
+    recommendations,
+    summary: summarizeProject(loaded.project),
+  };
+
+  if (args.audio === true) {
+    const render = await renderProjectToFiles(loaded.project, {
+      name: loaded.project.title,
+      seed: loaded.meta.seed,
+      beats: false,
+    });
+    response.render = render;
+    response.audio = {
+      peak: render.analysis.peak,
+      rms: render.analysis.rms,
+      clipping: render.analysis.peak >= 0.99,
+      quiet: render.analysis.rms < 0.02,
+      headroomDb: Number((20 * Math.log10(Math.max(1e-6, 1 - render.analysis.peak))).toFixed(2)),
+    };
+  }
+
+  return response;
+}
+
+/* ------------------------------------------------------------------ *
  * Edit
  * ------------------------------------------------------------------ */
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+
+/** Rebuild the composer-shaped summary after a repair changed the project. */
+function summaryFor(project: UniversalProject, base: Record<string, unknown>): Record<string, unknown> {
+  const bars = Math.max(1, project.sections.reduce((sum, section) => sum + section.bars, 0));
+  const stats = sectionStats(project);
+  const notes = stats.reduce((sum, section) => sum + section.notes, 0);
+  const secondsPerBar =
+    (ticksPerBar(project.musical.timeSignature) / TICKS_PER_QUARTER) * (60 / project.musical.bpm);
+  return {
+    ...base,
+    title: project.title,
+    bpm: project.musical.bpm,
+    timeSignature: project.musical.timeSignature,
+    scale: project.musical.scale,
+    key: SCALES[project.musical.scale].rootLabel,
+    bars,
+    durationSec: Number((bars * secondsPerBar).toFixed(3)),
+    notesPerBar: Number((notes / bars).toFixed(2)),
+    sections: stats,
+    tracks: project.tracks.map((channel) => ({
+      name: channel.name,
+      instrumentId: channel.instrumentId,
+      role: channel.role,
+      notes: channel.notes.length,
+    })),
+  };
+}
+
+/** Tick window of one section, so a surgical op can address it by id. */
+function sectionWindow(
+  project: UniversalProject,
+  sectionId: string | undefined,
+): { sectionId: string; startTick: number; endTick: number } | undefined {
+  if (!sectionId) return undefined;
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  let cursor = 0;
+  for (const section of project.sections) {
+    const startTick = cursor * barTicks;
+    cursor += section.bars;
+    if (section.id === sectionId) {
+      return { sectionId, startTick, endTick: cursor * barTicks };
+    }
+  }
+  return undefined;
+}
 
 export async function editTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
   const target = asString(args.song ?? args.path);
@@ -449,6 +572,210 @@ export async function editTool(args: Record<string, unknown> = {}): Promise<Reco
         applied.push(op);
         break;
       }
+
+      /* ---------------- v3.7 surgical operations ---------------- */
+
+      case 'transpose_section': {
+        const window = sectionWindow(project, asString(raw.sectionId));
+        const semitones = Math.round(clamp(asNumber(raw.semitones ?? raw.delta) ?? 0, -24, 24));
+        if (!window || semitones === 0) {
+          warnings.push({
+            field: op,
+            message: 'transpose_section needs a valid sectionId and a non-zero semitone delta.',
+          });
+          break;
+        }
+        project = {
+          ...project,
+          tracks: project.tracks.map((channel) => {
+            if (channel.legacyTrackId || channel.notes.length === 0) return channel;
+            if (channel.role === 'drums' || channel.category === 'drums' || channel.role === 'percussion') {
+              return channel;
+            }
+            return {
+              ...channel,
+              notes: transposeNotesInRange(channel.notes, window.startTick, window.endTick, semitones),
+            };
+          }),
+        };
+        applied.push(op);
+        break;
+      }
+
+      case 'set_section_energy': {
+        const sectionId = asString(raw.sectionId);
+        const energy = clamp(asNumber(raw.energy) ?? 0.6, 0, 1);
+        if (!project.sections.some((section) => section.id === sectionId)) {
+          warnings.push({ field: op, message: `No section with id "${sectionId}" to update.` });
+          break;
+        }
+        project = {
+          ...project,
+          sections: project.sections.map((section) =>
+            section.id === sectionId
+              ? {
+                  ...section,
+                  energy: Number(energy.toFixed(2)),
+                  filterTargetHz: Math.round(2800 + energy * 13500),
+                  driveTarget: Number((0.18 + energy * 0.55).toFixed(2)),
+                }
+              : section,
+          ),
+        };
+        applied.push(op);
+        break;
+      }
+
+      case 'regenerate_part': {
+        const trackId = asString(raw.trackId);
+        const channel = trackId ? project.tracks.find((entry) => entry.id === trackId) : undefined;
+        if (!channel) {
+          warnings.push({ field: op, message: 'regenerate_part needs a valid trackId.' });
+          break;
+        }
+        const seed = asNumber(raw.seed) ?? channel.notes.length * 17 + 3;
+        const regenerated = channel.notes.map((note, index) => {
+          const noise = Math.abs(Math.sin((seed + index * 71) * 9.73)) % 1;
+          // Re-voice the chord: rotate its tones and vary the gate, keep the beat.
+          const rotated = note.pitch.length > 1
+            ? [...note.pitch.slice(1), note.pitch[0]! + 12]
+            : note.pitch;
+          return {
+            ...note,
+            id: `regen-${channel.id}-${index}`,
+            pitch: [...rotated].sort((a, b) => a - b),
+            velocity: note.velocity.map((value) =>
+              Number(clamp(value * (0.85 + noise * 0.3), 0.05, 1).toFixed(2)),
+            ),
+            durationTicks: Math.max(TICKS_PER_STEP, Math.round(note.durationTicks * (noise < 0.5 ? 0.5 : 1))),
+          };
+        });
+        project = updateTrackChannel(project, channel.id, { notes: regenerated });
+        applied.push(op);
+        break;
+      }
+
+      case 'humanize_track': {
+        const trackId = asString(raw.trackId);
+        const amount = clamp(asNumber(raw.amount) ?? 0.25, 0, 1);
+        const channel = trackId ? project.tracks.find((entry) => entry.id === trackId) : undefined;
+        if (!channel) {
+          warnings.push({ field: op, message: 'humanize_track needs a valid trackId.' });
+          break;
+        }
+        const ticks = Math.round(TICKS_PER_STEP * 0.3 * amount);
+        project = updateTrackChannel(project, channel.id, {
+          notes: humanizeNotesInRange(
+            channel.notes,
+            0,
+            Math.max(1, channel.loopTicks),
+            ticks,
+            Math.round(asNumber(raw.seed) ?? 1),
+          ),
+        });
+        applied.push(op);
+        break;
+      }
+
+      case 'set_track_mix': {
+        const trackId = asString(raw.trackId);
+        const channel = trackId ? project.tracks.find((entry) => entry.id === trackId) : undefined;
+        if (!channel) {
+          warnings.push({ field: op, message: 'set_track_mix needs a valid trackId.' });
+          break;
+        }
+        const strip = channel.strip;
+        const patch: Record<string, unknown> = {};
+        const volume = asNumber(raw.volume);
+        const pan = asNumber(raw.pan);
+        const reverbSend = asNumber(raw.reverbSend);
+        const sidechainAmount = asNumber(raw.sidechainAmount);
+        if (volume !== undefined) patch.volume = clamp(volume, 0, 1.5);
+        if (pan !== undefined) patch.pan = clamp(pan, -1, 1);
+        if (reverbSend !== undefined) patch.reverbSend = clamp(reverbSend, 0, 1);
+        if (sidechainAmount !== undefined) patch.sidechainAmount = clamp(sidechainAmount, 0, 1);
+
+        const eqKeys = ['eqLowDb', 'eqMidDb', 'eqHighDb', 'hpfHz', 'lpfHz', 'delaySend', 'drive'] as const;
+        const hasEq = eqKeys.some((key) => asNumber(raw[key]) !== undefined);
+        if (hasEq) {
+          patch.strip = {
+            lowDb: clamp(asNumber(raw.eqLowDb) ?? strip?.lowDb ?? 0, -18, 18),
+            midDb: clamp(asNumber(raw.eqMidDb) ?? strip?.midDb ?? 0, -18, 18),
+            highDb: clamp(asNumber(raw.eqHighDb) ?? strip?.highDb ?? 0, -18, 18),
+            hpfHz: clamp(asNumber(raw.hpfHz) ?? strip?.hpfHz ?? 0, 0, 1200),
+            lpfHz: clamp(asNumber(raw.lpfHz) ?? strip?.lpfHz ?? 0, 0, 20_000),
+            delaySend: clamp(asNumber(raw.delaySend) ?? strip?.delaySend ?? 0, 0, 1),
+            drive: clamp(asNumber(raw.drive) ?? strip?.drive ?? 0, 0, 1),
+          };
+        }
+        if (Object.keys(patch).length === 0) {
+          warnings.push({ field: op, message: 'set_track_mix needs at least one mix value.' });
+          break;
+        }
+        project = updateTrackChannel(project, channel.id, patch as never);
+        applied.push(op);
+        break;
+      }
+
+      case 'edit_notes': {
+        const trackId = asString(raw.trackId);
+        const mode = raw.mode === 'add' || raw.mode === 'remove' || raw.mode === 'shift' ? raw.mode : undefined;
+        if (!mode) {
+          warnings.push({ field: op, message: 'edit_notes.mode must be add, remove or shift.' });
+          break;
+        }
+        const targets = project.tracks.filter(
+          (entry) => !entry.legacyTrackId && (trackId ? entry.id === trackId : true),
+        );
+        if (targets.length === 0) {
+          warnings.push({ field: op, message: 'edit_notes needs a valid trackId (or dynamic tracks).' });
+          break;
+        }
+        const barTicks = ticksPerBar(project.musical.timeSignature);
+        project = {
+          ...project,
+          tracks: project.tracks.map((channel) => {
+            if (!targets.some((entry) => entry.id === channel.id)) return channel;
+            return {
+              ...channel,
+              notes: editNotesAt(channel.notes, {
+                mode,
+                barTicks,
+                bar: Math.max(0, Math.round(asNumber(raw.bar) ?? 0)),
+                step: Math.round(asNumber(raw.step) ?? 0),
+                pitch: asNumber(raw.pitch),
+                deltaSteps: Math.round(asNumber(raw.deltaSteps) ?? 1),
+                gridTicks: TICKS_PER_STEP,
+              }),
+            };
+          }),
+        };
+        applied.push(op);
+        break;
+      }
+
+      case 'thin_notes': {
+        const trackId = asString(raw.trackId);
+        const channel = trackId ? project.tracks.find((entry) => entry.id === trackId) : undefined;
+        if (!channel) {
+          warnings.push({ field: op, message: 'thin_notes needs a valid trackId.' });
+          break;
+        }
+        const barTicks = ticksPerBar(project.musical.timeSignature);
+        project = updateTrackChannel(project, channel.id, {
+          notes: thinNotesInRange(
+            channel.notes,
+            0,
+            Math.max(1, channel.loopTicks),
+            barTicks,
+            clamp(asNumber(raw.keepRatio) ?? 0.5, 0, 1),
+            Math.round(asNumber(raw.seed) ?? 1),
+          ),
+        });
+        applied.push(op);
+        break;
+      }
+
       default:
         warnings.push({ field: 'operations', message: `Unknown operation "${op}" — skipped.` });
     }
@@ -531,26 +858,39 @@ export async function compileScriptTool(
   args: Record<string, unknown> = {},
 ): Promise<Record<string, unknown>> {
   const result = compileSongScript(scriptPayload(args));
-  const path = songPath(asString(args.out) ?? result.project.title);
-  const saved = await saveSongFile(result.project, {
+  let project = result.project;
+  let repairs: string[] = [];
+  if (args.autoRepair === true) {
+    const repaired = autoRepairProject(project, result.script.style ?? 'house_club', result.seed);
+    project = repaired.project;
+    repairs = repaired.repairs;
+  }
+  const path = songPath(asString(args.out) ?? project.title);
+  const saved = await saveSongFile(project, {
     path,
     brief: { script: result.script },
     seed: result.seed,
-    persona: result.project.metadata.persona,
+    persona: project.metadata.persona,
   });
 
   const response: Record<string, unknown> = {
     ok: true,
     path: saved.path,
     seed: result.seed,
-    summary: result.summary,
+    summary:
+      args.autoRepair === true
+        ? summaryFor(project, result.summary as unknown as Record<string, unknown>)
+        : result.summary,
     warnings: result.warnings,
     script: result.script,
+    ...(args.autoRepair === true
+      ? { repairs, audit: analyzeProject(project) }
+      : {}),
   };
 
   if (args.render === true) {
-    response.render = await renderProjectToFiles(result.project, {
-      name: result.project.title,
+    response.render = await renderProjectToFiles(project, {
+      name: project.title,
       seed: result.seed,
     });
   }

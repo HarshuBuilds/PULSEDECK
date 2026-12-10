@@ -18,6 +18,7 @@ import { seedFrom, createRng, type Rng } from './random';
 import { degreeToMidiTheory, snapToScale, theoryForLegacyScale } from './theory';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES, applyEnsemble, type EnsembleId } from './genreEnsembles';
 import { refineComposedProject } from './patternSearch';
+import { createMotif, developMotif, motifPlan } from './melody/phrase';
 import { PERSONA_IDS, SCALE_TONIC, migrateProject, projectToLegacy } from '../state/migrations';
 import { addTrackChannel } from '../state/universalProject';
 import { STARTER_PRESETS } from './presets';
@@ -382,13 +383,6 @@ function structureSections(
  * Lead generation
  * ------------------------------------------------------------------ */
 
-const LEAD_MOTIFS: number[][] = [
-  [0, 3, 4, 2, 0, -1, 3, 2],
-  [4, 3, 2, 0, 2, 3, 4, 5],
-  [0, 2, 4, 7, 4, 2, 0, -1],
-  [7, 4, 5, 4, 2, 0, 2, 3],
-];
-
 /**
  * One generated lead line for the whole song — not a loop.
  *
@@ -415,6 +409,9 @@ function generatedLead(
   const lastSection = project.sections.length - 1;
   const notes: NoteEvent[] = [];
   const perSection: number[] = project.sections.map(() => 0);
+  // v3.8 — one seed motif, developed across the form, instead of unrelated bars.
+  const motif = createMotif(Math.floor(rng() * 1_000_000));
+  const development = motifPlan(project.sections.length, Math.floor(rng() * 1_000_000));
 
   let barCursor = 0;
   project.sections.forEach((section, sectionIndex) => {
@@ -426,8 +423,11 @@ function generatedLead(
     const isFirst = sectionIndex === 0;
     const isLast = sectionIndex === lastSection;
     const weight = isFirst ? 0.55 : isLast ? 0.85 : 1;
-    // A/B development: flip motif every section, return home at the end.
-    const motif = LEAD_MOTIFS[(isLast ? 0 : sectionIndex + 1) % LEAD_MOTIFS.length]!;
+    // Development: repeat the seed, sequence, invert, vary rhythm or lift it.
+    const sectionMotif = developMotif(
+      motif,
+      isLast ? 'octave_lift' : development[sectionIndex] ?? 'repeat',
+    );
 
     for (let bar = 0; bar < section.bars; bar += 1) {
       const absoluteBar = barCursor + bar;
@@ -441,7 +441,9 @@ function generatedLead(
         const chance = density * weight * (strong ? 1 : 0.5);
         if (rng() > chance) continue;
 
-        const degree = motif[(absoluteBar * 2 + slot / beatStep) % motif.length] ?? 0;
+        const motifIndex = (absoluteBar * 2 + slot / beatStep) % sectionMotif.degrees.length;
+        const degree = sectionMotif.degrees[motifIndex] ?? 0;
+        const gate = sectionMotif.rhythms[motifIndex] ?? 1;
         // Melody register: one octave above the theory root used for the key.
         const midi = degreeToMidiTheory(theory.rootMidi + 12, theory.scale, degree);
         const snapped = snapToScale(theory.rootMidi + 12, theory.scale, midi);
@@ -459,7 +461,7 @@ function generatedLead(
               ).toFixed(2),
             ),
           ],
-          durationTicks: TICKS_PER_STEP * (rng() < 0.22 ? 3 : rng() < 0.5 ? 2 : 1),
+          durationTicks: TICKS_PER_STEP * Math.max(1, Math.min(3, gate + (rng() < 0.22 ? 1 : 0))),
         });
         perSection[sectionIndex] = (perSection[sectionIndex] ?? 0) + 1;
       }
@@ -643,11 +645,34 @@ function throughCompose(project: UniversalProject, rng: Rng): UniversalProject {
       }
     }
 
-    // Section transitions: a short, rising snare fill on kit channels only.
+    // Section transitions: a short rising snare fill and a crash impact on
+    // section entry, on kit channels only. Deterministic, and live/offline use
+    // the same event list, so the WAV matches playback.
     if (channel.role === 'drums' && /kit|drum/.test(channel.instrumentId)) {
-      const snarePitch =
-        channel.notes.map((note) => note.pitch[0] ?? 38).find((pitch) => drumVoiceForPitch(pitch) === 'snare') ?? 38;
+      const kitPitches = channel.notes.flatMap((note) => note.pitch);
+      const snarePitch = kitPitches.find((pitch) => drumVoiceForPitch(pitch) === 'snare') ?? 38;
+      const crashPitch = kitPitches.includes(49) ? 49 : snarePitch;
       const occupied = new Set(expanded.map((note) => note.tick));
+
+      // A crash/impact lands on every section entry after the intro.
+      let entryBar = 0;
+      for (let sectionIndex = 0; sectionIndex < project.sections.length; sectionIndex += 1) {
+        const section = project.sections[sectionIndex]!;
+        if (sectionIndex > 0 && section.activeTrackIds.includes(channel.id)) {
+          const tick = entryBar * barTicks;
+          if (!occupied.has(tick)) {
+            occupied.add(tick);
+            expanded.push({
+              id: `crash-${sectionIndex}-${channel.id}`,
+              tick,
+              pitch: [crashPitch],
+              velocity: [sectionIndex === lastSection ? 0.44 : 0.68],
+              durationTicks: TICKS_PER_STEP * 2,
+            });
+          }
+        }
+        entryBar += section.bars;
+      }
 
       for (let sectionIndex = 0; sectionIndex < lastSection; sectionIndex += 1) {
         const section = project.sections[sectionIndex]!;

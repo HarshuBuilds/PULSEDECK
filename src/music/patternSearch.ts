@@ -588,11 +588,14 @@ function channelStrengths(channel: TrackChannel, barTicks: number, barSteps: num
 }
 
 /**
- * 6-band masking pass. A part that clashes above 0.5 loses some off-beat notes,
- * spread across it and never below 70% of its notes. Melody parts stay whole:
- * they carry the melody-coverage gate.
+ * 6-band masking pass (v3.8 orchestrated). A part that clashes above 0.5 is
+ * first fixed without deleting anything: spread it across the stereo field,
+ * high-pass the low mud out of non-bass parts, and thin dense chords to their
+ * three strongest tones. Only a part that still clashes above 0.75 loses a
+ * small share of off-beat notes, and never below 90% of its notes. Melody parts
+ * stay whole: they carry the melody-coverage gate.
  */
-function thinMaskedParts(tracks: TrackChannel[], barTicks: number): TrackChannel[] {
+export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): TrackChannel[] {
   const barSteps = Math.max(1, Math.round(barTicks / TICKS_PER_STEP));
   const pitched = tracks.filter(
     (channel) =>
@@ -605,29 +608,71 @@ function thinMaskedParts(tracks: TrackChannel[], barTicks: number): TrackChannel
     pitched.map((channel) => [channel.id, channelStrengths(channel, barTicks, barSteps)]),
   );
 
+  let panIndex = 0;
   return tracks.map((channel) => {
     const mine = strengths.get(channel.id);
     if (!mine || channel.role === 'melody') return channel;
     const others = pitched
       .filter((part) => part.id !== channel.id)
       .map((part) => ({ role: part.role, strengths: strengths.get(part.id)! }));
-    if (others.length === 0 || spectralClash(channel.role, mine, others) <= 0.5) return channel;
+    if (others.length === 0) return channel;
+    const clash = spectralClash(channel.role, mine, others);
+    if (clash <= 0.5) return channel;
 
-    const budget = Math.max(0, channel.notes.length - Math.ceil(channel.notes.length * 0.7));
-    const droppable = channel.notes.filter((note) => {
-      const step = Math.floor((note.tick % barTicks) / TICKS_PER_STEP);
-      return step % 2 === 1 && note.tick % barTicks !== 0;
-    });
-    // Every other droppable note, so the cut spreads across the part.
-    const dropIds = new Set(
-      droppable
-        .filter((_, index) => index % 2 === 1)
-        .slice(0, budget)
-        .map((note) => note.id),
-    );
-    return dropIds.size === 0
-      ? channel
-      : { ...channel, notes: channel.notes.filter((note) => !dropIds.has(note.id)) };
+    const isLow = channel.role === 'bass' || channel.category === 'drums';
+
+    // 1. Pan spread: an inner part that still sits dead centre moves aside.
+    panIndex += 1;
+    const pan =
+      isLow || channel.pan !== 0 ? channel.pan : panIndex % 2 === 1 ? -0.3 : 0.3;
+
+    // 2. Gentle HPF on non-bass pitched parts, never below 160 Hz.
+    const strip = channel.strip;
+    const hpfHz = isLow ? strip?.hpfHz ?? 0 : Math.max(strip?.hpfHz ?? 0, 160);
+    const nextStrip = strip
+      ? { ...strip, hpfHz }
+      : hpfHz > 0
+        ? { lowDb: 0, midDb: 0, highDb: 0, hpfHz, lpfHz: 0, delaySend: 0, drive: 0 }
+        : undefined;
+
+    // 3. Chord thinning: a busy chord keeps its three strongest tones.
+    let notes = channel.notes;
+    const dense = notes.some((note) => note.pitch.length > 3);
+    if (dense) {
+      const loudest = new Map<string, number[]>();
+      notes = notes.map((note) => {
+        if (note.pitch.length <= 3) return note;
+        const pairs = note.pitch
+          .map((pitch, index) => ({ pitch, velocity: note.velocity[index] ?? 0.8 }))
+          .sort((a, b) => b.velocity - a.velocity)
+          .slice(0, 3)
+          .sort((a, b) => a.pitch - b.pitch);
+        loudest.set(note.id, pairs.map((pair) => pair.pitch));
+        return {
+          ...note,
+          pitch: pairs.map((pair) => pair.pitch),
+          velocity: pairs.map((pair) => pair.velocity),
+        };
+      });
+    }
+
+    // 4. Last resort: a small off-beat trim only for heavy residual clash.
+    if (clash > 0.75) {
+      const budget = Math.max(0, notes.length - Math.ceil(notes.length * 0.9));
+      const droppable = notes.filter((note) => {
+        const step = Math.floor((note.tick % barTicks) / TICKS_PER_STEP);
+        return step % 2 === 1 && note.tick % barTicks !== 0;
+      });
+      const dropIds = new Set(
+        droppable
+          .filter((_, index) => index % 2 === 1)
+          .slice(0, budget)
+          .map((note) => note.id),
+      );
+      notes = notes.filter((note) => !dropIds.has(note.id));
+    }
+
+    return { ...channel, pan, ...(nextStrip ? { strip: nextStrip } : {}), notes };
   });
 }
 

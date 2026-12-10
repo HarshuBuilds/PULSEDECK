@@ -365,6 +365,8 @@ export function updateTrackChannel(
         instrumentSettings: patch.instrumentSettings
           ? { ...channel.instrumentSettings, ...patch.instrumentSettings }
           : channel.instrumentSettings,
+        // A mix-strip patch must reach the channel; `strip` is read by the rack.
+        ...(patch.strip !== undefined ? { strip: patch.strip } : {}),
       };
     }),
   };
