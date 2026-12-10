@@ -67,6 +67,9 @@ transition ear candy and orchestrated anti-mud; and instruments are reachable by
   adds an `undefined` key (share links stay byte-identical).
 
 ### Fixed
+- **Palette shortcut now toggles** — a second `Cmd/Ctrl+K` closes the open
+  palette (Escape and the close button still work), matching the footer hint;
+  covered by the real-App `paletteWalk` in `tests/ui.test.ts`.
 - **Mix strip never applied** — `set_track_mix` / channel strip patches were
   silently dropped by `updateTrackChannel`; they now reach the channel.
 - **Instrument role swap** — a prompt swap keeps the part's role (a rhodes lead

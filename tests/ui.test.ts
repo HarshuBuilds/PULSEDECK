@@ -3,7 +3,8 @@
  *
  * Mounts the real App in jsdom, not a mock. It walks all six personas and all
  * three meters, visits every workspace, and exercises the vault, notation,
- * ensembles, dynamic mixer faders and export dialog. The assertion is only that
+ * ensembles, dynamic mixer faders, export dialog and the Cmd/Ctrl+K palette.
+ * The assertion is only that
  * the real UI renders and responds; it never replaces app logic with a stub.
  *
  * Browser audio is deliberately not started: no transport button is pressed.
@@ -121,6 +122,7 @@ async function main(): Promise<void> {
 
   await notationMeterWalk(act, createElement, createRoot, App);
   await featureWalk(act, createElement, createRoot, App);
+  await paletteWalk(act, createElement, createRoot, App);
 
   assert(errors.length === 0, `console.error output during mount:\n${errors.join('\n')}`);
   process.stdout.write(
@@ -354,6 +356,71 @@ async function featureWalk(
     root.unmount();
   });
   container.remove();
+}
+
+/** v3.9 — Cmd/Ctrl+K and its two alternate close paths on the real App. */
+async function paletteWalk(
+  act: (callback: () => Promise<void>) => Promise<void>,
+  createElement: typeof import('react').createElement,
+  createRoot: typeof import('react-dom/client').createRoot,
+  App: typeof import('../src/App').default,
+): Promise<void> {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  seed('phonk', '4/4');
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(createElement(App));
+    await Promise.resolve();
+  });
+
+  const palette = () => document.querySelector('[role="dialog"][aria-label="Quick instrument palette"]');
+  const pressShortcut = async (): Promise<void> => {
+    await act(async () => {
+      window.dispatchEvent(
+        new window.KeyboardEvent('keydown', {
+          key: 'k',
+          metaKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await Promise.resolve();
+    });
+  };
+
+  assert(!palette(), 'palette: open before the shortcut');
+  await pressShortcut();
+  assert(palette(), 'palette: Cmd/Ctrl+K did not open it');
+  expectText('toggles this palette', 'palette/open');
+
+  await pressShortcut();
+  assert(!palette(), 'palette: a second Cmd/Ctrl+K did not close it');
+
+  await pressShortcut();
+  assert(palette(), 'palette: Cmd/Ctrl+K did not reopen it');
+  const search = palette()!.querySelector('input[aria-label="Search instruments"]');
+  assert(search, 'palette: search field missing');
+  await act(async () => {
+    search.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await Promise.resolve();
+  });
+  assert(!palette(), 'palette: Escape did not close it');
+
+  await pressShortcut();
+  assert(palette(), 'palette: Cmd/Ctrl+K did not reopen it after Escape');
+  const close = palette()!.querySelector('button[aria-label="Close instrument palette"]');
+  assert(close, 'palette: close button missing');
+  await click(close, act);
+  assert(!palette(), 'palette: the close button did not close it');
+
+  await act(async () => {
+    root.unmount();
+  });
+  container.remove();
+  process.stdout.write('  ✓ Cmd/Ctrl+K opens and closes the palette; Escape and the close button also close it\n');
 }
 
 async function notationMeterWalk(
