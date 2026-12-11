@@ -8,6 +8,7 @@ import { ExportDialog } from './components/ExportDialog';
 import { EnsembleBar } from './components/EnsembleBar';
 import { PromptComposerBar } from './components/PromptComposerBar';
 import { SongAuditBadge } from './components/SongAuditBadge';
+import { PracticeTools } from './components/PracticeTools';
 import { InstrumentRack } from './components/InstrumentRack';
 import { InstrumentOverlays } from './components/InstrumentOverlays';
 import { MelodyStrip } from './components/MelodyStrip';
@@ -37,33 +38,17 @@ import { trackLength } from './types/studio';
  */
 export default function App() {
   const {
-    PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument,
-    agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
-    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams,
-    changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale,
-    channels, commitProject, commitSections, composePrompt, currentProjectId,
-    cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync,
-    dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant, duplicateProject, dynamicChannels,
-    drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack,
-    exportError, exportMaster, exportMidiOnly, exportOpen, exportProjectFile, exportStems, exporting,
-    favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack,
-    kickNow, knobs, laneActivity, lastExport, lastSync, libraryMode,
-    loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack,
-    newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent,
-    persona, pianoRollOpen, pills, preferences, presetIndex,
-    previewDna, project, projectRef, projects, pushPill,
-    queueAction, recents, redo, removeInstrument, replacePattern, replacedProject,
-    resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent, retryChannelSamples, runDemo, saveProject,
-    saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed,
-    togglePinnedProject, saveState, scale, selectPreset, selectedChannel, selectedChannelId,
-    selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen,
-    setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId,
-    setSelectedTrack, setStageExpanded, setVault, setWorkspace, shareProject,
-    skin, skinPersona, skinPreview, snapshot, stageExpanded,
-    stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock,
-    toggleFavorite, toggleMacroLock, toggleTrackLock, toggleTransitions, toggleTransport,
-    toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation,
-    vault, palette, setPalette, previewPrompt, previewEnsembleSamples, workspace,
+    PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument, agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
+    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale, changeTempo,
+    channels, commitProject, commitSections, composePrompt, currentProjectId, cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync, dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant,
+    duplicateProject, dynamicChannels, drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack, applyReference, compressing, deleteSongVersion, exportCompressed, exportError, exportMaster, exportMidiOnly, exportOpen,
+    exportProjectFile, exportStems, exporting, importMidiFiles, repairs, repairing, repairSong, restoreSongVersion, saveCurrentVersion, versions, favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack, kickNow, knobs,
+    laneActivity, lastExport, lastSync, libraryMode, loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack, newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent, persona, pianoRollOpen, pills, preferences,
+    presetIndex, previewDna, project, projectRef, projects, pushPill, queueAction, recents, redo, removeInstrument, replacePattern, replacedProject, resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent,
+    retryChannelSamples, runDemo, saveProject, saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed, togglePinnedProject, saveState, scale, selectPreset, selectedChannel,
+    selectedChannelId, selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen, setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId, setSelectedTrack, setStageExpanded,
+    setVault, setWorkspace, shareProject, skin, skinPersona, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
+    toggleTrackLock, toggleTransitions, toggleTransport, toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation, vault, palette, setPalette, previewPrompt, previewEnsembleSamples, workspace,
   } = useStudioDeck();
 
   const editor = selectedTrack ? (
@@ -211,6 +196,7 @@ export default function App() {
                   dynamicChannels={selectDynamicChannels(universalRef.current)}
                   timeSignature={universalRef.current.musical.timeSignature}
                   sectionIndex={snapshot.sectionIndex}
+                  onPracticeTempo={changeTempo}
                 />
 
                 <ArrangementTimeline
@@ -296,8 +282,10 @@ export default function App() {
                     onCompose={composePrompt}
                     onPreview={previewPrompt}
                   />
-                  <SongAuditBadge project={universalRef.current} accent={persona.accent} />
+                  <SongAuditBadge project={universalRef.current} accent={persona.accent} onRepair={repairSong} repairing={repairing} repairs={repairs} />
                 </div>
+
+                <PracticeTools engine={engine} accent={persona.accent} playing={snapshot.playing} bpm={snapshot.bpm} step={snapshot.step} stepsPerBar={stepsPerBar(universalRef.current.musical.timeSignature)} onToggleTransport={toggleTransport} />
 
                 <InstrumentRack
                   channels={dynamicChannels}
@@ -470,6 +458,12 @@ export default function App() {
                 onRestoreSession={restoreSession}
                 onExportProject={exportProjectFile}
                 onImportProjects={importProjectFiles}
+                onImportMidi={(file) => void importMidiFiles(file)}
+                versions={versions}
+                onSaveVersion={saveCurrentVersion}
+                onRestoreVersion={restoreSongVersion}
+                onDeleteVersion={deleteSongVersion}
+                onApplyReference={applyReference}
                 onSyncDisk={() => void syncLibrary()}
               />
             ) : null}
@@ -545,6 +539,7 @@ export default function App() {
         onExport={(options) => void exportMaster(options)}
         onExportMidi={exportMidiOnly}
         onExportStems={(options) => void exportStems(options)}
+        onExportCompressed={() => void exportCompressed()} compressing={compressing}
       />
 
       <InstrumentOverlays

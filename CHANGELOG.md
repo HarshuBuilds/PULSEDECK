@@ -3,6 +3,52 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.10.0] — Repair, versions, import and practice tools
+
+Closes the twelve follow-ups found after the v3.9 agentic plan: CI, one-click
+repair, MIDI import, a smaller `useStudioDeck`, named versions, a metronome and
+count-in, a mic take recorder, live loudness, reference-track analysis,
+play-along practice tools, a compressed export and a one-call improve tool.
+
+### Added
+- **CI workflow** — `.github/workflows/ci.yml` runs `typecheck`, `npm test` and
+  `build` on every push to `main` and every pull request.
+- **One-click repair** — `SongAuditBadge` gains a **Fix song** button wired to the
+  existing `autoRepairProject`; the repairs it applied are listed under the audit.
+- **MIDI import** — `src/audio/midiImporter.ts` parses Format 0/1 files (tempo,
+  meter, names, programs, PPQ scaling) and `importMidiIntoProject` adds channels;
+  Projects offers **Import MIDI**.
+- **Named versions** — `src/state/versions.ts` stores up to 20 full-document
+  snapshots locally; the Projects workspace saves, restores and deletes them.
+- **Reference-track analysis** — `src/audio/referenceAnalysis.ts` estimates BPM,
+  major/minor key, confidence, peak and an eight-slice energy curve; the
+  reference card can match the open song's tempo and key.
+- **Practice tools** — a metronome that rides the transport and a one-bar
+  count-in (`src/components/PracticeTools.tsx`).
+- **Mic take recorder** — records a microphone to a local WebM/Opus file
+  (`src/components/MicRecorderCard.tsx`). Songs stay note-based; takes download.
+- **Live loudness** — `LoudnessMeter` shows short-term K-weighted LUFS, master
+  peak and headroom while the song plays.
+- **Play-along upgrades** — section loop, 70/85/100% practice tempo (restored on
+  close) and MIDI keyboard input (`src/components/PlayAlongGame.tsx`).
+- **Small Opus export** — `src/audio/compressedExport.ts` re-encodes the rendered
+  WAV through the browser's Opus/WebM recorder; Export dialog gains **Small Opus**.
+- **One-call agent improve** — `improveTool` / `pulsedeck_improve` /
+  `npm run deck -- improve` audits, repairs and saves in one call.
+- **Tests** — `tests/followUps.test.ts` covers MIDI parsing/import, versions,
+  reference analysis on synthetic audio and compressed-file naming.
+
+### Changed
+- **History hook split** — the undo/redo stack moved to
+  `src/hooks/useDeckHistory.ts`; `useStudioDeck` keeps the engine side effects.
+- **Docs corrected** — `non fixable bugs(will be fixed later on by dev).md` no
+  longer cites retired plans or calls used libraries dead code; the only open
+  defect left is the opt-in `sectionActivity` on `renderSongExport`.
+
+### Fixed
+- **Stale known-bugs list** — the four old items were already resolved; the file
+  now records that and keeps only the real open compatibility gap.
+
 ## [3.9.0] — Closed-loop agents, musicality and instant instruments
 
 Implements every phase of `docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`

@@ -26,6 +26,9 @@ export interface ExportDialogProps {
   onExportMidi?: (name: string) => void;
   /** v3.2 — the stem bundle is rendered by the same exporter, separately. */
   onExportStems?: (options: ExportOptions) => void;
+  /** v3.10 — small Opus/WebM file, encoded in real time. */
+  onExportCompressed?: () => void;
+  compressing?: boolean;
 }
 
 interface OptionRowProps {
@@ -95,6 +98,8 @@ export function ExportDialog({
   onExport,
   onExportMidi,
   onExportStems,
+  onExportCompressed,
+  compressing = false,
 }: ExportDialogProps) {
   const [name, setName] = useState(baseName);
   const [includeBeats, setIncludeBeats] = useState(true);
@@ -302,7 +307,11 @@ export function ExportDialog({
 
         <footer className="shrink-0 border-t border-white/[0.07] px-3 py-2">
           <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
-            {exporting ? 'Rendering offline…' : 'Renders faster than realtime'}
+            {compressing
+              ? 'Encoding the small file in real time…'
+              : exporting
+                ? 'Rendering offline…'
+                : 'Renders faster than realtime'}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">
             <button
@@ -328,16 +337,27 @@ export function ExportDialog({
               <button
                 type="button"
                 onClick={() => onExportMidi((name.trim() || baseName).slice(0, 48))}
-                disabled={exporting}
+                disabled={exporting || compressing}
                 className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
               >
                 .mid only
               </button>
             ) : null}
+            {onExportCompressed ? (
+              <button
+                type="button"
+                onClick={onExportCompressed}
+                disabled={exporting || compressing}
+                title="Encode a small Opus/WebM file from the same master"
+                className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+              >
+                {compressing ? 'Encoding…' : 'Small Opus'}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => onExport(options(includeStems))}
-              disabled={exporting}
+              disabled={exporting || compressing}
               className="flex items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]"
               style={{
                 borderColor: `${accent}88`,

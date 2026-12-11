@@ -20,6 +20,7 @@ import {
   composeTool,
   editTool,
   inspectTool,
+  improveTool,
   instrumentsTool,
   listTool,
   loadTool,
@@ -263,6 +264,21 @@ const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: 'pulsedeck_improve',
+    description:
+      'Audit, deterministically repair and save a song in one call. Returns the repairs applied, before/after audits and remaining recommendations. Set live=true to push the improved song into the open studio.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...SONG_ARG,
+        style: { type: 'string', description: 'Style id used by the refinement pass.' },
+        seed: { type: 'number', description: 'Deterministic repair seed.' },
+        live: { type: 'boolean', description: 'Push the improved song into the open studio.' },
+      },
+      required: ['song'],
+    },
+  },
+  {
     name: 'pulsedeck_push_to_studio',
     description:
       'Load a saved song into the open PulseDeck browser studio (live 3D stage and playback). Best-effort: a headless run reports that no studio is listening.',
@@ -296,6 +312,14 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
     }
     case 'pulsedeck_audit':
       return auditTool(args);
+    case 'pulsedeck_improve': {
+      const result = await improveTool(args);
+      if (args.live === true && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProject(loaded.project);
+      }
+      return result;
+    }
     case 'pulsedeck_push_to_studio': {
       const target = typeof args.song === 'string' ? args.song : '';
       if (!target) throw new Error('pulsedeck_push_to_studio needs a song path.');

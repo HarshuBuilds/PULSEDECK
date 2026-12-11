@@ -5,6 +5,7 @@ import {
   FolderOpen,
   HardDrive,
   HardDriveDownload,
+  Music4,
   Pencil,
   Pin,
   Plus,
@@ -16,6 +17,9 @@ import {
   Upload,
 } from 'lucide-react';
 import { SKINS } from '../dna/sonicDna';
+import { ReferenceTrackCard } from '../components/ReferenceTrackCard';
+import { VersionsCard } from '../components/VersionsCard';
+import type { SongVersion } from '../state/versions';
 import { getScale } from '../music/scales';
 import type { DiskConflict, DiskSyncState } from '../state/librarySync';
 import type {
@@ -31,7 +35,7 @@ import {
   saveProjectView,
   sortProjects,
 } from '../state/projectLibrary';
-import type { PersonaId, WorkspaceId } from '../types/studio';
+import type { PersonaId, ScaleName, WorkspaceId } from '../types/studio';
 
 export interface ProjectsWorkspaceProps {
   projects: SavedProject[];
@@ -71,6 +75,15 @@ export interface ProjectsWorkspaceProps {
   onRestoreSession: () => void;
   onExportProject: (entry: SavedProject) => void;
   onImportProjects: (file: File) => void;
+  /** v3.10 — import a MIDI file as dynamic channels. */
+  onImportMidi?: (file: File) => void;
+  /** v3.10 — named snapshots of the open song. */
+  versions?: SongVersion[];
+  onSaveVersion?: (name: string) => void;
+  onRestoreVersion?: (id: string) => void;
+  onDeleteVersion?: (id: string) => void;
+  /** v3.10 — match a reference track's tempo and key. */
+  onApplyReference?: (bpm: number, key: ScaleName) => void;
   onSyncDisk: () => void;
   onOpenWorkspace?: (workspace: WorkspaceId) => void;
 }
@@ -123,6 +136,12 @@ export function ProjectsWorkspace({
   onRestoreSession,
   onExportProject,
   onImportProjects,
+  onImportMidi,
+  versions = [],
+  onSaveVersion,
+  onRestoreVersion,
+  onDeleteVersion,
+  onApplyReference,
   onSyncDisk,
   onOpenWorkspace,
 }: ProjectsWorkspaceProps) {
@@ -158,6 +177,19 @@ export function ProjectsWorkspace({
 
   return (
     <div className="space-y-3">
+      {onSaveVersion && onRestoreVersion && onDeleteVersion ? (
+        <VersionsCard
+          accent={accent}
+          versions={versions}
+          currentTitle={currentTitle}
+          onSaveVersion={onSaveVersion}
+          onRestoreVersion={onRestoreVersion}
+          onDeleteVersion={onDeleteVersion}
+        />
+      ) : null}
+
+      <ReferenceTrackCard accent={accent} onApply={onApplyReference} />
+
       <section
         aria-label="Projects"
         className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
@@ -184,6 +216,23 @@ export function ProjectsWorkspace({
                 }}
               />
             </label>
+            {onImportMidi ? (
+              <label className="flex cursor-pointer items-center gap-1.5 rounded border border-white/10 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink">
+                <Music4 size={11} />
+                Import MIDI
+                <input
+                  type="file"
+                  accept=".mid,.midi,audio/midi"
+                  aria-label="Import a Standard MIDI File"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImportMidi(file);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </label>
+            ) : null}
             <button
               type="button"
               onClick={onNew}

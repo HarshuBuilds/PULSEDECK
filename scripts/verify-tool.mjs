@@ -247,6 +247,17 @@ function cliSection() {
     `${repaired.repairs?.length ?? 0} repairs · clash ${repaired.audit?.clash ?? '?'}`,
   );
 
+  const improved = runCli(['improve', repaired.path, '--style', 'lofi']);
+  check(
+    'improve audits, repairs and saves in one call',
+    improved.ok === true &&
+      Array.isArray(improved.repairs) &&
+      typeof improved.before?.audit?.clash === 'number' &&
+      typeof improved.after?.audit?.clash === 'number' &&
+      typeof improved.pass === 'boolean',
+    `${improved.repairs?.length ?? 0} repairs · ${improved.before?.failures?.length ?? 0} → ${improved.after?.failures?.length ?? 0} failures`,
+  );
+
   const rendered = runCli(['render', first.path, '--out', renders, '--name', 'tool-verify']);
   check('render writes a WAV', rendered.ok === true && existsSync(rendered.wavPath), rendered.wavPath);
   check('render writes beats.json', Boolean(rendered.beatsPath) && existsSync(rendered.beatsPath));
@@ -433,6 +444,7 @@ async function mcpSection() {
   check('script validation is exposed', names.includes('pulsedeck_validate_script'));
   check('script compilation is exposed', names.includes('pulsedeck_compile_script'));
   check('audit is exposed', names.includes('pulsedeck_audit'));
+  check('improve is exposed', names.includes('pulsedeck_improve'));
   check('studio push is exposed', names.includes('pulsedeck_push_to_studio'));
 
   send({
@@ -537,6 +549,22 @@ async function mcpSection() {
       typeof auditBody.audit?.clash === 'number' &&
       Array.isArray(auditBody.recommendations),
     `clash ${auditBody.audit?.clash ?? '?'} · ${auditBody.recommendations?.length ?? 0} recommendations`,
+  );
+
+  send({
+    jsonrpc: '2.0',
+    id: 14,
+    method: 'tools/call',
+    params: { name: 'pulsedeck_improve', arguments: { song: composedBody.path } },
+  });
+  const improveResult = await waitFor(14);
+  const improveBody = JSON.parse(improveResult.result.content[0].text);
+  check(
+    'MCP improve repairs a composed song',
+    improveBody.ok === true &&
+      Array.isArray(improveBody.repairs) &&
+      typeof improveBody.after?.audit?.clash === 'number',
+    `${improveBody.repairs?.length ?? 0} repairs · pass ${improveBody.pass}`,
   );
 
   send({

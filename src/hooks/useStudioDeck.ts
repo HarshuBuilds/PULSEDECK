@@ -7,11 +7,16 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useDeckHistory } from './useDeckHistory';
 import { ActionDispatcher, basslineFromDegrees, describeAction, drumPatternFromEuclidean, hookFromDegrees, normalizeSteps, padFromDegrees, sanitizeSections, targetForAction } from '.././agent/actionDispatcher';
 import { demoScenarioFor } from '.././agent/demoAgent';
 import { retuneProject } from '.././music/composer';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '.././audio/AudioEngine';
 import { downloadBlob, exportBaseName, exportFileNames, hasAudibleContent, renderStemBundle, renderUniversalExport } from '.././audio/wavExporter';
+import { autoRepairProject } from '.././music/repair';
+import { importMidiIntoProject, parseMidiFile } from '.././audio/midiImporter';
+import { compressedFileName, encodeCompressedFromWav } from '.././audio/compressedExport';
+import { deleteVersion, getVersion, listVersions, saveVersion, type SongVersion } from '.././state/versions';
 import {
   channelStripOf,
   type ArrangementAutomation,
@@ -113,19 +118,6 @@ function emptyChannels(): ChannelMix {
   };
 }
 
-interface HistoryEntry {
-  value: SongProject;
-  /** v3.0 — the canonical document at that moment, so dynamic tracks undo too. */
-  universal: UniversalProject;
-  label: string;
-}
-
-interface HistoryState {
-  past: HistoryEntry[];
-  future: HistoryEntry[];
-}
-
-
 export function useStudioDeck() {
   // A share link is read before any state exists, so the first render is
   // already the shared beat. Otherwise the autosaved session is recovered.
@@ -172,12 +164,10 @@ export function useStudioDeck() {
 
   // v1.1 — workspaces, history and the human's gates.
   const [workspace, setWorkspace] = useState<WorkspaceId>('studio');
-  const [history, setHistory] = useState<HistoryState>({ past: [], future: [] });
-  const historyRef = useRef(history);
+  const { history, record: recordHistory, clear: clearHistory, takeUndo, takeRedo } = useDeckHistory();
   /** When this tab opened the bridge dashboard's session clock. */
   const sessionStarted = useRef(Date.now());
-  historyRef.current = history;
-  const coalesce = useRef({ key: '', at: 0 });
+
   const [saveState, setSaveState] = useState<'saved' | 'dirty'>('saved');
   const [motion, setMotion] = useState<'full' | 'reduced'>('full');
   // Docked beside the workspace on wide screens; a drawer the user opens below xl.
@@ -263,6 +253,12 @@ export function useStudioDeck() {
   } | null>(null);
   const [uiSounds, setUiSounds] = useState(true);
 
+  // v3.10 — human repair, named versions, MIDI import and small exports.
+  const [repairing, setRepairing] = useState(false);
+  const [repairs, setRepairs] = useState<string[]>([]);
+  const [versions, setVersions] = useState<SongVersion[]>(() => listVersions());
+  const [compressing, setCompressing] = useState(false);
+
   // v1.1 — 808 editor + hook voice.
   const [bassParams, setBassParams] = useState<Titan808Params>(() => engine.getBassParams());
   const [bassAutomation, setBassAutomation] = useState<number[] | null>(null);
@@ -307,32 +303,6 @@ export function useStudioDeck() {
    * macro, dynamic channel, note, arrangement block) therefore restores exactly
    * the state it replaced, instead of only the four-lane projection.
    */
-  const recordHistory = (
-    label: string,
-    legacy: SongProject,
-    universal: UniversalProject,
-    coalesceKey?: string,
-  ) => {
-    const now = performance.now();
-    const merge =
-      Boolean(coalesceKey) &&
-      coalesce.current.key === coalesceKey &&
-      now - coalesce.current.at < 900;
-
-    if (!merge) {
-      setHistory((current) => ({
-        past: [
-          ...current.past.slice(-79),
-          { value: cloneProject(legacy), universal, label },
-        ],
-        future: [],
-      }));
-    } else {
-      setHistory((current) => ({ ...current, future: [] }));
-    }
-    coalesce.current = { key: coalesceKey ?? '', at: now };
-  };
-
   const commitProject = (
     next: SongProject,
     label: string,
@@ -630,18 +600,8 @@ export function useStudioDeck() {
     applyPromptEdits(prompt, universalRef.current)?.changes ?? null;
 
   const undo = () => {
-    const current = historyRef.current;
-    const entry = current.past[current.past.length - 1];
+    const entry = takeUndo(projectRef.current, universalRef.current);
     if (!entry) return;
-    const present = cloneProject(projectRef.current);
-    const presentUniversal = universalRef.current;
-    setHistory({
-      past: current.past.slice(0, -1),
-      future: [
-        { value: present, universal: presentUniversal, label: entry.label },
-        ...current.future,
-      ].slice(0, 80),
-    });
     projectRef.current = entry.value;
     setProject(entry.value);
     setSaveState('dirty');
@@ -653,15 +613,8 @@ export function useStudioDeck() {
   };
 
   const redo = () => {
-    const current = historyRef.current;
-    const entry = current.future[0];
+    const entry = takeRedo(projectRef.current, universalRef.current);
     if (!entry) return;
-    const present = cloneProject(projectRef.current);
-    const presentUniversal = universalRef.current;
-    setHistory({
-      past: [...current.past, { value: present, universal: presentUniversal, label: entry.label }],
-      future: current.future.slice(1),
-    });
     projectRef.current = entry.value;
     setProject(entry.value);
     setSaveState('dirty');
@@ -983,7 +936,7 @@ export function useStudioDeck() {
     cancelTweens();
     setPresetIndex(index);
     setDeckPersona(entry.persona);
-    setHistory({ past: [], future: [] });
+    clearHistory();
     projectRef.current = next;
     setProject(next);
     setTrackMix(cleared);
@@ -2101,6 +2054,164 @@ export function useStudioDeck() {
     pushPill(`🎹 Exported ${base}.mid`, 'success');
   };
 
+  /** v3.10 — let a human run the same bounded repair an agent can. */
+  const repairSong = () => {
+    if (repairing || exporting) return;
+    const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    setRepairing(true);
+    setExportError(null);
+    try {
+      const result = autoRepairProject(document, 'house_club', 1);
+      const legacy = cloneProject(projectToLegacy(result.project));
+      applyUniversalDocument(result.project, { record: 'Auto-repaired song' });
+      projectRef.current = legacy;
+      setProject(legacy);
+      engine.syncProject(legacy, deckPersona);
+      setRepairs(result.repairs);
+      pushPill(
+        result.repairs.length > 0
+          ? `🔧 ${result.repairs.length} repair${result.repairs.length === 1 ? '' : 's'} applied`
+          : '✅ The song already passes the audit',
+        result.repairs.length > 0 ? 'success' : 'info',
+      );
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : 'Repair failed.');
+      pushPill('⚠️ Auto-repair failed — the song was not changed', 'warn');
+    } finally {
+      setRepairing(false);
+    }
+  };
+
+  /** v3.10 — import a Standard MIDI File as dynamic channels. */
+  const importMidiFiles = async (file: File) => {
+    try {
+      const parsed = parseMidiFile(await file.arrayBuffer());
+      const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+        channels,
+        persona: deckPersona,
+      });
+      const result = importMidiIntoProject(document, parsed);
+      const legacy = cloneProject(projectToLegacy(result.project));
+      applyUniversalDocument(result.project, { record: `Imported ${file.name}` });
+      projectRef.current = legacy;
+      setProject(legacy);
+      engine.syncProject(legacy, deckPersona);
+      pushPill(
+        `🎹 ${file.name} · ${result.imported.length} track${result.imported.length === 1 ? '' : 's'} · ${parsed.bpm} BPM in the file`,
+        'success',
+      );
+    } catch (error) {
+      pushPill(
+        `⚠️ ${error instanceof Error ? error.message : 'That MIDI file could not be imported'}`,
+        'warn',
+      );
+    }
+  };
+
+  /** v3.10 — save a named snapshot of the open document. */
+  const saveCurrentVersion = (name: string) => {
+    const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    universalRef.current = document;
+    setVersions(saveVersion(document, name));
+    pushPill(`💾 Version saved · ${name.trim() || 'snapshot'}`, 'success');
+  };
+
+  /** v3.10 — restore a saved snapshot as the open song. */
+  const restoreSongVersion = (id: string) => {
+    const version = getVersion(id);
+    if (!version) {
+      pushPill('⚠️ That version is no longer stored', 'warn');
+      return;
+    }
+    const legacy = cloneProject(projectToLegacy(version.project));
+    applyUniversalDocument(version.project, { record: `Restored ${version.name}` });
+    projectRef.current = legacy;
+    setProject(legacy);
+    setSelectedSectionId(legacy.sections[0]?.id ?? null);
+    engine.loadProject(legacy, deckPersona);
+    engine.setDynamicChannels(selectDynamicChannels(version.project));
+    pushPill(`↺ Restored version ${version.name}`, 'success');
+  };
+
+  const deleteSongVersion = (id: string) => {
+    setVersions(deleteVersion(id));
+  };
+
+  /** v3.10 — change tempo live (practice speed, reference match). */
+  const changeTempo = (nextBpm: number) => {
+    const bpm = Math.max(40, Math.min(240, Math.round(nextBpm)));
+    commitProject({ ...projectRef.current, bpm }, 'Changed tempo', 'tempo');
+    universalRef.current = {
+      ...universalRef.current,
+      musical: { ...universalRef.current.musical, bpm },
+    };
+    engine.setBpm(bpm);
+  };
+
+  /** v3.10 — match a reference track's tempo and key. */
+  const applyReference = (bpm: number, key: ScaleName) => {
+    const rounded = Math.max(40, Math.min(240, Math.round(bpm)));
+    const document = universalRef.current;
+    const root = key.split('_')[0] as UniversalProject['musical']['key'];
+    const nextDocument: UniversalProject = {
+      ...document,
+      musical: { ...document.musical, bpm: rounded, scale: key, key: root },
+    };
+    commitProject(
+      { ...projectRef.current, bpm: rounded, scale: key },
+      'Matched reference tempo and key',
+      undefined,
+      document,
+    );
+    universalRef.current = nextDocument;
+    engine.setBpm(rounded);
+    engine.setScale(key);
+    pushPill(`🎯 Matched ${rounded} BPM · ${getScale(key).label}`, 'success');
+  };
+
+  /** v3.10 — encode the master into a small Opus/WebM file. */
+  const exportCompressed = async () => {
+    if (compressing || exporting) return;
+    const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    universalRef.current = document;
+    const extras = selectDynamicChannels(document);
+    if (!hasAudibleContent(projectRef.current, extras)) {
+      setExportError('Nothing to export — every lane is silent.');
+      return;
+    }
+    setCompressing(true);
+    setExportError(null);
+    try {
+      const result = await renderUniversalExport(document, {
+        persona: deckPersona,
+        bassParams,
+        bassAutomation,
+        bitDepth: 16,
+      });
+      const encoded = await encodeCompressedFromWav(result.wav);
+      const base = exportBaseName(document.title);
+      const name = compressedFileName(base, encoded.mime);
+      downloadBlob(encoded.blob, name);
+      setLastExport({ name, renderMs: result.renderMs, kicks: 0 });
+      pushPill(`🎧 ${name} · ${(encoded.blob.size / 1024).toFixed(0)} KB`, 'success');
+    } catch (error) {
+      console.error('PulseDeck compressed export failed', error);
+      setExportError(error instanceof Error ? error.message : 'Compressed export failed.');
+      pushPill('⚠️ Small export failed — the WAV master is still available', 'warn');
+    } finally {
+      setCompressing(false);
+    }
+  };
+
   const shareProject = async (): Promise<ShareMode | null> => {
     // v2 — share the canonical document, so dynamic tracks, polyphonic notes,
     // meter and acoustic space travel with the link. Oversized songs fall back
@@ -2186,7 +2297,7 @@ export function useStudioDeck() {
     engine.setDynamicSectionActivity(document.sections);
     projectRef.current = next;
     setProject(next);
-    setHistory({ past: [], future: [] });
+    clearHistory();
     setCurrentProjectId(entry.id);
     setPresetIndex(-1);
     setDeckPersona(entry.persona);
@@ -2478,7 +2589,7 @@ export function useStudioDeck() {
     engine.setDynamicSectionActivity(document.sections);
     projectRef.current = next;
     setProject(next);
-    setHistory({ past: [], future: [] });
+    clearHistory();
     setPresetIndex(-1);
     setDeckPersona(session.persona);
     setChannels(nextChannels);
@@ -2598,6 +2709,7 @@ export function useStudioDeck() {
     changeMeter,
     changeMix,
     changeScale,
+    changeTempo,
     channels,
     commitProject,
     commitSections,
@@ -2632,9 +2744,20 @@ export function useStudioDeck() {
     engine,
     events,
     evolveTrack,
+    exportCompressed,
     exportError,
     exportMaster,
     exportMidiOnly,
+    compressing,
+    repairing,
+    repairs,
+    repairSong,
+    importMidiFiles,
+    versions,
+    saveCurrentVersion,
+    restoreSongVersion,
+    deleteSongVersion,
+    applyReference,
     exportProjectFile,
     exportOpen,
     exportStems,

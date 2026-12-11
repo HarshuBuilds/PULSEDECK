@@ -14,6 +14,7 @@
 
 import {
   auditTool,
+  improveTool,
   compileScriptTool,
   composeTool,
   editTool,
@@ -128,6 +129,10 @@ PulseDeck — compose and render music from a command line.
   validate-script <script.json>
                         Validate a SongScript without writing a song
   inspect <song.json>   Show key, tempo, sections, channels and note counts
+  audit <song.json>     Quality gates, recommendations and optional audio headroom
+    --audio
+  improve <song.json>   Audit, repair and save in one pass
+    --style <id>  --seed <n>
   edit <song.json>      Apply structured operations
     --ops '<json array>'  or  --ops-file <file.json>
   list                  List .pulsedeck/songs
@@ -366,6 +371,17 @@ async function main(): Promise<void> {
       const song = positionals[0] ?? text(flags, 'song');
       if (!song) throw new Error('audit needs a song path: npm run deck -- audit <song.json>');
       result = await auditTool({ song, audio: flags.audio === true });
+      break;
+    }
+
+    case 'improve': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('improve needs a song path: npm run deck -- improve <song.json>');
+      result = await improveTool({
+        song,
+        style: text(flags, 'style'),
+        seed: number(flags, 'seed'),
+      });
       break;
     }
 

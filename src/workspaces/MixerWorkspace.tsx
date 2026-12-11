@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Headphones, Lock, LockOpen, SlidersHorizontal, VolumeX } from 'lucide-react';
 import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
 import { LevelMeter } from '../components/LevelMeter';
+import { LoudnessMeter } from '../components/LoudnessMeter';
+import { MicRecorderCard } from '../components/MicRecorderCard';
 import {
   TRACK_IDS,
   type ChannelMix,
@@ -82,6 +84,11 @@ export function MixerWorkspace({
         <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
           {playing ? 'meters live' : 'meters idle · press play'}
         </span>
+      </div>
+
+      <div className="mt-2.5 space-y-2">
+        <LoudnessMeter engine={engine} accent={accent} playing={playing} />
+        <MicRecorderCard accent={accent} />
       </div>
 
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">

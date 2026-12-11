@@ -63,6 +63,8 @@ export interface VisualStageProps {
   dynamicChannels?: TrackChannel[];
   timeSignature?: TimeSignature;
   sectionIndex?: number;
+  /** v3.10 — play-along practice tempo, restored when the game closes. */
+  onPracticeTempo?: (bpm: number) => void;
 }
 
 interface Shockwave {
@@ -589,6 +591,7 @@ export function VisualStage({
   dynamicChannels = [],
   timeSignature = '4/4',
   sectionIndex = 0,
+  onPracticeTempo,
 }: VisualStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -1158,6 +1161,8 @@ export function VisualStage({
         step={step}
         bar={bar}
         sectionIndex={sectionIndex}
+        bpm={bpm}
+        onPracticeTempo={onPracticeTempo}
         accent={accent}
         onHypeChange={setHypeBoost}
         onJudge={(kind, tier) => setReaction({ kind, tier, at: Date.now() })}

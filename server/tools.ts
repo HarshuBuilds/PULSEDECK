@@ -356,6 +356,48 @@ export async function auditTool(args: Record<string, unknown> = {}): Promise<Rec
 }
 
 /* ------------------------------------------------------------------ *
+ * Improve (v3.10)
+ * ------------------------------------------------------------------ */
+
+/**
+ * Audit, repair and save a song in one call. Agents no longer need to chain
+ * load → audit → hand edits → save; the bounded repair pass runs first and the
+ * response reports exactly what changed, before and after.
+ */
+export async function improveTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const target = asString(args.song ?? args.path);
+  if (!target) throw new Error('improve needs a song path (or a title from the library).');
+  const loaded = await loadSongFile(target);
+  const before = analyzeProject(loaded.project);
+  const failuresBefore = auditFailures(before);
+  const style = asString(args.style) ?? 'house_club';
+  const seed = asNumber(args.seed) ?? loaded.meta.seed ?? 1;
+
+  const repaired = autoRepairProject(loaded.project, style, seed);
+  const after = analyzeProject(repaired.project);
+  const failuresAfter = auditFailures(after);
+  const saved = await saveSongFile(repaired.project, {
+    path: loaded.path,
+    id: loaded.meta.id,
+    brief: loaded.meta.brief,
+    seed: loaded.meta.seed,
+    persona: repaired.project.metadata.persona,
+  });
+
+  return {
+    ok: true,
+    path: saved.path,
+    title: repaired.project.title,
+    repairs: repaired.repairs,
+    before: { audit: before, failures: failuresBefore },
+    after: { audit: after, failures: failuresAfter },
+    pass: failuresAfter.length === 0 && after.clash <= 0.45,
+    recommendations: buildRecommendations(after, repaired.project),
+    summary: summarizeProject(repaired.project),
+  };
+}
+
+/* ------------------------------------------------------------------ *
  * Edit
  * ------------------------------------------------------------------ */
 

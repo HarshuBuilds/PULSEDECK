@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import { stepDurationSec } from '../music/groove';
+import { requestMidiAccess } from '../audio/liveInput';
 import {
   COMBO_TIERS,
   HIT_POINTS,
@@ -62,6 +63,9 @@ export interface PlayAlongGameProps {
   step: number;
   bar: number;
   sectionIndex: number;
+  /** v3.10 — current tempo, so practice speed can scale from it. */
+  bpm: number;
+  onPracticeTempo?: (bpm: number) => void;
   accent: string;
   onHypeChange?: (hype01: number) => void;
   /** v3.3 — live combo / miss callbacks for the VRM dancer's reactions. */
@@ -85,6 +89,8 @@ export function PlayAlongGame({
   step,
   bar,
   sectionIndex,
+  bpm,
+  onPracticeTempo,
   accent,
   onHypeChange,
   onJudge,
@@ -120,6 +126,14 @@ export function PlayAlongGame({
   });
   const [heldKeys, setHeldKeys] = useState<boolean[]>([false, false, false, false, false, false]);
   const [difficulty, setDifficulty] = useState<RhythmDifficulty>('club');
+  const [practiceRate, setPracticeRate] = useState(1);
+  const [loopSection, setLoopSection] = useState(false);
+  const [midiStatus, setMidiStatus] = useState<string | null>(null);
+  const midiDisconnectRef = useRef<(() => void) | null>(null);
+  const pressRef = useRef<(lane: number) => void>(() => undefined);
+  const releaseRef = useRef<(lane: number) => void>(() => undefined);
+  const initialBpmRef = useRef(bpm);
+  const loopTargetRef = useRef(sectionIndex);
   const [savedVersion, setSavedVersion] = useState(0);
   const scoreboard = useMemo(() => new RhythmScoreboard(), []);
   const songKey = useMemo(
@@ -323,6 +337,47 @@ export function PlayAlongGame({
   const releaseLane = (lane: number) => {
     heldRef.current[lane] = false;
     setHeldKeys([...heldRef.current]);
+  };
+
+  pressRef.current = pressLane;
+  releaseRef.current = releaseLane;
+
+  /** Practice speed: change the deck tempo, restore it when the game closes. */
+  const pickPracticeRate = (rate: number) => {
+    setPracticeRate(rate);
+    onPracticeTempo?.(Math.max(40, Math.round(initialBpmRef.current * rate)));
+  };
+
+  useEffect(
+    () => () => {
+      onPracticeTempo?.(initialBpmRef.current);
+      midiDisconnectRef.current?.();
+    },
+    // Restore once on unmount; the initial tempo is captured in a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  /** Loop the section the game started in. */
+  useEffect(() => {
+    if (!loopSection) return;
+    if (sectionIndex > loopTargetRef.current) engine.jumpToSection(loopTargetRef.current);
+  }, [engine, loopSection, sectionIndex]);
+
+  const connectMidi = async () => {
+    if (midiDisconnectRef.current) {
+      midiDisconnectRef.current();
+      midiDisconnectRef.current = null;
+      setMidiStatus(null);
+      return;
+    }
+    const connection = await requestMidiAccess((note) => {
+      const lane = ((note.pitch % 6) + 6) % 6;
+      if (note.on) pressRef.current(lane);
+      else releaseRef.current(lane);
+    });
+    setMidiStatus(connection.status.label);
+    midiDisconnectRef.current = connection.status.state === 'connected' ? connection.disconnect : null;
   };
 
   // Keyboard bindings (S D F J K L)
@@ -667,6 +722,44 @@ export function PlayAlongGame({
           })}
         </div>
         <span className="text-zinc-500">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
+        <button
+          type="button"
+          onClick={() => setLoopSection((value) => !value)}
+          aria-pressed={loopSection}
+          title="Repeat the section the game started in"
+          className="rounded border px-1.5 py-0.5 text-[8px] uppercase"
+          style={{
+            borderColor: loopSection ? `${accent}99` : 'rgba(255,255,255,0.14)',
+            color: loopSection ? '#ffffff' : '#a1a1aa',
+          }}
+        >
+          Loop section
+        </button>
+        <span className="text-zinc-500">Speed</span>
+        {[1, 0.85, 0.7].map((rate) => (
+          <button
+            key={rate}
+            type="button"
+            onClick={() => pickPracticeRate(rate)}
+            aria-pressed={practiceRate === rate}
+            title={`Practice at ${Math.round(rate * 100)}% tempo`}
+            className="rounded border px-1.5 py-0.5 text-[8px] uppercase"
+            style={{
+              borderColor: practiceRate === rate ? `${accent}99` : 'rgba(255,255,255,0.14)',
+              color: practiceRate === rate ? '#ffffff' : '#a1a1aa',
+            }}
+          >
+            {Math.round(rate * 100)}%
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => void connectMidi()}
+          title={midiStatus ?? 'Play the lanes from a MIDI keyboard'}
+          className="rounded border border-white/15 px-1.5 py-0.5 text-[8px] uppercase text-zinc-400"
+        >
+          {midiStatus ? 'MIDI on' : 'MIDI'}
+        </button>
         <span className="ml-auto text-zinc-400">
           {best
             ? `BEST ${formatScore(best.score)} · ${formatAccuracy(best.accuracy)} · ${best.plays} ${

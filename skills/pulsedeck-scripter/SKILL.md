@@ -27,6 +27,8 @@ feeling, a tempo, a key, an instrument combination or a revision.
 - `pulsedeck_inspect`, `pulsedeck_render` — check and produce files.
 - `pulsedeck_audit` — measure the song, list failed gates and read actionable
   repair recommendations (`audio: true` adds peak/RMS/clipping).
+- `pulsedeck_improve` — audit, repair and save in one call; reports the repairs
+  and the before/after audits (`live: true` also pushes it into the studio).
 - `pulsedeck_push_to_studio` — load the saved song into the open browser studio.
 - `pulsedeck_styles` — ensembles, moods, meters and the SongScript schema.
 
@@ -40,6 +42,7 @@ npm run deck -- guide
 npm run deck -- validate-script examples/rock-script.json
 npm run deck -- script examples/rock-script.json --out songs/signal.json --render
 npm run deck -- inspect songs/signal.json
+npm run deck -- improve songs/signal.json --style jazz
 ```
 
 ## Workflow

@@ -36,7 +36,7 @@ PULSEDECK · rendered jazz-quartet
 npm run dev        # http://localhost:4400
 ```
 
-Four drum/bass/hook/pad lanes, dynamic universal tracks, six persona skins, 56 instruments, thirteen curated ensembles, 96 keys (12 roots × 8 modes), piano roll (with marquee, grids, QWERTY & Web MIDI step recording), per-channel EQ/filter/saturation strip, bar automation, 2D & 3D VRM stage with custom `.vrm` upload and WebM capture, 6-lane play-along rhythm game, unlimited IndexedDB library with two-way disk sync, sharing, and multi-stem ZIP / `-14 LUFS` export.
+Four drum/bass/hook/pad lanes, dynamic universal tracks, six persona skins, 56 instruments, thirteen curated ensembles, 96 keys (12 roots × 8 modes), piano roll (with marquee, grids, QWERTY & Web MIDI step recording), per-channel EQ/filter/saturation strip, bar automation, 2D & 3D VRM stage with custom `.vrm` upload and WebM capture, 6-lane play-along game (section loop, practice tempo, MIDI), unlimited IndexedDB library with two-way disk sync, named song versions, MIDI import, reference-track tempo/key analysis, mic takes, metronome & count-in, live LUFS, sharing, and multi-stem ZIP / `-14 LUFS` / small Opus export.
 
 ### 2. As agent tools (MCP)
 
@@ -50,7 +50,7 @@ npm run mcp
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
-`pulsedeck_audit`, `pulsedeck_push_to_studio`, `pulsedeck_render`,
+`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_push_to_studio`, `pulsedeck_render`,
 `pulsedeck_list_songs`, `pulsedeck_load_song`.
 Resources: `pulsedeck://guide` and `pulsedeck://templates`.
 
@@ -70,6 +70,7 @@ npm run deck -- inspect songs/film.json
 npm run deck -- guide
 npm run deck -- edit songs/film.json --ops '[{"op":"set_bpm","bpm":96}]'
 npm run deck -- audit songs/film.json --audio
+npm run deck -- improve songs/film.json --style jazz
 npm run deck -- compose --style lofi --bars 16 --auto-repair --out songs/low.json
 npm run deck -- validate-script examples/rock-script.json
 npm run deck -- script examples/rock-script.json --out songs/signal.json --render
@@ -178,6 +179,7 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 ```bash
 npm run verify           # typecheck, suites, build, toolchain, live bridge, per-version table
 npm run verify:tool      # CLI + MCP + self-hosted server end to end
+# CI runs typecheck, npm test and build on every PR (.github/workflows/ci.yml)
 npm run templates:audit  # the 13 templates against the quality gates
 npm run e2e:visual       # headless Chromium visual-regulation & stage/library suite
 npm test                 # unit/integration suites + e2e-studio + e2e-visual

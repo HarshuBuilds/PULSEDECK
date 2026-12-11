@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Activity } from 'lucide-react';
+import { Activity, Wrench } from 'lucide-react';
 import { LIVE_AUDIT_GATES, analyzeProject } from '../music/analysis/analyze';
 import type { UniversalProject } from '../types/universal';
 
@@ -7,6 +7,10 @@ interface SongAuditBadgeProps {
   /** The canonical schema-2 document the studio is holding. */
   project: UniversalProject;
   accent: string;
+  /** v3.10 — run the same bounded repair an agent can. */
+  onRepair?: () => void;
+  repairing?: boolean;
+  repairs?: string[];
 }
 
 interface Metric {
@@ -21,7 +25,13 @@ interface Metric {
  * same maths the template audit uses, so a muddy or silent arrangement is
  * visible while composing instead of only in the CLI report.
  */
-export function SongAuditBadge({ project, accent }: SongAuditBadgeProps) {
+export function SongAuditBadge({
+  project,
+  accent,
+  onRepair,
+  repairing = false,
+  repairs = [],
+}: SongAuditBadgeProps) {
   const audit = useMemo(() => analyzeProject(project), [project]);
 
   const metrics: Metric[] = [
@@ -77,8 +87,19 @@ export function SongAuditBadge({ project, accent }: SongAuditBadgeProps) {
         <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
           {audit.parts} parts · {audit.bars} bars · {audit.seconds}s
         </span>
+        {onRepair ? (
+          <button
+            type="button"
+            onClick={onRepair}
+            disabled={repairing}
+            className="ml-auto flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] disabled:opacity-40"
+            style={{ borderColor: `${accent}66`, color: accent }}
+          >
+            <Wrench size={8} /> {repairing ? 'Repairing…' : 'Fix song'}
+          </button>
+        ) : null}
         <span
-          className="ml-auto rounded-full border px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em]"
+          className={`${onRepair ? '' : 'ml-auto'} rounded-full border px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em]`}
           style={{ borderColor: `${tone}88`, color: tone }}
         >
           {healthy ? 'healthy' : 'needs work'}
@@ -104,6 +125,18 @@ export function SongAuditBadge({ project, accent }: SongAuditBadgeProps) {
           </div>
         ))}
       </dl>
+      {repairs.length > 0 ? (
+        <ul aria-label="Last repairs" className="mt-1.5 space-y-0.5">
+          {repairs.map((repair) => (
+            <li
+              key={repair}
+              className="font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted"
+            >
+              · {repair}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

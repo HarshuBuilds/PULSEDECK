@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11  
 **Baseline commit:** `d86bae2` (`main`)  
-**Status:** **implemented in v3.9.0** (2026-12-10) and audited against the shipped code on 2026-12-10. See `CHANGELOG.md` and section 3. The optional `useStudioDeck` hook split stays out of scope.  
+**Status:** **implemented in v3.9.0** (2026-12-10) and audited against the shipped code on 2026-12-10. See `CHANGELOG.md` and section 3. v3.10.0 followed with the post-plan tools (CI, one-click repair, MIDI import, the `useDeckHistory` split, versions, practice and reference tools); see the v3.10.0 changelog entry.  
 **Scope:** Findings map and phased implementation plan to make PulseDeck:
 1. **More agentic** (closed-loop audio/theory feedback, live studio sync, surgical editing, conversational co-production)
 2. **Better at making songs** (voice leading, motif development, transition ear candy, anti-mud orchestration, loudness feedback)
