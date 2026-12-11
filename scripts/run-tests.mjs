@@ -47,6 +47,12 @@ execFileSync(process.execPath, [join(root, 'scripts', 'e2e-studio.mjs')], {
   stdio: 'inherit',
 });
 
+process.stdout.write('\ne2e-followups (real browser, v3.10)\n');
+execFileSync(process.execPath, [join(root, 'tests', 'e2e', 'followups.mjs')], {
+  cwd: root,
+  stdio: 'inherit',
+});
+
 process.stdout.write('\ne2e-visual (real browser, v3.4)\n');
 execFileSync(process.execPath, [join(root, 'tests', 'e2e', 'stage-and-studio.mjs')], {
   cwd: root,

@@ -32,12 +32,16 @@ Automated checks cover level, peak, RMS, LUFS, clipping, timing, note counts and
 the visual stage. They cannot judge whether a mix sounds good. The v3.10 live
 loudness meter and the reference-track estimate are aids, not proof.
 
+**Verified in a real browser (`tests/e2e/followups.mjs`):** a real MIDI file
+imports two named tracks; a generated 120 BPM C-major WAV reports a sane tempo,
+key and energy; a fake-device microphone take is listed, decodes to a real
+duration and downloads; the Opus/WebM encode decodes back to non-zero audio.
+
 **Verification still worth a human ear:**
 - Ensemble hover pre-warm: the first audition after a reload should not stutter.
-- Compressed export (Small Opus): the encoded file should play and match the WAV
-  length and level.
-- Microphone take: permission, recording and the downloaded WebM should work on
-  the target browser.
+- Real microphone hardware and permission prompts on the target browser (the
+  automated check uses Chromium's fake device).
+- Subjective sound of the compressed file against the WAV master.
 
 ---
 

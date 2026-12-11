@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --pretty false",
     "test": "node scripts/run-tests.mjs",
     "e2e:visual": "node tests/e2e/stage-and-studio.mjs",
+    "e2e:followups": "node tests/e2e/followups.mjs",
     "browser:libs": "node scripts/browser-libs.mjs",
     "browser:deps": "bash scripts/setup-browser-deps.sh",
     "verify": "node scripts/verify-versions.mjs",

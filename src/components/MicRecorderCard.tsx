@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Square } from 'lucide-react';
+import { Download, Mic, Square } from 'lucide-react';
 import { downloadBlob } from '../audio/wavExporter';
 
 export interface MicRecorderCardProps {
@@ -7,6 +7,13 @@ export interface MicRecorderCardProps {
 }
 
 type MicState = 'idle' | 'requesting' | 'recording' | 'denied' | 'unsupported' | 'error';
+
+interface Take {
+  id: string;
+  url: string;
+  blob: Blob;
+  name: string;
+}
 
 function pickMime(): string | null {
   if (typeof MediaRecorder === 'undefined') return null;
@@ -29,6 +36,9 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
   const [state, setState] = useState<MicState>('idle');
   const [seconds, setSeconds] = useState(0);
   const [message, setMessage] = useState('Microphone takes stay in this browser.');
+  const [takes, setTakes] = useState<Take[]>([]);
+  const takesRef = useRef<Take[]>([]);
+  takesRef.current = takes;
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
@@ -42,6 +52,7 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
   useEffect(
     () => () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      for (const take of takesRef.current) URL.revokeObjectURL(take.url);
     },
     [],
   );
@@ -72,8 +83,19 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
         const blob = new Blob(chunksRef.current, { type });
         if (blob.size > 0) {
           const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-          downloadBlob(blob, `pulsedeck-mic-${stamp}.${type.includes('ogg') ? 'ogg' : 'webm'}`);
-          setMessage('Take saved to your downloads.');
+          const name = `pulsedeck-mic-${stamp}.${type.includes('ogg') ? 'ogg' : 'webm'}`;
+          const take: Take = {
+            id: `take-${Date.now().toString(36)}`,
+            url: URL.createObjectURL(blob),
+            blob,
+            name,
+          };
+          setTakes((current) => {
+            const next = [take, ...current].slice(0, 5);
+            for (const dropped of current.slice(4)) URL.revokeObjectURL(dropped.url);
+            return next;
+          });
+          setMessage('Take captured. Play it below or download it.');
         } else {
           setMessage('The recorder returned an empty take.');
         }
@@ -130,6 +152,40 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
       <p className="mt-1 font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted">
         {message}
       </p>
+      {takes.length > 0 ? (
+        <ul aria-label="Recorded takes" className="mt-1.5 space-y-1">
+          {takes.map((take, index) => (
+            <li
+              key={take.id}
+              className="flex flex-wrap items-center gap-2 rounded border border-white/[0.07] bg-black/20 px-2 py-1.5"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-mono text-[9px] text-ink">
+                  Take {takes.length - index}
+                </span>
+                <span className="block font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
+                  {(take.blob.size / 1024).toFixed(0)} KB · {take.blob.type.includes('ogg') ? 'OGG' : 'WEBM'}
+                </span>
+              </span>
+              <audio
+                controls
+                preload="metadata"
+                src={take.url}
+                aria-label={`Play take ${takes.length - index}`}
+                className="h-7 w-full max-w-[220px]"
+              />
+              <button
+                type="button"
+                onClick={() => downloadBlob(take.blob, take.name)}
+                aria-label={`Download take ${takes.length - index}`}
+                className="flex h-6 w-6 items-center justify-center rounded border border-white/10 text-muted hover:text-ink"
+              >
+                <Download size={10} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

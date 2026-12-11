@@ -182,6 +182,7 @@ npm run verify:tool      # CLI + MCP + self-hosted server end to end
 # CI runs typecheck, npm test and build on every PR (.github/workflows/ci.yml)
 npm run templates:audit  # the 13 templates against the quality gates
 npm run e2e:visual       # headless Chromium visual-regulation & stage/library suite
+npm run e2e:followups    # real MIDI/reference uploads, fake-mic take, Opus decode
 npm test                 # unit/integration suites + e2e-studio + e2e-visual
 ```
 

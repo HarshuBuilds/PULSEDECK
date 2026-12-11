@@ -67,6 +67,7 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
           ref={inputRef}
           type="file"
           accept="audio/*"
+          aria-label="Load a reference audio file"
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];

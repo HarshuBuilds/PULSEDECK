@@ -3,6 +3,7 @@
  * compressed-export naming rules. All pure functions, no browser needed.
  */
 
+import { readFileSync } from 'node:fs';
 import { importMidiIntoProject, parseMidiFile } from '../src/audio/midiImporter';
 import { analyzeReference } from '../src/audio/referenceAnalysis';
 import { compressedExtension, compressedFileName } from '../src/audio/compressedExport';
@@ -90,6 +91,62 @@ interface MemoryStorage {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
 }
+
+/** Read the committed mono 16-bit WAV fixture into Float32 PCM. */
+function readWavFixture(path: string): { samples: Float32Array; sampleRate: number } {
+  const bytes = readFileSync(path);
+  const sampleRate = bytes.readUInt32LE(24);
+  const dataStart = bytes.indexOf(Buffer.from('data')) + 8;
+  const frames = (bytes.length - dataStart) / 2;
+  const samples = new Float32Array(frames);
+  for (let index = 0; index < frames; index += 1) {
+    samples[index] = bytes.readInt16LE(dataStart + index * 2) / 0x8000;
+  }
+  return { samples, sampleRate };
+}
+
+test('a real MIDI file imports with the expected tracks and notes', () => {
+  const raw = new Uint8Array(readFileSync('tests/fixtures/midi/import-groove.mid'));
+  const parsed = parseMidiFile(raw);
+  equal(parsed.bpm, 120, 'fixture tempo');
+  equal(parsed.timeSignature.numerator, 4, 'fixture meter');
+  equal(parsed.tracks.length, 2, 'two note tracks');
+
+  const bass = parsed.tracks.find((track) => track.name === 'SUB BASS');
+  ok(bass, 'bass track is present');
+  equal(bass!.notes.length, 4, 'four bass notes');
+  equal(bass!.notes[0]!.pitch, 40, 'first bass pitch is E2');
+  equal(bass!.notes[0]!.tick, 0, 'first bass note starts the bar');
+  equal(bass!.notes[1]!.tick, 960, 'second bass note is one quarter later');
+
+  const chords = parsed.tracks.find((track) => track.name === 'CHORDS');
+  ok(chords, 'chord track is present');
+  equal(chords!.notes.length, 6, 'two three-note chords');
+  equal(chords!.notes.filter((note) => note.tick === 0).length, 3, 'C major chord on beat one');
+  equal(chords!.notes.filter((note) => note.tick === 1920).length, 3, 'A minor chord on beat two');
+
+  const project = migrateProject(STARTER_PRESETS[0]!.project, { persona: 'phonk' }).project;
+  const result = importMidiIntoProject(project, parsed);
+  equal(result.project.tracks.length, project.tracks.length + 2, 'both tracks are added');
+  const names = result.project.tracks.map((channel) => channel.name);
+  ok(names.includes('SUB BASS'), 'bass channel keeps its MIDI name');
+  ok(names.includes('CHORDS'), 'chord channel keeps its MIDI name');
+});
+
+test('a real WAV fixture gives sane reference BPM, key and energy', () => {
+  const { samples, sampleRate } = readWavFixture('tests/fixtures/audio/reference-c-major.wav');
+  const analysis = analyzeReference(samples, sampleRate);
+  ok(Math.abs(analysis.bpm - 120) <= 4, `estimated ${analysis.bpm} BPM from the WAV`);
+  ok(analysis.tempoConfidence > 0.1, 'tempo confidence is usable');
+  ok(
+    analysis.key === 'C_major' || analysis.key === 'A_minor',
+    `key estimate is C major or its relative minor, got ${analysis.key}`,
+  );
+  ok(analysis.keyConfidence > 0, 'key confidence is positive');
+  ok(analysis.peak > 0.2, 'peak is measurable');
+  ok(analysis.energyCurve.some((value) => value > 0.1), 'energy shape is not empty');
+  ok(analysis.durationSec > 7, 'fixture length is read from the audio');
+});
 
 const memoryStorage = (): MemoryStorage => {
   const data = new Map<string, string>();

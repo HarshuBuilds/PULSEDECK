@@ -26,7 +26,8 @@ play-along practice tools, a compressed export and a one-call improve tool.
 - **Practice tools** — a metronome that rides the transport and a one-bar
   count-in (`src/components/PracticeTools.tsx`).
 - **Mic take recorder** — records a microphone to a local WebM/Opus file
-  (`src/components/MicRecorderCard.tsx`). Songs stay note-based; takes download.
+  (`src/components/MicRecorderCard.tsx`), lists the last five takes with a
+  player and a download button. Songs stay note-based; takes stay in the tab.
 - **Live loudness** — `LoudnessMeter` shows short-term K-weighted LUFS, master
   peak and headroom while the song plays.
 - **Play-along upgrades** — section loop, 70/85/100% practice tempo (restored on
@@ -35,8 +36,13 @@ play-along practice tools, a compressed export and a one-call improve tool.
   WAV through the browser's Opus/WebM recorder; Export dialog gains **Small Opus**.
 - **One-call agent improve** — `improveTool` / `pulsedeck_improve` /
   `npm run deck -- improve` audits, repairs and saves in one call.
-- **Tests** — `tests/followUps.test.ts` covers MIDI parsing/import, versions,
-  reference analysis on synthetic audio and compressed-file naming.
+- **Tests** — `tests/followUps.test.ts` covers MIDI parsing/import from a
+  committed `.mid` fixture, versions, reference analysis on a committed WAV and
+  compressed-file naming. `tests/e2e/followups.mjs` drives the real browser:
+  MIDI upload, reference analysis, a fake-device microphone take (listed,
+  decoded, downloaded) and an Opus/WebM encode decoded back to audio. It runs in
+  `npm test` and as `npm run e2e:followups`; fixtures rebuild with
+  `node scripts/fixtures-followups.mjs`.
 
 ### Changed
 - **History hook split** — the undo/redo stack moved to
