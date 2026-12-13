@@ -7,6 +7,12 @@
  * MCP stdio and the self-hosted server on top.
  */
 
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import {
   composeSong,
   projectSongTicks,
@@ -327,6 +333,208 @@ test('[V2.1] key aliases resolve the way an agent would say them', () => {
 
   const jazz = GENRE_ENSEMBLES.jazz_quartet;
   ok(jazz.tracks.length >= 4, 'the jazz ensemble really has parts');
+});
+
+interface ToolFreshnessModule {
+  isToolchainStale(root: string, entrypoints: string[], inputs?: string[]): boolean;
+  newestToolInputMtimeMs(root: string, inputs?: string[]): number;
+}
+
+const dynamicImport = new Function('specifier', 'return import(specifier)') as (
+  specifier: string,
+) => Promise<ToolFreshnessModule>;
+
+function spawnLogged(
+  command: string,
+  args: string[],
+  cwd: string,
+): Promise<{ code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => {
+      stdout += chunk;
+    });
+    child.stderr.on('data', (chunk: string) => {
+      stderr += chunk;
+    });
+    child.on('error', reject);
+    child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }));
+  });
+}
+
+test('[V2.1] toolchain freshness detects missing dist-tool and newer inputs across all tracked paths', async () => {
+  const root = process.cwd();
+  const { isToolchainStale } = await dynamicImport(
+    pathToFileURL(join(root, 'scripts', 'tool-freshness.mjs')).href,
+  );
+
+  const fixture = mkdtempSync(join(tmpdir(), 'pulsedeck-stale-'));
+  try {
+    const cli = join(fixture, 'dist-tool', 'cli', 'main.js');
+    const pkg = join(fixture, 'dist-tool', 'package.json');
+    for (const rel of [
+      'src/a.ts',
+      'server/b.ts',
+      'cli/c.ts',
+      'tsconfig.tool.json',
+      'package.json',
+    ]) {
+      const full = join(fixture, rel);
+      mkdirSync(join(full, '..'), { recursive: true });
+      writeFileSync(full, '// stub\n');
+    }
+
+    equal(isToolchainStale(fixture, [cli]), true, 'missing dist-tool is stale');
+
+    mkdirSync(join(cli, '..'), { recursive: true });
+    writeFileSync(pkg, '{"type":"commonjs"}\n');
+    writeFileSync(cli, '// built\n');
+
+    const baseSec = Math.floor(Date.now() / 1000) - 20;
+    for (const rel of ['src/a.ts', 'server/b.ts', 'cli/c.ts', 'tsconfig.tool.json', 'package.json']) {
+      utimesSync(join(fixture, rel), baseSec, baseSec);
+    }
+    utimesSync(cli, baseSec + 5, baseSec + 5);
+    equal(isToolchainStale(fixture, [cli]), false, 'newer entrypoint is fresh');
+
+    for (const [index, rel] of [
+      'src/a.ts',
+      'server/b.ts',
+      'cli/c.ts',
+      'tsconfig.tool.json',
+      'package.json',
+    ].entries()) {
+      const targetSec = baseSec + 10 + index;
+      utimesSync(join(fixture, rel), targetSec, targetSec);
+      equal(isToolchainStale(fixture, [cli]), true, `newer ${rel} invalidates dist-tool`);
+      utimesSync(join(fixture, rel), baseSec, baseSec);
+    }
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+test('[V2.1] deck.mjs and mcp.mjs rebuild stale dist-tool without polluting stdout', async () => {
+  const root = process.cwd();
+  const { isToolchainStale, newestToolInputMtimeMs } = await dynamicImport(
+    pathToFileURL(join(root, 'scripts', 'tool-freshness.mjs')).href,
+  );
+  const cli = join(root, 'dist-tool', 'cli', 'main.js');
+  const mcp = join(root, 'dist-tool', 'server', 'mcp.js');
+
+  // Ensure initial build exists, then backdate entrypoints to simulate stale dist-tool
+  // without mutating any repository source files.
+  execFileSync(process.execPath, [join(root, 'scripts', 'build-tool.mjs'), '--if-stale'], {
+    cwd: root,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const staleSec = Math.floor(newestToolInputMtimeMs(root) / 1000) - 60;
+  utimesSync(cli, staleSec, staleSec);
+  equal(isToolchainStale(root, [cli]), true, 'backdated cli entrypoint registers as stale');
+
+  const deckOut = execFileSync(
+    process.execPath,
+    [join(root, 'scripts', 'deck.mjs'), 'styles', '--json'],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  const parsed = JSON.parse(deckOut) as { ok?: boolean; styles?: unknown[] };
+  equal(parsed.ok, true, 'deck.mjs stdout remains valid JSON after rebuilding stale dist-tool');
+  ok(Array.isArray(parsed.styles) && parsed.styles.length > 0, 'deck.mjs returns styles');
+  equal(isToolchainStale(root, [cli]), false, 'deck.mjs rebuilt cli is now fresh');
+
+  utimesSync(mcp, staleSec, staleSec);
+  equal(isToolchainStale(root, [mcp]), true, 'backdated mcp entrypoint registers as stale');
+
+  const firstLine = await new Promise<string>((resolve, reject) => {
+    const child = spawn(process.execPath, [join(root, 'scripts', 'mcp.mjs')], {
+      cwd: root,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let buffer = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.stdin.end();
+      child.kill('SIGTERM');
+      reject(new Error(`mcp.mjs timed out; stderr=${stderr}`));
+    }, 120_000);
+
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      stderr += chunk;
+    });
+    child.stdout.on('data', (chunk: string) => {
+      buffer += chunk;
+      const newline = buffer.indexOf('\n');
+      if (newline >= 0) {
+        const line = buffer.slice(0, newline).trim();
+        if (line) {
+          clearTimeout(timer);
+          child.stdin.end();
+          child.kill('SIGTERM');
+          resolve(line);
+        } else {
+          buffer = buffer.slice(newline + 1);
+        }
+      }
+    });
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.stdin.write(
+      `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } })}\n`,
+    );
+  });
+
+  const init = JSON.parse(firstLine) as { id?: number; result?: { serverInfo?: { name?: string } } };
+  equal(init.id, 1, 'mcp.mjs first stdout line is JSON-RPC initialize response');
+  equal(init.result?.serverInfo?.name, 'pulsedeck', 'mcp.mjs reports pulsedeck identity');
+  equal(isToolchainStale(root, [mcp]), false, 'mcp.mjs rebuilt server is now fresh');
+});
+
+test('[V2.1] concurrent build-tool.mjs and deck.mjs invocations serialize cleanly without corrupting dist-tool', async () => {
+  const root = process.cwd();
+  const { isToolchainStale } = await dynamicImport(
+    pathToFileURL(join(root, 'scripts', 'tool-freshness.mjs')).href,
+  );
+  const out = join(root, 'dist-tool');
+  const cli = join(out, 'cli', 'main.js');
+  const mcp = join(out, 'server', 'mcp.js');
+  const lock = join(root, '.tmp', 'build-tool.lock');
+
+  rmSync(out, { recursive: true, force: true });
+
+  const results = await Promise.all([
+    spawnLogged(process.execPath, [join(root, 'scripts', 'build-tool.mjs')], root),
+    spawnLogged(process.execPath, [join(root, 'scripts', 'build-tool.mjs')], root),
+    spawnLogged(process.execPath, [join(root, 'scripts', 'build-tool.mjs')], root),
+    spawnLogged(process.execPath, [join(root, 'scripts', 'deck.mjs'), 'styles', '--json'], root),
+    spawnLogged(process.execPath, [join(root, 'scripts', 'deck.mjs'), 'styles', '--json'], root),
+  ]);
+
+  for (const [index, res] of results.entries()) {
+    equal(
+      res.code,
+      0,
+      `concurrent worker ${index} exited 0 (code=${String(res.code)}, stderr=${res.stderr})`,
+    );
+  }
+
+  for (const res of results.slice(3)) {
+    const parsed = JSON.parse(res.stdout) as { ok?: boolean };
+    equal(parsed.ok, true, 'concurrent deck.mjs stdout parses cleanly as JSON');
+  }
+
+  ok(existsSync(cli) && statSync(cli).size > 0, 'dist-tool/cli/main.js exists after concurrent builds');
+  ok(existsSync(mcp) && statSync(mcp).size > 0, 'dist-tool/server/mcp.js exists after concurrent builds');
+  ok(existsSync(join(out, 'package.json')), 'dist-tool/package.json exists after concurrent builds');
+  equal(existsSync(lock), false, 'build-tool lock is released after completion');
+  equal(isToolchainStale(root, [cli, mcp]), false, 'dist-tool is fresh after concurrent builds');
 });
 
 void run();
