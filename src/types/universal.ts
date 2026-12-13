@@ -603,6 +603,8 @@ export interface ProjectMetadata {
   createdAt: number;
   updatedAt: number;
   persona: PersonaId;
+  /** Ensemble/genre style id when composed or scripted (e.g. 'rock_band', 'metal_stack'). */
+  style?: string;
   /** Document version the project was migrated *from*; null for new songs. */
   migratedFrom: number | null;
   source: string;

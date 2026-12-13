@@ -10,10 +10,11 @@ import { getInstrument } from '../../audio/instrumentCatalog';
 import {
   TICKS_PER_QUARTER,
   TICKS_PER_STEP,
-  channelLoopSteps,
   ticksPerBar,
+  type NoteEvent,
   type TrackChannel,
   type UniversalProject,
+  type UniversalSection,
 } from '../../types/universal';
 import { spectralClash } from '../patternSearch';
 import type { SongScript } from '../script';
@@ -146,16 +147,123 @@ const round = (value: number, places: number): number => {
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
-/** 16th-step velocity map for a channel, folded into `steps` cells. */
-function channelStrengths(channel: TrackChannel, steps: number): number[] {
-  const strengths = new Array<number>(steps).fill(0);
-  const loop = Math.max(1, channelLoopSteps(channel));
-  for (const note of channel.notes) {
-    const cell = Math.floor(note.tick / TICKS_PER_STEP) % loop % steps;
+/** Notes sounding inside `[startTick, endTick)`, unfolding short loops when needed. */
+function notesInWindow(channel: TrackChannel, startTick: number, endTick: number): NoteEvent[] {
+  const loop = channel.loopTicks;
+  if (loop <= 0 || loop >= endTick) {
+    return channel.notes.filter((note) => note.tick >= startTick && note.tick < endTick);
+  }
+  const windowNotes: NoteEvent[] = [];
+  const firstRep = Math.floor(startTick / loop) * loop;
+  for (let rep = firstRep; rep < endTick; rep += loop) {
+    for (const note of channel.notes) {
+      const tick = rep + (note.tick % loop);
+      if (tick >= startTick && tick < endTick) {
+        windowNotes.push(tick === note.tick ? note : { ...note, tick });
+      }
+    }
+  }
+  return windowNotes;
+}
+
+/** Average MIDI pitch across every note and chord tone in a section slice. */
+function meanMidiPitch(notes: readonly NoteEvent[]): number {
+  let sum = 0;
+  let count = 0;
+  for (const note of notes) {
+    for (const pitch of note.pitch) {
+      sum += pitch;
+      count += 1;
+    }
+  }
+  return count > 0 ? sum / count : 60;
+}
+
+/** 16th-step energy envelope for one channel within a single section. */
+function sectionStepStrengths(
+  notes: readonly NoteEvent[],
+  startTick: number,
+  sectionSteps: number,
+): number[] {
+  const strengths = new Array<number>(sectionSteps).fill(0);
+  for (const note of notes) {
+    const startStep = Math.floor((note.tick - startTick) / TICKS_PER_STEP);
     const velocity = Math.max(...note.velocity.map(clamp01));
-    strengths[cell] = Math.max(strengths[cell] ?? 0, velocity);
+    const spanSteps = Math.max(1, Math.min(16, Math.round(note.durationTicks / TICKS_PER_STEP)));
+    for (let offset = 0; offset < spanSteps; offset += 1) {
+      const step = startStep + offset;
+      if (step < 0 || step >= sectionSteps) continue;
+      const value = offset === 0 ? velocity : velocity * 0.55;
+      if (value > (strengths[step] ?? 0)) strengths[step] = value;
+    }
   }
   return strengths;
+}
+
+/** Stereo pan and octave/register separation attenuate pairwise masking. */
+function pairAttenuation(
+  panA: number,
+  meanPitchA: number,
+  panB: number,
+  meanPitchB: number,
+): number {
+  const panSep = Math.min(1, Math.abs(panA - panB));
+  const panFactor = 1 - 0.5 * panSep;
+  const semitones = Math.abs(meanPitchA - meanPitchB);
+  const registerFactor = 1 / (1 + (semitones / 10) ** 2);
+  return panFactor * registerFactor;
+}
+
+/** Compute 6-band spectral clash within one section across its active pitched channels. */
+function sectionSpectralClash(
+  pitched: readonly TrackChannel[],
+  section: UniversalSection,
+  startTick: number,
+  barTicks: number,
+  stepCount: number,
+): number {
+  if (section.bars <= 0) return 0;
+  const endTick = startTick + section.bars * barTicks;
+  const sectionSteps = Math.max(1, section.bars * stepCount);
+  const cast = section.activeTrackIds.length > 0 ? new Set(section.activeTrackIds) : null;
+
+  const active: Array<{ channel: TrackChannel; meanPitch: number; strengths: number[] }> = [];
+  for (const channel of pitched) {
+    if (cast && !cast.has(channel.id)) continue;
+    const notes = notesInWindow(channel, startTick, endTick);
+    if (notes.length === 0) continue;
+    active.push({
+      channel,
+      meanPitch: meanMidiPitch(notes),
+      strengths: sectionStepStrengths(notes, startTick, sectionSteps),
+    });
+  }
+
+  if (active.length < 2) return 0;
+
+  let total = 0;
+  for (const item of active) {
+    let maxPair = 0;
+    let pairSum = 0;
+    for (const other of active) {
+      if (other.channel.id === item.channel.id) continue;
+      const atten = pairAttenuation(
+        item.channel.pan,
+        item.meanPitch,
+        other.channel.pan,
+        other.meanPitch,
+      );
+      const clash = spectralClash(item.channel.role, item.strengths, [
+        { role: other.channel.role, strengths: other.strengths.map((s) => s * atten) },
+      ]);
+      if (clash > maxPair) maxPair = clash;
+      pairSum += clash;
+    }
+    const avgPair = pairSum / (active.length - 1);
+    total += maxPair * 0.25 + avgPair * 0.75;
+  }
+
+  return total / active.length;
 }
 
 /**
@@ -216,15 +324,15 @@ export function analyzeProject(project: UniversalProject): ProjectAudit {
   const pitched = sounding.filter(
     (channel) => channel.role !== 'drums' && channel.role !== 'percussion',
   );
-  let clashSum = 0;
-  let clashCount = 0;
-  for (const channel of pitched) {
-    const others = pitched
-      .filter((other) => other.id !== channel.id)
-      .map((other) => ({ role: other.role, strengths: channelStrengths(other, stepCount) }));
-    if (others.length === 0) continue;
-    clashSum += spectralClash(channel.role, channelStrengths(channel, stepCount), others);
-    clashCount += 1;
+  let barCursor = 0;
+  let weightedClash = 0;
+  let clashBars = 0;
+  for (const section of project.sections) {
+    const startTick = barCursor * barTicks;
+    barCursor += section.bars;
+    if (section.bars <= 0) continue;
+    weightedClash += sectionSpectralClash(pitched, section, startTick, barTicks, stepCount) * section.bars;
+    clashBars += section.bars;
   }
 
   return {
@@ -238,7 +346,7 @@ export function analyzeProject(project: UniversalProject): ProjectAudit {
     silentBars,
     parts: sounding.length,
     outOfRange,
-    clash: clashCount > 0 ? round(clashSum / clashCount, 3) : 0,
+    clash: clashBars > 0 ? round(weightedClash / clashBars, 3) : 0,
     energy,
   };
 }
@@ -315,7 +423,24 @@ export function buildRecommendations(
     if (project) {
       for (const channel of project.tracks) {
         if (channel.legacyTrackId || channel.notes.length === 0) continue;
-        if (channel.role === 'bass' || channel.role === 'drums') continue;
+        if (
+          channel.role === 'bass' ||
+          channel.role === 'drums' ||
+          channel.role === 'percussion' ||
+          channel.category === 'drums'
+        ) {
+          continue;
+        }
+        const range = getInstrument(channel.instrumentId)?.noteRange;
+        if (range) {
+          let maxNote = -Infinity;
+          for (const note of channel.notes) {
+            for (const pitch of note.pitch) {
+              if (pitch > maxNote) maxNote = pitch;
+            }
+          }
+          if (maxNote === -Infinity || range[1] - maxNote < 12) continue;
+        }
         recommendations.push({
           action: 'shift_octave',
           trackId: channel.id,

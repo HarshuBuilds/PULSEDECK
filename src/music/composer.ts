@@ -79,7 +79,13 @@ export const STYLE_ALIASES: Record<string, EnsembleId> = {
   indian: 'world_ensemble',
 };
 
-const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
+/**
+ * Map each ensemble style onto one of the 6 shipped UI skins (`PersonaId`).
+ * `rock_band` and `metal_stack` use the dark/red-accent `'phonk'` skin because
+ * `PersonaId` is strictly a 6-skin UI/deck theme; the true genre style is
+ * preserved separately in `project.metadata.style`.
+ */
+export const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
   jazz_quartet: 'jazz',
   romantic_orchestra: 'orchestral',
   opera_house: 'orchestral',
@@ -776,6 +782,7 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
     metadata: {
       ...project.metadata,
       persona,
+      style,
       updatedAt: Date.now(),
     },
   };

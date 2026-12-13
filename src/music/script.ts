@@ -55,6 +55,7 @@ import { SCALES, keyTonic } from './scales';
 import { createRng, seedFrom, type Rng } from './random';
 import {
   STYLE_ALIASES,
+  STYLE_PERSONA,
   createSilentProject,
   resolveScaleName,
   sectionStats,
@@ -222,21 +223,8 @@ const DEFAULT_PATTERN: Record<TrackRole, ScriptPattern> = {
   synth: 'arp',
 };
 
-const STYLE_PERSONA: Record<EnsembleId, PersonaId> = {
-  jazz_quartet: 'jazz',
-  romantic_orchestra: 'orchestral',
-  opera_house: 'orchestral',
-  acoustic_ballad: 'lofi',
-  phonk_rig: 'phonk',
-  rock_band: 'phonk',
-  world_ensemble: 'world',
-  lofi_den: 'lofi',
-  trap_night: 'phonk',
-  metal_stack: 'phonk',
-  pop_stage: 'synthwave',
-  house_club: 'synthwave',
-  blues_hall: 'jazz',
-};
+const normalizePartId = (value: string): string =>
+  value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
 
 const SEVENTH: Partial<Record<ChordQuality, ChordQuality>> = {
   major: 'major7',
@@ -335,8 +323,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       warnings.push({ field: `parts.${index}.role`, message: `Unknown role "${roleRaw}" — using ${role}.` });
     }
 
-    let id = text(entry.id, 32) ?? `part-${index + 1}`;
-    id = id.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+    const id = normalizePartId(text(entry.id, 32) ?? `part-${index + 1}`);
     if (seen.has(id)) throw new ScriptError(`Duplicate part id "${id}".`);
     seen.add(id);
 
@@ -377,6 +364,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       ? entry.parts
           .map((id) => text(id, 32))
           .filter((id): id is string => Boolean(id))
+          .map(normalizePartId)
           .filter((id) => {
             if (partIds.has(id)) return true;
             warnings.push({ field: `form.${index}.parts`, message: `Unknown part "${id}" in section cast — ignored.` });
@@ -491,6 +479,7 @@ interface Chord {
 interface Context {
   script: SongScript;
   theory: ReturnType<typeof theoryForLegacyScale>;
+  meter: TimeSignature;
   barTicks: number;
   stepsPerBar: number;
   songTicks: number;
@@ -541,6 +530,60 @@ function partOctave(part: ScriptPart): number {
   return Math.round(part.octave ?? (part.role === 'bass' ? -1 : 0)) * 12;
 }
 
+function foldToRange(midi: number, min: number, max: number): number {
+  let next = midi;
+  while (next < min) next += 12;
+  while (next > max) next -= 12;
+  return clamp(next, min, max);
+}
+
+/** Pitched orchestral kettle-drum hits using the bar's chord root & fifth. */
+function emitTimpaniBar(
+  context: Context,
+  part: ScriptPart,
+  chord: Chord,
+  globalBar: number,
+  barStart: number,
+  section: ScriptSection,
+  emit: (tick: number, pitches: number[], velocity: number, durationTicks: number) => void,
+  velocity: (base: number) => number,
+): void {
+  const { meter, barTicks } = context;
+  const beat = TICKS_PER_QUARTER;
+  const shift = partOctave(part);
+  const energy = section.energy ?? 0.8;
+  const density = part.density ?? 0.7;
+  const [minNote, maxNote] = getInstrument(part.instrumentId)?.noteRange ?? [36, 57];
+
+  const root = foldToRange(chord.bass + shift, minNote, Math.min(maxNote, minNote + 11));
+  const fifthInterval = (chord.notes[2] ?? chord.root + 7) - chord.root;
+  const fifth = foldToRange(root + fifthInterval, minNote, maxNote);
+
+  // Strong downbeat tonic on beat 1.
+  emit(barStart, [root], velocity(0.78), Math.round(beat * 0.75));
+
+  // Cadence / dominant accent on the secondary pulse or turnaround.
+  const accentBeat = meter === '6/8' ? 1.5 : meter === '3/4' ? 2 : globalBar % 4 === 3 ? 3 : 2;
+  const accentTick = barStart + Math.round(accentBeat * beat);
+  if (
+    accentTick < barStart + barTicks &&
+    (globalBar % 2 === 1 || energy >= 0.78) &&
+    context.rng() < 0.35 + density * 0.65
+  ) {
+    emit(accentTick, [fifth], velocity(0.62), Math.round(beat * 0.6));
+  }
+
+  // Optional soft crescendo roll into the next bar at high section energy.
+  if (energy >= 0.8 && (globalBar % 2 === 1 || energy >= 0.9) && context.rng() < density * 0.75) {
+    const rollSteps = meter === '4/4' ? 4 : 3;
+    for (let step = 0; step < rollSteps; step += 1) {
+      const tick = barStart + barTicks - (rollSteps - step) * TICKS_PER_STEP;
+      if (tick <= accentTick) continue;
+      emit(tick, [fifth], velocity(0.28 + step * 0.08), Math.round(TICKS_PER_STEP * 0.85));
+    }
+  }
+}
+
 /** One bar of one part, derived from the chord grid. */
 function generatePartBar(
   context: Context,
@@ -551,7 +594,7 @@ function generatePartBar(
   section: ScriptSection,
   emit: (tick: number, pitches: number[], velocity: number, durationTicks: number) => void,
 ): void {
-  const { barTicks, stepsPerBar } = context;
+  const { meter, barTicks, stepsPerBar } = context;
   const beat = TICKS_PER_QUARTER;
   const eighth = TICKS_PER_STEP * 2;
   const segmentCount = Math.max(1, context.chordsPerBar);
@@ -585,9 +628,21 @@ function generatePartBar(
     case 'four_on_floor':
     case 'breakbeat':
     case 'shuffle': {
+      if (part.instrumentId === 'timpani') {
+        emitTimpaniBar(context, part, chord, globalBar, barStart, section, emit, velocity);
+        break;
+      }
+      const isSixEight = meter === '6/8';
       const four = stepsPerBar >= 16;
-      const kicks =
-        pattern === 'four_on_floor'
+      const kicks = isSixEight
+        ? pattern === 'four_on_floor'
+          ? [0, 1.5]
+          : pattern === 'breakbeat'
+            ? [0, 1, 2.5]
+            : pattern === 'shuffle'
+              ? [0, 1]
+              : [0, 2.5]
+        : pattern === 'four_on_floor'
           ? four
             ? [0, 1, 2, 3]
             : [0, 1, 2]
@@ -598,7 +653,7 @@ function generatePartBar(
               : four
                 ? [0, 2.5]
                 : [0, 2];
-      const snares = four ? [1, 3] : [1];
+      const snares = isSixEight ? [1.5] : four ? [1, 3] : [1];
 
       for (const beatIndex of kicks) {
         if (context.rng() < density * 0.15 && beatIndex !== 0) continue;
@@ -678,10 +733,12 @@ function generatePartBar(
           );
         }
       } else {
-        for (const beatIndex of barTicks >= 4 * beat ? [0, 2] : [0]) {
-          const tick = barStart + beatIndex * beat;
+        const compBeats = meter === '6/8' ? [0, 1.5] : barTicks >= 4 * beat ? [0, 2] : [0];
+        const duration = meter === '6/8' ? Math.round(beat * 1.35) : Math.round(beat * 1.6);
+        for (const beatIndex of compBeats) {
+          const tick = barStart + Math.round(beatIndex * beat);
           if (tick >= barStart + barTicks) continue;
-          emit(tick, chordNotes, velocity(0.56), Math.round(beat * 1.6));
+          emit(tick, chordNotes, velocity(0.56), duration);
         }
       }
       break;
@@ -720,8 +777,9 @@ function generatePartBar(
     }
 
     case 'power': {
-      for (const beatIndex of barTicks >= 4 * beat ? [0, 2] : [0]) {
-        const tick = beatIndex * beat;
+      const powerBeats = meter === '6/8' ? [0, 1.5] : barTicks >= 4 * beat ? [0, 2] : [0];
+      for (const beatIndex of powerBeats) {
+        const tick = Math.round(beatIndex * beat);
         if (tick >= barTicks) continue;
         const root = chords[segmentOf(tick)]!.bass + shift;
         emit(barStart + tick, [root, root + 7, root + 12], velocity(0.66), Math.round(beat * 1.2));
@@ -730,8 +788,9 @@ function generatePartBar(
     }
 
     case 'strum': {
-      for (const beatIndex of barTicks >= 4 * beat ? [1, 3] : [1]) {
-        const tick = beatIndex * beat;
+      const strumBeats = meter === '6/8' ? [0.5, 2] : barTicks >= 4 * beat ? [1, 3] : [1];
+      for (const beatIndex of strumBeats) {
+        const tick = Math.round(beatIndex * beat);
         if (tick >= barTicks) continue;
         const notes = chords[segmentOf(tick)]!.notes.map((note) => note + shift);
         notes.forEach((pitch, index) => {
@@ -830,6 +889,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
   const context: Context = {
     script,
     theory,
+    meter,
     barTicks,
     stepsPerBar,
     songTicks,
@@ -1011,7 +1071,11 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     sections,
     tracks,
     id: `song-script-${seed.toString(36)}-${(script.id ?? script.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`,
-    metadata: { ...project.metadata, updatedAt: project.metadata.createdAt },
+    metadata: {
+      ...project.metadata,
+      ...(style ? { style } : {}),
+      updatedAt: project.metadata.createdAt,
+    },
   };
 
   // v3.1 — SongScript compilation runs the same v2.6 progression/groove/phrase/
@@ -1056,7 +1120,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
 /** Used by tools, docs and MCP discovery. */
 export const SONG_SCRIPT_SCHEMA = {
   title: 'string (required)',
-  style: 'optional ensemble alias: jazz, orchestral, opera, ballad, lofi, phonk, rock, world',
+  style: 'optional ensemble alias: jazz, orchestral, opera, ballad, lofi, phonk, trap, rock, metal, pop, house, blues, world',
   bpm: 'number 60–200 (default 110)',
   meter: ['4/4', '3/4', '6/8'],
   key: 'any of the 96 keys (root_mode: 12 roots × 8 modes) or an alias like "A minor"',

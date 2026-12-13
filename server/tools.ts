@@ -6,6 +6,9 @@
  * a terminal command always do exactly the same thing.
  */
 
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { catalogSummary, getInstrument, rankInstruments } from '../src/audio/instrumentCatalog';
 import {
   analyzeProject,
@@ -337,19 +340,25 @@ export async function auditTool(args: Record<string, unknown> = {}): Promise<Rec
   };
 
   if (args.audio === true) {
-    const render = await renderProjectToFiles(loaded.project, {
-      name: loaded.project.title,
-      seed: loaded.meta.seed,
-      beats: false,
-    });
-    response.render = render;
-    response.audio = {
-      peak: render.analysis.peak,
-      rms: render.analysis.rms,
-      clipping: render.analysis.peak >= 0.99,
-      quiet: render.analysis.rms < 0.02,
-      headroomDb: Number((20 * Math.log10(Math.max(1e-6, 1 - render.analysis.peak))).toFixed(2)),
-    };
+    const tempDir = await mkdtemp(join(tmpdir(), 'pulsedeck-audit-'));
+    try {
+      const render = await renderProjectToFiles(loaded.project, {
+        outDir: tempDir,
+        name: loaded.project.title,
+        seed: loaded.meta.seed,
+        beats: false,
+      });
+      response.render = render;
+      response.audio = {
+        peak: render.analysis.peak,
+        rms: render.analysis.rms,
+        clipping: render.analysis.peak >= 0.99,
+        quiet: render.analysis.rms < 0.02,
+        headroomDb: Number((20 * Math.log10(Math.max(1e-6, 1 - render.analysis.peak))).toFixed(2)),
+      };
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   }
 
   return response;

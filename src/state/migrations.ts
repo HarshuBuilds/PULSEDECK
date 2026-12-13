@@ -765,6 +765,9 @@ function sanitizeUniversalProject(
       createdAt: Math.round(Number(metadataRaw.createdAt ?? now)),
       updatedAt: Math.round(Number(metadataRaw.updatedAt ?? now)),
       persona: parsePersona(metadataRaw.persona, options.persona ?? 'phonk'),
+      ...(typeof metadataRaw.style === 'string' && metadataRaw.style.trim() !== ''
+        ? { style: metadataRaw.style.trim().slice(0, 48) }
+        : {}),
       migratedFrom:
         metadataRaw.migratedFrom === 1 || metadataRaw.migratedFrom === 2
           ? (metadataRaw.migratedFrom as number)

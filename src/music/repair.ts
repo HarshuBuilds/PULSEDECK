@@ -9,7 +9,14 @@
  */
 
 import { getInstrument } from '../audio/instrumentCatalog';
-import { TICKS_PER_STEP, ticksPerBar, type NoteEvent, type TrackChannel, type UniversalProject } from '../types/universal';
+import {
+  TICKS_PER_STEP,
+  ticksPerBar,
+  type NoteEvent,
+  type TrackChannel,
+  type UniversalProject,
+  type UniversalSection,
+} from '../types/universal';
 import { analyzeProject, type ProjectAudit } from './analysis/analyze';
 import { refineComposedProject } from './patternSearch';
 
@@ -61,10 +68,35 @@ function clampRanges(project: UniversalProject, repairs: string[]): UniversalPro
   return { ...project, tracks };
 }
 
+/** Copy up to 8 quietest/lowest notes from `sourceBar` of `channel` into `targetBar`. */
+function copyBarNotes(
+  channel: TrackChannel,
+  sourceBar: number,
+  targetBar: number,
+  barTicks: number,
+  range: [number, number] | undefined,
+): NoteEvent[] {
+  const sourceNotes = channel.notes
+    .filter((note) => Math.floor(note.tick / barTicks) === sourceBar)
+    .sort((a, b) => (a.pitch[0] ?? 0) - (b.pitch[0] ?? 0))
+    .slice(0, 8);
+  if (sourceNotes.length === 0) return [];
+  const shift = (targetBar - sourceBar) * barTicks;
+  return sourceNotes.map((note) => ({
+    ...note,
+    id: `${note.id}-fill-${targetBar}`,
+    tick: note.tick + shift,
+    pitch: range ? note.pitch.map((pitch) => foldPitch(pitch, range)) : [...note.pitch],
+    velocity: note.velocity.map((velocity) => Number(clamp(velocity * 0.85, 0.05, 1).toFixed(2))),
+  }));
+}
+
 /**
  * Fill a silent post-intro bar by copying the nearest earlier sounding bar of
- * the same channel. Only the quietest 8 events are copied, so a fill never
- * doubles the channel's density.
+ * the same channel, respecting each section's `activeTrackIds` cast so
+ * intentionally resting instruments are never injected back into a section.
+ * Only if an entire post-intro bar has zero sounding notes across the whole
+ * mix after cast-aware filling does a minimal fallback fill that bar.
  */
 function fillSilentBars(project: UniversalProject, repairs: string[]): UniversalProject {
   const barTicks = ticksPerBar(project.musical.timeSignature);
@@ -72,42 +104,108 @@ function fillSilentBars(project: UniversalProject, repairs: string[]): Universal
   const introBars = project.sections[0]?.bars ?? 0;
   if (songBars <= introBars) return project;
 
-  let filled = 0;
-  const tracks = project.tracks.map((channel) => {
-    if (channel.legacyTrackId || channel.notes.length === 0) return channel;
-    const range = getInstrument(channel.instrumentId)?.noteRange;
+  const sectionByBar: UniversalSection[] = [];
+  for (const section of project.sections) {
+    for (let i = 0; i < section.bars; i += 1) {
+      sectionByBar.push(section);
+    }
+  }
+
+  const mixSoundingBars = new Set<number>();
+  const channelData = project.tracks.map((channel) => {
     const sounding = new Set(
       channel.notes.map((note) => Math.floor(note.tick / barTicks)),
     );
-    const additions: NoteEvent[] = [];
+    if (!channel.legacyTrackId && channel.notes.length > 0) {
+      for (const bar of sounding) {
+        const sec = sectionByBar[bar];
+        if (!sec || sec.activeTrackIds.length === 0 || sec.activeTrackIds.includes(channel.id)) {
+          mixSoundingBars.add(bar);
+        }
+      }
+    }
+    return {
+      channel,
+      range: getInstrument(channel.instrumentId)?.noteRange,
+      sounding,
+      additions: [] as NoteEvent[],
+    };
+  });
+
+  let filled = 0;
+
+  // Pass 1: fill silent post-intro bars for channels that belong in the section cast.
+  for (const entry of channelData) {
+    const { channel, range, sounding, additions } = entry;
+    if (channel.legacyTrackId || channel.notes.length === 0) continue;
 
     for (let bar = introBars; bar < songBars; bar += 1) {
       if (sounding.has(bar)) continue;
+      const sec = sectionByBar[bar];
+      if (sec && sec.activeTrackIds.length > 0 && !sec.activeTrackIds.includes(channel.id)) {
+        continue;
+      }
       let source = bar - 1;
       while (source >= 0 && !sounding.has(source)) source -= 1;
       if (source < 0) continue;
-      const sourceNotes = channel.notes
-        .filter((note) => Math.floor(note.tick / barTicks) === source)
-        .sort((a, b) => (a.pitch[0] ?? 0) - (b.pitch[0] ?? 0))
-        .slice(0, 8);
-      if (sourceNotes.length === 0) continue;
-      const shift = (bar - source) * barTicks;
-      for (const note of sourceNotes) {
-        additions.push({
-          ...note,
-          id: `${note.id}-fill-${bar}`,
-          tick: note.tick + shift,
-          pitch: range ? note.pitch.map((pitch) => foldPitch(pitch, range)) : [...note.pitch],
-          velocity: note.velocity.map((velocity) => Number(clamp(velocity * 0.85, 0.05, 1).toFixed(2))),
-        });
-      }
+      const copied = copyBarNotes(channel, source, bar, barTicks, range);
+      if (copied.length === 0) continue;
+      additions.push(...copied);
+      mixSoundingBars.add(bar);
       filled += 1;
     }
+  }
 
-    return additions.length === 0
+  // Pass 2: if any post-intro bar still has zero sounding notes across the entire mix,
+  // fill one active-cast channel (looking forward if needed) or fallback to an earlier channel.
+  for (let bar = introBars; bar < songBars; bar += 1) {
+    if (mixSoundingBars.has(bar)) continue;
+    const sec = sectionByBar[bar];
+    const hasCast = (sec?.activeTrackIds.length ?? 0) > 0;
+    let recovered = false;
+
+    for (const entry of channelData) {
+      const { channel, range, sounding, additions } = entry;
+      if (channel.legacyTrackId || channel.notes.length === 0) continue;
+      if (hasCast && !sec!.activeTrackIds.includes(channel.id)) continue;
+      let source = bar + 1;
+      while (source < songBars && !sounding.has(source)) source += 1;
+      if (source >= songBars) continue;
+      const copied = copyBarNotes(channel, source, bar, barTicks, range);
+      if (copied.length === 0) continue;
+      additions.push(...copied);
+      mixSoundingBars.add(bar);
+      filled += 1;
+      recovered = true;
+      break;
+    }
+
+    if (recovered) continue;
+
+    for (const entry of channelData) {
+      const { channel, range, sounding, additions } = entry;
+      if (channel.legacyTrackId || channel.notes.length === 0) continue;
+      let source = bar - 1;
+      while (source >= 0 && !sounding.has(source)) source -= 1;
+      if (source < 0) {
+        source = bar + 1;
+        while (source < songBars && !sounding.has(source)) source += 1;
+        if (source >= songBars) continue;
+      }
+      const copied = copyBarNotes(channel, source, bar, barTicks, range);
+      if (copied.length === 0) continue;
+      additions.push(...copied);
+      mixSoundingBars.add(bar);
+      filled += 1;
+      break;
+    }
+  }
+
+  const tracks = channelData.map(({ channel, additions }) =>
+    additions.length === 0
       ? channel
-      : { ...channel, notes: sortNotes([...channel.notes, ...additions]) };
-  });
+      : { ...channel, notes: sortNotes([...channel.notes, ...additions]) },
+  );
 
   if (filled > 0) repairs.push(`filled ${filled} silent post-intro bar(s) from neighbouring bars`);
   return { ...project, tracks };
