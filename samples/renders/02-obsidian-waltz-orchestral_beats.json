@@ -1,0 +1,61 @@
+{
+  "title": "OBSIDIAN WALTZ",
+  "bpm": 78,
+  "fps": 60,
+  "durationSec": 83.077,
+  "bars": 36,
+  "kicks": [],
+  "snares": [
+    {
+      "timeSec": 32.339,
+      "frame60": 1940
+    },
+    {
+      "timeSec": 41.568,
+      "frame60": 2494
+    },
+    {
+      "timeSec": 50.799,
+      "frame60": 3048
+    },
+    {
+      "timeSec": 55.415,
+      "frame60": 3325
+    },
+    {
+      "timeSec": 60.03,
+      "frame60": 3602
+    },
+    {
+      "timeSec": 64.648,
+      "frame60": 3879
+    }
+  ],
+  "drops": [
+    {
+      "section": "PRELUDE",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "RISING STRINGS",
+      "timeSec": 13.876,
+      "frame60": 833
+    },
+    {
+      "section": "BRASS & CHOIR SWELL",
+      "timeSec": 32.338,
+      "frame60": 1940
+    },
+    {
+      "section": "TEMPEST CLIMAX",
+      "timeSec": 50.799,
+      "frame60": 3048
+    },
+    {
+      "section": "REQUIEM OUTRO",
+      "timeSec": 69.261,
+      "frame60": 4156
+    }
+  ]
+}

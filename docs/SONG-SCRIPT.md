@@ -43,17 +43,17 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 | Field | Type | Notes |
 |---|---|---|
 | `title` | string | Required in practice; uppercased. |
-| `style` | string | Optional alias (`jazz`, `rock`, `lofi`, …) for persona, acoustics and swing defaults. |
+| `style` | string | Optional alias (`jazz`, `rock`, `lofi`, …); preserved on `metadata.style` alongside the 6 UI `persona` skins. |
 | `bpm` | number | 60–200, default 110. |
-| `meter` | `4/4` \| `3/4` \| `6/8` | Default `4/4`. |
-| `key` | string | `D`, `F`, `A`, `C` or a mode name. Four scale roots only. |
+| `meter` | `4/4` \| `3/4` \| `6/8` | Default `4/4`. `6/8` is 2880 ticks/bar (3 quarter-beats, 2 dotted-quarter pulses; ~44 bars at 128 BPM reaches >60 s). |
+| `key` | string | Any of the **96 keys** (`12 roots × 8 modes`: `major`, `minor`, `dorian`, `phrygian`, `mixolydian`, `harmonic_minor`, `minor_pentatonic`, `bhairav`) or a spoken alias such as `A minor`, `F# dorian`, `Bb major`, `C bhairav`. |
 | `seed` | number | Same script + seed = identical project. |
-| `form` | section[] | 1–16 sections, total ≤ 256 bars. |
+| `form` | section[] | 1–16 sections, total ≤ 256 bars (4–6 contrasting sections with energy Δ ≥ 0.2 recommended). |
 | `form[].name` | string | Display name. |
 | `form[].bars` | number | 1–64. |
 | `form[].energy` | number | 0–1; shapes velocity, density, filter and drive. |
-| `form[].parts` | id[] | Cast list. Omitted = every part. |
-| `form[].progression` | degree[] | Optional chord override for this section. |
+| `form[].parts` | id[] | Cast list (normalized like `parts[].id`). Omitted = every part. |
+| `form[].progression` | degree[] | Optional chord override for this section (bridges, solos, choruses). |
 | `harmony.progression` | degree[] | Diatonic scale degrees, one chord per entry (`[0,5,3,4]`). |
 | `harmony.chordsPerBar` | 1 \| 2 \| 4 | Chord rhythm (`harmonicRhythm: 1 \| 2` is an alias). |
 | `harmony.seventh` | boolean | Add the diatonic seventh. |
@@ -61,15 +61,14 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 | `harmony.borrowed` | boolean | Voice the II chord as a borrowed major colour. |
 | `harmony.borrowedDegrees` | degree[] | Exact degrees that take the borrowed major quality. |
 | `parts` | part[] | 1–16 unique ids. |
-| `parts[].id` | string | Stable id used by casts. |
-| `parts[].role` | role | `drums, bass, keys, melody, strings, brass, choir, pads, guitars, world`. |
-| `parts[].instrumentId` | string | A real catalog id. |
-| `parts[].pattern` | pattern | See below. |
-| `parts[].octave` | −2…2 | Register shift; bass defaults to −1. |
+| `parts[].id` | string | Stable id used by casts (normalized lowercase/hyphens). |
+| `parts[].role` | role | `drums, bass, keys, melody, strings, brass, choir, pads, guitars, world, percussion, woodwinds, synth`. |
+| `parts[].instrumentId` | string | A real catalog id (49 sampled + 7 procedural DSP). |
+| `parts[].pattern` | pattern | See below (`timpani` plays pitched chord root/fifth hits in `[36, 57]`). |
+| `parts[].octave` | −2…2 | Register shift; bass defaults to −1 (`upright_bass` −2/−1, `tenor_sax` −1/0). |
 | `parts[].density` | 0.1–1 | Probability of non-essential notes. |
-| `parts[].volume/pan/reverbSend` | 0–1 / −1…1 / 0–1 | Per-channel mix. |
+| `parts[].volume/pan/reverbSend` | 0–1 / −1…1 / 0–1 | Per-channel mix; spread `pan` to reduce `clash`. |
 | `mix.space` | string | `dry`, `studio`, `room`, `hall`, `plate`, `cathedral` |
-| `key` | string | any of the 96 keys (`root_mode`, 12 roots × 8 modes) or a spoken alias such as `A minor`, `F# dorian`, `Bb major` |
 | `mix.filterHz` | 60–18 000 | Master low-pass. |
 | `mix.drive` | 0–1 | Tape soft-clip. |
 | `mix.sidechain` | 0–1 | Kick duck depth. |
@@ -80,21 +79,30 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 
 | Pattern | Best for | Behaviour |
 |---|---|---|
-| `kick_snare` | drums | Kick on 1/3, snare on 2/4, eighth hats with density. |
-| `four_on_floor` | drums | Kick every beat, snare 2/4, offbeat hats. |
-| `breakbeat` | drums | Syncopated kicks, snare 2/4, 16th hats. |
-| `shuffle` | drums | Sparse kick/snare for swing styles. |
+| `kick_snare` | drums | Kick on 1/3, snare on 2/4, eighth hats (`6/8`: 2-pulse grid, snare on 1.5, 6 hats). |
+| `four_on_floor` | drums | Kick every beat, snare 2/4, offbeat hats (`6/8`: dotted-quarter kicks + 6 hats). |
+| `breakbeat` | drums | Syncopated kicks, snare 2/4, 16th hats (`6/8`: syncopated 2-pulse kicks + 6 hats). |
+| `shuffle` | drums | Sparse kick/snare for swing styles (`6/8`: swung 2-pulse ride/brush grid). |
 | `root` | bass | One root per chord segment. |
 | `eighths` | bass | Eighth-note root with a fifth pickup. |
 | `walking` | bass | Root, third, fifth, approach per beat. |
-| `comp` | keys/guitar | Chord stabs on beats 1 and 3. |
+| `comp` | keys/guitar | Chord stabs on beats 1 and 3 (`6/8`: beats `[0, 1.5]` when `chordsPerBar: 1`). |
 | `pad` | pads/keys | Sustained shell voicing for the bar. |
 | `sustain` | strings/brass/choir | Long chord. |
 | `arp` | keys | Eighth-note chord arpeggio. |
-| `power` | guitars | Root + fifth + octave on 1 and 3. |
-| `strum` | guitars | Chord on 2 and 4 with a rolled attack. |
+| `power` | guitars | Root + fifth + octave on 1 and 3 (`6/8`: beats `[0, 1.5]`). |
+| `strum` | guitars | Chord on 2 and 4 with a rolled attack (`6/8`: beats `[0.5, 2]`). |
 | `lead` | melody | Chord-tone melody with contour and rests. |
 | `counter` | melody | One sustained chord tone per bar. |
+
+> **Orchestral `timpani` (`instrumentId: "timpani"`):** Although `role` is `"drums"`, `timpani` compiles pitched chord roots and fifths folded into `[36, 57]` (plus cadence/roll accents at high section energy) instead of GM kit notes.
+
+## Authoring best practices
+
+- **Form & contrast:** Use 4–6 sections (e.g. Intro → Main → Bridge/Solo → Climax → Outro), keep energy contrast `≥ 0.2` (e.g. `0.38` intro vs `0.90` climax), vary section casts, and use `form[].progression` overrides to mark bridges/choruses.
+- **Meter & `6/8` math:** `6/8` uses `3 * TICKS_PER_QUARTER` (2880 ticks/bar), so ~44 bars at 128 BPM reaches >60 s (`61.875 s`). Because `power`/`comp` hit twice per bar (`[0, 1.5]`) in `6/8`, keep `density` and casts balanced to stay within the 200–600 pitched-note gate.
+- **Register & pan:** Scale roots anchor at `C2–B2` (MIDI 36–47). Place `upright_bass` / `double_bass` at `octave: -2` or `-1`, keep `tenor_sax` (`[44, 79]`) at `octave: -1` or `0`, and spread `pan` (`-0.65…0.65`) across harmonic instruments so `audit.clash` stays `≤ 0.45`.
+- **Voice pairing:** Keep sampled acoustic/orchestral/jazz/rock/world voices (49 instruments) cohesive, or spotlight the 7 procedural DSP instruments (`titan_808`, `tr808_cowbell`, `acid_303`, `supersaw`, `fm_pluck`, `atmos_pad`, `trap_drums`) for phonk/electronic mixes.
 
 ## Music Scripter skill and guide
 
@@ -122,19 +130,25 @@ npm run deck -- validate-script examples/rock-script.json
 # compile to .pulsedeck/songs/SIGNAL_FIRE.json
 npm run deck -- script examples/rock-script.json
 
-# compile and render in one pass
-npm run deck -- script examples/rock-script.json --out artifacts/signal.json --render
+# compile and render in one pass (with cast-aware --auto-repair)
+npm run deck -- script examples/rock-script.json --out artifacts/signal.json --auto-repair --render
 
-# inspect the result (sections, casts, notes/bar)
+# inspect, audit (with temp audio peak/RMS check), improve, and export MIDI
 npm run deck -- inspect artifacts/signal.json
+npm run deck -- audit artifacts/signal.json --audio
+npm run deck -- improve artifacts/signal.json --style rock
+npm run deck -- render artifacts/signal.json --out renders --midi
 ```
 
-`--json` works on every command.
+`--json` works on every command. `scripts/deck.mjs` and `scripts/mcp.mjs` auto-rebuild stale `dist-tool/` outputs safely under `.tmp/build-tool.lock` with build logs sent to stderr.
 
 ## MCP
 
 - `pulsedeck_validate_script` `{ script }` → normalized script, warnings, schema, example.
-- `pulsedeck_compile_script` `{ script, out?, render? }` → saved path, summary, warnings.
+- `pulsedeck_compile_script` `{ script, out?, render?, autoRepair?, live? }` → saved path, summary, warnings, optional `repairs` and `audit`.
+- `pulsedeck_audit` `{ song, audio? }` → quality gates, section/pan/register-aware `clash`, recommendations, and optional temp-rendered `audio` stats (`peak`, `rms`, `clipping`, `headroomDb`).
+- `pulsedeck_improve` `{ song, style?, seed?, live? }` → cast-aware auto-repair and before/after audit.
+- `pulsedeck_render` `{ song, out?, name?, seed?, beats?, midi? }` → `.wav`, `_beats.json`, and optional `.mid`.
 
 ## HTTP (self-hosted)
 
@@ -154,13 +168,18 @@ curl -s localhost:4400/api/script/compile \
   unknown `instrumentId`, duplicate part id, form over 256 bars with no room.
 - Recoverable mistakes become **warnings** and legal fallbacks: unknown style,
   key, pattern, role, space; clamped bpm/density/bars; unknown cast ids.
+  Both `parts[].id` and `form[].parts` are normalized via `normalizePartId`
+  (lowercase + hyphens) before matching, so camelCase cast ids resolve cleanly.
 - Notes are clamped to each instrument's playable range, and every clamp is
   reported as a warning.
 
 ## What the compiler guarantees
 
 - One continuous arrangement (`loopTicks` = song length), no tiled loops.
-- Section casts create silence, not hidden muted notes.
+- Section casts create silence, not hidden muted notes, and `--auto-repair` /
+  `improve` (`fillSilentBars`) respects `activeTrackIds` so resting instruments
+  stay silent.
+- `metadata.style` is preserved alongside the 6 UI `persona` skins.
 - Bass and comping follow the chord grid; the lead uses chord tones with
   scale-step contour.
 - A five-hit fill at every section boundary on kit parts.

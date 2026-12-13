@@ -1,0 +1,153 @@
+{
+  "id": "03-neon-drift-phonk",
+  "title": "NEON DRIFT",
+  "style": "phonk",
+  "bpm": 142,
+  "meter": "4/4",
+  "key": "D_phrygian",
+  "seed": 303808,
+  "notes": "Hard Phonk & Acid Electronic DSP showcase in D Phrygian featuring all seven procedural PulseDeck engines: titan_808, tr808_cowbell, acid_303, supersaw, fm_pluck, atmos_pad, and trap_drums.",
+  "harmony": {
+    "progression": [0, 1, 0, 6],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Cold Atmos Intro",
+      "bars": 4,
+      "energy": 0.34,
+      "parts": ["pad", "808"],
+      "why": "Dark atmos_pad and sub titan_808 establish the D Phrygian tension before drums or leads enter."
+    },
+    {
+      "name": "Cowbell Build",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": ["pad", "drums", "cowbell", "acid"],
+      "why": "Trap drums, TR-808 cowbell hook, and Acid 303 build momentum while holding back the 808 sub."
+    },
+    {
+      "name": "808 Drop",
+      "bars": 8,
+      "energy": 0.92,
+      "parts": ["808", "drums", "cowbell", "saw"],
+      "why": "Full-impact phonk drop: Titan 808, trap drums, cowbell melody, and wide supersaw stabs."
+    },
+    {
+      "name": "Acid Breakdown",
+      "bars": 8,
+      "energy": 0.48,
+      "parts": ["pad", "acid", "pluck", "cowbell"],
+      "progression": [0, 3, 1, 6],
+      "why": "Drums and 808 drop out for contrast; Acid 303 and FM pluck weave over a lifted Phrygian progression."
+    },
+    {
+      "name": "Final Overdrive Drop",
+      "bars": 8,
+      "energy": 0.98,
+      "parts": ["808", "drums", "cowbell", "saw", "acid", "pluck"],
+      "why": "Peak overdrive climax locking all procedural rhythmic, bass, stab, and melodic engines together."
+    },
+    {
+      "name": "Tape Outro",
+      "bars": 4,
+      "energy": 0.38,
+      "parts": ["808", "pad", "pluck"],
+      "why": "Drums and cowbell cut out; Titan 808, Atmos Pad, and FM Pluck close the drift."
+    }
+  ],
+  "parts": [
+    {
+      "id": "808",
+      "name": "TITAN 808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.45,
+      "volume": 0.9,
+      "pan": 0,
+      "reverbSend": 0.02
+    },
+    {
+      "id": "acid",
+      "name": "ACID 303",
+      "role": "synth",
+      "instrumentId": "acid_303",
+      "pattern": "arp",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.74,
+      "pan": -0.25,
+      "reverbSend": 0.14
+    },
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.55,
+      "volume": 0.52,
+      "pan": 0.2,
+      "reverbSend": 0.36
+    },
+    {
+      "id": "cowbell",
+      "name": "808 COWBELL",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.84,
+      "pan": 0.15,
+      "reverbSend": 0.18
+    },
+    {
+      "id": "pluck",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.55,
+      "volume": 0.64,
+      "pan": -0.35,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "saw",
+      "name": "SUPERSAW",
+      "role": "keys",
+      "instrumentId": "supersaw",
+      "pattern": "comp",
+      "octave": 1,
+      "density": 0.6,
+      "volume": 0.58,
+      "pan": 0.35,
+      "reverbSend": 0.28
+    },
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "breakbeat",
+      "density": 0.85,
+      "volume": 0.92,
+      "pan": 0,
+      "reverbSend": 0.08
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 11500,
+    "drive": 0.55,
+    "sidechain": 0.42,
+    "swing": 0.06
+  },
+  "humanize": 0.22
+}

@@ -1,0 +1,182 @@
+{
+  "id": "saffron-mirage-world",
+  "title": "SAFFRON MIRAGE",
+  "style": "world",
+  "bpm": 106,
+  "meter": "4/4",
+  "key": "C_bhairav",
+  "seed": 505,
+  "notes": "Indo-Global fusion journey in C Bhairav: meditative alap flute drone, world percussion pulse, sitar-koto-shamisen dialogue, marimba bridge, full ensemble climax, and quiet resolution.",
+  "harmony": {
+    "progression": [0, 1, 4, 0],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "ALAP DRONE",
+      "bars": 6,
+      "energy": 0.36,
+      "parts": ["drone_pad", "cello", "flute"],
+      "progression": [0, 0, 4, 0],
+      "why": "Atmos pad, bowed cello, and sparse pan flute establish the C Bhairav raga drone."
+    },
+    {
+      "name": "PERCUSSION GROOVE",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": ["bass", "percussion", "marimba", "sitar"],
+      "progression": [0, 1, 4, 0],
+      "why": "World percussion, double bass, marimba, and sitar lock into the core groove."
+    },
+    {
+      "name": "SITAR & KOTO DIALOGUE",
+      "bars": 8,
+      "energy": 0.78,
+      "parts": ["bass", "percussion", "sitar", "koto", "shamisen", "flute"],
+      "progression": [0, 5, 1, 4],
+      "why": "Sitar lead trades phrases with koto arpeggios, shamisen stabs, and pan flute answers."
+    },
+    {
+      "name": "MARIMBA BRIDGE",
+      "bars": 6,
+      "energy": 0.48,
+      "parts": ["drone_pad", "cello", "marimba", "koto"],
+      "progression": [5, 3, 1, 0],
+      "why": "Percussion and bass drop out; marimba and koto interlock over warm cello and pad."
+    },
+    {
+      "name": "FULL ENSEMBLE PEAK",
+      "bars": 8,
+      "energy": 0.94,
+      "parts": ["bass", "percussion", "drone_pad", "cello", "marimba", "koto", "shamisen", "sitar", "flute"],
+      "progression": [0, 1, 4, 5],
+      "why": "Every world and orchestral voice converges at maximum intensity."
+    },
+    {
+      "name": "MEDITATION OUTRO",
+      "bars": 4,
+      "energy": 0.34,
+      "parts": ["drone_pad", "cello", "sitar"],
+      "progression": [0, 1, 0, 0],
+      "why": "Ensemble recedes to tanpura-like pad drone, cello, and final sitar cadence."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drone_pad",
+      "name": "DRONE PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.35,
+      "volume": 0.62,
+      "pan": 0,
+      "reverbSend": 0.45
+    },
+    {
+      "id": "cello",
+      "name": "CELLO DRONE",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.55,
+      "volume": 0.72,
+      "pan": -0.25,
+      "reverbSend": 0.38
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.8,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "percussion",
+      "name": "WORLD PERCUSSION",
+      "role": "drums",
+      "instrumentId": "world_percussion",
+      "pattern": "breakbeat",
+      "density": 0.72,
+      "volume": 0.84,
+      "pan": 0.05,
+      "reverbSend": 0.16
+    },
+    {
+      "id": "marimba",
+      "name": "MARIMBA",
+      "role": "world",
+      "instrumentId": "marimba",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.72,
+      "pan": -0.35,
+      "reverbSend": 0.3
+    },
+    {
+      "id": "koto",
+      "name": "KOTO",
+      "role": "world",
+      "instrumentId": "koto",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.74,
+      "pan": 0.4,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "shamisen",
+      "name": "SHAMISEN",
+      "role": "world",
+      "instrumentId": "shamisen",
+      "pattern": "strum",
+      "octave": 1,
+      "density": 0.5,
+      "volume": 0.68,
+      "pan": -0.45,
+      "reverbSend": 0.25
+    },
+    {
+      "id": "sitar",
+      "name": "SITAR",
+      "role": "melody",
+      "instrumentId": "sitar",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.62,
+      "volume": 0.82,
+      "pan": 0.15,
+      "reverbSend": 0.36
+    },
+    {
+      "id": "flute",
+      "name": "PAN FLUTE",
+      "role": "melody",
+      "instrumentId": "pan_flute",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.45,
+      "volume": 0.72,
+      "pan": -0.18,
+      "reverbSend": 0.42
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 11500,
+    "drive": 0.18,
+    "sidechain": 0.08,
+    "swing": 0.06
+  },
+  "humanize": 0.52
+}

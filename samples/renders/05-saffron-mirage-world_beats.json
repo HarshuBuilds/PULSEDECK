@@ -1,0 +1,565 @@
+{
+  "title": "SAFFRON MIRAGE",
+  "bpm": 106,
+  "fps": 60,
+  "durationSec": 90.566,
+  "bars": 40,
+  "kicks": [
+    {
+      "timeSec": 13.615,
+      "frame60": 817,
+      "velocity": 0.83
+    },
+    {
+      "timeSec": 14.464,
+      "frame60": 868,
+      "velocity": 0.6
+    },
+    {
+      "timeSec": 15.169,
+      "frame60": 910,
+      "velocity": 0.64
+    },
+    {
+      "timeSec": 15.879,
+      "frame60": 953,
+      "velocity": 0.83
+    },
+    {
+      "timeSec": 16.73,
+      "frame60": 1004,
+      "velocity": 0.62
+    },
+    {
+      "timeSec": 18.143,
+      "frame60": 1089,
+      "velocity": 0.81
+    },
+    {
+      "timeSec": 18.993,
+      "frame60": 1140,
+      "velocity": 0.63
+    },
+    {
+      "timeSec": 19.704,
+      "frame60": 1182,
+      "velocity": 0.62
+    },
+    {
+      "timeSec": 20.407,
+      "frame60": 1224,
+      "velocity": 0.82
+    },
+    {
+      "timeSec": 21.259,
+      "frame60": 1276,
+      "velocity": 0.64
+    },
+    {
+      "timeSec": 21.969,
+      "frame60": 1318,
+      "velocity": 0.62
+    },
+    {
+      "timeSec": 22.673,
+      "frame60": 1360,
+      "velocity": 0.82
+    },
+    {
+      "timeSec": 24.227,
+      "frame60": 1454,
+      "velocity": 0.58
+    },
+    {
+      "timeSec": 24.936,
+      "frame60": 1496,
+      "velocity": 0.81
+    },
+    {
+      "timeSec": 25.785,
+      "frame60": 1547,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 26.496,
+      "frame60": 1590,
+      "velocity": 0.62
+    },
+    {
+      "timeSec": 27.2,
+      "frame60": 1632,
+      "velocity": 0.82
+    },
+    {
+      "timeSec": 28.049,
+      "frame60": 1683,
+      "velocity": 0.62
+    },
+    {
+      "timeSec": 28.759,
+      "frame60": 1726,
+      "velocity": 0.63
+    },
+    {
+      "timeSec": 29.465,
+      "frame60": 1768,
+      "velocity": 0.85
+    },
+    {
+      "timeSec": 30.313,
+      "frame60": 1819,
+      "velocity": 0.6
+    },
+    {
+      "timeSec": 31.026,
+      "frame60": 1862,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 31.728,
+      "frame60": 1904,
+      "velocity": 0.87
+    },
+    {
+      "timeSec": 33.289,
+      "frame60": 1997,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 33.992,
+      "frame60": 2040,
+      "velocity": 0.88
+    },
+    {
+      "timeSec": 34.841,
+      "frame60": 2090,
+      "velocity": 0.66
+    },
+    {
+      "timeSec": 35.553,
+      "frame60": 2133,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 36.256,
+      "frame60": 2175,
+      "velocity": 0.86
+    },
+    {
+      "timeSec": 37.108,
+      "frame60": 2226,
+      "velocity": 0.69
+    },
+    {
+      "timeSec": 37.818,
+      "frame60": 2269,
+      "velocity": 0.69
+    },
+    {
+      "timeSec": 38.521,
+      "frame60": 2311,
+      "velocity": 0.85
+    },
+    {
+      "timeSec": 39.37,
+      "frame60": 2362,
+      "velocity": 0.67
+    },
+    {
+      "timeSec": 40.785,
+      "frame60": 2447,
+      "velocity": 0.89
+    },
+    {
+      "timeSec": 41.635,
+      "frame60": 2498,
+      "velocity": 0.63
+    },
+    {
+      "timeSec": 42.344,
+      "frame60": 2541,
+      "velocity": 0.66
+    },
+    {
+      "timeSec": 43.049,
+      "frame60": 2583,
+      "velocity": 0.87
+    },
+    {
+      "timeSec": 43.898,
+      "frame60": 2634,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 44.604,
+      "frame60": 2676,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 45.313,
+      "frame60": 2719,
+      "velocity": 0.9
+    },
+    {
+      "timeSec": 46.163,
+      "frame60": 2770,
+      "velocity": 0.65
+    },
+    {
+      "timeSec": 46.874,
+      "frame60": 2812,
+      "velocity": 0.67
+    },
+    {
+      "timeSec": 47.577,
+      "frame60": 2855,
+      "velocity": 0.88
+    },
+    {
+      "timeSec": 48.426,
+      "frame60": 2906,
+      "velocity": 0.67
+    },
+    {
+      "timeSec": 49.138,
+      "frame60": 2948,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 63.427,
+      "frame60": 3806,
+      "velocity": 0.88
+    },
+    {
+      "timeSec": 64.276,
+      "frame60": 3857,
+      "velocity": 0.7
+    },
+    {
+      "timeSec": 64.986,
+      "frame60": 3899,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 65.692,
+      "frame60": 3942,
+      "velocity": 0.89
+    },
+    {
+      "timeSec": 66.542,
+      "frame60": 3993,
+      "velocity": 0.69
+    },
+    {
+      "timeSec": 67.251,
+      "frame60": 4035,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 67.956,
+      "frame60": 4077,
+      "velocity": 0.91
+    },
+    {
+      "timeSec": 68.804,
+      "frame60": 4128,
+      "velocity": 0.67
+    },
+    {
+      "timeSec": 69.515,
+      "frame60": 4171,
+      "velocity": 0.72
+    },
+    {
+      "timeSec": 70.219,
+      "frame60": 4213,
+      "velocity": 0.9
+    },
+    {
+      "timeSec": 71.069,
+      "frame60": 4264,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 71.774,
+      "frame60": 4306,
+      "velocity": 0.71
+    },
+    {
+      "timeSec": 72.483,
+      "frame60": 4349,
+      "velocity": 0.91
+    },
+    {
+      "timeSec": 73.332,
+      "frame60": 4400,
+      "velocity": 0.66
+    },
+    {
+      "timeSec": 74.749,
+      "frame60": 4485,
+      "velocity": 0.91
+    },
+    {
+      "timeSec": 75.598,
+      "frame60": 4536,
+      "velocity": 0.67
+    },
+    {
+      "timeSec": 76.309,
+      "frame60": 4579,
+      "velocity": 0.68
+    },
+    {
+      "timeSec": 77.013,
+      "frame60": 4621,
+      "velocity": 0.93
+    },
+    {
+      "timeSec": 77.862,
+      "frame60": 4672,
+      "velocity": 0.66
+    },
+    {
+      "timeSec": 79.275,
+      "frame60": 4757,
+      "velocity": 0.9
+    },
+    {
+      "timeSec": 80.126,
+      "frame60": 4808,
+      "velocity": 0.69
+    },
+    {
+      "timeSec": 80.831,
+      "frame60": 4850,
+      "velocity": 0.73
+    }
+  ],
+  "snares": [
+    {
+      "timeSec": 14.181,
+      "frame60": 851
+    },
+    {
+      "timeSec": 15.316,
+      "frame60": 919
+    },
+    {
+      "timeSec": 16.446,
+      "frame60": 987
+    },
+    {
+      "timeSec": 17.577,
+      "frame60": 1055
+    },
+    {
+      "timeSec": 18.711,
+      "frame60": 1123
+    },
+    {
+      "timeSec": 19.843,
+      "frame60": 1191
+    },
+    {
+      "timeSec": 20.975,
+      "frame60": 1259
+    },
+    {
+      "timeSec": 22.107,
+      "frame60": 1326
+    },
+    {
+      "timeSec": 23.238,
+      "frame60": 1394
+    },
+    {
+      "timeSec": 24.37,
+      "frame60": 1462
+    },
+    {
+      "timeSec": 25.504,
+      "frame60": 1530
+    },
+    {
+      "timeSec": 26.635,
+      "frame60": 1598
+    },
+    {
+      "timeSec": 27.766,
+      "frame60": 1666
+    },
+    {
+      "timeSec": 28.9,
+      "frame60": 1734
+    },
+    {
+      "timeSec": 30.03,
+      "frame60": 1802
+    },
+    {
+      "timeSec": 31.163,
+      "frame60": 1870
+    },
+    {
+      "timeSec": 32.295,
+      "frame60": 1938
+    },
+    {
+      "timeSec": 33.427,
+      "frame60": 2006
+    },
+    {
+      "timeSec": 34.56,
+      "frame60": 2074
+    },
+    {
+      "timeSec": 35.692,
+      "frame60": 2142
+    },
+    {
+      "timeSec": 36.824,
+      "frame60": 2209
+    },
+    {
+      "timeSec": 37.955,
+      "frame60": 2277
+    },
+    {
+      "timeSec": 39.087,
+      "frame60": 2345
+    },
+    {
+      "timeSec": 40.22,
+      "frame60": 2413
+    },
+    {
+      "timeSec": 41.352,
+      "frame60": 2481
+    },
+    {
+      "timeSec": 42.485,
+      "frame60": 2549
+    },
+    {
+      "timeSec": 43.616,
+      "frame60": 2617
+    },
+    {
+      "timeSec": 44.749,
+      "frame60": 2685
+    },
+    {
+      "timeSec": 45.88,
+      "frame60": 2753
+    },
+    {
+      "timeSec": 47.012,
+      "frame60": 2821
+    },
+    {
+      "timeSec": 48.145,
+      "frame60": 2889
+    },
+    {
+      "timeSec": 49.275,
+      "frame60": 2957
+    },
+    {
+      "timeSec": 63.992,
+      "frame60": 3840
+    },
+    {
+      "timeSec": 65.127,
+      "frame60": 3908
+    },
+    {
+      "timeSec": 66.258,
+      "frame60": 3975
+    },
+    {
+      "timeSec": 67.391,
+      "frame60": 4043
+    },
+    {
+      "timeSec": 68.522,
+      "frame60": 4111
+    },
+    {
+      "timeSec": 69.654,
+      "frame60": 4179
+    },
+    {
+      "timeSec": 70.785,
+      "frame60": 4247
+    },
+    {
+      "timeSec": 71.917,
+      "frame60": 4315
+    },
+    {
+      "timeSec": 73.049,
+      "frame60": 4383
+    },
+    {
+      "timeSec": 74.183,
+      "frame60": 4451
+    },
+    {
+      "timeSec": 75.316,
+      "frame60": 4519
+    },
+    {
+      "timeSec": 76.447,
+      "frame60": 4587
+    },
+    {
+      "timeSec": 77.58,
+      "frame60": 4655
+    },
+    {
+      "timeSec": 78.71,
+      "frame60": 4723
+    },
+    {
+      "timeSec": 79.842,
+      "frame60": 4791
+    },
+    {
+      "timeSec": 80.975,
+      "frame60": 4858
+    }
+  ],
+  "drops": [
+    {
+      "section": "ALAP DRONE",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "PERCUSSION GROOVE",
+      "timeSec": 13.615,
+      "frame60": 817
+    },
+    {
+      "section": "SITAR & KOTO DIALOGUE",
+      "timeSec": 31.728,
+      "frame60": 1904
+    },
+    {
+      "section": "MARIMBA BRIDGE",
+      "timeSec": 49.841,
+      "frame60": 2990
+    },
+    {
+      "section": "FULL ENSEMBLE PEAK",
+      "timeSec": 63.426,
+      "frame60": 3806
+    },
+    {
+      "section": "MEDITATION OUTRO",
+      "timeSec": 81.539,
+      "frame60": 4892
+    }
+  ]
+}

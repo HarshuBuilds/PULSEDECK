@@ -98,8 +98,10 @@ Read the full reference in [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md). For
 agent authoring, use the
 [`pulsedeck-scripter` skill](skills/pulsedeck-scripter/SKILL.md),
 the [full guide](skills/pulsedeck/GUIDE.md), or `pulsedeck_script_guide` /
-`npm run deck -- guide`; complete starters are in [`examples/`](examples) and
-[`templates/genres/`](templates/genres).
+`npm run deck -- guide`; complete starters live in [`examples/`](examples),
+[`templates/genres/`](templates/genres), and five full multi-genre sample
+tracks (SongScripts, compiled songs, and WAV/beats/MIDI renders) live in
+[`samples/`](samples).
 
 ## Genre templates
 
@@ -201,4 +203,5 @@ subjective design judgement remain outside automated checks.
 
 - [`docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`](docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md) — agentic loop, songwriting quality & instrument access plan (`v3.7`–`v3.9`)
 - [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md) — SongScript reference manual
+- [`samples/README.md`](samples/README.md) — five committed multi-genre sample tracks (`scripts/`, `songs/`, `renders/`)
 - [`CHANGELOG.md`](CHANGELOG.md) — release-by-release history

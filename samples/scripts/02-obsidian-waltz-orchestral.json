@@ -1,0 +1,174 @@
+{
+  "id": "obsidian-waltz-orchestral",
+  "title": "OBSIDIAN WALTZ",
+  "style": "orchestral",
+  "bpm": 78,
+  "meter": "3/4",
+  "key": "D_harmonic_minor",
+  "seed": 1889,
+  "notes": "Dark romantic orchestral waltz in D harmonic minor: harp and cello prelude, rising strings, brass and choir swell, tempest climax, and a quiet requiem outro.",
+  "harmony": {
+    "progression": [0, 5, 3, 4],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Prelude",
+      "bars": 6,
+      "energy": 0.36,
+      "parts": ["harp", "slow_strings", "cello"],
+      "progression": [0, 5, 3, 4],
+      "why": "Concert harp arpeggios, slow strings, and cello line introduce the dark waltz in D harmonic minor."
+    },
+    {
+      "name": "Rising Strings",
+      "bars": 8,
+      "energy": 0.58,
+      "parts": ["harp", "slow_strings", "strings", "cello", "bass", "violin"],
+      "progression": [0, 3, 5, 4],
+      "why": "Waltz strings on beat 2, double bass on beat 1, and solo violin enter as the theme ascends."
+    },
+    {
+      "name": "Brass & Choir Swell",
+      "bars": 8,
+      "energy": 0.78,
+      "parts": ["harp", "strings", "cello", "bass", "horn", "choir", "timpani", "violin"],
+      "progression": [5, 3, 0, 4],
+      "why": "French horn counterline, Choir Aah sustain, and timpani build tragic orchestral weight."
+    },
+    {
+      "name": "Tempest Climax",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": ["harp", "slow_strings", "strings", "cello", "bass", "horn", "choir", "timpani", "violin"],
+      "progression": [0, 5, 1, 4],
+      "why": "Full orchestra, choir, timpani, and high solo violin peak over i-VI-ii°-V."
+    },
+    {
+      "name": "Requiem Outro",
+      "bars": 6,
+      "energy": 0.38,
+      "parts": ["harp", "slow_strings", "cello", "choir", "violin"],
+      "progression": [3, 0, 4, 0],
+      "why": "Brass, timpani, and bass drop out; harp, slow strings, cello, distant choir, and solo violin resolve to tonic."
+    }
+  ],
+  "parts": [
+    {
+      "id": "harp",
+      "name": "CONCERT HARP",
+      "role": "world",
+      "instrumentId": "concert_harp",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.58,
+      "volume": 0.7,
+      "pan": -0.65,
+      "reverbSend": 0.58
+    },
+    {
+      "id": "slow_strings",
+      "name": "SLOW STRINGS",
+      "role": "pads",
+      "instrumentId": "slow_strings",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.72,
+      "volume": 0.72,
+      "pan": -0.35,
+      "reverbSend": 0.62
+    },
+    {
+      "id": "strings",
+      "name": "STRING ENSEMBLE",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "strum",
+      "octave": 1,
+      "density": 0.78,
+      "volume": 0.78,
+      "pan": 0.38,
+      "reverbSend": 0.58
+    },
+    {
+      "id": "cello",
+      "name": "CELLO",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "walking",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.76,
+      "pan": 0.48,
+      "reverbSend": 0.48
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": 0,
+      "density": 0.78,
+      "volume": 0.82,
+      "pan": -0.12,
+      "reverbSend": 0.3
+    },
+    {
+      "id": "horn",
+      "name": "FRENCH HORN",
+      "role": "brass",
+      "instrumentId": "french_horn",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.78,
+      "pan": 0.55,
+      "reverbSend": 0.55
+    },
+    {
+      "id": "choir",
+      "name": "CHOIR AAH",
+      "role": "choir",
+      "instrumentId": "choir_aah",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.7,
+      "pan": 0.0,
+      "reverbSend": 0.72
+    },
+    {
+      "id": "timpani",
+      "name": "TIMPANI",
+      "role": "drums",
+      "instrumentId": "timpani",
+      "pattern": "kick_snare",
+      "density": 0.28,
+      "volume": 0.7,
+      "pan": -0.08,
+      "reverbSend": 0.45
+    },
+    {
+      "id": "violin",
+      "name": "SOLO VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.62,
+      "volume": 0.84,
+      "pan": -0.45,
+      "reverbSend": 0.58
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 12500,
+    "drive": 0.12,
+    "sidechain": 0.04,
+    "swing": 0
+  },
+  "humanize": 0.48
+}

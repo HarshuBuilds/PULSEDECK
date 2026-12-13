@@ -26,7 +26,9 @@ Contents
   and metadata. Schema 2 is the canonical document; 1.0 four-lane decks migrate
   losslessly.
 - **Ticks** — tempo-independent time. 960 ticks per quarter note; a 4/4 bar is
-  3840 ticks, 3/4 and 6/8 are 2880.
+  3840 ticks, 3/4 and 6/8 are 2880 (3 quarter-beats; in `6/8` that equals two
+  dotted-quarter pulses at beat `0` and `1.5`, so ~44 bars at 128 BPM reaches
+  >60 s).
 - **Channel** — a track with a role, instrument, mix and polyphonic note events.
   Notes carry an array of pitches, one velocity per pitch and a duration.
 - **Section** — a named block with bars, a cast (`activeTrackIds`), filter and
@@ -72,22 +74,26 @@ the chord grid.
 | Field | Rule |
 |---|---|
 | `title` | required string |
-| `style` | optional ensemble alias (jazz, orchestral, opera, ballad, lofi, phonk, rock, world) |
+| `style` | optional ensemble alias (jazz, orchestral, opera, ballad, lofi, phonk, rock, world); preserved on `metadata.style` alongside the 6 UI `persona` skins |
 | `bpm` | 60–200, default 110 |
-| `meter` | `4/4`, `3/4`, `6/8` |
-| `key` | any of the 96 keys, or a spoken alias (see §5) |
+| `meter` | `4/4`, `3/4`, `6/8` (`6/8` = 2880 ticks, 2 dotted-quarter pulses/bar) |
+| `key` | any of the 96 keys (12 roots × 8 modes), or a spoken alias (see §5) |
 | `seed` | optional; the same script and seed give the same project |
 | `harmony.progression` | diatonic degrees, 0 = tonic |
 | `harmony.chordsPerBar` | 1, 2 or 4 |
 | `harmony.seventh` | add the diatonic seventh |
-| `form` | 1–16 sections, each 1–64 bars, total ≤ 256 |
-| `form[].parts` | cast of part ids; omitted = everyone |
+| `harmony.slashBassDegree` | hold this scale degree in the bass under every chord |
+| `harmony.borrowed` / `borrowedDegrees` | voice II (or listed degrees) as a borrowed major chord |
+| `form` | 1–16 sections, each 1–64 bars, total ≤ 256; aim for 4–6 sections with energy Δ ≥ 0.2 |
+| `form[].parts` | cast of part ids (normalized like `parts[].id`); omitted = everyone |
+| `form[].progression` | optional per-section chord-degree override |
 | `form[].why` | optional rationale string, preserved for agents |
 | `parts[].role` | one of the 13 track roles |
-| `parts[].instrumentId` | a real catalog id |
-| `parts[].pattern` | see the pattern table |
-| `parts[].octave` | −2…2 |
+| `parts[].instrumentId` | a real catalog id (49 sampled + 7 procedural DSP) |
+| `parts[].pattern` | see the pattern table (`timpani` plays pitched root/fifth kettle drums) |
+| `parts[].octave` | −2…2 (`upright_bass` −2/−1, `tenor_sax` −1/0, high leads +1) |
 | `parts[].density` | 0.1–1 |
+| `parts[].volume` / `pan` / `reverbSend` | 0–1 / −1…1 / 0–1 per-channel mix (`pan` spread reduces `clash`) |
 | `mix.space` | an acoustic space id |
 | `mix.filterHz` | 60–18 000 |
 | `mix.drive`, `mix.sidechain`, `mix.swing` | 0–1 |
@@ -142,7 +148,12 @@ peak/RMS.
 
 ## 6. Grooves and humanisation
 
-Grooves pair a drum pattern with a bass pattern and a swing amount:
+Grooves pair a drum pattern with a bass pattern and a swing amount. In `6/8`,
+drum patterns (`kick_snare`, `four_on_floor`, `breakbeat`, `shuffle`) map onto
+the two dotted-quarter pulses (snare on beat `1.5`, 6 eighth-note hats), while
+`power`/`comp` (`chordsPerBar: 1`) hit `[0, 1.5]` and `strum` hits `[0.5, 2]`.
+Orchestral `timpani` (`noteRange: [36, 57]`) ignores GM kit notes and plays
+pitched chord roots and fifths (with high-energy cadence/roll accents).
 
 | id | drums | bass | swing |
 |---|---|---|---|
@@ -172,24 +183,29 @@ to 0.6 (ballad, blues).
 ## 8. CLI
 
 ```
-npm run deck -- compose --style jazz --mood warm --bars 24 --key F --lead tenor_sax
-npm run deck -- render song.json --out renders
+npm run deck -- compose --style jazz --mood warm --bars 24 --key F --lead tenor_sax --auto-repair
+npm run deck -- render song.json --out renders --midi
 npm run deck -- inspect song.json
+npm run deck -- audit song.json --audio
+npm run deck -- improve song.json --style jazz
 npm run deck -- templates [id]
 npm run deck -- validate-script script.json
-npm run deck -- script script.json --out song.json --render
+npm run deck -- script script.json --out song.json --auto-repair --render
 npm run deck -- compile script.json          # alias of script
 npm run deck -- edit song.json --ops '[{"op":"set_bpm","bpm":96}]'
 npm run deck -- list | styles | instruments | guide
 ```
 
-Add `--json` for machine-readable output.
+Add `--json` for machine-readable output. `deck.mjs` and `mcp.mjs` check source
+timestamps against `dist-tool/` and rebuild automatically (serialized via a
+lock in `.tmp/build-tool.lock` with build logs redirected to stderr).
 
 ## 9. MCP
 
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
+`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_push_to_studio`,
 `pulsedeck_render`, `pulsedeck_list_songs`, `pulsedeck_load_song`.
 
 Resources: `pulsedeck://guide` (this manual) and `pulsedeck://templates` (the
@@ -215,7 +231,11 @@ library index; read `pulsedeck://templates/<id>` for one script).
 - `PULSEDECK_HOME` (default `.pulsedeck`) holds `songs/` and `renders/`.
 - Song files are envelopes: `{ kind, version, savedAt, title, persona, brief, seed, project }`.
 - Same script + seed = identical project; same song + seed = byte-identical WAV.
-- Renders write 44.1 kHz stereo 16-bit WAV plus a 60 fps `beats.json`.
+- Renders write 44.1 kHz stereo 16-bit WAV plus a 60 fps `beats.json`, and
+  optional `.mid` (`render --midi` / `midi: true`).
+- `audit --audio` renders into a temporary directory and deletes it immediately
+  after measuring `peak`, `rms`, `clipping`, `quiet` and `headroomDb`, leaving
+  `.pulsedeck/renders/` clean.
 
 ## 12. Verification
 
@@ -226,8 +246,14 @@ npm run templates:audit   # the 13 templates against the quality gates
 npm test                  # tagged unit/integration suites
 ```
 
-Every roadmap milestone 1.0–2.7 gets an explicit PASS line. Listening, pixel
-layout and real pointer gestures cannot be verified headlessly.
+`audit` scores `clash` per section (bar-weighted across active pitched channels,
+attenuated by stereo pan separation and MIDI octave distance, targeting `≤ 0.45`)
+and checks the template gates (`60–120 s`, `200–600` pitched notes, melody
+coverage `≥ 0.70`, energy Δ `≥ 0.20`, `0` silent post-intro bars, `0`
+out-of-range notes). `autoRepairProject` (`--auto-repair` / `improve`)
+respects section `activeTrackIds` casts so intentionally resting parts stay
+silent. Every roadmap milestone 1.0–2.7 gets an explicit PASS line. Listening,
+pixel layout and real pointer gestures cannot be verified headlessly.
 
 ## 13. Troubleshooting
 

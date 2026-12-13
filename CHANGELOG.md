@@ -3,6 +3,65 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.11.0] — Cast-aware repair, section clash, 6/8 grooves and toolchain freshness
+
+Fixes composition, audit, repair, and CLI toolchain defects uncovered during
+multi-genre SongScript production, and brings the agent skills and SongScript
+documentation up to date with the 96-key engine.
+
+### Added
+- **Multi-genre sample tracks** — added `samples/` (`samples/README.md`,
+  `samples/scripts/`, `samples/songs/`, `samples/renders/`) with five complete
+  tracks across Jazz, Orchestral, Phonk/Electronic DSP, `6/8` Arena Rock, and
+  World Fusion alongside `examples/` and `templates/genres/`, and linked them in
+  `README.md`.
+- **Toolchain freshness & lock helper** — `scripts/tool-freshness.mjs`
+  (`newestToolInputMtimeMs`, `isToolchainStale`, `ensureToolchainBuilt`) keeps
+  `dist-tool/` current across `scripts/deck.mjs` and `scripts/mcp.mjs`,
+  redirecting rebuild output to stderr so JSON/MCP stdout stays clean.
+- **Orchestral timpani compilation** — `foldToRange` and `emitTimpaniBar` in
+  `src/music/script.ts` generate pitched chord roots and fifths in `[36, 57]`
+  (with high-energy cadence/roll accents) instead of GM drum-kit notes.
+- **Preserved style metadata** — optional `ProjectMetadata.style` in
+  `src/types/universal.ts` is retained across `composeSong` (`src/music/composer.ts`),
+  `compileSongScript` (`src/music/script.ts`), and `migrateProject`
+  (`src/state/migrations.ts`) while keeping the six UI `persona` skins.
+- **Regression tests** — new test cases in `tests/toolchain.test.ts`,
+  `tests/auditFixes.test.ts`, and `tests/script.test.ts` covering stale/concurrent
+  `dist-tool/` builds, cast-aware repair, section/pan/register clash, temp-dir
+  audio audit, `6/8` grooves, pitched `timpani`, and part ID normalization.
+
+### Changed
+- **Section-, pan-, and register-aware `audit.clash`** — `analyzeProject` and
+  `buildRecommendations` in `src/music/analysis/analyze.ts` (`notesInWindow`,
+  `meanMidiPitch`, `sectionStepStrengths`, `pairAttenuation`,
+  `sectionSpectralClash`) score clash per section over active pitched channels,
+  attenuated by stereo pan separation and MIDI octave distance, and skip
+  `shift_octave` recommendations for drums/percussion or instruments with `< 12`
+  semitones of headroom.
+- **Compound `6/8` grooves** — `src/music/script.ts` routes `power` and
+  single-chord `comp` to `[0, 1.5]`, `strum` to `[0.5, 2]`, and drum patterns to
+  a two-pulse `6/8` grid with six eighth-note hats.
+- **Agent skills & SongScript docs** — updated `skills/pulsedeck/SKILL.md`,
+  `skills/pulsedeck-scripter/SKILL.md`, `skills/pulsedeck/GUIDE.md`, and
+  `docs/SONG-SCRIPT.md` for all 96 keys (12 roots × 8 modes), `6/8` timing,
+  register/pan guidance, cast-aware `--auto-repair`/`improve`, `audit --audio`,
+  and `render --midi`.
+
+### Fixed
+- **Cast-aware `fillSilentBars`** — `src/music/repair.ts` (`copyBarNotes`) now
+  respects `section.activeTrackIds` so intentionally resting parts are not
+  injected back into sections during `--auto-repair` or `improve`.
+- **Clean `audit --audio` temp renders** — `auditTool` in `server/tools.ts`
+  renders into an isolated `os.tmpdir()` directory (`mkdtemp`) and deletes it in
+  `finally` instead of leaving stray `<title>.wav` files in `.pulsedeck/renders/`.
+- **SongScript cast ID normalization** — `validateSongScript` in
+  `src/music/script.ts` applies `normalizePartId` to `form[].parts` as well as
+  `parts[].id`, eliminating false unknown-part warnings on camelCase IDs.
+- **Concurrent `build-tool.mjs` race** — `scripts/build-tool.mjs` serializes
+  parallel invocations with `.tmp/build-tool.lock`, compiles to a staging folder,
+  and swaps atomically into `dist-tool/`.
+
 ## [3.10.0] — Repair, versions, import and practice tools
 
 Closes the twelve follow-ups found after the v3.9 agentic plan: CI, one-click
