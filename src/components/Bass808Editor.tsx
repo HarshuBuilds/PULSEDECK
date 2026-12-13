@@ -26,7 +26,7 @@ const LOW_DEGREE = -5;
 const HIGH_DEGREE = 12;
 const ROWS = HIGH_DEGREE - LOW_DEGREE + 1;
 const STEPS = 16;
-const ROW_HEIGHT = 15;
+const ROW_HEIGHT = 17;
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 interface DragState {
@@ -191,32 +191,31 @@ export function Bass808Editor({
   return (
     <section
       aria-label="Titan 808 editor"
-      className="deck-skin overflow-hidden rounded-xl border bg-deck-900/85"
+      className="deck-skin deck-panel overflow-hidden rounded-xl border bg-deck-900/85"
       style={{ borderColor: `${accent}44` }}
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-2">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
+      <header className="flex flex-wrap items-center gap-2.5 border-b border-white/[0.08] px-4 py-3">
+        <h2 className="text-[13px] font-semibold tracking-tight text-ink">
           Titan 808 · instrument editor
         </h2>
-        <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-          {notes.length} notes · {getScale(scale).label} · click grid to place, drag to move,
-          right edge to resize
+        <span className="font-mono text-[11px] text-muted">
+          {notes.length} notes · {getScale(scale).label} · click grid to place, drag to move, right edge to resize
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
+          className="ml-auto flex h-7 items-center gap-1 rounded-lg border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
         >
-          <X size={9} />
+          <X size={12} />
           Close
         </button>
       </header>
 
-      <div className="grid gap-3 p-3 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 p-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         {/* ---------------------------- piano roll ---------------------------- */}
         <div className="min-w-0">
-          <div className="mb-1 flex items-center justify-between font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-            <span className="flex items-center gap-1.5">
+          <div className="mb-2 flex items-center justify-between text-[11px] text-muted">
+            <span className="flex items-center gap-2 font-medium">
               Piano roll · 1 bar
               {([1, 2] as const).map((level) => (
                 <button
@@ -226,26 +225,27 @@ export function Bass808Editor({
                   aria-pressed={zoom === level}
                   aria-label={`Zoom ${level}×`}
                   title={level === 1 ? 'Fit the bar' : 'Zoom in and scroll the grid'}
-                  className="rounded border px-1 py-px text-[6px] uppercase tracking-[0.1em] transition-colors"
+                  className="h-6 rounded-md border px-2 font-mono text-[10px] transition-colors"
                   style={{
                     borderColor: zoom === level ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                    color: zoom === level ? accent : '#85858f',
+                    backgroundColor: zoom === level ? `${accent}18` : 'transparent',
+                    color: zoom === level ? accent : 'var(--color-muted)',
                   }}
                 >
                   {level}×
                 </button>
               ))}
             </span>
-            <span className="flex items-center gap-1">
-              <MousePointer2 size={8} />
+            <span className="flex items-center gap-1.5 font-mono text-[10px]">
+              <MousePointer2 size={11} />
               {playing ? `playhead ${String(Math.max(0, playedStep) + 1).padStart(2, '0')}` : 'stopped'}
             </span>
           </div>
 
-          <div className="rounded-lg border border-white/[0.07] bg-deck-950/60">
+          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-deck-950/75">
             <div className="flex">
               {/* keyboard */}
-              <div className="w-11 shrink-0 border-r border-white/[0.06]">
+              <div className="w-12 shrink-0 border-r border-white/[0.08]">
                 {Array.from({ length: ROWS }, (_, row) => {
                   const degree = HIGH_DEGREE - row;
                   const label = degreeToNoteName(scale, degree);
@@ -253,11 +253,11 @@ export function Bass808Editor({
                   return (
                     <div
                       key={degree}
-                      className="flex items-center justify-end pr-1 font-mono text-[7px] tabular-nums"
+                      className="flex items-center justify-end pr-1.5 font-mono text-[9px] tabular-nums"
                       style={{
                         height: ROW_HEIGHT,
-                        color: root ? accent : '#6b6b75',
-                        background: root ? `${accent}12` : undefined,
+                        color: root ? accent : 'var(--color-muted)',
+                        background: root ? `${accent}14` : undefined,
                       }}
                     >
                       {label}
@@ -267,103 +267,74 @@ export function Bass808Editor({
               </div>
 
               {/* grid */}
-              <div className="min-w-0 flex-1 overflow-x-auto">
-              <div
-                ref={rollRef}
-                className="relative"
-                style={{ minWidth: `${zoom * 100}%`, height: ROWS * ROW_HEIGHT }}
-              >
-                <div className="absolute inset-0">
-                  {Array.from({ length: ROWS }, (_, row) => (
-                    <div
-                      key={row}
-                      className="flex"
-                      style={{
-                        height: ROW_HEIGHT,
-                        background: (HIGH_DEGREE - row) % 7 === 0 ? 'rgba(255,255,255,0.022)' : undefined,
-                      }}
-                    >
-                      {Array.from({ length: STEPS }, (_, step) => (
-                        <button
-                          key={step}
-                          type="button"
-                          onClick={() => addNote(step, HIGH_DEGREE - row)}
-                          aria-label={`Place note at step ${step + 1}, ${degreeToNoteName(
-                            scale,
-                            HIGH_DEGREE - row,
-                          )}`}
-                          className="min-w-0 flex-1 border-r border-white/[0.035] transition-colors hover:bg-white/[0.05]"
-                          style={{
-                            background:
-                              playing && playedStep === step ? `${accent}14` : undefined,
-                            borderLeft:
-                              step % 4 === 0 ? '1px solid rgba(255,255,255,0.09)' : undefined,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-
-                {/* notes */}
-                <div className="pointer-events-none absolute inset-0">
-                  {notes.map((note) => {
-                    const degree = note.degree ?? 0;
-                    if (degree < LOW_DEGREE || degree > HIGH_DEGREE) return null;
-                    const top = (HIGH_DEGREE - degree) * ROW_HEIGHT + 1;
-                    const length = Math.min(STEPS - note.step, Math.max(1, note.length ?? 1));
-                    const isSelected = selected === note.step;
-                    return (
+              <div className="deck-scroll min-w-0 flex-1 overflow-x-auto">
+                <div
+                  ref={rollRef}
+                  className="relative"
+                  style={{ minWidth: `${zoom * 100}%`, height: ROWS * ROW_HEIGHT }}
+                >
+                  <div className="absolute inset-0">
+                    {Array.from({ length: ROWS }, (_, row) => (
                       <div
-                        key={note.step}
-                        className="pointer-events-auto absolute flex items-center rounded-sm border"
+                        key={row}
+                        className="flex"
                         style={{
-                          top,
-                          height: ROW_HEIGHT - 2,
-                          left: `${(note.step / STEPS) * 100}%`,
-                          width: `calc(${(length / STEPS) * 100}% - 2px)`,
-                          borderColor: isSelected ? '#fff' : `${accent}cc`,
-                          background: `linear-gradient(180deg, ${accent}dd, ${accent}99)`,
-                          boxShadow: isSelected ? `0 0 0 1px ${accent}` : undefined,
-                          cursor: 'grab',
-                          touchAction: 'none',
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`808 note ${degreeToNoteName(scale, degree)} on step ${
-                          note.step + 1
-                        }, length ${length}`}
-                        onPointerDown={(event) => {
-                          event.preventDefault();
-                          setSelected(note.step);
-                          drag.current = {
-                            step: note.step,
-                            startStep: note.step,
-                            startDegree: degree,
-                            startLength: length,
-                            startX: event.clientX,
-                            startY: event.clientY,
-                            mode: 'move',
-                          };
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Delete' || event.key === 'Backspace') {
-                            event.preventDefault();
-                            deleteNote(note.step);
-                          }
+                          height: ROW_HEIGHT,
+                          background: (HIGH_DEGREE - row) % 7 === 0 ? 'rgba(255,255,255,0.025)' : undefined,
                         }}
                       >
-                        <span className="truncate px-1 font-mono text-[7px] font-semibold text-black/75">
-                          {note.glide ? '↗ ' : ''}
-                          {degreeToNoteName(scale, degree)}
-                        </span>
-                        <span
-                          role="separator"
-                          aria-label="Resize note"
-                          className="ml-auto h-full w-1.5 cursor-ew-resize rounded-r-sm bg-black/25"
+                        {Array.from({ length: STEPS }, (_, step) => (
+                          <button
+                            key={step}
+                            type="button"
+                            onClick={() => addNote(step, HIGH_DEGREE - row)}
+                            aria-label={`Place note at step ${step + 1}, ${degreeToNoteName(
+                              scale,
+                              HIGH_DEGREE - row,
+                            )}`}
+                            className="min-w-0 flex-1 border-r border-white/[0.04] transition-colors hover:bg-white/[0.06]"
+                            style={{
+                              background:
+                                playing && playedStep === step ? `${accent}18` : undefined,
+                              borderLeft:
+                                step % 4 === 0 ? '1px solid rgba(255,255,255,0.1)' : undefined,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* notes */}
+                  <div className="pointer-events-none absolute inset-0">
+                    {notes.map((note) => {
+                      const degree = note.degree ?? 0;
+                      if (degree < LOW_DEGREE || degree > HIGH_DEGREE) return null;
+                      const top = (HIGH_DEGREE - degree) * ROW_HEIGHT + 1;
+                      const length = Math.min(STEPS - note.step, Math.max(1, note.length ?? 1));
+                      const isSelected = selected === note.step;
+                      return (
+                        <div
+                          key={note.step}
+                          className="pointer-events-auto absolute flex items-center rounded border"
+                          style={{
+                            top,
+                            height: ROW_HEIGHT - 2,
+                            left: `${(note.step / STEPS) * 100}%`,
+                            width: `calc(${(length / STEPS) * 100}% - 2px)`,
+                            borderColor: isSelected ? '#fff' : `${accent}cc`,
+                            background: `linear-gradient(180deg, ${accent}ee, ${accent}aa)`,
+                            boxShadow: isSelected ? `0 0 0 1px ${accent}` : undefined,
+                            cursor: 'grab',
+                            touchAction: 'none',
+                          }}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`808 note ${degreeToNoteName(scale, degree)} on step ${
+                            note.step + 1
+                          }, length ${length}`}
                           onPointerDown={(event) => {
                             event.preventDefault();
-                            event.stopPropagation();
                             setSelected(note.step);
                             drag.current = {
                               step: note.step,
@@ -372,25 +343,54 @@ export function Bass808Editor({
                               startLength: length,
                               startX: event.clientX,
                               startY: event.clientY,
-                              mode: 'resize',
+                              mode: 'move',
                             };
                           }}
-                        />
-                      </div>
-                    );
-                  })}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Delete' || event.key === 'Backspace') {
+                              event.preventDefault();
+                              deleteNote(note.step);
+                            }
+                          }}
+                        >
+                          <span className="truncate px-1 font-mono text-[9px] font-semibold text-black/80">
+                            {note.glide ? '↗ ' : ''}
+                            {degreeToNoteName(scale, degree)}
+                          </span>
+                          <span
+                            role="separator"
+                            aria-label="Resize note"
+                            className="ml-auto h-full w-2 cursor-ew-resize rounded-r bg-black/25"
+                            onPointerDown={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              setSelected(note.step);
+                              drag.current = {
+                                step: note.step,
+                                startStep: note.step,
+                                startDegree: degree,
+                                startLength: length,
+                                startX: event.clientX,
+                                startY: event.clientY,
+                                mode: 'resize',
+                              };
+                            }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
               </div>
             </div>
           </div>
 
           {/* velocity lane */}
-          <div className="mt-2">
-            <p className="mb-1 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-              Note velocity · drag to set
+          <div className="mt-3">
+            <p className="mb-1.5 text-[11px] font-medium text-muted">
+              Note velocity · drag vertically to sculpt
             </p>
-            <div className="flex h-12 items-end gap-[2px] rounded-md border border-white/[0.07] bg-deck-950/60 p-1">
+            <div className="flex h-14 items-end gap-1 rounded-lg border border-white/[0.08] bg-deck-950/70 p-1.5">
               {view.map((event) => (
                 <div
                   key={event.step}
@@ -414,11 +414,11 @@ export function Bass808Editor({
                   <span
                     className="w-full rounded-sm"
                     style={{
-                      height: `${Math.max(3, event.velocity * 100)}%`,
+                      height: `${Math.max(5, event.velocity * 100)}%`,
                       background: event.active
-                        ? `linear-gradient(180deg, ${accent}dd, ${accent}55)`
-                        : 'rgba(255,255,255,0.08)',
-                      opacity: event.active ? 0.9 : 0.5,
+                        ? `linear-gradient(180deg, ${accent}ee, ${accent}66)`
+                        : 'rgba(255,255,255,0.09)',
+                      opacity: event.active ? 0.95 : 0.5,
                     }}
                   />
                 </div>
@@ -427,8 +427,8 @@ export function Bass808Editor({
           </div>
 
           {/* per-note controls */}
-          <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md border border-white/[0.07] bg-deck-950/60 px-2 py-1.5">
-            <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.08] bg-deck-950/70 px-3 py-2">
+            <span className="font-mono text-[11px] text-ink">
               {selectedNote && selectedNote.active
                 ? `Step ${selectedNote.step + 1} · ${degreeToNoteName(
                     scale,
@@ -450,10 +450,11 @@ export function Bass808Editor({
                 );
               }}
               aria-pressed={Boolean(selectedNote?.glide)}
-              className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] disabled:opacity-35"
+              className="h-7 rounded-md border px-2.5 text-[11px] font-medium transition-colors disabled:opacity-35"
               style={{
                 borderColor: selectedNote?.glide ? `${accent}99` : 'rgba(255,255,255,0.12)',
-                color: selectedNote?.glide ? accent : '#a1a1aa',
+                backgroundColor: selectedNote?.glide ? `${accent}18` : 'transparent',
+                color: selectedNote?.glide ? accent : 'var(--color-muted)',
               }}
               title="Legato glide into this note"
             >
@@ -474,11 +475,11 @@ export function Bass808Editor({
                   'Transposed 808 note',
                 );
               }}
-              className="rounded border border-white/10 p-0.5 text-muted disabled:opacity-35"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
               aria-label="Transpose note up"
               title="Transpose up one scale degree"
             >
-              <ChevronUp size={10} />
+              <ChevronUp size={13} />
             </button>
             <button
               type="button"
@@ -494,21 +495,21 @@ export function Bass808Editor({
                   'Transposed 808 note',
                 );
               }}
-              className="rounded border border-white/10 p-0.5 text-muted disabled:opacity-35"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
               aria-label="Transpose note down"
               title="Transpose down one scale degree"
             >
-              <ChevronDown size={10} />
+              <ChevronDown size={13} />
             </button>
 
             <button
               type="button"
               disabled={!selectedNote?.active}
               onClick={() => selectedNote && deleteNote(selectedNote.step)}
-              className="ml-auto flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-muted disabled:opacity-35"
+              className="ml-auto flex h-7 items-center gap-1 rounded-md border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-red-400/40 hover:text-red-300 disabled:opacity-35"
               title="Delete the selected note"
             >
-              <Trash2 size={9} />
+              <Trash2 size={11} />
               Delete
             </button>
           </div>
@@ -516,11 +517,11 @@ export function Bass808Editor({
 
         {/* ------------------------ sound design + automation ------------------------ */}
         <div className="min-w-0">
-          <p className="mb-1 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
+          <p className="mb-2 text-[11px] font-medium text-muted">
             Sound design · live on the graph
           </p>
 
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-white/[0.08] bg-deck-950/60 p-3.5">
             <Slider
               label="Attack"
               value={params.attackSec}
@@ -597,17 +598,18 @@ export function Bass808Editor({
             />
           </div>
 
-          <div className="mt-3 flex items-center justify-between">
-            <p className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
+          <div className="mt-3.5 flex items-center justify-between">
+            <p className="text-[11px] font-medium text-muted">
               Filter automation · draw over 16 steps
             </p>
             <button
               type="button"
               onClick={() => onAutomation(automation ? null : Array.from({ length: STEPS }, () => 0.5))}
-              className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+              className="h-7 rounded-md border px-2.5 text-[11px] font-medium transition-colors"
               style={{
                 borderColor: automation ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                color: automation ? accent : '#a1a1aa',
+                backgroundColor: automation ? `${accent}18` : 'transparent',
+                color: automation ? accent : 'var(--color-muted)',
               }}
               title={automation ? 'Remove the automation curve' : 'Add a flat automation curve'}
             >
@@ -615,7 +617,7 @@ export function Bass808Editor({
             </button>
           </div>
 
-          <div className="mt-1 flex h-[92px] items-stretch gap-[2px] rounded-md border border-white/[0.07] bg-deck-950/60 p-1">
+          <div className="mt-1.5 flex h-[100px] items-stretch gap-1 rounded-xl border border-white/[0.08] bg-deck-950/70 p-1.5">
             {(automation ?? Array.from({ length: STEPS }, () => 0.5)).map((point, step) => (
               <div
                 key={step}
@@ -634,16 +636,16 @@ export function Bass808Editor({
                 <span
                   className="w-full rounded-sm"
                   style={{
-                    height: `${Math.max(2, point * 100)}%`,
+                    height: `${Math.max(4, point * 100)}%`,
                     background: automation
-                      ? `linear-gradient(180deg, ${accent}99, ${accent}22)`
-                      : 'rgba(255,255,255,0.1)',
+                      ? `linear-gradient(180deg, ${accent}cc, ${accent}33)`
+                      : 'rgba(255,255,255,0.12)',
                   }}
                 />
               </div>
             ))}
           </div>
-          <p className="mt-1 font-mono text-[7px] uppercase leading-relaxed tracking-[0.1em] text-muted">
+          <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-muted">
             160 Hz – 3.4 kHz per step · applied at the scheduled 808 hit
           </p>
         </div>
@@ -673,9 +675,9 @@ function Slider({
 }) {
   return (
     <label className="block min-w-0" title={`${label} · ${display}`}>
-      <span className="flex items-baseline justify-between font-mono text-[7px] uppercase tracking-[0.12em]">
+      <span className="flex items-baseline justify-between text-[11px]">
         <span className="text-muted">{label}</span>
-        <span className="tabular-nums text-ink">{display}</span>
+        <span className="font-mono text-[11px] tabular-nums text-ink">{display}</span>
       </span>
       <input
         type="range"
@@ -685,7 +687,7 @@ function Slider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        className="mt-0.5 h-0.5 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+        className="mt-1.5 w-full"
         style={{ accentColor: accent }}
       />
     </label>

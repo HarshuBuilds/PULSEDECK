@@ -60,36 +60,46 @@ export function PracticeTools({
   return (
     <section
       aria-label="Practice tools"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-2.5"
+      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 px-4 py-3"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Timer size={12} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">Practice</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
-          {bpm} bpm · {stepsPerBar} steps/bar
-        </span>
-        <button
-          type="button"
-          onClick={() => setMetronome((value) => !value)}
-          aria-pressed={metronome}
-          className="ml-auto flex items-center gap-1 rounded border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em]"
-          style={{
-            borderColor: metronome ? `${accent}88` : 'rgba(255,255,255,0.12)',
-            color: metronome ? accent : '#a1a1aa',
-          }}
-        >
-          <Volume2 size={9} /> Metronome {metronome ? 'on' : 'off'}
-        </button>
-        <button
-          type="button"
-          onClick={() => setCounting(playing ? 0 : 1)}
-          disabled={playing || counting > 0}
-          className="rounded border border-white/10 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-muted disabled:opacity-35"
-        >
-          {counting > 0 ? `Count-in ${counting}/4` : 'Count-in 1 bar'}
-        </button>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <Timer size={15} style={{ color: accent }} />
+          <h2 className="text-[13px] font-semibold tracking-tight text-ink">Practice</h2>
+          <span className="font-mono text-[11px] tabular-nums text-muted">
+            {bpm} bpm · {stepsPerBar} steps/bar
+          </span>
+        </div>
+
+        <p className="hidden text-[12px] text-muted lg:block">
+          Click follows transport; count-in starts after four beats.
+        </p>
+
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMetronome((value) => !value)}
+            aria-pressed={metronome}
+            className="flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-medium transition-colors"
+            style={{
+              borderColor: metronome ? `${accent}88` : 'rgba(255,255,255,0.12)',
+              backgroundColor: metronome ? `${accent}18` : 'rgba(255,255,255,0.03)',
+              color: metronome ? accent : 'var(--color-ink)',
+            }}
+          >
+            <Volume2 size={13} /> Metronome {metronome ? 'on' : 'off'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCounting(playing ? 0 : 1)}
+            disabled={playing || counting > 0}
+            className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.06] disabled:opacity-40"
+          >
+            {counting > 0 ? `Count-in ${counting}/4` : 'Count-in 1 bar'}
+          </button>
+        </div>
       </div>
-      <p className="mt-1 font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted">
+      <p className="mt-1.5 text-[11px] leading-relaxed text-muted lg:hidden">
         The click follows the transport. The count-in starts the song after four beats.
       </p>
     </section>

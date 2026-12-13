@@ -1376,6 +1376,10 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         }
       } else {
         // Fallback silhouette animation synced to playback/idle
+        if (cur.playing !== wasPlaying) {
+          wasPlaying = cur.playing;
+          setMotionBadge(cur.playing ? `DANCE · ${cur.bpm} BPM` : 'IDLE');
+        }
         if (cur.playing) {
           const beatPhase = t * (cur.bpm / 60) * Math.PI;
           silhouette.position.y = Math.abs(Math.sin(beatPhase)) * 0.065;

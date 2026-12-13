@@ -50,18 +50,18 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
   return (
     <section
       aria-label="Reference track"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <AudioWaveform size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink">Reference track</h2>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <AudioWaveform size={15} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-tight text-ink">Reference track</h2>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="ml-auto flex items-center gap-1.5 rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted hover:text-ink disabled:opacity-40"
+          className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-40"
         >
-          <Upload size={10} /> {busy ? 'Reading…' : 'Load audio'}
+          <Upload size={12} /> {busy ? 'Reading…' : 'Load audio'}
         </button>
         <input
           ref={inputRef}
@@ -78,47 +78,56 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
       </div>
 
       {error ? (
-        <p role="status" className="mt-2 font-mono text-[9px] leading-relaxed text-[color:var(--color-warn)]">
+        <p role="status" className="mt-2.5 text-[12px] leading-relaxed text-[color:var(--color-warn)]">
           {error}
         </p>
       ) : analysis ? (
         <>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
-              ['tempo', analysis.bpm > 0 ? `${analysis.bpm} BPM` : 'no pulse', analysis.tempoConfidence],
-              ['key', analysis.keyLabel, analysis.keyConfidence],
-              ['length', `${analysis.durationSec}s`, 1],
-              ['peak', `${Math.round(analysis.peak * 100)}%`, 1],
+              ['Tempo', analysis.bpm > 0 ? `${analysis.bpm} BPM` : 'no pulse', analysis.tempoConfidence],
+              ['Key', analysis.keyLabel, analysis.keyConfidence],
+              ['Length', `${analysis.durationSec}s`, 1],
+              ['Peak', `${Math.round(analysis.peak * 100)}%`, 1],
             ].map(([label, value, confidence]) => (
-              <div key={String(label)} className="rounded-md border border-white/[0.06] bg-black/20 px-1.5 py-1">
-                <p className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">{label}</p>
-                <p className="font-mono text-[11px] text-ink">{value}</p>
+              <div
+                key={String(label)}
+                className="rounded-lg border border-white/[0.07] bg-deck-950/65 px-3 py-2"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{label}</p>
+                <p className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-ink">{value}</p>
                 {Number(confidence) < 0.35 ? (
-                  <p className="font-mono text-[7px] uppercase tracking-[0.08em] text-[color:var(--color-warn)]">low confidence</p>
+                  <p className="mt-0.5 font-mono text-[9px] uppercase text-[color:var(--color-warn)]">
+                    low confidence
+                  </p>
                 ) : null}
               </div>
             ))}
           </div>
-          <div className="mt-1.5 flex h-4 items-end gap-0.5" aria-label="Reference energy shape">
+          <div className="mt-2.5 flex h-6 items-end gap-1 rounded-lg bg-deck-950/50 p-1.5" aria-label="Reference energy shape">
             {analysis.energyCurve.map((value, index) => (
               <span
                 key={index}
-                className="flex-1 rounded-sm bg-white/25"
-                style={{ height: `${Math.max(6, value * 100)}%`, background: `${accent}aa` }}
+                className="flex-1 rounded-sm"
+                style={{ height: `${Math.max(10, value * 100)}%`, background: `${accent}bb` }}
               />
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <p className="min-w-0 flex-1 font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted">
-              {fileName} · local estimate. Low confidence means the song has little pulse or a
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-muted">
+              {fileName} · local estimate. Low confidence means the song has little pulse or an
               ambiguous key.
             </p>
             {onApply && analysis.bpm > 0 ? (
               <button
                 type="button"
                 onClick={() => onApply(analysis.bpm, analysis.key)}
-                className="rounded border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em]"
-                style={{ borderColor: `${accent}66`, color: accent }}
+                className="h-8 rounded-lg border px-3 text-[12px] font-semibold transition-colors hover:opacity-90"
+                style={{
+                  borderColor: `${accent}88`,
+                  backgroundColor: `${accent}1a`,
+                  color: accent,
+                }}
               >
                 Match tempo & key
               </button>
@@ -126,8 +135,8 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
           </div>
         </>
       ) : (
-        <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.03em] text-muted">
-          Load an audio file to estimate its tempo, key and energy shape. Nothing is uploaded.
+        <p className="mt-2 text-[12px] leading-relaxed text-muted">
+          Load an audio file to estimate its tempo, key, and energy shape. Nothing is uploaded.
         </p>
       )}
     </section>

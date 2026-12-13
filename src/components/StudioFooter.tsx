@@ -27,23 +27,25 @@ export function StudioFooter({
   bridgeStatus,
 }: StudioFooterProps) {
   return (
-    <footer className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.05] pt-2 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-      <span style={{ color: footerAccent }}>
+    <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-muted">
+      <span className="font-medium" style={{ color: footerAccent }}>
         {personaName} deck · {visualizerLabel}
       </span>
-      <span>{playing ? `${sectionName} · bar ${bar}/${sectionBars}` : 'ready'}</span>
-      <span>kept motifs ×{keeps}</span>
-      <span>projects ×{projects}</span>
+      <span className="font-mono tabular-nums">
+        {playing ? `${sectionName} · bar ${bar}/${sectionBars}` : 'Ready'}
+      </span>
+      <span className="font-mono tabular-nums">Kept motifs ×{keeps}</span>
+      <span className="font-mono tabular-nums">Projects ×{projects}</span>
       <span>
         {bridgeStatus === 'online'
-          ? 'agent bridge live'
+          ? 'Agent bridge live'
           : bridgeStatus === 'connecting'
-            ? 'agent bridge linking'
+            ? 'Agent bridge linking'
             : bridgeStatus === 'hosted'
-              ? 'static build · demo ready'
-              : 'agent bridge offline'}
+              ? 'Static build · demo ready'
+              : 'Agent bridge offline'}
       </span>
-      <span className="ml-auto">v2.0 · universal studio</span>
+      <span className="ml-auto font-mono text-[10px]">v2.0 · Universal Studio</span>
     </footer>
   );
 }

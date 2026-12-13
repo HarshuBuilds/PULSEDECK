@@ -30,23 +30,23 @@ export function VersionsCard({
   return (
     <section
       aria-label="Song versions"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <History size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink">Versions</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <History size={15} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-tight text-ink">Versions</h2>
+        <span className="font-mono text-[11px] text-muted">
           {versions.length} saved · this browser
         </span>
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-2">
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder={`${currentTitle} mix 2`}
           aria-label="Version name"
-          className="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1.5 font-mono text-[10px] text-ink outline-none placeholder:text-zinc-600 focus:border-white/25"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-white/[0.12] bg-deck-950 px-3 text-[13px] text-ink outline-none placeholder:text-muted/65 focus:border-white/30"
         />
         <button
           type="button"
@@ -54,44 +54,50 @@ export function VersionsCard({
             onSaveVersion(name.trim() || `${currentTitle} snapshot`);
             setName('');
           }}
-          className="flex items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em]"
-          style={{ borderColor: `${accent}66`, color: accent }}
+          className="flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[12px] font-semibold transition-colors hover:opacity-90"
+          style={{
+            borderColor: `${accent}88`,
+            backgroundColor: `${accent}1a`,
+            color: accent,
+          }}
         >
-          <Save size={10} /> Save version
+          <Save size={13} /> Save version
         </button>
       </div>
 
       {versions.length === 0 ? (
-        <p className="mt-2 font-mono text-[9px] leading-relaxed tracking-[0.03em] text-muted">
-          No versions yet. Save one before a big change and you can return to it.
+        <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+          No versions yet. Save one before a big change so you can return to it anytime.
         </p>
       ) : (
-        <ul aria-label="Saved versions" className="mt-2 space-y-1">
+        <ul aria-label="Saved versions" className="mt-3 space-y-1.5">
           {versions.map((version) => (
             <li
               key={version.id}
-              className="flex flex-wrap items-center gap-2 rounded border border-white/[0.07] bg-black/20 px-2 py-1.5"
+              className="flex flex-wrap items-center gap-2.5 rounded-lg border border-white/[0.08] bg-deck-950/65 px-3 py-2"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-[10px] text-ink">{version.name}</span>
-                <span className="block font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
+                <span className="block truncate text-[12px] font-semibold text-ink">
+                  {version.name}
+                </span>
+                <span className="block font-mono text-[10px] text-muted">
                   {version.bpm} bpm · {version.bars} bars · {formatWhen(version.savedAt)}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => onRestoreVersion(version.id)}
-                className="flex items-center gap-1 rounded border border-white/10 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] text-ink"
+                className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
               >
-                <RotateCcw size={9} /> Restore
+                <RotateCcw size={11} /> Restore
               </button>
               <button
                 type="button"
                 onClick={() => onDeleteVersion(version.id)}
                 aria-label={`Delete version ${version.name}`}
-                className="flex h-6 w-6 items-center justify-center rounded border border-white/10 text-muted hover:text-ink"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-red-400/40 hover:text-red-300"
               >
-                <Trash2 size={10} />
+                <Trash2 size={12} />
               </button>
             </li>
           ))}

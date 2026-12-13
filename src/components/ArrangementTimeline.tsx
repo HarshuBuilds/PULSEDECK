@@ -1,5 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Copy, Plus, SkipForward, Sparkles, Trash2, GripVertical, Lock, PenLine } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  GripVertical,
+  Lock,
+  PenLine,
+  Plus,
+  SkipForward,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import type { SongSection, TrackId } from '../types/studio';
 import {
   stepsPerBar,
@@ -8,6 +19,7 @@ import {
   type TimeSignature,
 } from '../types/universal';
 import { automationValueAt, setAutomationPoint } from '../audio/automation';
+import { computeSectionCardMinWidth, MIN_AUTOMATION_BAR_PX } from './arrangementLayout';
 
 export interface ArrangementTimelineProps {
   sections: SongSection[];
@@ -35,9 +47,7 @@ export interface ArrangementTimelineProps {
 }
 
 /**
- * One drawable lane: every bar is a cell, pointer-drag paints the envelope. The
- * values are normalised 0…1 and resolved by `audio/automation.ts` in both the
- * live engine and the exporter.
+ * One drawable lane: every bar is a cell, pointer-drag paints the envelope.
  */
 function AutomationLaneRow({
   label,
@@ -61,38 +71,39 @@ function AutomationLaneRow({
   };
 
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="w-12 shrink-0 font-mono text-[6px] uppercase tracking-[0.1em] text-muted">
-        {label}
-      </span>
-      <div className="flex min-w-0 flex-1 gap-[2px]">
-        {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
-          const value = automationValueAt(lane, bar, neutral);
-          return (
-            <button
-              key={bar}
-              type="button"
-              aria-label={`${label} bar ${bar + 1}`}
-              title={`${label} · bar ${bar + 1} · ${Math.round(value * 100)}%`}
-              onPointerDown={(event) => {
-                event.preventDefault();
-                event.currentTarget.setPointerCapture?.(event.pointerId);
-                paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
-              }}
-              onPointerMove={(event) => {
-                if (event.buttons !== 1) return;
-                paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
-              }}
-              className="relative h-7 flex-1 overflow-hidden rounded-sm border border-white/[0.08] bg-white/[0.03]"
-            >
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0"
-                style={{ height: `${Math.round(value * 100)}%`, background: color, opacity: 0.5 }}
-              />
-            </button>
-          );
-        })}
+    <div className="flex items-center gap-2">
+      <span className="w-12 shrink-0 text-[11px] font-medium text-muted">{label}</span>
+      <div className="min-w-0 flex-1 overflow-x-auto pb-0.5">
+        <div className="flex gap-[3px]">
+          {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
+            const value = automationValueAt(lane, bar, neutral);
+            return (
+              <button
+                key={bar}
+                type="button"
+                aria-label={`${label} bar ${bar + 1}`}
+                title={`${label} · bar ${bar + 1} · ${Math.round(value * 100)}%`}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture?.(event.pointerId);
+                  paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
+                }}
+                onPointerMove={(event) => {
+                  if (event.buttons !== 1) return;
+                  paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
+                }}
+                className="relative h-7 flex-1 overflow-hidden rounded-[4px] border border-white/[0.08] bg-white/[0.03] transition-colors hover:border-white/20"
+                style={{ minWidth: `${MIN_AUTOMATION_BAR_PX}px` }}
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 rounded-t-[2px]"
+                  style={{ height: `${Math.round(value * 100)}%`, background: color, opacity: 0.58 }}
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -113,11 +124,6 @@ function nextSectionId(sections: SongSection[]): string {
   return `sec-${stamp}-${suffix}`;
 }
 
-/**
- * Interactive arrangement timeline: selection, drag reorder, resizable bar
- * counts, duplication, deletion, preview, bar numbering and a live playhead.
- * Every operation writes the same `SongSection[]` the Agent Bridge uses.
- */
 export function ArrangementTimeline({
   sections,
   selectedId,
@@ -141,14 +147,50 @@ export function ArrangementTimeline({
   const totalBars = sections.reduce((total, section) => total + section.bars, 0);
   const barSteps = stepsPerBar(meter);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  /** Inline rename draft; `window.prompt` is blocked in sandboxed frames. */
   const [renameDraft, setRenameDraft] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
+  const [scrollState, setScrollState] = useState({ left: false, right: false });
   const resize = useRef<{ id: string; startX: number; bars: number; perBar: number } | null>(
     null,
   );
   const stripRef = useRef<HTMLDivElement | null>(null);
+  const prevCountRef = useRef(sections.length);
+
+  const syncScrollState = () => {
+    const el = stripRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const left = el.scrollLeft > 4;
+    const right = maxScroll > 6 && el.scrollLeft < maxScroll - 4;
+    setScrollState((curr) =>
+      curr.left === left && curr.right === right ? curr : { left, right },
+    );
+  };
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    syncScrollState();
+    const onResize = () => syncScrollState();
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', onResize);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [sections.length, totalBars]);
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (el && sections.length > prevCountRef.current) {
+      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+      requestAnimationFrame(syncScrollState);
+    }
+    prevCountRef.current = sections.length;
+  }, [sections.length]);
 
   useEffect(() => {
     if (!menu) return;
@@ -240,38 +282,66 @@ export function ArrangementTimeline({
   return (
     <section
       aria-label="Arrangement"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Arrangement</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Arrangement</h2>
+        <span className="font-mono text-[11px] tabular-nums text-muted">
           {sections.length} sections · {totalBars} bars
         </span>
         {locked ? (
-          <span className="flex items-center gap-1 font-mono text-[8px] uppercase tracking-[0.12em] text-[color:var(--color-warn)]">
-            <Lock size={9} />
+          <span className="flex items-center gap-1 text-[11px] font-medium text-[color:var(--color-warn)]">
+            <Lock size={11} />
             Agent locked
           </span>
         ) : null}
-        <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          {playing ? 'click to jump · drag to reorder · edge to resize' : 'press play to jump'}
+        <span className="ml-auto hidden text-[11px] text-muted md:inline">
+          {playing ? 'Click to jump · drag to reorder · edge to resize' : 'Drag to reorder · right-click for actions'}
         </span>
         {onToggleTransitions ? (
           <button
             type="button"
             onClick={onToggleTransitions}
             aria-pressed={transitions}
-            className="flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[8px] uppercase tracking-[0.12em] transition-colors"
+            className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
             style={{
-              borderColor: transitions ? `${accent}66` : 'rgba(255,255,255,0.1)',
-              background: transitions ? `${accent}18` : 'transparent',
-              color: transitions ? accent : '#a1a1aa',
+              borderColor: transitions ? `${accent}77` : 'rgba(255,255,255,0.12)',
+              background: transitions ? `${accent}1c` : 'rgba(255,255,255,0.02)',
+              color: transitions ? accent : 'var(--color-muted)',
             }}
             title="Toggle automatic risers, crashes, impacts & bar-4/8 drum fills"
           >
-            <Sparkles size={10} />
+            <Sparkles size={12} />
             FX &amp; Fills
           </button>
+        ) : null}
+        {(scrollState.left || scrollState.right) ? (
+          <div className="hidden items-center gap-1 sm:flex">
+            <button
+              type="button"
+              onClick={() =>
+                stripRef.current?.scrollBy({ left: -240, behavior: 'smooth' })
+              }
+              disabled={!scrollState.left}
+              aria-label="Scroll arrangement left"
+              title="Scroll timeline left"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
+            >
+              <ChevronLeft size={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                stripRef.current?.scrollBy({ left: 240, behavior: 'smooth' })
+              }
+              disabled={!scrollState.right}
+              aria-label="Scroll arrangement right"
+              title="Scroll timeline right"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
+            >
+              <ChevronRight size={13} />
+            </button>
+          </div>
         ) : null}
         <button
           type="button"
@@ -288,18 +358,23 @@ export function ArrangementTimeline({
             onChange([...sections, created], 'Added section');
             onSelect(created.id);
           }}
-          className="flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[8px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-white/25 hover:text-ink"
+          className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.02] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.06]"
           title="Add a section at the end of the timeline"
         >
-          <Plus size={10} />
+          <Plus size={12} />
           Section
         </button>
       </div>
 
-      <div ref={stripRef} className="mt-2.5 flex flex-col gap-1.5 sm:flex-row">
+      <div
+        ref={stripRef}
+        onScroll={syncScrollState}
+        className="mt-3 flex flex-col gap-2 pb-1 sm:flex-row sm:overflow-x-auto"
+      >
         {sections.map((section, index) => {
           const active = playing && index === activeIndex;
           const selected = section.id === selectedId;
+          const minCardWidth = computeSectionCardMinWidth(section.bars);
           const progress = active
             ? Math.min(
                 1,
@@ -310,6 +385,22 @@ export function ArrangementTimeline({
                 ),
               )
             : 0;
+
+          const cardStyle: CSSProperties & { '--sec-min': string } = {
+            '--sec-min': `${minCardWidth}px`,
+            flexGrow: section.bars,
+            borderColor: selected
+              ? `${accent}aa`
+              : active
+                ? `${accent}77`
+                : 'rgba(255,255,255,0.09)',
+            background: active
+              ? `color-mix(in oklab, ${accent} 12%, rgba(255,255,255,0.02))`
+              : 'rgba(12,13,17,0.55)',
+            boxShadow: active ? `inset 0 0 34px -22px ${accent}` : undefined,
+            outline: dropId === section.id ? `1px dashed ${accent}` : undefined,
+            opacity: dragId === section.id ? 0.45 : 1,
+          };
 
           return (
             <div
@@ -343,28 +434,15 @@ export function ArrangementTimeline({
                 onSelect(section.id);
                 setMenu({ id: section.id, x: event.clientX, y: event.clientY });
               }}
-              className="relative min-w-0 flex-1 overflow-hidden rounded-lg border text-left transition-colors"
-              style={{
-                flexGrow: section.bars,
-                borderColor: selected
-                  ? `${accent}99`
-                  : active
-                    ? `${accent}66`
-                    : 'rgba(255,255,255,0.06)',
-                background: active
-                  ? `color-mix(in oklab, ${accent} 10%, rgba(255,255,255,0.02))`
-                  : 'rgba(255,255,255,0.02)',
-                boxShadow: active ? `inset 0 0 34px -22px ${accent}` : undefined,
-                outline: dropId === section.id ? `1px dashed ${accent}` : undefined,
-                opacity: dragId === section.id ? 0.45 : 1,
-              }}
+              className="relative flex flex-col justify-between overflow-hidden rounded-xl border text-left transition-colors sm:min-w-[var(--sec-min)] sm:basis-[var(--sec-min)] sm:shrink-0"
+              style={cardStyle}
             >
               <span
                 aria-hidden
                 className="absolute inset-y-0 left-0"
                 style={{
                   width: `${progress * 100}%`,
-                  background: `linear-gradient(90deg, ${accent}10, ${accent}33)`,
+                  background: `linear-gradient(90deg, ${accent}14, ${accent}38)`,
                   transition: `width ${Math.max(60, stepMs)}ms linear`,
                 }}
               />
@@ -374,7 +452,7 @@ export function ArrangementTimeline({
                 style={{
                   left: `${progress * 100}%`,
                   background: accent,
-                  opacity: active ? 0.9 : 0,
+                  opacity: active ? 0.95 : 0,
                   transition: `left ${Math.max(60, stepMs)}ms linear`,
                 }}
               />
@@ -386,42 +464,40 @@ export function ArrangementTimeline({
                   if (playing) onJump(index);
                 }}
                 aria-pressed={selected}
-                className="relative block w-full px-2.5 py-2 text-left"
+                className="relative block w-full px-3 pb-1.5 pt-2.5 text-left"
                 title={`${section.name} · bars ${starts[index]}–${(starts[index] ?? 1) + section.bars - 1} · ${section.activeTracks.length} tracks`}
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em] text-muted">
-                      <GripVertical size={8} className="shrink-0 opacity-50" />
-                      {String(index + 1).padStart(2, '0')} · {section.bars} bars
-                    </span>
-                    <span
-                      className="mt-0.5 block truncate text-[11px] font-semibold tracking-[0.12em]"
-                      style={{ color: active || selected ? accent : 'var(--color-ink)' }}
-                    >
-                      {section.name}
-                    </span>
+                <span className="flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted">
+                  <span className="flex items-center gap-1">
+                    <GripVertical size={10} className="shrink-0 opacity-60" />
+                    {String(index + 1).padStart(2, '0')} · {section.bars}{' '}
+                    {section.bars === 1 ? 'bar' : 'bars'}
                   </span>
-                  <span className="shrink-0 text-right font-mono text-[7px] uppercase tracking-[0.1em] text-muted">
-                    <span className="block">
-                      {section.activeTracks.length} {section.activeTracks.length === 1 ? 'track' : 'tracks'}
-                    </span>
-                    <span className="mt-0.5 block">
-                      {active ? `${bar}/${section.bars}` : `bar ${starts[index]}`}
-                    </span>
+                  <span>{active ? `${bar}/${section.bars}` : `Bar ${starts[index]}`}</span>
+                </span>
+                <span className="mt-1 flex items-baseline justify-between gap-2">
+                  <span
+                    className="min-w-0 truncate text-[13px] font-semibold tracking-wide"
+                    style={{ color: active || selected ? accent : 'var(--color-ink)' }}
+                  >
+                    {section.name}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted">
+                    {section.activeTracks.length}{' '}
+                    {section.activeTracks.length === 1 ? 'track' : 'tracks'}
                   </span>
                 </span>
               </button>
 
-              <span className="relative flex items-center justify-between gap-1 px-2 pb-1.5">
-                <span className="flex items-center gap-0.5">
+              <span className="relative flex items-center justify-between gap-1.5 px-3 pb-2">
+                <span className="flex min-w-0 flex-wrap items-center gap-1">
                   {section.activeTracks.map((trackId) => (
                     <span
                       key={trackId}
-                      className="rounded-sm px-1 py-[1px] font-mono text-[6px] uppercase tracking-[0.08em]"
+                      className="rounded px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase"
                       style={{
                         color: active ? accent : 'var(--color-muted)',
-                        background: 'rgba(255,255,255,0.05)',
+                        background: 'rgba(255,255,255,0.06)',
                       }}
                     >
                       {trackId === 'bass808' ? '808' : trackId.slice(0, 4)}
@@ -429,7 +505,7 @@ export function ArrangementTimeline({
                   ))}
                 </span>
 
-                <span className="flex items-center gap-0.5">
+                <span className="flex shrink-0 items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -438,18 +514,18 @@ export function ArrangementTimeline({
                     }}
                     title="Preview this section"
                     aria-label={`Preview ${section.name}`}
-                    className="rounded p-0.5 text-muted transition-colors hover:text-ink"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-white/[0.08] hover:text-ink"
                   >
-                    <SkipForward size={9} />
+                    <SkipForward size={11} />
                   </button>
                   <button
                     type="button"
                     onClick={() => duplicate(section.id)}
                     title="Duplicate this section"
                     aria-label={`Duplicate ${section.name}`}
-                    className="rounded p-0.5 text-muted transition-colors hover:text-ink"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-white/[0.08] hover:text-ink"
                   >
-                    <Copy size={9} />
+                    <Copy size={11} />
                   </button>
                   <button
                     type="button"
@@ -457,9 +533,9 @@ export function ArrangementTimeline({
                     disabled={sections.length <= 1}
                     title="Delete this section"
                     aria-label={`Delete ${section.name}`}
-                    className="rounded p-0.5 text-muted transition-colors hover:text-red-300 disabled:opacity-30"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-red-500/15 hover:text-red-300 disabled:opacity-30"
                   >
-                    <Trash2 size={9} />
+                    <Trash2 size={11} />
                   </button>
                 </span>
               </span>
@@ -472,13 +548,15 @@ export function ArrangementTimeline({
                   event.preventDefault();
                   event.stopPropagation();
                   event.currentTarget.setPointerCapture(event.pointerId);
-                  const width = stripRef.current?.getBoundingClientRect().width ?? 600;
+                  const width =
+                    stripRef.current?.scrollWidth ??
+                    stripRef.current?.getBoundingClientRect().width ??
+                    600;
                   resize.current = {
                     id: section.id,
                     startX: event.clientX,
                     bars: section.bars,
-                    // Frozen at grab time: the strip re-renders while dragging.
-                    perBar: Math.max(8, width / Math.max(1, totalBars)),
+                    perBar: Math.max(16, width / Math.max(1, totalBars)),
                   };
                 }}
                 onPointerMove={(event) => {
@@ -486,8 +564,8 @@ export function ArrangementTimeline({
                   if (!state || state.id !== section.id) return;
                   resizeTo(state.id, state.bars + (event.clientX - state.startX) / state.perBar);
                 }}
-                className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize"
-                style={{ background: `linear-gradient(90deg, transparent, ${accent}55)` }}
+                className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize opacity-70 transition-opacity hover:opacity-100"
+                style={{ background: `linear-gradient(90deg, transparent, ${accent}66)` }}
               />
             </div>
           );
@@ -495,17 +573,15 @@ export function ArrangementTimeline({
       </div>
 
       {onAutomationChange ? (
-        <div className="mt-2.5 rounded-lg border border-white/[0.07] bg-deck-950/60 p-2">
+        <div className="mt-3 rounded-xl border border-white/[0.08] bg-deck-950/65 p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <PenLine size={10} style={{ color: accent }} />
-            <span className="font-mono text-[7px] uppercase tracking-[0.16em] text-ink">
-              Bar automation
-            </span>
-            <span className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
-              drag a bar up/down · played and bounced by the same envelope
+            <PenLine size={12} style={{ color: accent }} />
+            <span className="text-[12px] font-semibold text-ink">Bar automation</span>
+            <span className="text-[11px] text-muted">
+              Drag any bar vertically · played and bounced by the same envelope
             </span>
           </div>
-          <div className="mt-1.5 space-y-1">
+          <div className="mt-2 space-y-1.5">
             <AutomationLaneRow
               label="Filter"
               color={accent}
@@ -521,7 +597,7 @@ export function ArrangementTimeline({
             />
             <AutomationLaneRow
               label="Drive"
-              color="#d8a34a"
+              color="#e5b04f"
               lane={automation?.drive ?? []}
               bars={totalBars}
               neutral={0}
@@ -535,7 +611,7 @@ export function ArrangementTimeline({
             {automationChannelId ? (
               <AutomationLaneRow
                 label="Swell"
-                color="#65c98b"
+                color="#5cd68d"
                 lane={automation?.volume[automationChannelId] ?? []}
                 bars={totalBars}
                 neutral={1}
@@ -557,10 +633,10 @@ export function ArrangementTimeline({
       {menu ? (
         <div
           role="menu"
-          className="fixed z-50 w-44 overflow-hidden rounded-lg border border-white/10 bg-deck-850 py-1 shadow-2xl"
+          className="fixed z-50 w-48 overflow-hidden rounded-xl border border-white/12 bg-deck-850 py-1.5 shadow-2xl"
           style={{
-            left: Math.max(8, Math.min(menu.x, window.innerWidth - 184)),
-            top: Math.max(8, Math.min(menu.y, window.innerHeight - 240)),
+            left: Math.max(8, Math.min(menu.x, window.innerWidth - 204)),
+            top: Math.max(8, Math.min(menu.y, window.innerHeight - 260)),
           }}
           onPointerDown={(event) => event.stopPropagation()}
         >
@@ -570,7 +646,7 @@ export function ArrangementTimeline({
             if (!section) return null;
             return (
               <>
-                <p className="px-2 py-1 font-mono text-[7px] uppercase tracking-[0.16em] text-muted">
+                <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
                   {section.name}
                 </p>
                 <button
@@ -580,9 +656,9 @@ export function ArrangementTimeline({
                     onJump(index);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-ink hover:bg-white/[0.06]"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
                 >
-                  <SkipForward size={10} />
+                  <SkipForward size={12} />
                   Preview
                 </button>
                 <button
@@ -592,17 +668,17 @@ export function ArrangementTimeline({
                     duplicate(menu.id);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-ink hover:bg-white/[0.06]"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
                 >
-                  <Copy size={10} />
+                  <Copy size={12} />
                   Duplicate
                 </button>
-                <div className="my-1 h-px bg-white/[0.07]" />
-                <div className="flex items-center gap-1 px-2 py-1">
+                <div className="my-1.5 h-px bg-white/[0.08]" />
+                <div className="flex items-center gap-1.5 px-2.5 py-1">
                   <button
                     type="button"
                     onClick={() => resizeTo(menu.id, section.bars - 1)}
-                    className="flex-1 rounded border border-white/10 py-1 font-mono text-[9px] text-ink hover:border-white/25"
+                    className="flex-1 rounded-lg border border-white/12 py-1 font-mono text-[11px] text-ink hover:border-white/25 hover:bg-white/[0.04]"
                     aria-label="One bar shorter"
                   >
                     −1 bar
@@ -610,7 +686,7 @@ export function ArrangementTimeline({
                   <button
                     type="button"
                     onClick={() => resizeTo(menu.id, section.bars + 1)}
-                    className="flex-1 rounded border border-white/10 py-1 font-mono text-[9px] text-ink hover:border-white/25"
+                    className="flex-1 rounded-lg border border-white/12 py-1 font-mono text-[11px] text-ink hover:border-white/25 hover:bg-white/[0.04]"
                     aria-label="One bar longer"
                   >
                     +1 bar
@@ -618,7 +694,7 @@ export function ArrangementTimeline({
                 </div>
                 {renameDraft !== null ? (
                   <form
-                    className="flex items-center gap-1 px-2 py-1.5"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5"
                     onSubmit={(event) => {
                       event.preventDefault();
                       const name = renameDraft.trim();
@@ -633,11 +709,11 @@ export function ArrangementTimeline({
                       maxLength={24}
                       onChange={(event) => setRenameDraft(event.target.value)}
                       aria-label="Section name"
-                      className="min-w-0 flex-1 rounded border border-white/15 bg-deck-950 px-1.5 py-1 font-mono text-[9px] text-ink"
+                      className="min-w-0 flex-1 rounded-lg border border-white/15 bg-deck-950 px-2 py-1 text-[12px] text-ink"
                     />
                     <button
                       type="submit"
-                      className="rounded border border-white/15 px-1.5 py-1 font-mono text-[9px] uppercase text-ink hover:border-white/30"
+                      className="rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-ink hover:border-white/30"
                     >
                       OK
                     </button>
@@ -647,12 +723,12 @@ export function ArrangementTimeline({
                     type="button"
                     role="menuitem"
                     onClick={() => setRenameDraft(section.name)}
-                    className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-ink hover:bg-white/[0.06]"
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
                   >
                     Rename
                   </button>
                 )}
-                <div className="my-1 h-px bg-white/[0.07]" />
+                <div className="my-1.5 h-px bg-white/[0.08]" />
                 <button
                   type="button"
                   role="menuitem"
@@ -661,9 +737,9 @@ export function ArrangementTimeline({
                     remove(menu.id);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.1em] text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-40"
                 >
-                  <Trash2 size={10} />
+                  <Trash2 size={12} />
                   Delete
                 </button>
               </>

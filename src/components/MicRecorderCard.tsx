@@ -127,43 +127,44 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
   return (
     <section
       aria-label="Microphone recorder"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-2.5"
+      className="deck-skin rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Mic size={12} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">Mic take</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">
-          {state === 'recording' ? `rec ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'WebM/Opus'}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Mic size={14} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-tight text-ink">Mic take</h2>
+        <span className="font-mono text-[11px] tabular-nums text-muted">
+          {state === 'recording'
+            ? `rec ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+            : 'WebM/Opus'}
         </span>
         <button
           type="button"
           onClick={() => void (state === 'recording' ? stop() : start())}
           disabled={state === 'requesting'}
-          className="ml-auto flex items-center gap-1 rounded border px-2 py-1 font-mono text-[8px] uppercase tracking-[0.08em] disabled:opacity-40"
+          className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-medium transition-colors disabled:opacity-40"
           style={{
-            borderColor: state === 'recording' ? `${accent}88` : 'rgba(255,255,255,0.12)',
-            color: state === 'recording' ? accent : '#a1a1aa',
+            borderColor: state === 'recording' ? `${accent}88` : 'rgba(255,255,255,0.14)',
+            backgroundColor: state === 'recording' ? `${accent}18` : 'rgba(255,255,255,0.03)',
+            color: state === 'recording' ? accent : 'var(--color-ink)',
           }}
         >
-          {state === 'recording' ? <Square size={9} /> : <Mic size={9} />}
+          {state === 'recording' ? <Square size={11} /> : <Mic size={12} />}
           {state === 'recording' ? 'Stop & save' : 'Record'}
         </button>
       </div>
-      <p className="mt-1 font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted">
-        {message}
-      </p>
+      <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{message}</p>
       {takes.length > 0 ? (
-        <ul aria-label="Recorded takes" className="mt-1.5 space-y-1">
+        <ul aria-label="Recorded takes" className="mt-2.5 space-y-2">
           {takes.map((take, index) => (
             <li
               key={take.id}
-              className="flex flex-wrap items-center gap-2 rounded border border-white/[0.07] bg-black/20 px-2 py-1.5"
+              className="flex flex-wrap items-center gap-2.5 rounded-lg border border-white/[0.08] bg-deck-900/70 px-3 py-2"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-mono text-[9px] text-ink">
+                <span className="block truncate text-[12px] font-semibold text-ink">
                   Take {takes.length - index}
                 </span>
-                <span className="block font-mono text-[8px] uppercase tracking-[0.06em] text-muted">
+                <span className="block font-mono text-[10px] uppercase text-muted">
                   {(take.blob.size / 1024).toFixed(0)} KB · {take.blob.type.includes('ogg') ? 'OGG' : 'WEBM'}
                 </span>
               </span>
@@ -172,15 +173,15 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
                 preload="metadata"
                 src={take.url}
                 aria-label={`Play take ${takes.length - index}`}
-                className="h-7 w-full max-w-[220px]"
+                className="h-8 w-full max-w-[240px]"
               />
               <button
                 type="button"
                 onClick={() => downloadBlob(take.blob, take.name)}
                 aria-label={`Download take ${takes.length - index}`}
-                className="flex h-6 w-6 items-center justify-center rounded border border-white/10 text-muted hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
               >
-                <Download size={10} />
+                <Download size={13} />
               </button>
             </li>
           ))}

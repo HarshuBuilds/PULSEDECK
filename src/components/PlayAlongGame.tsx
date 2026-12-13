@@ -617,10 +617,10 @@ export function PlayAlongGame({
       c.globalAlpha = 1;
 
       if (!state.playing) {
-        c.fillStyle = 'rgba(223,246,255,0.75)';
-        c.font = '600 11px monospace';
+        c.fillStyle = 'rgba(223,246,255,0.82)';
+        c.font = '600 12px "JetBrains Mono", monospace';
         c.textAlign = 'center';
-        c.fillText('PRESS PLAY, THEN HIT NOTES WITH S D F J K L', w / 2, h * 0.45);
+        c.fillText('PRESS PLAY, THEN HIT NOTES WITH S D F J K L', w / 2, h * 0.46);
       }
 
       s.hype = Math.max(0, s.hype - 0.04);
@@ -648,29 +648,29 @@ export function PlayAlongGame({
 
   return (
     <div
-      className="flex flex-col gap-1.5 rounded-lg border border-white/15 bg-[#05070c]/90 p-2 backdrop-blur-md"
+      className="flex flex-col gap-2 rounded-xl border border-white/[0.14] bg-[#06080f]/94 p-3 shadow-2xl backdrop-blur-md"
       role="region"
       aria-label="Play-along rhythm game"
       data-song-key={songKey}
       data-difficulty={difficulty}
     >
-      <div className="flex flex-wrap items-center gap-3 font-mono text-[8px] uppercase tracking-[0.12em] text-zinc-300">
+      <div className="flex flex-wrap items-center gap-3.5 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-300">
         <span>
-          SCORE <strong className="text-white">{hudStats.score.toLocaleString('en-US')}</strong>
+          SCORE <strong className="tabular-nums text-white">{hudStats.score.toLocaleString('en-US')}</strong>
         </span>
         <span>
           COMBO{' '}
-          <strong style={{ color: accent }}>
+          <strong className="tabular-nums" style={{ color: accent }}>
             {hudStats.combo}
             {hudStats.tier > 0 ? ` ×${1 + hudStats.tier}` : ''}
           </strong>
         </span>
         <span>
-          ACC <strong className="text-white">{hudStats.accuracy}</strong>
+          ACC <strong className="tabular-nums text-white">{hudStats.accuracy}</strong>
         </span>
-        <div className="flex items-center gap-1.5">
-          <span className="text-zinc-500">HYPE</span>
-          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/10">
+        <div className="flex items-center gap-2">
+          <span className="text-zinc-400">HYPE</span>
+          <div className="h-2 w-20 overflow-hidden rounded-full bg-white/10">
             <div
               className="h-full transition-all"
               style={{ width: `${Math.round(hudStats.hype)}%`, background: accent }}
@@ -678,12 +678,12 @@ export function PlayAlongGame({
           </div>
         </div>
         {hudStats.judgment ? (
-          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[7px] text-white">
+          <span className="rounded-md bg-white/12 px-2 py-0.5 text-[10px] font-semibold text-white">
             {hudStats.judgment}
           </span>
         ) : null}
         {hudStats.banner ? (
-          <span className="text-[7px] font-bold" style={{ color: accent }}>
+          <span className="text-[10px] font-bold" style={{ color: accent }}>
             {hudStats.banner}
           </span>
         ) : null}
@@ -691,13 +691,13 @@ export function PlayAlongGame({
           type="button"
           onClick={onClose}
           aria-label="Close play-along game"
-          className="ml-auto flex h-5 w-5 items-center justify-center rounded border border-white/10 text-zinc-400 hover:text-white"
+          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
         >
-          <X size={10} />
+          <X size={13} />
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.12em] text-zinc-400">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-400">
         <div role="group" aria-label="Play-along difficulty" className="flex items-center gap-1">
           {RHYTHM_DIFFICULTY_ORDER.map((id) => {
             const spec = RHYTHM_DIFFICULTIES[id];
@@ -709,7 +709,7 @@ export function PlayAlongGame({
                 aria-pressed={active}
                 title={`${spec.label} · ${spec.blurb} · ×${spec.scoreMultiplier} score`}
                 onClick={() => pickDifficulty(id)}
-                className="rounded border px-1.5 py-0.5 text-[8px] uppercase transition-colors"
+                className="h-7 rounded-md border px-2 text-[10px] font-semibold uppercase transition-colors"
                 style={{
                   borderColor: active ? `${accent}99` : 'rgba(255,255,255,0.14)',
                   background: active ? `${accent}2a` : 'rgba(255,255,255,0.03)',
@@ -721,15 +721,16 @@ export function PlayAlongGame({
             );
           })}
         </div>
-        <span className="text-zinc-500">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
+        <span className="text-zinc-400">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
         <button
           type="button"
           onClick={() => setLoopSection((value) => !value)}
           aria-pressed={loopSection}
           title="Repeat the section the game started in"
-          className="rounded border px-1.5 py-0.5 text-[8px] uppercase"
+          className="h-7 rounded-md border px-2 text-[10px] font-medium uppercase transition-colors"
           style={{
             borderColor: loopSection ? `${accent}99` : 'rgba(255,255,255,0.14)',
+            backgroundColor: loopSection ? `${accent}22` : 'transparent',
             color: loopSection ? '#ffffff' : '#a1a1aa',
           }}
         >
@@ -743,9 +744,10 @@ export function PlayAlongGame({
             onClick={() => pickPracticeRate(rate)}
             aria-pressed={practiceRate === rate}
             title={`Practice at ${Math.round(rate * 100)}% tempo`}
-            className="rounded border px-1.5 py-0.5 text-[8px] uppercase"
+            className="h-7 rounded-md border px-2 text-[10px] font-medium uppercase transition-colors"
             style={{
               borderColor: practiceRate === rate ? `${accent}99` : 'rgba(255,255,255,0.14)',
+              backgroundColor: practiceRate === rate ? `${accent}22` : 'transparent',
               color: practiceRate === rate ? '#ffffff' : '#a1a1aa',
             }}
           >
@@ -756,11 +758,11 @@ export function PlayAlongGame({
           type="button"
           onClick={() => void connectMidi()}
           title={midiStatus ?? 'Play the lanes from a MIDI keyboard'}
-          className="rounded border border-white/15 px-1.5 py-0.5 text-[8px] uppercase text-zinc-400"
+          className="h-7 rounded-md border border-white/15 px-2 text-[10px] font-medium uppercase text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
         >
           {midiStatus ? 'MIDI on' : 'MIDI'}
         </button>
-        <span className="ml-auto text-zinc-400">
+        <span className="ml-auto tabular-nums text-zinc-300">
           {best
             ? `BEST ${formatScore(best.score)} · ${formatAccuracy(best.accuracy)} · ${best.plays} ${
                 best.plays === 1 ? 'run' : 'runs'
@@ -769,9 +771,9 @@ export function PlayAlongGame({
         </span>
       </div>
 
-      <canvas ref={canvasRef} className="h-[170px] w-full rounded bg-[#03050a]" />
+      <canvas ref={canvasRef} className="h-[180px] w-full rounded-lg border border-white/[0.06] bg-[#03050a]" />
 
-      <div className="grid grid-cols-6 gap-1">
+      <div className="grid grid-cols-6 gap-1.5">
         {RHYTHM_KEYS.map((keyChar, index) => {
           const col = RHYTHM_LANE_COLORS[index]!;
           const isHeld = heldKeys[index];
@@ -785,15 +787,15 @@ export function PlayAlongGame({
               }}
               onPointerUp={() => releaseLane(index)}
               onPointerLeave={() => releaseLane(index)}
-              className="flex flex-col items-center rounded border py-1 font-mono text-[8px] uppercase transition-colors"
+              className="flex h-11 flex-col items-center justify-center rounded-lg border font-mono text-[11px] uppercase transition-colors"
               style={{
-                borderColor: isHeld ? col : `${col}55`,
-                background: isHeld ? `${col}33` : 'rgba(255,255,255,0.03)',
+                borderColor: isHeld ? col : `${col}66`,
+                background: isHeld ? `${col}38` : 'rgba(255,255,255,0.04)',
                 color: isHeld ? '#ffffff' : col,
               }}
             >
               <span className="font-bold">{laneLabels[index] ?? '·'}</span>
-              <kbd className="text-[7px] opacity-75">{keyChar.toUpperCase()}</kbd>
+              <kbd className="text-[9px] opacity-80">{keyChar.toUpperCase()}</kbd>
             </button>
           );
         })}

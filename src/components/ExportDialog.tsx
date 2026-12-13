@@ -52,32 +52,28 @@ function OptionRow({ label, hint, checked, accent, icon, ariaLabel, onToggle }: 
       onClick={onToggle}
       aria-pressed={checked}
       aria-label={ariaLabel}
-      className="flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left"
+      className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors hover:border-white/25"
       style={{
-        borderColor: checked ? `${accent}66` : 'rgba(255,255,255,0.1)',
-        background: checked ? `${accent}12` : 'transparent',
+        borderColor: checked ? `${accent}77` : 'rgba(255,255,255,0.1)',
+        background: checked ? `${accent}14` : 'rgba(255,255,255,0.02)',
       }}
     >
-      <span className="shrink-0" style={{ color: checked ? accent : '#71717a' }}>
+      <span className="shrink-0" style={{ color: checked ? accent : 'var(--color-muted)' }}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
-          {label}
-        </span>
-        <span className="mt-0.5 block font-mono text-[9px] leading-snug tracking-[0.04em] text-muted">
-          {hint}
-        </span>
+        <span className="block text-[12px] font-semibold text-ink">{label}</span>
+        <span className="mt-0.5 block text-[11px] leading-snug text-muted">{hint}</span>
       </span>
       <span
-        className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors"
         style={{
-          borderColor: checked ? accent : 'rgba(255,255,255,0.2)',
+          borderColor: checked ? accent : 'rgba(255,255,255,0.22)',
           background: checked ? accent : 'transparent',
           color: '#0b0b0e',
         }}
       >
-        {checked ? <Check size={11} strokeWidth={3} /> : null}
+        {checked ? <Check size={12} strokeWidth={3} /> : null}
       </span>
     </button>
   );
@@ -126,8 +122,8 @@ export function ExportDialog({
 
   const chip = (active: boolean) => ({
     borderColor: active ? `${accent}88` : 'rgba(255,255,255,0.14)',
-    background: active ? `${accent}1f` : 'transparent',
-    color: active ? accent : '#a1a1aa',
+    background: active ? `${accent}20` : 'rgba(255,255,255,0.03)',
+    color: active ? accent : 'var(--color-muted)',
   });
   const options = (stems: boolean): ExportOptions => ({
     name: (name.trim() || baseName).slice(0, 48),
@@ -140,30 +136,30 @@ export function ExportDialog({
   });
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Export"
-        className="deck-skin flex max-h-[92vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-white/10 bg-deck-900 shadow-2xl"
+        className="deck-skin deck-panel flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-deck-900 shadow-2xl"
       >
-        <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.07] px-3 py-2.5">
-          <Download size={14} style={{ color: accent }} />
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink">Export</h2>
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-white/[0.08] px-4 py-3.5">
+          <Download size={16} style={{ color: accent }} />
+          <h2 className="text-[15px] font-semibold text-ink">Export</h2>
           <button
             type="button"
             onClick={onClose}
             disabled={exporting}
             aria-label="Close export dialog"
-            className="ml-auto text-muted hover:text-ink disabled:opacity-35"
+            className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.1] text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
           >
             <X size={15} />
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
+        <div className="deck-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           <label className="block">
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
               File name
             </span>
             <input
@@ -171,23 +167,23 @@ export function ExportDialog({
               onChange={(event) => setName(event.target.value)}
               maxLength={48}
               aria-label="Export file name"
-              className="mt-1 w-full rounded border border-white/10 bg-deck-950 px-2 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-white/25"
+              className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.12] bg-deck-950 px-3 font-mono text-[13px] text-ink outline-none transition-colors focus:border-white/30"
             />
           </label>
 
-          <div className="rounded-lg border border-white/[0.08] bg-deck-950/60 px-2.5 py-2">
-            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
-              <Music4 size={12} style={{ color: accent }} />
+          <div className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3">
+            <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+              <Music4 size={14} style={{ color: accent }} />
               WAV master
-              <span className="ml-auto rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[8px] text-muted">
+              <span className="ml-auto rounded-md bg-white/[0.07] px-2 py-0.5 font-mono text-[10px] uppercase text-muted">
                 always
               </span>
             </p>
-            <p className="mt-1 font-mono text-[9px] uppercase leading-snug tracking-[0.06em] text-muted">
+            <p className="mt-1 font-mono text-[11px] leading-snug text-muted">
               44.1 kHz · {bitDepth}-bit · stereo · strip → tape soft-clip → DJ filter → limiter
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
                 PCM depth
               </span>
               {([16, 24] as const).map((depth) => (
@@ -196,7 +192,7 @@ export function ExportDialog({
                   type="button"
                   onClick={() => setBitDepth(depth)}
                   aria-pressed={bitDepth === depth}
-                  className="rounded border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em]"
+                  className="h-7 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors"
                   style={chip(bitDepth === depth)}
                 >
                   {depth}-bit
@@ -205,23 +201,21 @@ export function ExportDialog({
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/[0.08] bg-deck-950/60 px-2.5 py-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
-              Loudness target
-            </p>
-            <p className="mt-1 font-mono text-[9px] leading-snug tracking-[0.04em] text-muted">
+          <div className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3">
+            <p className="text-[12px] font-semibold text-ink">Loudness target</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-muted">
               Off keeps the mastered level. On normalises the master to −14 LUFS.
             </p>
             <div
               role="group"
               aria-label="Loudness target"
-              className="mt-2 flex flex-wrap items-center gap-1.5"
+              className="mt-2.5 flex flex-wrap items-center gap-2"
             >
               <button
                 type="button"
                 onClick={() => setNormalize(false)}
                 aria-pressed={!normalize}
-                className="rounded border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em]"
+                className="h-7 rounded-md border px-3 font-mono text-[11px] font-medium transition-colors"
                 style={chip(!normalize)}
               >
                 Off
@@ -230,7 +224,7 @@ export function ExportDialog({
                 type="button"
                 onClick={() => setNormalize(true)}
                 aria-pressed={normalize}
-                className="rounded border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em]"
+                className="h-7 rounded-md border px-3 font-mono text-[11px] font-medium transition-colors"
                 style={chip(normalize)}
               >
                 −14 LUFS
@@ -238,47 +232,49 @@ export function ExportDialog({
             </div>
           </div>
 
-          <OptionRow
-            label="Include stems in this export"
-            hint="dry channel stems + master + beats.json + .mid + manifest, on one bar grid"
-            checked={includeStems}
-            accent={accent}
-            icon={<Layers size={12} />}
-            ariaLabel="Include stems in this export"
-            onToggle={() => setIncludeStems((value) => !value)}
-          />
+          <div className="space-y-2">
+            <OptionRow
+              label="Include stems in this export"
+              hint="Dry channel stems + master + beats.json + .mid + manifest, on one bar grid"
+              checked={includeStems}
+              accent={accent}
+              icon={<Layers size={15} />}
+              ariaLabel="Include stems in this export"
+              onToggle={() => setIncludeStems((value) => !value)}
+            />
 
-          <OptionRow
-            label="Remotion beats.json"
-            hint="60 fps kicks, snares, section drops and frame-synced timings"
-            checked={includeBeats}
-            accent={accent}
-            icon={<FileJson size={12} />}
-            ariaLabel="Include Remotion beats.json"
-            onToggle={() => setIncludeBeats((value) => !value)}
-          />
+            <OptionRow
+              label="Remotion beats.json"
+              hint="60 fps kicks, snares, section drops and frame-synced timings"
+              checked={includeBeats}
+              accent={accent}
+              icon={<FileJson size={15} />}
+              ariaLabel="Include Remotion beats.json"
+              onToggle={() => setIncludeBeats((value) => !value)}
+            />
 
-          <OptionRow
-            label="Project file · .json"
-            hint="every track, note, meter, space and persona — re-openable in Projects"
-            checked={includeProject}
-            accent={accent}
-            icon={<FileJson size={12} />}
-            ariaLabel="Include project file"
-            onToggle={() => setIncludeProject((value) => !value)}
-          />
+            <OptionRow
+              label="Project file · .json"
+              hint="Every track, note, meter, space and persona — re-openable in Projects"
+              checked={includeProject}
+              accent={accent}
+              icon={<FileJson size={15} />}
+              ariaLabel="Include project file"
+              onToggle={() => setIncludeProject((value) => !value)}
+            />
 
-          <OptionRow
-            label="Standard MIDI · .mid"
-            hint="multi-track 960 PPQ MIDI with tempo, meter, markers & GM programs"
-            checked={includeMidi}
-            accent={accent}
-            icon={<Music4 size={12} />}
-            ariaLabel="Include standard MIDI"
-            onToggle={() => setIncludeMidi((value) => !value)}
-          />
+            <OptionRow
+              label="Standard MIDI · .mid"
+              hint="Multi-track 960 PPQ MIDI with tempo, meter, markers & GM programs"
+              checked={includeMidi}
+              accent={accent}
+              icon={<Music4 size={15} />}
+              ariaLabel="Include standard MIDI"
+              onToggle={() => setIncludeMidi((value) => !value)}
+            />
+          </div>
 
-          <p className="font-mono text-[9px] uppercase leading-relaxed tracking-[0.06em] text-muted">
+          <p className="text-[11px] leading-relaxed text-muted">
             Destination: your browser&apos;s download folder.
             {includeStems
               ? ' The render is the stem bundle (.zip), master included.'
@@ -287,8 +283,12 @@ export function ExportDialog({
 
           {error ? (
             <p
-              className="rounded border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em]"
-              style={{ borderColor: 'rgba(216,163,74,0.4)', color: 'var(--color-warn)' }}
+              className="rounded-lg border px-3 py-2 text-[12px]"
+              style={{
+                borderColor: 'rgba(229,176,79,0.45)',
+                background: 'rgba(229,176,79,0.08)',
+                color: 'var(--color-warn)',
+              }}
             >
               {error}
             </p>
@@ -296,7 +296,7 @@ export function ExportDialog({
 
           {lastResult ? (
             <p
-              className="font-mono text-[9px] uppercase tracking-[0.06em]"
+              className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 font-mono text-[11px]"
               style={{ color: 'var(--color-ok)' }}
             >
               ✓ {lastResult.name} · {lastResult.kicks} kicks ·{' '}
@@ -305,20 +305,23 @@ export function ExportDialog({
           ) : null}
         </div>
 
-        <footer className="shrink-0 border-t border-white/[0.07] px-3 py-2">
-          <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-muted">
+        <footer
+          data-dialog-footer="true"
+          className="shrink-0 border-t border-white/[0.08] bg-deck-950/60 px-4 py-3"
+        >
+          <p className="font-mono text-[10px] text-muted">
             {compressing
               ? 'Encoding the small file in real time…'
               : exporting
                 ? 'Rendering offline…'
                 : 'Renders faster than realtime'}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onClose}
               disabled={exporting}
-              className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted hover:text-ink disabled:opacity-35"
+              className="mr-auto h-8 rounded-lg border border-white/[0.12] px-3 text-[12px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
             >
               Cancel
             </button>
@@ -328,7 +331,7 @@ export function ExportDialog({
                 onClick={() => onExportStems(options(true))}
                 disabled={exporting}
                 title="Render the stem bundle (.zip) only, with the options above"
-                className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
               >
                 Stems only
               </button>
@@ -338,7 +341,7 @@ export function ExportDialog({
                 type="button"
                 onClick={() => onExportMidi((name.trim() || baseName).slice(0, 48))}
                 disabled={exporting || compressing}
-                className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
               >
                 .mid only
               </button>
@@ -349,7 +352,7 @@ export function ExportDialog({
                 onClick={onExportCompressed}
                 disabled={exporting || compressing}
                 title="Encode a small Opus/WebM file from the same master"
-                className="rounded border border-white/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/25 disabled:opacity-35"
+                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
               >
                 {compressing ? 'Encoding…' : 'Small Opus'}
               </button>
@@ -358,14 +361,13 @@ export function ExportDialog({
               type="button"
               onClick={() => onExport(options(includeStems))}
               disabled={exporting || compressing}
-              className="flex items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]"
+              className="flex h-8 items-center gap-1.5 rounded-lg border px-3.5 text-[12px] font-semibold text-black shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
               style={{
-                borderColor: `${accent}88`,
-                background: `${accent}1a`,
-                color: accent,
+                borderColor: accent,
+                background: accent,
               }}
             >
-              <Download size={12} />
+              <Download size={13} />
               {exporting ? 'Rendering' : 'Render & download'}
             </button>
           </div>

@@ -308,7 +308,6 @@ export function TrackMixer({
     const stepEvent = tracks[trackId][step];
     if (!stepEvent) return;
 
-    // Alt-drag a pad vertically to set its velocity — a real per-step value.
     if (event.altKey) {
       event.preventDefault();
       onSelect(trackId);
@@ -350,19 +349,17 @@ export function TrackMixer({
 
   return (
     <section aria-label="Instrument tracks">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
-          Instrument tracks
-        </h2>
-        <span className="hidden font-mono text-[8px] uppercase tracking-[0.14em] text-muted sm:inline">
-          click · drag · alt-drag velocity · 1–4 mute · M mutate
+      <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Instrument tracks</h2>
+        <span className="hidden text-[11px] text-muted sm:inline">
+          Click or drag pads · Alt-drag velocity · 1–4 mute · M mutate
         </span>
-        <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          {playing ? `live playhead · ${activeSection?.name ?? '—'}` : 'press play to hear edits'}
+        <span className="ml-auto font-mono text-[11px] text-muted">
+          {playing ? `Live · ${activeSection?.name ?? '—'}` : 'Press Play to audition edits'}
         </span>
       </div>
 
-      <div className="grid gap-2.5 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {TRACK_IDS.map((trackId) => {
           const meta = TRACK_META[trackId];
           const steps = tracks[trackId];
@@ -381,13 +378,13 @@ export function TrackMixer({
               key={trackId}
               data-agent-target={`track-${trackId}`}
               data-selected={isSelected || undefined}
-              className="deck-skin deck-panel relative overflow-hidden rounded-xl border bg-deck-900/70 p-3 transition-colors"
+              className="deck-skin deck-panel relative overflow-hidden rounded-2xl border bg-deck-900/80 p-3.5 transition-colors"
               style={{
                 borderColor: keptNow
-                  ? `${accent}88`
+                  ? `${accent}99`
                   : isSelected
-                    ? `${accent}66`
-                    : 'rgba(255,255,255,0.06)',
+                    ? `${accent}70`
+                    : 'rgba(255,255,255,0.08)',
                 boxShadow: keptNow
                   ? `0 0 46px -20px ${accent}`
                   : isSelected
@@ -402,20 +399,22 @@ export function TrackMixer({
                   className="min-w-0 text-left"
                   title={`Open the ${meta.name} instrument editor`}
                 >
-                  <p className="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.18em] text-muted">
-                    {meta.code} · {meta.voice}
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] text-muted">
+                    <span>{meta.code}</span>
+                    <span>·</span>
+                    <span>{meta.voice}</span>
                     {isSelected ? (
                       <span style={{ color: accent }} aria-hidden>
                         ◆
                       </span>
                     ) : null}
                   </p>
-                  <h3 className="mt-0.5 truncate text-[13px] font-semibold tracking-[0.1em] text-ink">
+                  <h3 className="mt-0.5 truncate text-[14px] font-bold tracking-wide text-ink">
                     {meta.name}
                   </h3>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onToggleLock(trackId)}
@@ -426,13 +425,14 @@ export function TrackMixer({
                         ? 'Locked: agents cannot rewrite this instrument'
                         : 'Lock from agent edits'
                     }
-                    className="flex h-[22px] w-[22px] items-center justify-center rounded-md border transition-colors"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border transition-colors"
                     style={{
-                      borderColor: locked ? 'rgba(216,163,74,0.5)' : 'rgba(255,255,255,0.1)',
-                      color: locked ? 'var(--color-warn)' : '#71717a',
+                      borderColor: locked ? 'rgba(229,176,79,0.55)' : 'rgba(255,255,255,0.12)',
+                      background: locked ? 'rgba(229,176,79,0.12)' : 'rgba(255,255,255,0.02)',
+                      color: locked ? 'var(--color-warn)' : 'var(--color-muted)',
                     }}
                   >
-                    {locked ? <Lock size={9} /> : <LockOpen size={9} />}
+                    {locked ? <Lock size={12} /> : <LockOpen size={12} />}
                   </button>
 
                   <button
@@ -441,13 +441,13 @@ export function TrackMixer({
                     aria-pressed={laneMix.muted}
                     aria-label={`Mute ${meta.name}`}
                     title="Mute this track"
-                    className={`flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] transition-colors ${
+                    className={`flex h-7 items-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors ${
                       laneMix.muted
-                        ? 'border-red-400/60 bg-red-500/15 text-red-300'
-                        : 'border-white/10 text-muted hover:border-white/25 hover:text-ink'
+                        ? 'border-red-400/60 bg-red-500/18 text-red-200'
+                        : 'border-white/12 bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
                     }`}
                   >
-                    <VolumeX size={9} />
+                    <VolumeX size={11} />
                     M
                   </button>
 
@@ -457,21 +457,21 @@ export function TrackMixer({
                     aria-pressed={laneMix.soloed}
                     aria-label={`Solo ${meta.name}`}
                     title="Solo this track"
-                    className={`flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] transition-colors ${
+                    className={`flex h-7 items-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors ${
                       laneMix.soloed
-                        ? 'border-amber-300/60 bg-amber-300/15 text-amber-200'
-                        : 'border-white/10 text-muted hover:border-white/25 hover:text-ink'
+                        ? 'border-amber-300/60 bg-amber-300/18 text-amber-100'
+                        : 'border-white/12 bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
                     }`}
                   >
-                    <Headphones size={9} />
+                    <Headphones size={11} />
                     S
                   </button>
                 </div>
               </header>
 
-              <div className="mt-2 space-y-1">
-                <label className="flex items-center gap-1.5" title="Channel volume">
-                  <span className="w-6 shrink-0 font-mono text-[7px] text-muted">VOL</span>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                <label className="flex items-center gap-2" title="Channel volume">
+                  <span className="w-7 shrink-0 font-mono text-[10px] font-medium text-muted">VOL</span>
                   <input
                     type="range"
                     min={0}
@@ -481,15 +481,15 @@ export function TrackMixer({
                       onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
                     }
                     aria-label={`${meta.name} volume`}
-                    className="h-0.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/15"
+                    className="min-w-0 flex-1"
                     style={{ accentColor: accent }}
                   />
-                  <span className="w-8 shrink-0 text-right font-mono text-[7px] tabular-nums text-muted">
+                  <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">
                     {Math.round(channel.volume * 100)}%
                   </span>
                 </label>
-                <label className="flex items-center gap-1.5" title="Stereo pan · L → R">
-                  <span className="w-6 shrink-0 font-mono text-[7px] text-muted">PAN</span>
+                <label className="flex items-center gap-2" title="Stereo pan · L → R">
+                  <span className="w-7 shrink-0 font-mono text-[10px] font-medium text-muted">PAN</span>
                   <input
                     type="range"
                     min={-100}
@@ -499,10 +499,10 @@ export function TrackMixer({
                       onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
                     }
                     aria-label={`${meta.name} pan`}
-                    className="h-0.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-white/15"
+                    className="min-w-0 flex-1"
                     style={{ accentColor: accent }}
                   />
-                  <span className="w-8 shrink-0 text-right font-mono text-[7px] tabular-nums text-muted">
+                  <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">
                     {Math.round(channel.pan * 100) === 0
                       ? 'C'
                       : `${channel.pan < 0 ? 'L' : 'R'}${Math.abs(Math.round(channel.pan * 100))}`}
@@ -510,11 +510,11 @@ export function TrackMixer({
                 </label>
               </div>
 
-              <div className="mt-1.5">
+              <div className="mt-2">
                 <LevelMeter engine={engine} trackId={trackId} playing={playing} accent={accent} />
               </div>
 
-              <div className="mt-2 grid grid-cols-8 gap-1 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
+              <div className="mt-2.5 grid grid-cols-8 gap-1 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
                 {steps.map((event) => {
                   const active = event.active;
                   const live =
@@ -526,6 +526,8 @@ export function TrackMixer({
                     trackId === 'drums'
                       ? drumGlyph(event)
                       : `${note ?? (active ? '•' : '·')}${active && event.glide ? '↗' : ''}`;
+                  const altGroup = Math.floor(event.step / 4) % 2 === 1;
+                  const beyondLoop = event.step >= lengths[trackId];
 
                   return (
                     <button
@@ -549,23 +551,25 @@ export function TrackMixer({
                         if (trackId === 'bass808' && clickEvent.shiftKey) toggleGlide(event);
                         else paint(trackId, event.step, !event.active, event);
                       }}
-                      className={`relative flex h-9 select-none flex-col justify-between overflow-hidden rounded border px-0.5 py-1 text-left font-mono transition-colors duration-75 ${
+                      className={`relative flex h-11 select-none flex-col justify-between overflow-hidden rounded-md border px-0.5 py-1 text-left font-mono transition-colors duration-75 ${
                         active
-                          ? 'border-white/15'
-                          : 'border-white/[0.05] bg-white/[0.015] hover:border-white/15'
-                      }`}
+                          ? 'border-white/20'
+                          : altGroup
+                            ? 'border-white/[0.07] bg-white/[0.03] hover:border-white/20'
+                            : 'border-white/[0.05] bg-deck-950/60 hover:border-white/20'
+                      } ${beyondLoop ? 'opacity-40' : ''}`}
                       style={{
                         ...(active
                           ? {
-                              borderColor: `${accent}66`,
-                              background: `linear-gradient(180deg, ${accent}2e, ${accent}0b)`,
+                              borderColor: `${accent}88`,
+                              background: `linear-gradient(180deg, ${accent}38, ${accent}10)`,
                             }
                           : undefined),
                         ...(live
                           ? {
                               borderColor: accent,
-                              boxShadow: `inset 0 0 14px -2px ${accent}`,
-                              background: `${accent}30`,
+                              boxShadow: `inset 0 0 16px -2px ${accent}`,
+                              background: `${accent}3c`,
                             }
                           : undefined),
                         ...(flashed
@@ -577,26 +581,26 @@ export function TrackMixer({
                       }}
                     >
                       <span className="flex w-full items-center justify-between leading-none">
-                        <span className={`text-[7px] ${active ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                        <span className={`text-[8px] tabular-nums ${active ? 'text-zinc-200' : 'text-zinc-500'}`}>
                           {String(event.step + 1).padStart(2, '0')}
                         </span>
                         {active && event.accent ? (
-                          <span className="h-1 w-1 rounded-full" style={{ background: accent }} />
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
                         ) : null}
                       </span>
 
                       <span
-                        className="whitespace-nowrap text-[8px] font-semibold leading-none"
-                        style={{ color: active ? accent : '#3f3f46' }}
+                        className="truncate text-[10px] font-semibold leading-none"
+                        style={{ color: active ? '#ffffff' : 'rgba(255,255,255,0.22)' }}
                       >
                         {glyph}
                       </span>
 
                       <span
-                        className="h-[2px] w-full rounded-full"
+                        className="h-[3px] w-full rounded-full"
                         style={{
                           background: active ? accent : 'rgba(255,255,255,0.08)',
-                          opacity: active ? 0.35 + 0.65 * event.velocity : 1,
+                          opacity: active ? 0.4 + 0.6 * event.velocity : 1,
                         }}
                       />
                     </button>
@@ -604,36 +608,36 @@ export function TrackMixer({
                 })}
               </div>
 
-              <footer className="mt-2 flex items-center justify-between gap-2">
-                <div className="min-w-0 font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
-                  <span>{hits} hits</span>
+              <footer className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted">
+                  <span className="tabular-nums">{hits} hits</span>
                   <button
                     type="button"
                     onClick={() => onCycleLength(trackId)}
                     aria-label={`${meta.name} pattern length, ${lengths[trackId]} steps`}
                     title="Pattern length — click to cycle 16 → 8 → 4 → 2 → 1 steps; the lane loops inside the bar"
-                    className="ml-1.5 rounded-sm border border-white/10 px-1 py-px text-zinc-400 transition-colors hover:border-white/30 hover:text-ink"
+                    className="rounded-md border border-white/12 bg-white/[0.03] px-1.5 py-0.5 text-[10px] font-medium text-ink transition-colors hover:border-white/30"
                   >
                     {lengths[trackId]} st
                   </button>
                   {laneMix.muted ? (
-                    <span className="ml-1.5 text-red-300">muted</span>
+                    <span className="text-red-300">muted</span>
                   ) : !inSection ? (
-                    <span className="ml-1.5 text-[color:var(--color-warn)]">section mute</span>
+                    <span className="text-[color:var(--color-warn)]">section mute</span>
                   ) : laneMix.soloed ? (
-                    <span className="ml-1.5 text-amber-200">solo</span>
+                    <span className="text-amber-200">solo</span>
                   ) : null}
                   {locked ? (
-                    <span className="ml-1.5 text-[color:var(--color-warn)]">agent locked</span>
+                    <span className="text-[color:var(--color-warn)]">agent locked</span>
                   ) : null}
-                  {flashSteps ? <span className="ml-1.5 text-amber-200">agent edited</span> : null}
+                  {flashSteps ? <span className="text-amber-200">agent edited</span> : null}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     onClick={() => onClear(trackId)}
-                    className="rounded-md border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    className="h-7 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
                     title="Clear every step on this lane"
                   >
                     Clear
@@ -641,44 +645,49 @@ export function TrackMixer({
                   <button
                     type="button"
                     onClick={() => onMutate(trackId)}
-                    className="flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    className="flex h-7 items-center gap-1 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
                     title="Generate a fresh variation for this track"
                   >
-                    <Dices size={9} />
+                    <Dices size={11} />
                     Mutate
                   </button>
                   {onEvolve ? (
                     <button
                       type="button"
                       onClick={() => onEvolve(trackId)}
-                      className="flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="flex h-7 items-center gap-1 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
                       title="Rule-scored genetic search optimizing groove, harmony and 6-band mix clearance"
                     >
-                      <Sparkles size={9} />
+                      <Sparkles size={11} />
                       Evolve
                     </button>
                   ) : null}
                   <button
                     type="button"
                     onClick={() => flashKeep(trackId)}
-                    className="flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] transition-colors"
+                    className="flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition-colors"
                     style={{
-                      borderColor: keptNow ? `${accent}88` : 'rgba(255,255,255,0.1)',
-                      color: keptNow ? accent : '#a1a1aa',
+                      borderColor: keptNow ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                      background: keptNow ? `${accent}1c` : 'rgba(255,255,255,0.02)',
+                      color: keptNow ? accent : 'var(--color-muted)',
                     }}
                     title="Keep this pattern as a taste preference"
                   >
-                    <Flame size={9} />
+                    <Flame size={11} />
                     {keptNow ? 'Kept' : 'Keep'}
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenEditor(trackId)}
-                    className="flex items-center gap-1 rounded-md border px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] transition-colors"
-                    style={{ borderColor: `${accent}44`, color: accent }}
+                    className="flex h-7 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors"
+                    style={{
+                      borderColor: `${accent}66`,
+                      background: `${accent}14`,
+                      color: accent,
+                    }}
                     title={`Open the ${meta.name} editor`}
                   >
-                    <SlidersHorizontal size={9} />
+                    <SlidersHorizontal size={11} />
                     Edit
                   </button>
                 </div>

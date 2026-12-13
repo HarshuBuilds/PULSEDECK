@@ -120,7 +120,7 @@ export default function App() {
         agentBusy={agentQueue > 0}
       />
 
-      <div className="mx-auto max-w-[1680px] px-3 pb-20 pt-2.5 sm:px-5">
+      <div className="mx-auto max-w-[1680px] px-3 pb-24 pt-3 sm:px-5">
         <TopBar
           accent={persona.accent}
           engineState={snapshot.contextState}
@@ -163,8 +163,8 @@ export default function App() {
           onResetDna={resetDna}
         />
 
-        <div className="mt-2.5 flex flex-col gap-2.5 xl:flex-row">
-          <main className="min-w-0 flex-1 space-y-2.5">
+        <div className="mt-3.5 flex flex-col gap-3.5 xl:flex-row">
+          <main className="min-w-0 flex-1 space-y-3.5">
             {workspace === 'studio' ? (
               <>
                 <VisualStage
@@ -190,6 +190,7 @@ export default function App() {
                   accent={persona.accent}
                   accentAlt={skin.accentAlt}
                   visualizer={skin.visualizer}
+                  persona={skinPersona}
                   title={project.title}
                   pills={pills}
                   project={project}
@@ -224,7 +225,7 @@ export default function App() {
                   automationChannelId={selectedChannel?.id ?? null}
                 />
 
-                <div className="grid gap-2.5 xl:grid-cols-[minmax(0,1fr)_244px]">
+                <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[minmax(0,1fr)_272px]">
                   <TrackMixer
                     tracks={project.tracks}
                     scale={project.scale}
@@ -275,7 +276,7 @@ export default function App() {
                   onPreviewInstruments={previewEnsembleSamples}
                 />
 
-                <div className="grid gap-2.5 xl:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[minmax(0,1fr)_400px]">
                   <PromptComposerBar
                     accent={persona.accent}
                     busy={exporting}

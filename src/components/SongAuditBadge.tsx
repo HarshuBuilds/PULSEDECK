@@ -21,9 +21,7 @@ interface Metric {
 }
 
 /**
- * v3.1 — live song health. Every edit re-measures the open document with the
- * same maths the template audit uses, so a muddy or silent arrangement is
- * visible while composing instead of only in the CLI report.
+ * v3.1 — live song health.
  */
 export function SongAuditBadge({
   project,
@@ -36,37 +34,37 @@ export function SongAuditBadge({
 
   const metrics: Metric[] = [
     {
-      label: 'notes/bar',
+      label: 'Notes / bar',
       value: String(audit.notesPerBar),
       ok: audit.notesPerBar > 0,
       hint: `${audit.notes} pitched notes · ${audit.drumHits} drum hits`,
     },
     {
-      label: 'melody',
+      label: 'Melody',
       value: `${Math.round(audit.melodyCoverage * 100)}%`,
       ok: audit.melodyCoverage >= LIVE_AUDIT_GATES.minMelodyCoverage,
       hint: 'Share of bars with a melody-role note',
     },
     {
-      label: 'contrast',
+      label: 'Contrast',
       value: audit.energyDelta.toFixed(2),
       ok: audit.energyDelta >= LIVE_AUDIT_GATES.minEnergyDelta,
       hint: 'Highest minus lowest section energy',
     },
     {
-      label: 'clash',
+      label: 'Clash',
       value: audit.clash.toFixed(2),
       ok: audit.clash <= LIVE_AUDIT_GATES.maxClash,
       hint: '6-band spectral masking between channels (lower is cleaner)',
     },
     {
-      label: 'range',
-      value: audit.outOfRange === 0 ? 'ok' : `${audit.outOfRange} out`,
+      label: 'Range',
+      value: audit.outOfRange === 0 ? 'OK' : `${audit.outOfRange} out`,
       ok: audit.outOfRange <= LIVE_AUDIT_GATES.maxOutOfRange,
       hint: 'Notes outside their instrument’s playable range',
     },
     {
-      label: 'silent',
+      label: 'Silent bars',
       value: String(audit.silentBars),
       ok: audit.silentBars <= LIVE_AUDIT_GATES.maxSilentBars,
       hint: 'Bars after the intro with no notes at all',
@@ -79,12 +77,12 @@ export function SongAuditBadge({
   return (
     <section
       aria-label="Song audit"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Activity size={13} style={{ color: tone }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Song audit</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+        <Activity size={14} style={{ color: tone }} />
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Song audit</h2>
+        <span className="font-mono text-[11px] tabular-nums text-muted">
           {audit.parts} parts · {audit.bars} bars · {audit.seconds}s
         </span>
         {onRepair ? (
@@ -92,33 +90,31 @@ export function SongAuditBadge({
             type="button"
             onClick={onRepair}
             disabled={repairing}
-            className="ml-auto flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] disabled:opacity-40"
-            style={{ borderColor: `${accent}66`, color: accent }}
+            className="ml-auto flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors disabled:opacity-40"
+            style={{ borderColor: `${accent}66`, background: `${accent}14`, color: accent }}
           >
-            <Wrench size={8} /> {repairing ? 'Repairing…' : 'Fix song'}
+            <Wrench size={11} /> {repairing ? 'Repairing…' : 'Fix song'}
           </button>
         ) : null}
         <span
-          className={`${onRepair ? '' : 'ml-auto'} rounded-full border px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em]`}
-          style={{ borderColor: `${tone}88`, color: tone }}
+          className={`${onRepair ? '' : 'ml-auto'} text-[11px] font-semibold`}
+          style={{ color: tone }}
         >
-          {healthy ? 'healthy' : 'needs work'}
+          {healthy ? 'Healthy' : 'Needs work'}
         </span>
       </div>
 
-      <dl className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {metrics.map((metric) => (
           <div
             key={metric.label}
             title={metric.hint}
-            className="rounded-md border border-white/[0.06] bg-black/20 px-1.5 py-1"
+            className="min-w-0 rounded-xl border border-white/[0.07] bg-deck-950/65 px-2.5 py-2"
           >
-            <dt className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
-              {metric.label}
-            </dt>
+            <dt className="truncate text-[11px] text-muted">{metric.label}</dt>
             <dd
-              className="font-mono text-[11px] tabular-nums"
-              style={{ color: metric.ok ? '#e4e4e7' : 'var(--color-warn)' }}
+              className="mt-0.5 font-mono text-[14px] font-semibold tabular-nums"
+              style={{ color: metric.ok ? 'var(--color-ink)' : 'var(--color-warn)' }}
             >
               {metric.value}
             </dd>
@@ -126,12 +122,9 @@ export function SongAuditBadge({
         ))}
       </dl>
       {repairs.length > 0 ? (
-        <ul aria-label="Last repairs" className="mt-1.5 space-y-0.5">
+        <ul aria-label="Last repairs" className="mt-2.5 space-y-1">
           {repairs.map((repair) => (
-            <li
-              key={repair}
-              className="font-mono text-[8px] leading-relaxed tracking-[0.03em] text-muted"
-            >
+            <li key={repair} className="text-[11px] leading-relaxed text-muted">
               · {repair}
             </li>
           ))}

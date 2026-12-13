@@ -78,16 +78,16 @@ export function MasterOutput({
   return (
     <section
       aria-label="Master output"
-      className="deck-skin sticky bottom-0 z-30 mt-3 rounded-xl border border-white/[0.07] bg-deck-900/95 px-3 py-2 backdrop-blur-xl"
+      className="deck-skin deck-panel sticky bottom-2 z-30 mt-4 rounded-xl border border-white/[0.09] bg-deck-900/95 px-4 py-2.5 backdrop-blur-xl"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-1.5">
-          <Volume2 size={12} style={{ color: accent }} />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.22em] text-ink">Master</h2>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex items-center gap-2">
+          <Volume2 size={14} style={{ color: accent }} />
+          <h2 className="text-[12px] font-semibold tracking-wide text-ink">Master</h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">Out</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[11px] font-medium text-muted">Out</span>
           <input
             type="range"
             min={0}
@@ -101,21 +101,21 @@ export function MasterOutput({
             }}
             aria-label="Master volume"
             title={`Master volume ${Math.round(volume * 100)}%`}
-            className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-white/10 accent-[var(--accent)] sm:w-32"
+            className="w-24 sm:w-32"
             style={{ accentColor: accent }}
           />
-          <span className="w-9 font-mono text-[8px] tabular-nums text-muted">
+          <span className="w-10 font-mono text-[12px] font-medium tabular-nums text-ink">
             {Math.round(volume * 100)}%
           </span>
         </div>
 
-        <div className="flex items-end gap-1.5">
+        <div className="flex items-center gap-2.5">
           {(['L', 'R'] as const).map((channel, index) => {
             const db = levels[index] ?? FLOOR;
             return (
-              <div key={channel} className="flex items-center gap-1">
-                <span className="font-mono text-[7px] text-muted">{channel}</span>
-                <span className="relative block h-1.5 w-20 overflow-hidden rounded-full bg-white/[0.08] sm:w-28">
+              <div key={channel} className="flex items-center gap-1.5">
+                <span className="font-mono text-[10px] font-semibold text-muted">{channel}</span>
+                <span className="relative block h-2 w-20 overflow-hidden rounded-full bg-white/[0.08] sm:w-28">
                   <span
                     className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
                     style={{
@@ -123,7 +123,7 @@ export function MasterOutput({
                       background:
                         db > -1
                           ? 'var(--color-warn)'
-                          : `linear-gradient(90deg, ${accent}, ${accent}bb)`,
+                          : `linear-gradient(90deg, ${accent}, ${accent}cc)`,
                     }}
                   />
                 </span>
@@ -132,9 +132,9 @@ export function MasterOutput({
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">Peak</span>
-          <span className="w-11 font-mono text-[8px] tabular-nums text-ink">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-muted">Peak</span>
+          <span className="w-14 font-mono text-[12px] tabular-nums text-ink">
             {peak > FLOOR ? `${peak.toFixed(1)} dB` : '—'}
           </span>
           {clipped ? (
@@ -142,44 +142,46 @@ export function MasterOutput({
               type="button"
               onClick={() => setClipped(false)}
               title="Master clipped — click to clear"
-              className="flex items-center gap-1 rounded border border-[color:var(--color-warn)]/50 px-1 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+              className="flex items-center gap-1 rounded-md border border-[color:var(--color-warn)]/50 px-2 py-0.5 text-[11px] font-semibold"
               style={{ color: 'var(--color-warn)' }}
             >
-              <TriangleAlert size={9} />
+              <TriangleAlert size={11} />
               Clip
             </button>
           ) : (
-            <span className="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
-              <ShieldCheck size={9} style={{ color: 'var(--color-ok)' }} />
+            <span className="flex items-center gap-1 text-[11px] font-medium text-muted">
+              <ShieldCheck size={12} style={{ color: 'var(--color-ok)' }} />
               Clean
             </span>
           )}
         </div>
 
-        <div className="hidden items-center gap-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted md:flex">
-          <Activity size={9} />
-          Tape → filter → limiter
+        <div className="hidden items-center gap-1.5 text-[11px] text-muted lg:flex">
+          <Activity size={12} />
+          Tape → Filter → Limiter
         </div>
 
-        <div className="ml-auto flex items-center gap-3 font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
-          <span className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-3 text-[11px] font-medium text-muted">
+          <span className="flex items-center gap-1.5">
             <span
-              className="h-1 w-1 rounded-full"
+              className="h-1.5 w-1.5 rounded-full"
               style={{
-                background: playing ? accent : 'rgba(255,255,255,0.22)',
+                background: playing ? accent : 'rgba(255,255,255,0.25)',
                 boxShadow: playing ? `0 0 7px ${accent}` : undefined,
               }}
             />
-            {playing ? `${sectionName} · ${bar}/${sectionBars}` : 'Standby'}
+            <span className="font-mono tabular-nums">
+              {playing ? `${sectionName} · ${bar}/${sectionBars}` : 'Standby'}
+            </span>
           </span>
           <span className="hidden sm:inline">
             {bridgeStatus === 'online'
-              ? 'bridge live'
+              ? 'Bridge live'
               : bridgeStatus === 'hosted'
-                ? 'static build'
+                ? 'Static build'
                 : bridgeStatus === 'connecting'
-                  ? 'bridge linking'
-                  : 'bridge offline'}
+                  ? 'Bridge linking'
+                  : 'Bridge offline'}
           </span>
         </div>
       </div>

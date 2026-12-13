@@ -48,17 +48,28 @@ export function LoudnessMeter({ engine, accent, playing }: LoudnessMeterProps) {
   const quiet = lufs !== null && lufs < -30;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border border-white/[0.07] bg-black/20 px-2 py-1.5">
-      <Gauge size={11} style={{ color: accent }} />
-      <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-muted">Live loudness</span>
-      <span className="font-mono text-[10px] tabular-nums" style={{ color: quiet ? 'var(--color-warn)' : '#e4e4e7' }}>
+    <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.08] bg-deck-950/70 px-3.5 py-2.5">
+      <Gauge size={14} style={{ color: accent }} />
+      <span className="text-[12px] font-medium text-muted">Live loudness</span>
+      <span
+        className="font-mono text-[13px] font-semibold tabular-nums"
+        style={{ color: quiet ? 'var(--color-warn)' : 'var(--color-ink)' }}
+      >
         {lufs === null ? '—' : `${lufs.toFixed(1)} LUFS`}
       </span>
-      <span className="font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
         short-term
       </span>
-      <span className={`ml-auto font-mono text-[9px] tabular-nums ${clipping ? 'text-[color:var(--color-warn)]' : 'text-muted'}`}>
-        {clipping ? 'CLIP' : headroom === null ? 'peak —' : `peak ${(peak * 100).toFixed(0)}% · ${headroom.toFixed(1)} dB headroom`}
+      <span
+        className={`ml-auto font-mono text-[11px] tabular-nums ${
+          clipping ? 'font-semibold text-[color:var(--color-warn)]' : 'text-muted'
+        }`}
+      >
+        {clipping
+          ? 'CLIP'
+          : headroom === null
+            ? 'peak —'
+            : `peak ${(peak * 100).toFixed(0)}% · ${headroom.toFixed(1)} dB headroom`}
       </span>
     </div>
   );

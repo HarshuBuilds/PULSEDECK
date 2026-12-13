@@ -34,24 +34,24 @@ export function MacroRack({ knobs, accent }: { knobs: MacroKnob[]; accent: strin
   return (
     <section
       aria-label="Macro rack"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel flex flex-col rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
       <div className="flex items-center gap-2">
-        <Gauge size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Macro rack</h2>
-        <span className="ml-auto font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-          live
+        <Gauge size={14} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Macro rack</h2>
+        <span className="ml-auto font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
+          Live
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-1 gap-y-3 sm:grid-cols-4 xl:grid-cols-2">
+      <div className="mt-3 grid flex-1 grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4 xl:grid-cols-2">
         {knobs.map((knob) => (
           <Knob key={knob.id} {...knob} />
         ))}
       </div>
 
-      <p className="mt-3 border-t border-white/[0.06] pt-2 font-mono text-[7px] uppercase leading-relaxed tracking-[0.1em] text-muted">
-        Drag or scroll · double-click resets · ↺ returns control · lock blocks the agent
+      <p className="mt-4 border-t border-white/[0.08] pt-2.5 text-[11px] leading-relaxed text-muted">
+        Drag or scroll · double-click resets · lock blocks agent edits
       </p>
     </section>
   );
@@ -141,10 +141,10 @@ function Knob({
               onChange(1);
             }
           }}
-          title={`${label} — ${display}\n${hint}\nDrag or scroll · double-click resets${
+          title={`${label} — ${display}\n${hint}\nTarget: ${target}\nDrag or scroll · double-click resets${
             autoTarget ? ` · section target ${autoTarget}` : ''
           }`}
-          className="relative h-[92px] w-[92px] cursor-ns-resize touch-none select-none rounded-full outline-none"
+          className="relative h-[96px] w-[96px] cursor-ns-resize touch-none select-none rounded-full outline-none"
         >
           <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible">
             {Array.from({ length: 11 }, (_, index) => {
@@ -157,8 +157,8 @@ function Knob({
                   y1={60 + Math.sin(tickAngle) * 49}
                   x2={60 + Math.cos(tickAngle) * (major ? 56 : 54)}
                   y2={60 + Math.sin(tickAngle) * (major ? 56 : 54)}
-                  stroke={major ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.11)'}
-                  strokeWidth={major ? 1.6 : 1}
+                  stroke={major ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)'}
+                  strokeWidth={major ? 1.8 : 1.1}
                   strokeLinecap="round"
                 />
               );
@@ -169,8 +169,8 @@ function Knob({
               cy="60"
               r={RADIUS}
               fill="none"
-              stroke="rgba(255,255,255,0.07)"
-              strokeWidth="6"
+              stroke="rgba(255,255,255,0.09)"
+              strokeWidth="6.5"
               strokeDasharray={`${SWEEP} ${CIRCUMFERENCE}`}
               strokeLinecap="round"
               transform="rotate(135 60 60)"
@@ -181,11 +181,11 @@ function Knob({
               r={RADIUS}
               fill="none"
               stroke={accent}
-              strokeWidth="6"
+              strokeWidth="6.5"
               strokeDasharray={`${Math.max(0.001, SWEEP * clamp01(value))} ${CIRCUMFERENCE}`}
               strokeLinecap="round"
               transform="rotate(135 60 60)"
-              opacity="0.88"
+              opacity="0.92"
             />
 
             <g
@@ -201,23 +201,23 @@ function Knob({
                 x2="60"
                 y2="25"
                 stroke={accent}
-                strokeWidth="2.6"
+                strokeWidth="2.8"
                 strokeLinecap="round"
               />
-              <circle cx="60" cy="25" r="3" fill={accent} />
+              <circle cx="60" cy="25" r="3.2" fill={accent} />
             </g>
 
             <circle
               cx="60"
               cy="60"
-              r="26"
+              r="28"
               style={{ fill: 'var(--color-deck-850)' }}
-              stroke="rgba(255,255,255,0.10)"
+              stroke="rgba(255,255,255,0.12)"
             />
           </svg>
 
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="font-mono text-[9px] font-semibold tabular-nums text-ink">
+            <span className="font-mono text-[11px] font-semibold tabular-nums text-ink">
               {display}
             </span>
           </div>
@@ -226,7 +226,7 @@ function Knob({
             <span
               key={agentTouch}
               aria-hidden
-              className="dna-pulse pointer-events-none absolute right-1 top-1 h-1.5 w-1.5 rounded-full"
+              className="dna-pulse pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full"
               style={{ background: accent }}
             />
           ) : null}
@@ -238,50 +238,49 @@ function Knob({
           aria-pressed={Boolean(locked)}
           aria-label={locked ? `Unlock ${label} for the agent` : `Lock ${label} from the agent`}
           title={locked ? 'Agent cannot move this macro' : 'Lock this macro from the agent'}
-          className="absolute -right-1 -top-1 z-10 flex h-4 w-4 items-center justify-center rounded border"
+          className="absolute -right-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-md border transition-colors"
           style={{
-            borderColor: locked ? 'rgba(216,163,74,0.55)' : 'rgba(255,255,255,0.12)',
+            borderColor: locked ? 'rgba(229,176,79,0.6)' : 'rgba(255,255,255,0.14)',
             background: 'var(--color-deck-850)',
-            color: locked ? 'var(--color-warn)' : '#71717a',
+            color: locked ? 'var(--color-warn)' : 'var(--color-muted)',
           }}
         >
-          {locked ? <Lock size={7} /> : <LockOpen size={7} />}
+          {locked ? <Lock size={10} /> : <LockOpen size={10} />}
         </button>
       </div>
 
-      <div className="mt-1 w-full text-center">
-        <p className="flex items-center justify-center gap-1.5 font-mono text-[8px] uppercase tracking-[0.14em] text-ink">
+      <div className="mt-1.5 w-full text-center">
+        <p className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-ink">
           <span
-            className="h-1 w-1 rounded-full"
+            className="h-1.5 w-1.5 rounded-full"
             style={{
-              background: value > 0.02 ? accent : 'rgba(255,255,255,0.16)',
+              background: value > 0.02 ? accent : 'rgba(255,255,255,0.2)',
               boxShadow: value > 0.02 ? `0 0 7px ${accent}` : undefined,
             }}
           />
           {label}
         </p>
-        <p className="mt-0.5 font-mono text-[7px] uppercase tracking-[0.08em] text-muted">{hint}</p>
-        <p className="mt-0.5 font-mono text-[6px] uppercase tracking-[0.1em] text-zinc-600">
-          assigned → {target}
+        <p className="mt-0.5 truncate text-[11px] text-muted" title={`${hint} · ${target}`}>
+          {hint}
         </p>
       </div>
 
-      <div className="mt-1 flex h-4 items-center justify-center">
+      <div className="mt-1.5 flex h-5 items-center justify-center">
         {onRelease ? (
           manual ? (
             <button
               type="button"
               onClick={onRelease}
               title={`Return this knob to section automation (${autoTarget})`}
-              className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
-              style={{ borderColor: `${accent}66`, color: accent }}
+              className="rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors"
+              style={{ borderColor: `${accent}70`, background: `${accent}14`, color: accent }}
             >
               manual ↺
             </button>
           ) : (
             <span
               title={`Section automation owns this knob · next target ${autoTarget}`}
-              className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-muted"
+              className="font-mono text-[10px] text-muted"
             >
               auto
             </span>

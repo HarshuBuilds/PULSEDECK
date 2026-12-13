@@ -14,16 +14,14 @@ interface PromptComposerBarProps {
 }
 
 const EXAMPLES = [
-            'dark phonk 140 bpm 24 bars F minor',
-          'smoky jazz quartet 132 bpm 16 bars A dorian',
-          'make it faster and darker',
-          'swap lead to warm rhodes',
-        ];
+  'dark phonk 140 bpm 24 bars F minor',
+  'smoky jazz quartet 132 bpm 16 bars A dorian',
+  'make it faster and darker',
+  'swap lead to warm rhodes',
+];
 
 /**
- * v3.1 — the studio's plain-English brief bar. A sentence compiles straight into
- * the open project through the same composer the CLI and MCP server use, so the
- * browser is no longer a separate composition path.
+ * v3.1 — the studio's plain-English brief bar.
  */
 export function PromptComposerBar({
   accent,
@@ -37,7 +35,6 @@ export function PromptComposerBar({
   const submit = () => {
     const prompt = text.trim();
     if (!prompt || busy) return;
-    // An edit shows its diff first; a fresh brief composes immediately.
     const changes = onPreview?.(prompt) ?? null;
     if (changes && changes.length > 0) {
       setPending({ prompt, changes });
@@ -56,19 +53,15 @@ export function PromptComposerBar({
   return (
     <section
       aria-label="Prompt composer"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Wand2 size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
-          Prompt composer
-        </h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          plain English → full arrangement
-        </span>
+        <Wand2 size={14} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Prompt composer</h2>
+        <span className="text-[11px] text-muted">Plain English → full arrangement</span>
       </div>
 
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -77,66 +70,70 @@ export function PromptComposerBar({
           }}
           placeholder="dark phonk 140 bpm 24 bars F minor with trumpet lead"
           aria-label="Song brief"
-          className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/30 px-2 py-1.5 font-mono text-[10px] text-ink outline-none placeholder:text-zinc-600 focus:border-white/30"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-white/12 bg-deck-950/75 px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-zinc-500 focus:border-white/30"
         />
         <button
           type="button"
           onClick={submit}
           disabled={busy || text.trim() === ''}
-          className="flex shrink-0 items-center gap-1 rounded-md border px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors disabled:opacity-40"
-          style={{ borderColor: `${accent}66`, color: accent }}
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-[12px] font-semibold transition-colors disabled:opacity-40"
+          style={{
+            borderColor: `${accent}77`,
+            background: `${accent}1c`,
+            color: '#ffffff',
+          }}
           title="Compose this brief into the open project (undo restores the previous song)"
         >
-          <Sparkles size={10} />
+          <Sparkles size={13} style={{ color: accent }} />
           Compose
         </button>
       </div>
 
       {pending ? (
-        <div className="mt-2 rounded-md border border-white/10 bg-black/30 p-2">
-          <div className="flex items-center gap-1">
-            <span className="font-mono text-[7px] uppercase tracking-[0.16em]" style={{ color: accent }}>
+        <div className="mt-3 rounded-xl border border-white/12 bg-deck-950/75 p-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[12px] font-semibold" style={{ color: accent }}>
               Plan · {pending.changes.length} change{pending.changes.length === 1 ? '' : 's'}
             </span>
-            <span className="ml-auto flex items-center gap-1">
+            <span className="ml-auto flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={apply}
-                className="flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
-                style={{ borderColor: `${accent}66`, color: accent }}
+                className="flex h-7 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold"
+                style={{ borderColor: `${accent}77`, background: `${accent}18`, color: accent }}
               >
-                <Check size={8} /> Apply
+                <Check size={12} /> Apply
               </button>
               <button
                 type="button"
                 onClick={() => setPending(null)}
-                className="flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em] text-muted hover:border-white/25"
+                className="flex h-7 items-center gap-1 rounded-lg border border-white/12 px-2.5 text-[11px] font-medium text-muted hover:border-white/25 hover:text-ink"
               >
-                <X size={8} /> Cancel
+                <X size={12} /> Cancel
               </button>
             </span>
           </div>
-          <ul className="mt-1 space-y-0.5">
+          <ul className="mt-2 space-y-1">
             {pending.changes.map((change) => (
-              <li key={change} className="font-mono text-[8px] text-ink">
+              <li key={change} className="font-mono text-[12px] text-ink">
                 → {change}
               </li>
             ))}
           </ul>
-          <p className="mt-1 font-mono text-[7px] uppercase tracking-[0.1em] text-muted">
+          <p className="mt-2 text-[11px] text-muted">
             Undo restores the previous song after Apply.
           </p>
         </div>
       ) : null}
 
-      <div className="mt-2 flex flex-wrap items-center gap-1">
-        <span className="mr-1 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">Try</span>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-[11px] font-medium text-muted">Try</span>
         {EXAMPLES.map((example) => (
           <button
             key={example}
             type="button"
             onClick={() => setText(example)}
-            className="rounded border border-white/[0.08] px-1.5 py-0.5 font-mono text-[7px] text-zinc-400 transition-colors hover:border-white/25 hover:text-ink"
+            className="max-w-full rounded-lg border border-white/[0.09] bg-white/[0.02] px-2.5 py-1 text-left text-[11px] text-muted transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-ink [overflow-wrap:anywhere]"
           >
             {example}
           </button>

@@ -336,29 +336,29 @@ export function PianoRoll({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5">
       <section
         aria-label="Piano roll"
-        className="deck-skin flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-deck-950 shadow-2xl"
+        className="deck-skin deck-panel flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-deck-950 shadow-2xl"
       >
-        <header className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-3">
+        <header className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] px-4 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded border border-white/10 text-muted hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
             aria-label="Back to rack"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={15} />
           </button>
           <div className="min-w-0">
-            <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-muted">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Piano roll · {theory.label}
             </p>
-            <h2 className="truncate text-sm font-semibold tracking-wide text-ink">
+            <h2 className="truncate text-[15px] font-semibold tracking-tight text-ink">
               {channel.name}
             </h2>
           </div>
-          <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+          <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
             {marquee
               ? `${marqueeCount} notes in box`
               : `${channel.notes.length} notes · ${steps} steps · ${grid} grid`}
@@ -366,21 +366,21 @@ export function PianoRoll({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded border border-white/10 text-muted hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
             aria-label="Close piano roll"
           >
-            <X size={14} />
+            <X size={15} />
           </button>
         </header>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/10 px-4 py-2.5">
-          <label className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/[0.08] bg-deck-900/60 px-4 py-2.5">
+          <label className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
             Grid
             <select
               value={grid}
               onChange={(event) => setGrid(event.target.value)}
               aria-label="Note grid"
-              className="rounded border border-white/10 bg-deck-900 px-2 py-1.5 text-[11px] text-ink"
+              className="h-8 rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
             >
               {NOTE_GRIDS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -390,7 +390,7 @@ export function PianoRoll({
             </select>
           </label>
 
-          <label className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+          <label className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
             Length
             <select
               value={selectedEvent ? selectedEvent.durationTicks : lengthTicks}
@@ -399,7 +399,7 @@ export function PianoRoll({
                 setLengthTicks(ticks);
                 if (selectedEvent) applyToSelection('duration', ticks);
               }}
-              className="rounded border border-white/10 bg-deck-900 px-2 py-1.5 text-[11px] text-ink"
+              className="h-8 rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
             >
               {LENGTHS.map((length) => (
                 <option key={length.label} value={length.ticks}>
@@ -412,7 +412,7 @@ export function PianoRoll({
             </select>
           </label>
 
-          <label className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
             Velocity
             <input
               type="range"
@@ -424,11 +424,11 @@ export function PianoRoll({
                 setVelocity(value);
                 if (selectedEvent) applyToSelection('velocity', value);
               }}
-              className="h-1 w-20 accent-current"
+              className="w-20 accent-current"
               style={{ color: accent }}
               aria-label="Note velocity"
             />
-            <span className="w-7 tabular-nums text-ink">
+            <span className="w-7 font-mono text-[11px] tabular-nums text-ink">
               {Math.round((selectedEvent?.velocity[0] ?? velocity) * 100)}
             </span>
           </label>
@@ -436,7 +436,7 @@ export function PianoRoll({
           <button
             type="button"
             onClick={addChord}
-            className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
           >
             <Plus size={12} /> Diatonic chord
           </button>
@@ -444,19 +444,19 @@ export function PianoRoll({
             type="button"
             onClick={stampProgression}
             title="Stamp I–VI–IV–V in the project's scale at the cursor"
-            className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
           >
             <Wand2 size={12} /> Stamp I–VI–IV–V
           </button>
           <button
             type="button"
             onClick={() => onChange(quantizeNotes(channel.notes, gridTicks), `Quantised ${grid}`)}
-            className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
           >
             <Wand2 size={12} /> Quantise {grid}
           </button>
 
-          <span className="flex items-center gap-1">
+          <span className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -464,7 +464,7 @@ export function PianoRoll({
               }}
               disabled={selectedIds.length === 0}
               aria-label="Copy selection"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               <Copy size={12} /> Copy
             </button>
@@ -473,7 +473,7 @@ export function PianoRoll({
               onClick={paste}
               disabled={!clipboard}
               aria-label="Paste at cursor"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               <ClipboardPaste size={12} /> Paste
             </button>
@@ -484,7 +484,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down a semitone"
-              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               −1
             </button>
@@ -495,7 +495,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up a semitone"
-              className="rounded border border-white/15 px-2 py-1.5 font-mono text-[9px] uppercase text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               +1
             </button>
@@ -506,9 +506,9 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down an octave"
-              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="flex h-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
-              <ChevronsDown size={12} />
+              <ChevronsDown size={13} />
             </button>
             <button
               type="button"
@@ -517,9 +517,9 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up an octave"
-              className="rounded border border-white/15 px-2 py-1.5 text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="flex h-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
-              <ChevronsUp size={12} />
+              <ChevronsUp size={13} />
             </button>
             <button
               type="button"
@@ -528,7 +528,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length < 2}
               aria-label="Ramp velocity across the selection"
-              className="flex items-center gap-1 rounded border border-white/15 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink hover:border-white/30 disabled:cursor-not-allowed disabled:border-dashed disabled:text-[#a1a1aa] disabled:hover:border-white/10"
+              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               <TrendingUp size={12} /> Ramp
             </button>
@@ -545,11 +545,11 @@ export function PianoRoll({
                   ? 'QWERTY + Web MIDI step recording'
                   : 'QWERTY step recording (no Web MIDI in this browser)'
             }
-            className="flex items-center gap-1 rounded border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]"
+            className="flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-semibold transition-colors"
             style={{
-              borderColor: recording ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.15)',
-              background: recording ? 'rgba(239,68,68,0.14)' : 'transparent',
-              color: recording ? '#fca5a5' : '#d4d4d8',
+              borderColor: recording ? 'rgba(239,68,68,0.65)' : 'rgba(255,255,255,0.14)',
+              background: recording ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.03)',
+              color: recording ? '#fca5a5' : 'var(--color-ink)',
             }}
           >
             <Radio size={12} /> {recording ? 'Rec' : 'Record'}
@@ -562,20 +562,20 @@ export function PianoRoll({
                 onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
                 setSelectedIds([]);
               }}
-              className="flex items-center gap-1 rounded border border-red-400/30 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-red-300 hover:border-red-400/60"
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-red-400/40 bg-red-500/10 px-2.5 text-[11px] font-medium text-red-300 transition-colors hover:border-red-400/70"
             >
               <Trash2 size={12} /> Delete {selectedIds.length}
             </button>
           ) : null}
-          <span className="ml-auto hidden border-l border-white/10 pl-3 font-mono text-[9px] uppercase tracking-[0.12em] text-muted xl:inline">
+          <span className="ml-auto hidden border-l border-white/[0.1] pl-3 font-mono text-[10px] text-muted xl:inline">
             Drag to marquee · click to draw · ⌘C/⌘V
           </span>
         </div>
 
-        <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
+        <div ref={scroller} className="deck-scroll min-h-0 flex-1 overflow-auto p-3.5">
           <div
             className="min-w-full"
-            style={{ width: '100%', minWidth: 64 + steps * 24 }}
+            style={{ width: '100%', minWidth: 68 + steps * 26 }}
             onPointerMove={(event) => {
               // The pointer is still held: read the cell under it, not the one
               // the press started on, so the rectangle can grow in any direction.
@@ -601,16 +601,16 @@ export function PianoRoll({
             onPointerUp={() => endMarqueeDrag(true)}
             onPointerCancel={() => endMarqueeDrag(false)}
           >
-            <div className="flex">
+            <div className="flex pb-1">
               <div className="sticky left-0 z-10 w-16 shrink-0 bg-deck-950" />
               <div
                 className="grid flex-1"
-                style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.5rem, 1fr))` }}
+                style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.625rem, 1fr))` }}
               >
                 {Array.from({ length: steps }, (_, step) => (
                   <div
                     key={step}
-                    className="min-w-6 border-l border-white/5 text-center font-mono text-[8px] text-muted"
+                    className="min-w-6 border-l border-white/[0.06] text-center font-mono text-[10px] tabular-nums text-muted"
                     style={
                       step % meterSteps === 0
                         ? { borderLeftColor: 'rgba(255,255,255,0.28)', color: accent }
@@ -626,15 +626,15 @@ export function PianoRoll({
             {rows.map((pitch) => (
               <div key={pitch} className="flex">
                 <div
-                  className="sticky left-0 z-10 flex w-16 shrink-0 items-center gap-1 bg-deck-950 pr-2 font-mono text-[9px]"
-                  style={{ color: pitch % 12 === 0 ? accent : '#a1a1aa' }}
+                  className="sticky left-0 z-10 flex w-16 shrink-0 items-center gap-1.5 bg-deck-950 pr-2 font-mono text-[10px] tabular-nums"
+                  style={{ color: pitch % 12 === 0 ? accent : 'var(--color-muted)' }}
                 >
-                  <Music2 size={8} />
+                  <Music2 size={10} />
                   {midiNoteName(pitch)}
                 </div>
                 <div
                   className="grid flex-1"
-                  style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.5rem, 1fr))` }}
+                  style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.625rem, 1fr))` }}
                 >
                   {Array.from({ length: steps }, (_, step) => {
                     const tick = step * TICKS_PER_STEP;
@@ -670,18 +670,18 @@ export function PianoRoll({
                         }}
                         aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
                         aria-pressed={active}
-                        className="h-6 w-full border-l border-t border-white/5 transition-colors hover:bg-white/10"
+                        className="h-7 w-full border-l border-t border-white/[0.06] transition-colors hover:bg-white/[0.12]"
                         style={{
                           backgroundColor: isSelected
                             ? accent
                             : active
-                              ? `${accent}99`
+                              ? `${accent}a6`
                               : marqueeCell
-                                ? `${accent}22`
+                                ? `${accent}26`
                                 : pitch % 12 === 0
-                                  ? 'rgba(255,255,255,0.05)'
+                                  ? 'rgba(255,255,255,0.055)'
                                   : beats
-                                    ? 'rgba(255,255,255,0.03)'
+                                    ? 'rgba(255,255,255,0.032)'
                                     : 'transparent',
                           outline: marqueeCell
                             ? `1px solid ${accent}`
@@ -700,7 +700,10 @@ export function PianoRoll({
           </div>
         </div>
 
-        <footer className="border-t border-white/10 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+        <footer
+          data-dialog-footer="true"
+          className="border-t border-white/[0.08] bg-deck-900/70 px-4 py-2.5 font-mono text-[11px] text-muted"
+        >
           {recording
             ? `Recording at step ${cursor + 1} · ${midiStatus?.label ?? (isMidiSupported() ? 'MIDI ready' : 'QWERTY only')}`
             : selectedEvent

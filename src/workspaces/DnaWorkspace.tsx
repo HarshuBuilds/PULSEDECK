@@ -90,34 +90,34 @@ export function DnaWorkspace({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <section
         aria-label="Sonic DNA"
-        className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Fingerprint size={13} style={{ color: accent }} />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Sonic DNA</h2>
-          <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Fingerprint size={15} style={{ color: accent }} />
+          <h2 className="text-[14px] font-semibold text-ink">Sonic DNA</h2>
+          <span className="font-mono text-[11px] text-muted">
             {SKINS[skinPersona].name} skin · learning locally and reversibly
           </span>
           <button
             type="button"
             onClick={onReset}
-            className="ml-auto flex items-center gap-1 rounded border border-white/10 px-1.5 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
+            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
             title="Reset the profile to a clean baseline"
           >
-            <RotateCcw size={9} />
+            <RotateCcw size={12} />
             Reset profile
           </button>
         </div>
 
-        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
-            <p className="font-mono text-[7px] uppercase tracking-[0.16em] text-muted">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               Persona affinity
             </p>
-            <div className="mt-1.5 space-y-1.5">
+            <div className="mt-2.5 space-y-2.5">
               {PERSONA_IDS.map((persona) => {
                 const score = dna.scores[persona] ?? 0;
                 const share = total > 0 ? Math.round((score / total) * 100) : 0;
@@ -125,19 +125,25 @@ export function DnaWorkspace({
                 const isSkin = persona === skinPersona;
                 return (
                   <div key={persona}>
-                    <div className="flex items-center gap-1.5 font-mono text-[7px] uppercase tracking-[0.1em]">
+                    <div className="flex items-center gap-2 text-[12px]">
                       <span
-                        className="h-1.5 w-1.5 rounded-full"
+                        className="h-2 w-2 rounded-full"
                         style={{ background: SKINS[persona].accent }}
                       />
-                      <span className="text-ink">{PERSONA_LABELS[persona]}</span>
+                      <span className="font-medium text-ink">{PERSONA_LABELS[persona]}</span>
                       {isDominant ? (
-                        <span style={{ color: accent }}>dominant</span>
+                        <span className="font-mono text-[10px] uppercase" style={{ color: accent }}>
+                          dominant
+                        </span>
                       ) : null}
-                      {isSkin ? <span className="text-muted">on screen</span> : null}
-                      <span className="ml-auto tabular-nums text-muted">{share}%</span>
+                      {isSkin ? (
+                        <span className="font-mono text-[10px] text-muted">on screen</span>
+                      ) : null}
+                      <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
+                        {share}%
+                      </span>
                     </div>
-                    <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -152,7 +158,7 @@ export function DnaWorkspace({
               })}
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1">
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
               {PERSONA_IDS.map((persona) => {
                 const active = skinPersona === persona;
                 return (
@@ -161,14 +167,18 @@ export function DnaWorkspace({
                     type="button"
                     onClick={() => onPreview(active && previewing ? null : persona)}
                     aria-pressed={active && previewing}
-                    className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em]"
+                    className="h-8 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
                     style={{
                       borderColor:
                         active && previewing
                           ? `${SKINS[persona].accent}99`
-                          : 'rgba(255,255,255,0.1)',
+                          : 'rgba(255,255,255,0.12)',
+                      backgroundColor:
+                        active && previewing
+                          ? `${SKINS[persona].accent}1a`
+                          : 'rgba(255,255,255,0.03)',
                       color:
-                        active && previewing ? SKINS[persona].accent : 'var(--color-muted)',
+                        active && previewing ? SKINS[persona].accent : 'var(--color-ink)',
                     }}
                     title={`Preview the ${SKINS[persona].name} skin`}
                   >
@@ -180,7 +190,7 @@ export function DnaWorkspace({
                 <button
                   type="button"
                   onClick={() => onPreview(null)}
-                  className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-muted"
+                  className="h-8 rounded-lg border border-white/[0.16] bg-white/[0.04] px-2.5 text-[11px] font-medium text-ink/85 transition-colors hover:border-white/30 hover:text-ink"
                 >
                   Follow DNA
                 </button>
@@ -189,16 +199,16 @@ export function DnaWorkspace({
           </div>
 
           <div>
-            <p className="font-mono text-[7px] uppercase tracking-[0.16em] text-muted">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
               What the studio has observed
             </p>
-            <dl className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
+            <dl className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
               <Signal
                 label="BPM gravity"
                 value={
                   signals.bpmWeight > 0
                     ? `${Math.round(signals.bpmAverage)} bpm`
-                    : 'no evidence yet'
+                    : 'no evidence'
                 }
                 detail={`${Math.round(signals.bpmWeight)}s listened`}
               />
@@ -215,7 +225,7 @@ export function DnaWorkspace({
               <Signal
                 label="Kept motifs"
                 value={`${signals.keeps}`}
-                detail="explicit 🔥 taps"
+                detail="explicit keeps"
               />
               {(['drive', 'sidechain', 'swing', 'filter'] as const).map((macro) => (
                 <Signal
@@ -232,11 +242,11 @@ export function DnaWorkspace({
               <Signal
                 label="Pad width"
                 value={`${Math.round(signals.macroBias.padWidth * 100)}%`}
-                detail="four-note chord share"
+                detail="4-note share"
               />
             </dl>
-            <p className="mt-2 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-              Signals only move while you listen or move a control. Nothing is uploaded, and Reset
+            <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+              Signals only move while you listen or adjust controls. Nothing is uploaded, and Reset
               profile erases every observation.
             </p>
           </div>
@@ -245,18 +255,18 @@ export function DnaWorkspace({
 
       <section
         aria-label="Preferences"
-        className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
       >
-        <div className="flex items-center gap-2">
-          <Gauge size={12} style={{ color: accent }} />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Gauge size={15} style={{ color: accent }} />
+          <h2 className="text-[14px] font-semibold text-ink">
             Preferences · measured from this project
           </h2>
-          <span className="ml-auto font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+          <span className="ml-auto font-mono text-[11px] text-muted">
             live · nothing predicted
           </span>
         </div>
-        <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <Signal label="Drum intensity" value={`${drumIntensity}%`} detail={`${drumHits.length} of 16 steps hit`} />
           <Signal label="Percussion density" value={`${percussion}%`} detail="ghost hits under 0.5" />
           <Signal label="Bass intensity" value={`${bassIntensity}%`} detail={`${bassHits.length} of 16 steps`} />
@@ -266,41 +276,40 @@ export function DnaWorkspace({
           <Signal label="Atmosphere" value={`${wideChords}/${padHits.length}`} detail="wide chords per pad hit" />
           <Signal label="Energy" value={`${energy}`} detail={`${project.bpm} bpm · ${drumHits.length} hits`} />
         </dl>
-        <p className="mt-2 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-          Calculated from the current project every time it changes. The learned signals above only
-          move while you listen.
+        <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
+          Calculated directly from the open project on every edit. Learned signals above only move while you listen.
         </p>
       </section>
 
       {preferences ? (
         <section
           aria-label="Learned instrument preferences"
-          className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+          className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
         >
-          <div className="flex items-center gap-2">
-            <WandSparkles size={12} style={{ color: accent }} />
-            <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <WandSparkles size={15} style={{ color: accent }} />
+            <h2 className="text-[14px] font-semibold text-ink">
               Learned choices · instrument vault
             </h2>
-            <span className="ml-auto font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+            <span className="ml-auto font-mono text-[11px] text-muted">
               local · transparent
             </span>
           </div>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                 Favourite instruments
               </p>
-              <div className="mt-1 flex flex-wrap gap-1">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {favoriteInstruments(preferences, 6).length === 0 ? (
-                  <span className="font-mono text-[8px] text-muted">
+                  <span className="text-[12px] text-muted">
                     Add an instrument from the rack to begin.
                   </span>
                 ) : (
                   favoriteInstruments(preferences, 6).map((entry) => (
                     <span
                       key={entry.instrumentId}
-                      className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[7px] text-ink"
+                      className="rounded-md border border-white/[0.12] bg-deck-950/60 px-2.5 py-1 font-mono text-[11px] text-ink"
                     >
                       {entry.instrumentId} ×{entry.score}
                     </span>
@@ -309,10 +318,10 @@ export function DnaWorkspace({
               </div>
             </div>
             <div>
-              <p className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                 Ensembles and macros
               </p>
-              <p className="mt-1 font-mono text-[7px] leading-relaxed text-muted">
+              <p className="mt-2 text-[12px] leading-relaxed text-muted">
                 {describePreferences(preferences).join(' ') ||
                   'No choices observed yet — load an ensemble or move a macro.'}
               </p>
@@ -323,17 +332,17 @@ export function DnaWorkspace({
 
       <section
         aria-label="Genre profiles"
-        className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
       >
-        <div className="flex items-center gap-2">
-          <Sparkles size={12} style={{ color: accent }} />
-          <h2 className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink">Genre profiles</h2>
-          <span className="ml-auto font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Sparkles size={15} style={{ color: accent }} />
+          <h2 className="text-[14px] font-semibold text-ink">Genre profiles</h2>
+          <span className="ml-auto font-mono text-[11px] text-muted">
             loads a real deck · never rearranges the studio
           </span>
         </div>
 
-        <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {GENRES.map((genre) => {
             const preset = STARTER_PRESETS[genre.presetIndex];
             const active = currentPreset === genre.presetIndex;
@@ -341,32 +350,33 @@ export function DnaWorkspace({
             return (
               <article
                 key={genre.name}
-                className="rounded-lg border p-2"
+                className="flex flex-col rounded-xl border p-3.5"
                 style={{
-                  borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.07)',
-                  background: active ? `${skin.accent}0d` : 'rgba(255,255,255,0.015)',
+                  borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.08)',
+                  background: active ? `${skin.accent}12` : 'rgba(255,255,255,0.02)',
                 }}
               >
-                <h3 className="truncate text-[10px] font-semibold tracking-[0.1em] text-ink">
-                  {genre.name}
-                </h3>
-                <p className="mt-0.5 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-                  {genre.detail}
-                </p>
-                <p className="mt-1 font-mono text-[6px] uppercase tracking-[0.08em] text-muted">
+                <h3 className="truncate text-[13px] font-semibold text-ink">{genre.name}</h3>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{genre.detail}</p>
+                <p className="mt-1.5 font-mono text-[10px] text-muted/85">
                   {PERSONA_GUIDANCE[genre.persona]}
                 </p>
                 <button
                   type="button"
                   onClick={() => onLoadPreset(genre.presetIndex)}
                   disabled={!preset}
-                  className="mt-1.5 w-full rounded border py-1 font-mono text-[7px] uppercase tracking-[0.1em]"
-                  style={{
-                    borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.12)',
-                    color: active ? skin.accent : 'var(--color-ink)',
-                  }}
+                  className="mt-auto pt-3"
                 >
-                  {active ? 'Loaded' : 'Load'}
+                  <span
+                    className="flex h-8 w-full items-center justify-center rounded-lg border text-[12px] font-semibold transition-colors"
+                    style={{
+                      borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.14)',
+                      backgroundColor: active ? `${skin.accent}1a` : 'rgba(255,255,255,0.03)',
+                      color: active ? skin.accent : 'var(--color-ink)',
+                    }}
+                  >
+                    {active ? 'Loaded' : 'Load'}
+                  </span>
                 </button>
               </article>
             );
@@ -387,10 +397,10 @@ function Signal({
   detail: string;
 }) {
   return (
-    <div className="rounded border border-white/[0.06] bg-white/[0.015] px-1.5 py-1">
-      <dt className="font-mono text-[6px] uppercase tracking-[0.1em] text-muted">{label}</dt>
-      <dd className="font-mono text-[9px] tabular-nums text-ink">{value}</dd>
-      <dd className="font-mono text-[6px] uppercase tracking-[0.08em] text-muted">{detail}</dd>
+    <div className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2">
+      <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{label}</dt>
+      <dd className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-ink">{value}</dd>
+      <dd className="mt-0.5 text-[10px] text-muted">{detail}</dd>
     </div>
   );
 }

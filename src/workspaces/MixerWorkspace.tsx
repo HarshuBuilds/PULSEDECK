@@ -74,24 +74,27 @@ export function MixerWorkspace({
   onDynamicRetry,
 }: MixerWorkspaceProps) {
   return (
-    <section aria-label="Mixer" className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <SlidersHorizontal size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">Mixer</h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          4 channels · pan · master
+    <section
+      aria-label="Mixer"
+      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
+    >
+      <div className="flex flex-wrap items-center gap-2.5">
+        <SlidersHorizontal size={15} style={{ color: accent }} />
+        <h2 className="text-[14px] font-semibold tracking-tight text-ink">Mixer</h2>
+        <span className="font-mono text-[11px] text-muted">
+          4 core channels · pan · master bus
         </span>
-        <span className="ml-auto font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
+        <span className="ml-auto font-mono text-[11px] text-muted">
           {playing ? 'meters live' : 'meters idle · press play'}
         </span>
       </div>
 
-      <div className="mt-2.5 space-y-2">
+      <div className="mt-3 space-y-2.5">
         <LoudnessMeter engine={engine} accent={accent} playing={playing} />
         <MicRecorderCard accent={accent} />
       </div>
 
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {TRACK_IDS.map((trackId) => {
           const meta = STRIP_META[trackId];
           const channel = channels[trackId];
@@ -99,15 +102,15 @@ export function MixerWorkspace({
           return (
             <article
               key={trackId}
-              className="rounded-lg border border-white/[0.07] bg-deck-950/60 p-2"
+              className="flex flex-col rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5 transition-opacity"
               style={laneMix.muted ? { opacity: 0.62 } : undefined}
             >
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">
-                    {meta.code}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    CH {meta.code}
                   </p>
-                  <h3 className="truncate text-[10px] font-semibold tracking-[0.1em] text-ink">
+                  <h3 className="truncate text-[13px] font-semibold tracking-tight text-ink">
                     {meta.name}
                   </h3>
                 </div>
@@ -116,26 +119,31 @@ export function MixerWorkspace({
                   onClick={() => onToggleTrackLock(trackId)}
                   aria-pressed={locks.tracks[trackId]}
                   aria-label={`Toggle agent lock for ${meta.name}`}
-                  className="flex h-5 w-5 items-center justify-center rounded border"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors"
                   style={{
                     borderColor: locks.tracks[trackId]
-                      ? 'rgba(216,163,74,0.5)'
+                      ? 'rgba(229,176,79,0.5)'
                       : 'rgba(255,255,255,0.1)',
-                    color: locks.tracks[trackId] ? 'var(--color-warn)' : '#71717a',
+                    backgroundColor: locks.tracks[trackId]
+                      ? 'rgba(229,176,79,0.12)'
+                      : 'transparent',
+                    color: locks.tracks[trackId] ? 'var(--color-warn)' : 'var(--color-muted)',
                   }}
                 >
-                  {locks.tracks[trackId] ? <Lock size={8} /> : <LockOpen size={8} />}
+                  {locks.tracks[trackId] ? <Lock size={12} /> : <LockOpen size={12} />}
                 </button>
               </div>
 
-              <div className="mt-2">
+              <div className="mt-3">
                 <LevelMeter engine={engine} trackId={trackId} playing={playing} accent={meta.color} />
               </div>
 
-              <label className="mt-2 block" title="Channel fader">
-                <span className="flex items-baseline justify-between font-mono text-[7px] uppercase tracking-[0.1em]">
+              <label className="mt-3 block" title="Channel fader">
+                <span className="flex items-baseline justify-between text-[11px]">
                   <span className="text-muted">Fader</span>
-                  <span className="tabular-nums text-ink">{Math.round(channel.volume * 100)}%</span>
+                  <span className="font-mono tabular-nums text-ink">
+                    {Math.round(channel.volume * 100)}%
+                  </span>
                 </span>
                 <input
                   type="range"
@@ -146,15 +154,15 @@ export function MixerWorkspace({
                     onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
                   }
                   aria-label={`${meta.name} volume`}
-                  className="mt-0.5 h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+                  className="mt-1.5 w-full"
                   style={{ accentColor: meta.color }}
                 />
               </label>
 
-              <label className="mt-1.5 block" title="Stereo pan">
-                <span className="flex items-baseline justify-between font-mono text-[7px] uppercase tracking-[0.1em]">
+              <label className="mt-2.5 block" title="Stereo pan">
+                <span className="flex items-baseline justify-between text-[11px]">
                   <span className="text-muted">Pan</span>
-                  <span className="tabular-nums text-ink">
+                  <span className="font-mono tabular-nums text-ink">
                     {channel.pan === 0
                       ? 'C'
                       : channel.pan < 0
@@ -171,42 +179,42 @@ export function MixerWorkspace({
                     onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
                   }
                   aria-label={`${meta.name} pan`}
-                  className="mt-0.5 h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+                  className="mt-1.5 w-full"
                   style={{ accentColor: meta.color }}
                 />
               </label>
 
-              <div className="mt-2 flex items-center gap-1">
+              <div className="mt-3 flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => onMixChange(trackId, { muted: !laneMix.muted })}
                   aria-pressed={laneMix.muted}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded border py-1 font-mono text-[7px] uppercase tracking-[0.1em] ${
+                  className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-md border text-[11px] font-medium transition-colors ${
                     laneMix.muted
                       ? 'border-red-400/60 bg-red-500/15 text-red-300'
-                      : 'border-white/10 text-muted'
+                      : 'border-white/[0.12] bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
                   }`}
                 >
-                  <VolumeX size={8} />
+                  <VolumeX size={11} />
                   Mute
                 </button>
                 <button
                   type="button"
                   onClick={() => onMixChange(trackId, { soloed: !laneMix.soloed })}
                   aria-pressed={laneMix.soloed}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded border py-1 font-mono text-[7px] uppercase tracking-[0.1em] ${
+                  className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-md border text-[11px] font-medium transition-colors ${
                     laneMix.soloed
                       ? 'border-amber-300/60 bg-amber-300/15 text-amber-200'
-                      : 'border-white/10 text-muted'
+                      : 'border-white/[0.12] bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
                   }`}
                 >
-                  <Headphones size={8} />
+                  <Headphones size={11} />
                   Solo
                 </button>
               </div>
 
-              <p className="mt-2 border-t border-white/[0.06] pt-1 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-                Inserts: none · lane → fader → pan → master
+              <p className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] leading-relaxed text-muted">
+                lane → fader → pan → master
               </p>
             </article>
           );
@@ -215,11 +223,11 @@ export function MixerWorkspace({
         <MasterStrip engine={engine} playing={playing} accent={accent} />
       </div>
 
-      <div className="mt-3 rounded-lg border border-white/[0.07] bg-deck-950/50 p-2.5">
-        <p className="font-mono text-[7px] uppercase tracking-[0.16em] text-muted">
-          Master effects · the actual graph
+      <div className="mt-4 rounded-xl border border-white/[0.08] bg-deck-950/60 p-3.5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          Master effects · live audio graph
         </p>
-        <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           <EffectRow
             label="Tape soft-clip"
             detail="tanh curve · 4× oversampled"
@@ -240,7 +248,7 @@ export function MixerWorkspace({
                   onFilter(60 * (18000 / 60) ** (Number(event.target.value) / 100))
                 }
                 aria-label="Master low-pass cutoff"
-                className="h-0.5 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+                className="w-full"
                 style={{ accentColor: accent }}
               />
             }
@@ -261,18 +269,16 @@ export function MixerWorkspace({
                 value={Math.round(sidechain * 100)}
                 onChange={(event) => onSidechain(Number(event.target.value) / 100)}
                 aria-label="Sidechain depth"
-                className="h-0.5 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+                className="w-full"
                 style={{ accentColor: accent }}
               />
             }
           />
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2" title="808 drive applied before the master bus">
-            <span className="font-mono text-[7px] uppercase tracking-[0.12em] text-muted">
-              808 drive
-            </span>
+        <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-white/[0.07] pt-3">
+          <label className="flex items-center gap-2.5" title="808 drive applied before the master bus">
+            <span className="text-[12px] font-medium text-muted">808 drive</span>
             <input
               type="range"
               min={0}
@@ -280,31 +286,30 @@ export function MixerWorkspace({
               value={Math.round(drive * 100)}
               onChange={(event) => onDrive(Number(event.target.value) / 100)}
               aria-label="808 drive"
-              className="h-0.5 w-28 cursor-pointer appearance-none rounded-full bg-white/15 sm:w-40"
+              className="w-32 sm:w-44"
               style={{ accentColor: accent }}
             />
-            <span className="w-8 font-mono text-[7px] tabular-nums text-ink">
+            <span className="w-9 font-mono text-[11px] tabular-nums text-ink">
               {Math.round(drive * 100)}%
             </span>
           </label>
-          <span className="font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
-            Legacy lanes keep their 1.0 chain · dynamic channels carry the v3.2 strip
-            (EQ · HPF · drive · delay), rendered by the same graph offline.
+          <span className="text-[11px] leading-relaxed text-muted">
+            Core lanes keep their hardware chain; dynamic channels carry EQ, HPF, drive &amp; delay rendered by the same graph offline.
           </span>
         </div>
       </div>
 
       {dynamicChannels.length > 0 ? (
-        <div className="mt-3 border-t border-white/[0.07] pt-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
+        <div className="mt-4 border-t border-white/[0.08] pt-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="text-[13px] font-semibold tracking-tight text-ink">
               Dynamic channels · {dynamicChannels.length}
             </h3>
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+            <span className="font-mono text-[11px] text-muted">
               fader · pan · reverb send · EQ · drive · mute / solo
             </span>
           </div>
-          <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {dynamicChannels.map((channel) => {
               const instrument = getInstrument(channel.instrumentId);
               const strip = channelStripOf(channel);
@@ -312,17 +317,17 @@ export function MixerWorkspace({
               return (
                 <article
                   key={channel.id}
-                  className="rounded-lg border border-white/[0.07] bg-deck-950/60 p-2"
+                  className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5"
                   style={channel.mute ? { opacity: 0.62 } : undefined}
                 >
-                  <div className="flex items-start gap-1.5">
+                  <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-[12px] font-semibold tracking-[0.08em] text-ink">
+                      <h4 className="truncate text-[13px] font-semibold text-ink">
                         {channel.name}
                       </h4>
                       {instrument?.name &&
                       instrument.name.toLowerCase() !== channel.name.toLowerCase() ? (
-                        <p className="truncate font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                        <p className="truncate font-mono text-[10px] text-muted">
                           {instrument.name}
                         </p>
                       ) : null}
@@ -330,17 +335,17 @@ export function MixerWorkspace({
                     <button
                       type="button"
                       onClick={() => onDynamicRemove?.(channel.id)}
-                      className="rounded border border-white/10 px-2 py-1 font-mono text-[9px] uppercase text-muted hover:border-red-400/40 hover:text-red-300"
+                      className="h-7 rounded-md border border-white/[0.12] px-2 text-[11px] font-medium text-muted transition-colors hover:border-red-400/40 hover:text-red-300"
                       aria-label={`Remove ${channel.name}`}
                     >
                       Remove
                     </button>
                   </div>
 
-                  <label className="mt-1.5 block" title={`${channel.name} fader`}>
-                    <span className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.08em]">
+                  <label className="mt-2.5 block" title={`${channel.name} fader`}>
+                    <span className="flex items-baseline justify-between text-[11px]">
                       <span className="text-muted">Fader</span>
-                      <span className="tabular-nums text-ink">
+                      <span className="font-mono tabular-nums text-ink">
                         {Math.round(channel.volume * 100)}%
                       </span>
                     </span>
@@ -354,15 +359,15 @@ export function MixerWorkspace({
                           volume: Number(event.target.value) / 100,
                         })
                       }
-                      className="h-1 w-full accent-current"
+                      className="mt-1.5 w-full accent-current"
                       style={{ color: accent }}
                       aria-label={`${channel.name} volume`}
                     />
                   </label>
 
-                  <div className="mt-1 grid grid-cols-2 gap-1.5">
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                     <label title={`${channel.name} pan`}>
-                      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                      <span className="block font-mono text-[10px] text-muted">
                         {channel.pan === 0
                           ? 'Pan centre'
                           : `Pan ${channel.pan < 0 ? 'L' : 'R'}${Math.round(
@@ -379,13 +384,13 @@ export function MixerWorkspace({
                             pan: Number(event.target.value) / 100,
                           })
                         }
-                        className="h-1 w-full accent-current"
+                        className="mt-1 w-full accent-current"
                         style={{ color: accent }}
                         aria-label={`${channel.name} pan`}
                       />
                     </label>
                     <label title={`${channel.name} reverb send`}>
-                      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                      <span className="block font-mono text-[10px] text-muted">
                         Send {Math.round(channel.reverbSend * 100)}%
                       </span>
                       <input
@@ -398,23 +403,23 @@ export function MixerWorkspace({
                             reverbSend: Number(event.target.value) / 100,
                           })
                         }
-                        className="h-1 w-full accent-current"
+                        className="mt-1 w-full accent-current"
                         style={{ color: accent }}
                         aria-label={`${channel.name} reverb send`}
                       />
                     </label>
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-1 border-t border-white/[0.06] pt-1">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-2">
                     <span
-                      className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em]"
-                      style={{ color: backend === 'SMPLR' ? '#65c98b' : '#a1a1aa' }}
+                      className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10px] uppercase"
+                      style={{ color: backend === 'SMPLR' ? '#5cd68d' : 'var(--color-muted)' }}
                       title={`Backend · ${backend}`}
                     >
                       {backend}
                     </span>
                     <span
-                      className="min-w-0 flex-1 truncate font-mono text-[9px] uppercase tracking-[0.06em] text-muted"
+                      className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted"
                       title={`Processing · ${describeStrip(strip)}`}
                     >
                       Chain · {describeStrip(strip)}
@@ -423,7 +428,7 @@ export function MixerWorkspace({
                       <button
                         type="button"
                         onClick={() => onDynamicRetry(channel.id)}
-                        className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[8px] uppercase text-muted hover:border-white/30 hover:text-ink"
+                        className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
                         aria-label={`Retry samples for ${channel.name}`}
                       >
                         Retry
@@ -432,7 +437,7 @@ export function MixerWorkspace({
                   </div>
 
                   {onDynamicStrip ? (
-                    <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
+                    <div className="mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-2">
                       {(
                         [
                           ['lowDb', 'LOW', -18, 18],
@@ -441,9 +446,9 @@ export function MixerWorkspace({
                         ] as const
                       ).map(([key, label, min, max]) => (
                         <label key={key} title={`${channel.name} ${label} EQ`}>
-                          <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
+                          <span className="block font-mono text-[10px] tabular-nums text-muted">
                             {label} {strip[key] > 0 ? '+' : ''}
-                            {strip[key]} dB
+                            {strip[key]}
                           </span>
                           <input
                             type="range"
@@ -453,15 +458,15 @@ export function MixerWorkspace({
                             onChange={(event) =>
                               onDynamicStrip(channel.id, { [key]: Number(event.target.value) })
                             }
-                            className="h-1 w-full accent-current"
+                            className="mt-1 w-full accent-current"
                             style={{ color: accent }}
                             aria-label={`${channel.name} ${label} EQ`}
                           />
                         </label>
                       ))}
                       <label title={`${channel.name} drive`}>
-                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                          Drive {Math.round(strip.drive * 100)}%
+                        <span className="block font-mono text-[10px] tabular-nums text-muted">
+                          Drv {Math.round(strip.drive * 100)}%
                         </span>
                         <input
                           type="range"
@@ -471,15 +476,14 @@ export function MixerWorkspace({
                           onChange={(event) =>
                             onDynamicStrip(channel.id, { drive: Number(event.target.value) / 100 })
                           }
-                          className="h-1 w-full accent-current"
+                          className="mt-1 w-full accent-current"
                           style={{ color: accent }}
                           aria-label={`${channel.name} drive`}
                         />
                       </label>
                       <label title={`${channel.name} high-pass`}>
-                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                          HPF{' '}
-                          {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)} Hz`}
+                        <span className="block font-mono text-[10px] tabular-nums text-muted">
+                          HPF {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)}`}
                         </span>
                         <input
                           type="range"
@@ -490,14 +494,14 @@ export function MixerWorkspace({
                           onChange={(event) =>
                             onDynamicStrip(channel.id, { hpfHz: Number(event.target.value) })
                           }
-                          className="h-1 w-full accent-current"
+                          className="mt-1 w-full accent-current"
                           style={{ color: accent }}
                           aria-label={`${channel.name} high-pass`}
                         />
                       </label>
                       <label title={`${channel.name} delay send`}>
-                        <span className="block font-mono text-[8px] uppercase tracking-[0.08em] text-muted">
-                          Delay {Math.round(strip.delaySend * 100)}%
+                        <span className="block font-mono text-[10px] tabular-nums text-muted">
+                          Dly {Math.round(strip.delaySend * 100)}%
                         </span>
                         <input
                           type="range"
@@ -509,7 +513,7 @@ export function MixerWorkspace({
                               delaySend: Number(event.target.value) / 100,
                             })
                           }
-                          className="h-1 w-full accent-current"
+                          className="mt-1 w-full accent-current"
                           style={{ color: accent }}
                           aria-label={`${channel.name} delay send`}
                         />
@@ -517,15 +521,16 @@ export function MixerWorkspace({
                     </div>
                   ) : null}
 
-                  <div className="mt-1 flex items-center gap-1">
+                  <div className="mt-3 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onDynamicMix?.(channel.id, { mute: !channel.mute })}
                       aria-pressed={channel.mute}
-                      className="flex-1 rounded border px-2 py-1 font-mono text-[9px] uppercase"
+                      className="h-7 flex-1 rounded-md border text-[11px] font-medium transition-colors"
                       style={{
-                        borderColor: channel.mute ? 'rgba(239,68,68,0.45)' : 'rgba(255,255,255,0.1)',
-                        color: channel.mute ? '#fca5a5' : '#a1a1aa',
+                        borderColor: channel.mute ? 'rgba(239,68,68,0.5)' : 'rgba(255,255,255,0.12)',
+                        backgroundColor: channel.mute ? 'rgba(239,68,68,0.14)' : 'transparent',
+                        color: channel.mute ? '#fca5a5' : 'var(--color-muted)',
                       }}
                     >
                       Mute
@@ -534,10 +539,11 @@ export function MixerWorkspace({
                       type="button"
                       onClick={() => onDynamicMix?.(channel.id, { solo: !channel.solo })}
                       aria-pressed={channel.solo}
-                      className="flex-1 rounded border px-2 py-1 font-mono text-[9px] uppercase"
+                      className="h-7 flex-1 rounded-md border text-[11px] font-medium transition-colors"
                       style={{
-                        borderColor: channel.solo ? `${accent}88` : 'rgba(255,255,255,0.1)',
-                        color: channel.solo ? accent : '#a1a1aa',
+                        borderColor: channel.solo ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                        backgroundColor: channel.solo ? `${accent}18` : 'transparent',
+                        color: channel.solo ? accent : 'var(--color-muted)',
                       }}
                     >
                       Solo
@@ -565,13 +571,15 @@ function EffectRow({
   control?: React.ReactNode;
 }) {
   return (
-    <div className="rounded border border-white/[0.06] bg-white/[0.015] px-2 py-1.5">
-      <p className="flex items-center justify-between font-mono text-[7px] uppercase tracking-[0.1em]">
-        <span className="text-ink">{label}</span>
-        <span className="text-muted">{fixed ? 'fixed' : 'live'}</span>
+    <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
+      <p className="flex items-center justify-between text-[12px]">
+        <span className="font-semibold text-ink">{label}</span>
+        <span className="font-mono text-[10px] uppercase text-muted">
+          {fixed ? 'fixed' : 'live'}
+        </span>
       </p>
-      <p className="mt-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-muted">{detail}</p>
-      {control ? <div className="mt-1">{control}</div> : null}
+      <p className="mt-0.5 font-mono text-[10px] text-muted">{detail}</p>
+      {control ? <div className="mt-2">{control}</div> : null}
     </div>
   );
 }
@@ -610,18 +618,18 @@ function MasterStrip({
 
   return (
     <article
-      className="rounded-lg border p-2"
-      style={{ borderColor: `${accent}44`, background: `${accent}0b` }}
+      className="flex flex-col rounded-xl border p-3.5"
+      style={{ borderColor: `${accent}55`, background: `${accent}10` }}
     >
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-mono text-[7px] uppercase tracking-[0.14em] text-muted">OUT</p>
-          <h3 className="text-[10px] font-semibold tracking-[0.1em] text-ink">MASTER</h3>
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">OUT</p>
+          <h3 className="text-[13px] font-semibold tracking-tight text-ink">MASTER</h3>
         </div>
         <span
-          className="rounded border px-1 py-0.5 font-mono text-[6px] uppercase tracking-[0.1em]"
+          className="rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase"
           style={{
-            borderColor: peak >= 0.999 ? 'rgba(216,163,74,0.6)' : 'rgba(255,255,255,0.12)',
+            borderColor: peak >= 0.999 ? 'rgba(229,176,79,0.65)' : 'rgba(255,255,255,0.14)',
             color: peak >= 0.999 ? 'var(--color-warn)' : 'var(--color-muted)',
           }}
         >
@@ -629,11 +637,11 @@ function MasterStrip({
         </span>
       </div>
 
-      <div className="mt-2 space-y-1">
+      <div className="mt-3 space-y-1.5">
         {(['L', 'R'] as const).map((channel) => (
-          <div key={channel} className="flex items-center gap-1">
-            <span className="font-mono text-[6px] text-muted">{channel}</span>
-            <span className="relative block h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+          <div key={channel} className="flex items-center gap-2">
+            <span className="w-3 font-mono text-[10px] text-muted">{channel}</span>
+            <span className="relative block h-2 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
               <span
                 ref={channel === 'L' ? leftRef : rightRef}
                 className="absolute inset-y-0 left-0 rounded-full"
@@ -644,10 +652,10 @@ function MasterStrip({
         ))}
       </div>
 
-      <label className="mt-2 block" title="Master fader">
-        <span className="flex items-baseline justify-between font-mono text-[7px] uppercase tracking-[0.1em]">
-          <span className="text-muted">Out</span>
-          <span className="tabular-nums text-ink">{Math.round(volume * 100)}%</span>
+      <label className="mt-3 block" title="Master fader">
+        <span className="flex items-baseline justify-between text-[11px]">
+          <span className="text-muted">Output</span>
+          <span className="font-mono tabular-nums text-ink">{Math.round(volume * 100)}%</span>
         </span>
         <input
           type="range"
@@ -660,12 +668,12 @@ function MasterStrip({
             engine.setMasterVolume(next);
           }}
           aria-label="Master volume"
-          className="mt-0.5 h-1 w-full cursor-pointer appearance-none rounded-full bg-white/15"
+          className="mt-1.5 w-full"
           style={{ accentColor: accent }}
         />
       </label>
 
-      <p className="mt-2 border-t border-white/[0.06] pt-1 font-mono text-[6px] uppercase leading-relaxed tracking-[0.08em] text-muted">
+      <p className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] text-muted">
         Peak {peak > 0 ? `${(20 * Math.log10(peak)).toFixed(1)} dB` : '—'} · true stereo
       </p>
     </article>

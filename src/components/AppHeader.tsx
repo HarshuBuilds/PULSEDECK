@@ -141,25 +141,23 @@ export function AppHeader({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 border-b border-white/[0.06] bg-deck-950/92 backdrop-blur-xl"
+      className="sticky top-0 z-40 border-b border-white/[0.08] bg-deck-950/92 backdrop-blur-xl"
     >
-      <div className="mx-auto flex max-w-[1680px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5">
-        <div className="flex min-w-0 shrink-0 items-center gap-2">
+      <div className="mx-auto flex max-w-[1680px] items-center gap-2.5 px-3 py-2.5 sm:gap-3.5 sm:px-5">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-deck-850"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-deck-850"
             style={{ color: accent, boxShadow: `inset 0 0 18px -10px ${accent}` }}
           >
-            <AudioLines size={15} strokeWidth={2.2} />
+            <AudioLines size={16} strokeWidth={2.2} />
           </span>
-          <div className="hidden leading-none sm:block">
-            <p className="text-[11px] font-semibold tracking-[0.28em] text-ink">PULSEDECK</p>
-            <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.16em] text-muted">
-              {personaLabel} deck
-            </p>
+          <div className="hidden leading-tight sm:block">
+            <p className="text-[12px] font-bold tracking-[0.18em] text-ink">PULSEDECK</p>
+            <p className="text-[11px] font-medium text-muted">{personaLabel} deck</p>
           </div>
         </div>
 
-        <span aria-hidden className="hidden h-7 w-px shrink-0 bg-white/10 sm:block" />
+        <span aria-hidden className="hidden h-6 w-px shrink-0 bg-white/10 sm:block" />
 
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
           {renaming ? (
@@ -177,25 +175,23 @@ export function AppHeader({
               }}
               maxLength={48}
               aria-label="Project name"
-              className="w-[9.5rem] min-w-0 rounded-md border border-white/15 bg-deck-900 px-1.5 py-1 text-[11px] font-medium tracking-[0.06em] text-ink outline-none sm:w-auto"
+              className="w-[9.5rem] min-w-0 rounded-lg border border-white/20 bg-deck-900 px-2 py-1 text-[13px] font-semibold text-ink outline-none sm:w-44"
             />
           ) : (
             <button
               type="button"
               onClick={() => setRenaming(true)}
               title="Click to rename this project"
-              className="min-w-0 truncate rounded-md px-1 py-1 text-left text-[11px] font-medium tracking-[0.06em] text-ink transition-colors hover:text-white"
+              className="min-w-0 truncate rounded-lg px-2 py-1 text-left text-[13px] font-semibold text-ink transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               {title}
             </button>
           )}
 
           <span
-            className="flex shrink-0 items-center gap-1 rounded-full border border-white/10 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.12em]"
+            className="flex shrink-0 items-center gap-1.5 text-[11px] font-medium"
             style={{
               color: saveState === 'saved' ? 'var(--color-ok)' : 'var(--color-warn)',
-              borderColor:
-                saveState === 'saved' ? 'rgba(101,201,139,0.28)' : 'rgba(216,163,74,0.3)',
             }}
             title={
               saveState === 'saved'
@@ -204,12 +200,12 @@ export function AppHeader({
             }
           >
             <span
-              className="h-1 w-1 rounded-full"
+              className="h-1.5 w-1.5 rounded-full"
               style={{
                 background: saveState === 'saved' ? 'var(--color-ok)' : 'var(--color-warn)',
               }}
             />
-            {saveState === 'saved' ? 'Saved' : 'Editing'}
+            <span className="hidden sm:inline">{saveState === 'saved' ? 'Saved' : 'Editing'}</span>
           </span>
         </div>
 
@@ -220,9 +216,9 @@ export function AppHeader({
             disabled={!canUndo}
             aria-label="Undo"
             title="Undo (⌘Z / Ctrl+Z)"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-muted transition-colors enabled:hover:border-white/25 enabled:hover:text-ink disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
           >
-            <Undo2 size={12} />
+            <Undo2 size={14} />
           </button>
           <button
             type="button"
@@ -230,15 +226,15 @@ export function AppHeader({
             disabled={!canRedo}
             aria-label="Redo"
             title="Redo (⇧⌘Z / Ctrl+Shift+Z)"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-muted transition-colors enabled:hover:border-white/25 enabled:hover:text-ink disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
           >
-            <Redo2 size={12} />
+            <Redo2 size={14} />
           </button>
         </div>
 
         <nav
           aria-label="Workspaces"
-          className="deck-scroll hidden flex-1 items-center justify-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden"
+          className="deck-scroll hidden flex-1 items-center justify-center gap-1 overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden"
         >
           {WORKSPACES.map((entry) => {
             const Icon = ICONS[entry.id];
@@ -250,44 +246,44 @@ export function AppHeader({
                 onClick={() => onWorkspace(entry.id)}
                 aria-current={active ? 'page' : undefined}
                 title={entry.hint}
-                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] transition-colors ${
-                  active ? 'text-ink' : 'text-muted hover:text-ink'
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                  active ? 'text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink'
                 }`}
                 style={
                   active
                     ? {
-                        background: `color-mix(in oklab, ${accent} 15%, transparent)`,
-                        boxShadow: `inset 0 -1px 0 ${accent}`,
+                        background: `color-mix(in oklab, ${accent} 16%, transparent)`,
+                        boxShadow: `inset 0 -2px 0 ${accent}`,
                       }
                     : undefined
                 }
               >
-                <Icon size={11} />
+                <Icon size={13} style={active ? { color: accent } : undefined} />
                 {entry.label}
               </button>
             );
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onToggleGhost}
             aria-pressed={ghostOpen}
             title="Ghost Producer panel — live agent activity and controls"
-            className="flex items-center gap-1.5 rounded-md border px-2 py-1.5 font-mono text-[8px] uppercase tracking-[0.14em] transition-colors"
+            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px] font-medium transition-colors"
             style={{
-              borderColor: ghostOpen ? `${accent}66` : 'rgba(255,255,255,0.1)',
-              background: ghostOpen ? `${accent}14` : 'rgba(255,255,255,0.03)',
-              color: ghostOpen ? accent : '#a1a1aa',
+              borderColor: ghostOpen ? `${accent}70` : 'rgba(255,255,255,0.12)',
+              background: ghostOpen ? `${accent}18` : 'rgba(255,255,255,0.03)',
+              color: ghostOpen ? accent : 'var(--color-ink)',
             }}
           >
-            <Zap size={11} />
+            <Zap size={13} />
             <span className="hidden xl:inline">Ghost producer</span>
             <span className="xl:hidden">Ghost</span>
             <span
-              className={`h-1 w-1 rounded-full ${agentBusy ? 'animate-pulse' : ''}`}
-              style={{ background: agentBusy ? accent : 'rgba(255,255,255,0.22)' }}
+              className={`h-1.5 w-1.5 rounded-full ${agentBusy ? 'animate-pulse' : ''}`}
+              style={{ background: agentBusy ? accent : 'rgba(255,255,255,0.28)' }}
             />
           </button>
 
@@ -298,37 +294,35 @@ export function AppHeader({
               aria-expanded={settingsOpen}
               aria-label="Studio settings"
               title="Studio settings"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 text-muted transition-colors hover:border-white/25 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-muted transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-ink"
             >
-              <Settings2 size={12} />
+              <Settings2 size={14} />
             </button>
 
             {settingsOpen ? (
-              <div className="absolute right-0 top-9 z-50 w-60 rounded-xl border border-white/10 bg-deck-900 p-3 shadow-2xl">
+              <div className="absolute right-0 top-10 z-50 w-64 rounded-xl border border-white/12 bg-deck-900 p-3.5 shadow-2xl">
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted">
-                    Studio settings
-                  </p>
+                  <p className="text-[12px] font-semibold text-ink">Studio settings</p>
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(false)}
                     aria-label="Close settings"
-                    className="text-muted hover:text-ink"
+                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-white/[0.06] hover:text-ink"
                   >
-                    <X size={12} />
+                    <X size={13} />
                   </button>
                 </div>
 
                 <button
                   type="button"
                   onClick={onToggleUiSounds}
-                  className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/[0.08] px-2 py-1.5 text-left transition-colors hover:border-white/20"
+                  className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-left transition-colors hover:border-white/20 hover:bg-white/[0.05]"
                 >
-                  <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
-                    {uiSounds ? <Volume2 size={11} /> : <VolumeX size={11} />}
+                  <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
+                    {uiSounds ? <Volume2 size={13} /> : <VolumeX size={13} />}
                     Interface clicks
                   </span>
-                  <span className="font-mono text-[8px] uppercase text-muted">
+                  <span className="font-mono text-[11px] font-medium text-muted">
                     {uiSounds ? 'On' : 'Off'}
                   </span>
                 </button>
@@ -336,18 +330,18 @@ export function AppHeader({
                 <button
                   type="button"
                   onClick={onToggleMotion}
-                  className="mt-1.5 flex w-full items-center justify-between rounded-lg border border-white/[0.08] px-2 py-1.5 text-left transition-colors hover:border-white/20"
+                  className="mt-2 flex w-full items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-left transition-colors hover:border-white/20 hover:bg-white/[0.05]"
                 >
-                  <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
-                    <Check size={11} />
+                  <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
+                    <Check size={13} />
                     Motion
                   </span>
-                  <span className="font-mono text-[8px] uppercase text-muted">
+                  <span className="font-mono text-[11px] font-medium text-muted">
                     {motion === 'reduced' ? 'Reduced' : 'Full'}
                   </span>
                 </button>
 
-                <p className="mt-3 border-t border-white/[0.07] pt-2 font-mono text-[7px] uppercase leading-relaxed tracking-[0.1em] text-muted">
+                <p className="mt-3 border-t border-white/[0.08] pt-2.5 text-[11px] leading-relaxed text-muted">
                   Local-first · nothing leaves this browser
                 </p>
               </div>
@@ -358,7 +352,7 @@ export function AppHeader({
 
       <nav
         aria-label="Workspaces"
-        className="deck-scroll flex items-center gap-0.5 overflow-x-auto border-t border-white/[0.05] px-2 pb-1.5 pt-1.5 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+        className="deck-scroll flex items-center gap-1 overflow-x-auto border-t border-white/[0.06] px-2.5 py-1.5 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
       >
         {WORKSPACES.map((entry) => {
           const Icon = ICONS[entry.id];
@@ -369,16 +363,17 @@ export function AppHeader({
               type="button"
               onClick={() => onWorkspace(entry.id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[8px] uppercase tracking-[0.12em] transition-colors ${
+              title={entry.hint}
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
                 active ? 'text-ink' : 'text-muted'
               }`}
               style={
                 active
-                  ? { background: `color-mix(in oklab, ${accent} 16%, transparent)` }
+                  ? { background: `color-mix(in oklab, ${accent} 18%, transparent)` }
                   : undefined
               }
             >
-              <Icon size={10} />
+              <Icon size={12} style={active ? { color: accent } : undefined} />
               {entry.label}
             </button>
           );

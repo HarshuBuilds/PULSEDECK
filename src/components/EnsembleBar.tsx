@@ -30,99 +30,108 @@ export function EnsembleBar({
   return (
     <section
       aria-label="Ensembles, meter and acoustic space"
-      className="deck-skin rounded-xl border border-white/[0.07] bg-deck-900/70 p-3"
+      className="deck-skin deck-panel rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Sparkles size={13} style={{ color: accent }} />
-        <h2 className="font-mono text-[9px] uppercase tracking-[0.24em] text-ink">
-          Orchestration
-        </h2>
-        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted">
-          curated ensembles · meter · space
-        </span>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Sparkles size={14} style={{ color: accent }} />
+        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Orchestration</h2>
+        <span className="text-[11px] text-muted">Curated ensembles · meter · acoustic space</span>
 
-        <div className="ml-auto flex items-center gap-1">
-          {TIME_SIGNATURES.map((signature) => (
-            <button
-              key={signature}
-              type="button"
-              onClick={() => onMeter(signature)}
-              aria-pressed={meter === signature}
-              className="rounded border px-1.5 py-0.5 font-mono text-[8px] tabular-nums"
-              style={{
-                borderColor: meter === signature ? accent : 'rgba(255,255,255,0.1)',
-                color: meter === signature ? accent : '#a1a1aa',
-              }}
-            >
-              {signature}
-            </button>
-          ))}
+        <div className="ml-auto flex items-center gap-1 rounded-xl border border-white/10 bg-deck-950/70 p-1">
+          {TIME_SIGNATURES.map((signature) => {
+            const active = meter === signature;
+            return (
+              <button
+                key={signature}
+                type="button"
+                onClick={() => onMeter(signature)}
+                aria-pressed={active}
+                className="rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors"
+                style={{
+                  background: active ? `${accent}22` : 'transparent',
+                  color: active ? accent : 'var(--color-muted)',
+                }}
+              >
+                {signature}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1">
-        <Compass size={10} className="text-muted" />
-        <span className="mr-1 font-mono text-[7px] uppercase tracking-[0.14em] text-muted">Space</span>
-        {Object.values(ACOUSTIC_SPACES).map((space) => (
-          <button
-            key={space.id}
-            type="button"
-            onClick={() => onAcoustic(space.id)}
-            aria-pressed={acoustic === space.id}
-            title={`${space.decaySec.toFixed(2)}s decay · ${Math.round(space.damping * 100)}% damping`}
-            className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em]"
-            style={{
-              borderColor: acoustic === space.id ? `${accent}aa` : 'rgba(255,255,255,0.08)',
-              color: acoustic === space.id ? accent : '#a1a1aa',
-            }}
-          >
-            {space.name}
-          </button>
-        ))}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          <Compass size={12} />
+          Space
+        </span>
+        {Object.values(ACOUSTIC_SPACES).map((space) => {
+          const active = acoustic === space.id;
+          return (
+            <button
+              key={space.id}
+              type="button"
+              onClick={() => onAcoustic(space.id)}
+              aria-pressed={active}
+              title={`${space.decaySec.toFixed(2)}s decay · ${Math.round(space.damping * 100)}% damping`}
+              className="rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors"
+              style={{
+                borderColor: active ? `${accent}88` : 'rgba(255,255,255,0.1)',
+                background: active ? `${accent}1a` : 'rgba(255,255,255,0.02)',
+                color: active ? '#ffffff' : 'var(--color-muted)',
+              }}
+            >
+              {space.name}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mt-2 grid max-h-64 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="deck-scroll mt-3 grid max-h-72 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
         {ENSEMBLE_IDS.map((id) => {
           const ensemble = GENRE_ENSEMBLES[id];
           return (
             <article
               key={id}
-              className="rounded-lg border border-white/[0.07] bg-deck-950/60 p-2"
+              className="flex flex-col rounded-xl border border-white/[0.08] bg-deck-950/65 p-3 transition-colors hover:border-white/16"
               onMouseEnter={() =>
                 onPreviewInstruments?.(ensemble.tracks.map((track) => track.instrumentId))
               }
             >
-              <div className="flex items-start gap-1.5">
-                <Layers size={11} style={{ color: accent }} className="mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2">
+                <Layers size={14} style={{ color: accent }} className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[10px] font-semibold tracking-wide text-ink">
-                    {ensemble.name}
-                  </h3>
-                  <p className="mt-0.5 line-clamp-2 text-[8px] leading-snug text-muted">
+                  <h3 className="truncate text-[13px] font-semibold text-ink">{ensemble.name}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted">
                     {ensemble.tagline}
                   </p>
                 </div>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[7px] uppercase tracking-[0.08em] text-muted">
-                <span className="flex items-center gap-0.5">
-                  <Music size={7} /> {ensemble.bpm} BPM
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums text-muted">
+                <span className="flex items-center gap-1">
+                  <Music size={11} /> {ensemble.bpm} BPM
                 </span>
+                <span>·</span>
                 <span>{ensemble.timeSignature}</span>
+                <span>·</span>
                 <span>{ensemble.tracks.length} tracks</span>
               </div>
-              <div className="mt-1.5 flex items-center gap-1">
+              <div className="mt-2.5 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onEnsemble(id, 'add')}
-                  className="flex-1 rounded border border-white/15 py-1 font-mono text-[7px] uppercase tracking-[0.12em] text-ink hover:border-white/30"
+                  className="h-8 flex-1 rounded-lg border border-white/15 bg-white/[0.03] text-[12px] font-medium text-ink transition-colors hover:border-white/30 hover:bg-white/[0.07]"
                 >
                   Add
                 </button>
                 <button
                   type="button"
                   onClick={() => onEnsemble(id, 'replace')}
-                  className="flex-1 rounded border py-1 font-mono text-[7px] uppercase tracking-[0.12em]"
-                  style={{ borderColor: `${accent}66`, color: accent }}
+                  className="h-8 flex-1 rounded-lg border text-[12px] font-semibold transition-colors"
+                  style={{
+                    borderColor: `${accent}66`,
+                    background: `${accent}14`,
+                    color: accent,
+                  }}
                 >
                   Replace
                 </button>
