@@ -23,7 +23,7 @@
  * step grid — that is what lets the migration be lossless.
  */
 
-import type { PersonaId, ScaleName, StepEvent, TrackId } from './studio';
+import type { GrooveTemplateId, PersonaId, ScaleName, StepEvent, TrackId } from './studio';
 
 /* ------------------------------------------------------------------ *
  * Schema + musical timing
@@ -119,6 +119,10 @@ export interface MusicalConfig {
   scale: ScaleName;
   /** 0 = straight 16ths, 1 = full triplet shuffle. */
   swing: number;
+  /** v3.10 — selected groove pocket; absent means straight. */
+  grooveTemplate?: GrooveTemplateId;
+  /** v3.10 — seeded timing/velocity humanisation, 0–1. */
+  humanize?: number;
 }
 
 /* ------------------------------------------------------------------ *
@@ -134,6 +138,14 @@ export interface NoteExpression {
   vibratoDepth?: number;
   /** Per-event gain trim 0–1.5. */
   gain?: number;
+  /** v3.10 — deterministic trigger chance, 0…1 (default 1). */
+  probability?: number;
+  /** v3.10 — sub-step retriggers inside the step window (default 1). */
+  ratchet?: 1 | 2 | 3 | 4;
+  /** v3.10 — velocity slope across a ratchet. */
+  ratchetSlope?: 'flat' | 'up' | 'down';
+  /** v3.10 — chord strum per voice, in milliseconds (0–35). */
+  strumMs?: number;
 }
 
 /**

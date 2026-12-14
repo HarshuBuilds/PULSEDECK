@@ -8,6 +8,7 @@
  */
 
 import { KEY_MODES, KEY_ROOTS } from './scales';
+import { voiceLeadChord as leadChord } from './voiceLeading';
 import type { ScaleMode } from '../types/studio';
 
 export type TheoryScaleId =
@@ -279,64 +280,8 @@ export function voiceLeadChord(
   targetChordPitchClasses: number[],
   range: [number, number],
 ): number[] {
-  const [low, high] = [Math.min(range[0], range[1]), Math.max(range[0], range[1])];
-  const classes = [...new Set(targetChordPitchClasses.map((value) => ((Math.round(value) % 12) + 12) % 12))]
-    .sort((a, b) => a - b);
-  if (classes.length === 0) return [];
-  if (high - low < classes.length - 1) {
-    return classes.map((value) => Math.min(high, Math.max(low, value)));
-  }
-
-  const candidates: number[][] = [];
-  for (const bassClass of classes) {
-    // Rotate so each pitch class can be the lowest note (an inversion).
-    const order = [
-      ...classes.slice(classes.indexOf(bassClass)),
-      ...classes.slice(0, classes.indexOf(bassClass)),
-    ];
-    for (let start = low + ((bassClass - low) % 12 + 12) % 12; start + 24 <= high + 12; start += 12) {
-      const voicing: number[] = [];
-      let cursor = start;
-      for (const pitchClass of order) {
-        let value = cursor + (((pitchClass - cursor) % 12) + 12) % 12;
-        while (value < cursor) value += 12;
-        voicing.push(value);
-        cursor = value + 1;
-      }
-      if (voicing[0]! < low || voicing[voicing.length - 1]! > high) continue;
-      if (voicing[voicing.length - 1]! - voicing[0]! > 24) continue;
-      candidates.push(voicing);
-    }
-  }
-
-  if (candidates.length === 0) {
-    // A very narrow range still gets a legal, ordered voicing.
-    return classes.map((value, index) => Math.min(high, Math.max(low, low + value + index * 0)));
-  }
-
-  const cost = (voicing: number[]): number => {
-    if (prevMidi.length === 0) {
-      const centre = (low + high) / 2;
-      const mean = voicing.reduce((sum, value) => sum + value, 0) / voicing.length;
-      return Math.abs(mean - centre) + (voicing[voicing.length - 1]! - voicing[0]!) * 0.5;
-    }
-    let total = 0;
-    for (const value of voicing) {
-      total += Math.min(...prevMidi.map((prev) => Math.abs(prev - value)));
-    }
-    for (const prev of prevMidi) {
-      total += Math.min(...voicing.map((value) => Math.abs(prev - value))) * 0.5;
-    }
-    const movement = Math.abs(
-      voicing.reduce((sum, value) => sum + value, 0) / voicing.length -
-        prevMidi.reduce((sum, value) => sum + value, 0) / prevMidi.length,
-    );
-    return total + movement * 0.25;
-  };
-
-  return candidates.reduce((best, candidate) =>
-    cost(candidate) < cost(best) ? candidate : best,
-  );
+  // One search for the composer, the song script and the pad lane.
+  return leadChord(prevMidi.length > 0 ? prevMidi : null, targetChordPitchClasses, range);
 }
 
 /** Four-chord progression helper for ensembles and agents. */

@@ -35,7 +35,8 @@ import type {
   StepEvent,
   TrackId,
 } from '../types/studio';
-import { TRACK_IDS } from '../types/studio';
+import { TRACK_IDS, type GrooveTemplateId } from '../types/studio';
+import { isGrooveTemplateId } from '../music/groove';
 import {
   ACOUSTIC_SPACES,
   DEFAULT_ACOUSTIC_SPACE,
@@ -198,6 +199,27 @@ export function normalizeLegacySteps(input: unknown): StepEvent[] {
     const length = Math.round(Number(raw.length));
     if (Number.isFinite(length) && length > 1) {
       event.length = Math.min(STEPS_PER_BAR, Math.max(1, length));
+    }
+    // v3.10 — tracker columns survive both directions of the projection. Only
+    // non-default values are written, so older documents stay byte-identical.
+    const microOffset = Number(raw.microOffset);
+    if (Number.isFinite(microOffset) && microOffset !== 0) {
+      event.microOffset = clamp(microOffset, -0.5, 0.5);
+    }
+    const probability = Number(raw.probability);
+    if (Number.isFinite(probability) && probability < 1) {
+      event.probability = clamp01(probability);
+    }
+    const ratchet = Math.round(Number(raw.ratchet));
+    if (Number.isFinite(ratchet) && ratchet > 1) {
+      event.ratchet = Math.min(4, Math.max(2, ratchet)) as 2 | 3 | 4;
+    }
+    if (raw.ratchetSlope === 'up' || raw.ratchetSlope === 'down') {
+      event.ratchetSlope = raw.ratchetSlope;
+    }
+    const strumMs = Number(raw.strumMs);
+    if (Number.isFinite(strumMs) && strumMs > 0) {
+      event.strumMs = clamp(strumMs, 0, 60);
     }
     steps[index] = event;
   }
@@ -578,6 +600,12 @@ function migrateLegacyProject(
       key: SCALE_TONIC[scale],
       scale,
       swing: clamp01(Number(legacy.swing)),
+      ...(isGrooveTemplateId(legacy.grooveTemplate)
+        ? { grooveTemplate: legacy.grooveTemplate }
+        : {}),
+      ...(Number.isFinite(Number(legacy.humanize))
+        ? { humanize: clamp01(Number(legacy.humanize)) }
+        : {}),
     },
     tracks: channels,
     sections,
@@ -750,6 +778,13 @@ function sanitizeUniversalProject(
           : SCALE_TONIC[scale],
       scale,
       swing: clamp01(Number(musicalRaw.swing ?? raw.swing)),
+      // v3.10 — groove pocket and humanise survive a save/load round trip.
+      ...(isGrooveTemplateId(musicalRaw.grooveTemplate ?? raw.grooveTemplate)
+        ? { grooveTemplate: (musicalRaw.grooveTemplate ?? raw.grooveTemplate) as GrooveTemplateId }
+        : {}),
+      ...(Number.isFinite(Number(musicalRaw.humanize ?? raw.humanize))
+        ? { humanize: clamp01(Number(musicalRaw.humanize ?? raw.humanize)) }
+        : {}),
     },
     tracks,
     sections: parseSections(raw.sections, channelIds),
@@ -913,6 +948,8 @@ export function projectToLegacy(project: UniversalProject): SongProject {
   if (Object.keys(trackLengths).length > 0) legacy.trackLengths = trackLengths;
   if (typeof project.variationSeed === 'number') legacy.variationSeed = project.variationSeed;
   if (project.master.transitions === true) legacy.transitions = true;
+  if (project.musical.grooveTemplate) legacy.grooveTemplate = project.musical.grooveTemplate;
+  if (typeof project.musical.humanize === 'number') legacy.humanize = project.musical.humanize;
 
   return legacy;
 }

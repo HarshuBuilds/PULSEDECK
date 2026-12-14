@@ -100,7 +100,26 @@ export interface StepEvent {
   length?: number;
   /** Downbeat / open-hat emphasis. */
   accent?: boolean;
+  /** v3.10 — micro-timing nudge, −0.5…+0.5 of a 16th step. */
+  microOffset?: number;
+  /** v3.10 — deterministic trigger chance, 0…1 (default 1). */
+  probability?: number;
+  /** v3.10 — sub-step retriggers (default 1). */
+  ratchet?: 1 | 2 | 3 | 4;
+  /** v3.10 — velocity slope across a ratchet. */
+  ratchetSlope?: 'flat' | 'up' | 'down';
+  /** v3.10 — chord strum per voice, 0–35 ms. */
+  strumMs?: number;
 }
+
+/** v3.10 — curated groove pockets, shared by playback and export. */
+export type GrooveTemplateId =
+  | 'straight'
+  | 'mpc54'
+  | 'mpc58'
+  | 'mpc62'
+  | 'dilla_pocket'
+  | 'triplet_bounce';
 
 /** One arrangement block. `bars` counts 4/4 bars of 16 sixteenth-notes. */
 export interface SongSection {
@@ -137,6 +156,10 @@ export interface SongProject {
   variationSeed?: number;
   /** Optional automatic transition FX (risers, crashes, impacts) & bar fills. */
   transitions?: boolean;
+  /** v3.10 — selected groove pocket; absent means straight. */
+  grooveTemplate?: GrooveTemplateId;
+  /** v3.10 — seeded timing/velocity humanisation, 0–1. */
+  humanize?: number;
 }
 
 /** The grid every lane is edited on. */

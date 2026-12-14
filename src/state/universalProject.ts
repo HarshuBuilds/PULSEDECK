@@ -13,6 +13,7 @@
 
 import { SCALES } from '../music/scales';
 import { channelDefaultsFor, getInstrument } from '../audio/instrumentCatalog';
+import { defaultStripForRole } from '../audio/channelStrip';
 import type { ChannelMix, PersonaId, ScaleName, SongProject, StepEvent, TrackId } from '../types/studio';
 import { TRACK_IDS } from '../types/studio';
 import {
@@ -23,7 +24,9 @@ import {
   ticksPerBar,
   dynamicChannels,
   isChannelAudible,
+  isNeutralStrip,
   normalizeNoteEvents,
+  type ChannelStrip,
   type InstrumentCategory,
   type InstrumentSettings,
   type NoteEvent,
@@ -197,6 +200,8 @@ export interface NewTrackSpec {
   reverbSend?: number;
   sidechainAmount?: number;
   loopTicks?: number;
+  /** v3.10 — explicit mix strip; defaults to the role's high-pass pocket. */
+  strip?: ChannelStrip;
   /** Add to every arrangement block (default true, so it is audible at once). */
   addToSections?: boolean;
   /** Explicit id, used by tests and imports; validated for uniqueness. */
@@ -242,6 +247,8 @@ export function createTrackChannel(project: UniversalProject, spec: NewTrackSpec
     );
   }
 
+  const roleStrip = spec.strip ?? defaultStripForRole(spec.role);
+
   const requestedId = spec.id?.trim();
   const id =
     requestedId && !channelIdExists(project, requestedId)
@@ -265,6 +272,9 @@ export function createTrackChannel(project: UniversalProject, spec: NewTrackSpec
     notes,
     steps: [],
     loopTicks,
+    // v3.10 — a new channel starts in its own frequency pocket. Bass and drums
+    // keep a neutral strip, so no empty object is written into the document.
+    ...(roleStrip && !isNeutralStrip(roleStrip) ? { strip: roleStrip } : {}),
     instrumentSettings: { ...(catalog?.settings ?? defaults.settings) },
     order: project.tracks.reduce((max, channel) => Math.max(max, channel.order), -1) + 1,
   };
@@ -550,6 +560,10 @@ export function syncUniversalFromLegacy(
       key,
       scale: musicalScale,
       swing: clamp01(legacy.swing),
+      // v3.10 — the groove pocket and humanise ride the deck projection, so a
+      // sync must not drop them from the canonical document.
+      ...(legacy.grooveTemplate ? { grooveTemplate: legacy.grooveTemplate } : {}),
+      ...(typeof legacy.humanize === 'number' ? { humanize: clamp01(legacy.humanize) } : {}),
     },
     master: {
       drive: clamp01(legacy.drive),

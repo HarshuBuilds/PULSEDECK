@@ -16,6 +16,7 @@ import { SCALES, keyTonic } from './scales';
 import type { ScaleMode, ScaleRoot } from '../types/studio';
 import { seedFrom, createRng, type Rng } from './random';
 import { degreeToMidiTheory, snapToScale, theoryForLegacyScale } from './theory';
+import { voiceLeadChord } from './voiceLeading';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES, applyEnsemble, type EnsembleId } from './genreEnsembles';
 import { refineComposedProject } from './patternSearch';
 import { createMotif, developMotif, motifPlan } from './melody/phrase';
@@ -864,6 +865,11 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
     project = refineComposedProject(project, style, seed);
   }
 
+  // 8b. v3.10 — clause: consecutive chords in a harmonic channel are re-voiced
+  //     with the nearest inversion, so progressions glide instead of jumping
+  //     from root position to root position.
+  project = voiceLeadHarmony(project);
+
   // 9. Final validation: every note must sit inside its instrument's range.
   project = clampToInstrumentRanges(project, warnings);
 
@@ -989,6 +995,46 @@ function applyMood(
     },
     musical: { ...project.musical, swing: preset.swing },
   };
+}
+
+/** Roles whose notes are chords and therefore benefit from voice leading. */
+const HARMONIC_ROLES: ReadonlySet<string> = new Set(['pads', 'keys', 'strings', 'choir']);
+
+/**
+ * Re-voice each successive chord in a harmonic channel with `voiceLeadChord`,
+ * inside a register one octave either side of where the part was written. The
+ * harmony (pitch classes) never changes; only the inversion and octave do.
+ */
+function voiceLeadHarmony(project: UniversalProject): UniversalProject {
+  let changed = false;
+  const tracks = project.tracks.map((channel) => {
+    if (!HARMONIC_ROLES.has(channel.role)) return channel;
+
+    const order = channel.notes
+      .map((note, index) => ({ note, index }))
+      .sort((a, b) => a.note.tick - b.note.tick || a.index - b.index);
+    const notes = [...channel.notes];
+    let previous: number[] | null = null;
+    let touched = false;
+
+    for (const { note, index } of order) {
+      if (note.pitch.length < 3) continue;
+      const low = Math.max(0, Math.min(...note.pitch) - 12);
+      const high = Math.min(127, Math.max(...note.pitch) + 12);
+      const voiced = voiceLeadChord(previous, note.pitch, [low, high]);
+      if (voiced.length !== note.pitch.length) continue;
+      previous = voiced;
+      if (voiced.every((value, position) => value === note.pitch[position])) continue;
+      notes[index] = { ...note, pitch: voiced };
+      touched = true;
+    }
+
+    if (!touched) return channel;
+    changed = true;
+    return { ...channel, notes };
+  });
+
+  return changed ? { ...project, tracks } : project;
 }
 
 function clampToInstrumentRanges(

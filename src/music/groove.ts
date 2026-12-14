@@ -4,6 +4,101 @@
  */
 
 import { TICKS_PER_STEP } from '../types/universal';
+import type { GrooveTemplateId } from '../types/studio';
+
+/**
+ * v3.10 — curated groove pockets. Each template carries a 16-step timing map
+ * (fraction of a 16th step, −0.5…+0.5) and a velocity map (multipliers), so a
+ * `laid-back` snare or a swung hat is data, not code. Live playback and the
+ * offline export read the same tables.
+ */
+export interface GrooveTemplate {
+  id: GrooveTemplateId;
+  label: string;
+  /** Timing offset per 16th, as a fraction of a step. */
+  timing: readonly number[];
+  /** Velocity multiplier per 16th. */
+  velocity: readonly number[];
+}
+
+const STRAIGHT_TIMING = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] as const;
+const STRAIGHT_VELOCITY = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] as const;
+
+/** Swing timing: only the off-beat 16ths move later. */
+function swingTiming(offset: number): number[] {
+  return STRAIGHT_TIMING.map((value, step) => (step % 2 === 1 ? offset : value));
+}
+
+function swingVelocity(offBeat: number): number[] {
+  return STRAIGHT_VELOCITY.map((value, step) => (step % 2 === 1 ? offBeat : value));
+}
+
+export const GROOVE_TEMPLATES: Record<GrooveTemplateId, GrooveTemplate> = {
+  straight: {
+    id: 'straight',
+    label: 'Straight',
+    timing: STRAIGHT_TIMING,
+    velocity: STRAIGHT_VELOCITY,
+  },
+  mpc54: {
+    id: 'mpc54',
+    label: 'MPC 54%',
+    timing: swingTiming(0.08),
+    velocity: swingVelocity(0.94),
+  },
+  mpc58: {
+    id: 'mpc58',
+    label: 'MPC 58%',
+    timing: swingTiming(0.16),
+    velocity: swingVelocity(0.9),
+  },
+  mpc62: {
+    id: 'mpc62',
+    label: 'MPC 62%',
+    timing: swingTiming(0.24),
+    velocity: swingVelocity(0.86),
+  },
+  dilla_pocket: {
+    id: 'dilla_pocket',
+    label: 'Dilla Pocket',
+    // Snare/backbeat dragged ~9 ms late, hats gently pushed and pulled.
+    timing: [0.02, -0.03, 0.02, -0.03, 0.09, -0.02, 0.03, -0.03, 0.02, -0.03, 0.02, -0.03, 0.09, -0.02, 0.03, -0.03],
+    velocity: [1, 0.86, 0.94, 0.82, 1, 0.8, 0.92, 0.8, 0.98, 0.85, 0.93, 0.82, 0.98, 0.8, 0.9, 0.8],
+  },
+  triplet_bounce: {
+    id: 'triplet_bounce',
+    label: 'Triplet Bounce',
+    timing: swingTiming(1 / 3),
+    velocity: swingVelocity(0.88),
+  },
+};
+
+/** True when a value names a groove template. */
+export function isGrooveTemplateId(value: unknown): value is GrooveTemplateId {
+  return typeof value === 'string' && value in GROOVE_TEMPLATES;
+}
+
+/** Timing offset for a 16th step, as a fraction of a step. */
+export function grooveOffsetSteps(
+  stepInBar: number,
+  template: GrooveTemplateId | null | undefined,
+): number {
+  if (!template || template === 'straight') return 0;
+  const map = GROOVE_TEMPLATES[template]?.timing ?? STRAIGHT_TIMING;
+  const index = ((Math.round(stepInBar) % map.length) + map.length) % map.length;
+  return map[index] ?? 0;
+}
+
+/** Velocity multiplier for a 16th step. */
+export function grooveVelocityScale(
+  stepInBar: number,
+  template: GrooveTemplateId | null | undefined,
+): number {
+  if (!template || template === 'straight') return 1;
+  const map = GROOVE_TEMPLATES[template]?.velocity ?? STRAIGHT_VELOCITY;
+  const index = ((Math.round(stepInBar) % map.length) + map.length) % map.length;
+  return map[index] ?? 1;
+}
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
