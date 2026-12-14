@@ -55,6 +55,8 @@ interface ChannelNodes {
   instrument: ChannelInstrument;
   /** v3.2 — EQ / filters / saturation / delay send for this channel. */
   strip: StripGraph;
+  /** v3.13 — post-strip FFT tap for the Mix Doctor spectrum. */
+  analyser: AnalyserNode;
   /** v3.2 — automation swell at the bar being scheduled (1 = none). */
   swell: number;
   /** Admitted by the section cast for the step being scheduled. */
@@ -116,6 +118,7 @@ export class ChannelRack {
       entry.instrument.dispose();
       disposeChannelStrip(entry.strip);
       try {
+        entry.analyser.disconnect();
         entry.send.disconnect();
         entry.pan.disconnect();
         entry.gain.disconnect();
@@ -205,19 +208,31 @@ export class ChannelRack {
     const send = this.ctx.createGain();
     send.gain.value = channel.reverbSend;
 
+    // v3.13 — the Mix Doctor reads the channel after EQ and drive, so its
+    // spectrum shows what the channel really sends. An analyser passes audio
+    // through unchanged, so it sits in series and costs one node.
+    const analyser = this.ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.75;
+
     gain.connect(strip.input);
-    strip.output.connect(pan);
+    strip.output.connect(analyser).connect(pan);
     pan.connect(channel.role === 'drums' ? this.routing.dry : this.routing.sidechain);
     pan.connect(send);
     send.connect(this.routing.reverb);
 
     const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
-    return { channel, gain, pan, send, instrument, strip, swell: 1, sectionAudible: true, audible: !channel.mute };
+    return { channel, gain, pan, send, instrument, strip, analyser, swell: 1, sectionAudible: true, audible: !channel.mute };
   }
 
   /** v3.2 — the strip graph for a channel, so the mixer can describe it. */
   getStrip(channelId: string): StripGraph | null {
     return this.nodes.find((entry) => entry.channel.id === channelId)?.strip ?? null;
+  }
+
+  /** v3.13 — post-strip analyser for the Mix Doctor. */
+  getAnalyser(channelId: string): AnalyserNode | null {
+    return this.nodes.find((entry) => entry.channel.id === channelId)?.analyser ?? null;
   }
 
   /**

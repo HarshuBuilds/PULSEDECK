@@ -3,6 +3,37 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.13.0] — Mix Doctor
+
+Adds an audio-level inspector to the mixer: a live spectrum from each dynamic
+channel's own strip tap, a local fault scan, and EQ fixes that write straight
+into the channel strip the rack and the bounce already share.
+
+### Added
+- **Mix Doctor maths** — `src/audio/mixDoctor.ts` (`goertzelDb`,
+  `analyzeMixFaults`, `faultFixPatch`, `eqTransferDbAt`, `fixMoveDb`,
+  `faultVerdict`) measures five faults (hum, mud, 3.5 kHz harshness, sibilance,
+  thin body) with a Hann-windowed Goertzel probe, and evaluates the strip's
+  transfer curve with one generic RBJ `Audio EQ Cookbook` biquad builder at the
+  same sections `channelStrip.ts` builds.
+- **Post-strip analyser** — `ChannelRack` puts one `AnalyserNode` in series after
+  every dynamic channel's strip (`getAnalyser`), exposed as
+  `AudioEngine.getChannelAnalyser`; the master view reads
+  `AudioEngine.getMasterAnalyser`. An analyser passes audio through unchanged,
+  so the tap adds no output. The 180 Hz / 1.2 kHz / 5 kHz sections and their Q
+  values live once in `channelStrip.ts` (`STRIP_*`) and both the strip and the
+  Mix Doctor maths use them.
+- **Mix Doctor panel** — `src/components/MixDoctorPanel.tsx` draws a log-frequency
+  spectrum, the strip's EQ curve, draggable LOW / MID / HIGH handles (±18 dB) and
+  fault pills with per-pin FIX and FIX ALL. It sits at the top of the Mixer for
+  every dynamic channel.
+- **Master view** — the Mix Doctor selector also offers the master bus. It reads
+  `AudioEngine.getMasterAnalyser`, scans the whole mix and stays read-only (no
+  strip to fix), so a fault on the sum names the problem without pretending to
+  edit it. A removed channel falls back to this view instead of a blank panel.
+- **Tests** — `tests/mixDoctor.test.ts` proves the tone level, the fault rules,
+  the flat/cut/lift EQ curves, the HPF guard and the fix verdicts.
+
 ## [3.12.0] — Music playback & tracker quality (phases 1–4)
 
 Implements `docs/MUSIC_TRACKER_QUALITY_PLAN.md`: a cleaner mix bus, expressive

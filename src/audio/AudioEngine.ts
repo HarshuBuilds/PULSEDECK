@@ -794,6 +794,16 @@ export class AudioEngine {
     return this.rack?.getBackend(channelId) ?? 'DSP';
   }
 
+  /** v3.13 — post-strip analyser for the Mix Doctor spectrum and EQ pins. */
+  getChannelAnalyser(channelId: string): AnalyserNode | null {
+    return this.rack?.getAnalyser(channelId) ?? null;
+  }
+
+  /** v3.13 — FFT tap on the master output for the Mix Doctor's master view. */
+  getMasterAnalyser(): AnalyserNode | null {
+    return this.analyser ?? null;
+  }
+
   /** v3.2 — retry a channel's soundfont load from the mixer strip. */
   async retryChannelSamples(channelId: string): Promise<boolean> {
     if (!this.ctx || !this.rack) return false;

@@ -4,6 +4,7 @@ import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
 import { LevelMeter } from '../components/LevelMeter';
 import { LoudnessMeter } from '../components/LoudnessMeter';
 import { MicRecorderCard } from '../components/MicRecorderCard';
+import { MixDoctorPanel } from '../components/MixDoctorPanel';
 import {
   TRACK_IDS,
   type ChannelMix,
@@ -90,6 +91,15 @@ export function MixerWorkspace({
       </div>
 
       <div className="mt-3 space-y-2.5">
+        {onDynamicStrip ? (
+          <MixDoctorPanel
+            engine={engine}
+            playing={playing}
+            accent={accent}
+            channels={dynamicChannels}
+            onStrip={onDynamicStrip}
+          />
+        ) : null}
         <LoudnessMeter engine={engine} accent={accent} playing={playing} />
         <MicRecorderCard accent={accent} />
       </div>

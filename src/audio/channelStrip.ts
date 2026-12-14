@@ -29,6 +29,13 @@ const clamp01 = (value: number): number => clamp(value, 0, 1);
 const HPF_BYPASS_HZ = 20;
 const LPF_BYPASS_HZ = 20_000;
 
+/** The three EQ sections every strip builds, shared with `mixDoctor.ts`. */
+export const STRIP_LOW_HZ = 180;
+export const STRIP_MID_HZ = 1200;
+export const STRIP_HIGH_HZ = 5000;
+export const STRIP_MID_Q = 0.9;
+export const STRIP_CUT_Q = 0.7;
+
 export interface StripGraph {
   input: GainNode;
   output: GainNode;
@@ -116,29 +123,29 @@ export function buildChannelStrip(
   const hpf = ctx.createBiquadFilter();
   hpf.type = 'highpass';
   hpf.frequency.value = strip.hpfHz > 0 ? Math.min(strip.hpfHz, maxHz) : HPF_BYPASS_HZ;
-  hpf.Q.value = 0.7;
+  hpf.Q.value = STRIP_CUT_Q;
 
   const low = ctx.createBiquadFilter();
   low.type = 'lowshelf';
-  low.frequency.value = 180;
+  low.frequency.value = STRIP_LOW_HZ;
   low.gain.value = strip.lowDb;
 
   const mid = ctx.createBiquadFilter();
   mid.type = 'peaking';
-  mid.frequency.value = 1200;
-  mid.Q.value = 0.9;
+  mid.frequency.value = STRIP_MID_HZ;
+  mid.Q.value = STRIP_MID_Q;
   mid.gain.value = strip.midDb;
 
   const high = ctx.createBiquadFilter();
   high.type = 'highshelf';
-  high.frequency.value = 5000;
+  high.frequency.value = STRIP_HIGH_HZ;
   high.gain.value = strip.highDb;
 
   const lpf = ctx.createBiquadFilter();
   lpf.type = 'lowpass';
   lpf.frequency.value =
     strip.lpfHz > 0 ? Math.min(strip.lpfHz, maxHz) : Math.min(LPF_BYPASS_HZ, maxHz);
-  lpf.Q.value = 0.7;
+  lpf.Q.value = STRIP_CUT_Q;
 
   const drivePre = ctx.createGain();
   drivePre.gain.value = 1 + strip.drive * 1.6;
