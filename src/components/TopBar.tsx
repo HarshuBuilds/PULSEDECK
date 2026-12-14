@@ -832,7 +832,7 @@ function DnaPill({
         <div
           role="dialog"
           aria-label="Sonic DNA profile"
-          className="absolute left-0 top-full z-50 mt-2 w-[296px] max-w-[calc(100vw-2rem)] rounded-2xl border border-white/12 bg-deck-900 p-4 shadow-2xl sm:left-auto sm:right-0"
+          className="absolute left-0 top-full z-50 mt-2 max-h-[calc(100dvh-10rem)] w-[296px] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/12 bg-deck-900 p-4 shadow-2xl sm:left-auto sm:right-0"
           style={{ boxShadow: `0 26px 70px -40px ${accent}` }}
         >
           <div className="flex items-center gap-2">

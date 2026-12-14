@@ -10,6 +10,13 @@ Racksmith is the pattern source for items 2, 6, 9 and 10; it has no licence,
 so only maths, rules and UI patterns were taken and written fresh.
 
 ### Fixed
+- **DNA pill on phones (3.14.11)** — the Sonic DNA popover in
+  `src/components/TopBar.tsx` ran past the bottom of the screen at phone width,
+  so the Finish buttons and Reset were out of reach. The panel now caps its
+  height (`max-h-[calc(100dvh-10rem)]`) and scrolls inside itself. Found by a
+  visual pass over all four finish skins (Studio Dark, Winamp ’98, TE Silver,
+  Vintage Tape) at 1440 px and 375 px: no text contrast failures, no
+  horizontal overflow.
 - **Export cast contract (item 1, 3.14.1)** — `renderSongExport` in
   `src/audio/wavExporter.ts` now throws when dynamic channels are present
   without a `sectionActivity` cast, and when the cast and section row counts
