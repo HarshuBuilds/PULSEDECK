@@ -6,7 +6,7 @@
  *   [lanes + channels + FX returns]
  *     → sub-sonic / DC high-pass (25 Hz, Q 0.707)
  *     → bass-mono split (low < 120 Hz summed to one channel, high stays stereo)
- *     → masterDrive → tapeShaper → DJ filter → glue compressor → limiter
+ *     → soft knee → masterDrive → tapeShaper → DJ filter → glue compressor → limiter
  *
  * The two builders are shared by `AudioEngine` and `renderSongExport`, so the
  * bounce keeps the same low-end coherence as playback.
@@ -51,30 +51,35 @@ export interface MasterConditioning {
   output: GainNode;
 }
 
+// Explicit Butterworth coefficients: the headless renderer clamps negative
+// biquad Q in dB, which would otherwise add 6 dB at the crossover.
+function butterworth(ctx: BaseAudioContext, type: 'lowpass' | 'highpass', hz: number): IIRFilterNode {
+  const k = Math.tan(Math.PI * hz / ctx.sampleRate);
+  const k2 = k * k;
+  const damping = Math.SQRT2 * k;
+  return ctx.createIIRFilter(
+    type === 'lowpass' ? [k2, 2 * k2, k2] : [1, -2, 1],
+    [1 + damping + k2, 2 * (k2 - 1), 1 - damping + k2],
+  );
+}
+
+// Half-level input gives the curve 6 dB of overload range. Unity slope up to
+// -6 dBFS, then gently round peaks toward 0.96 without downsampling overshoot.
+const warmthCurve = Float32Array.from({ length: 4097 }, (_, index) => {
+  const x = index / 1024 - 2;
+  const excess = Math.abs(x) - 0.5;
+  return excess <= 0 ? x : Math.sign(x) * (0.5 + 0.46 * Math.tanh(excess / 0.46));
+});
+
 /**
  * Build the DC high-pass and the bass-mono crossover. `input` takes every music
  * bus and `output` feeds the master drive.
  */
 export function buildMasterConditioning(ctx: BaseAudioContext): MasterConditioning {
-  const maxHz = Math.max(100, ctx.sampleRate * 0.49);
-
   const input = ctx.createGain();
   const output = ctx.createGain();
 
-  const dcHPF = ctx.createBiquadFilter();
-  dcHPF.type = 'highpass';
-  dcHPF.frequency.value = Math.min(MASTER_DC_HPF_HZ, maxHz);
-  dcHPF.Q.value = 0.707;
-
-  const bassLowpass = ctx.createBiquadFilter();
-  bassLowpass.type = 'lowpass';
-  bassLowpass.frequency.value = Math.min(BASS_MONO_HZ, maxHz);
-  bassLowpass.Q.value = 0.707;
-
-  const bassHighpass = ctx.createBiquadFilter();
-  bassHighpass.type = 'highpass';
-  bassHighpass.frequency.value = Math.min(BASS_MONO_HZ, maxHz);
-  bassHighpass.Q.value = 0.707;
+  const dcHPF = butterworth(ctx, 'highpass', MASTER_DC_HPF_HZ);
 
   // Mono summer for the low branch: one channel, summed from both sides by the
   // `speakers` downmix rule, then spread back to both outputs. The high branch
@@ -84,9 +89,21 @@ export function buildMasterConditioning(ctx: BaseAudioContext): MasterConditioni
   bassMono.channelCountMode = 'explicit';
   bassMono.channelInterpretation = 'speakers';
 
+  const sum = ctx.createGain();
+  sum.gain.value = 0.5;
+  const warmth = ctx.createWaveShaper();
+  warmth.curve = warmthCurve;
+
   input.connect(dcHPF);
-  dcHPF.connect(bassLowpass).connect(bassMono).connect(output);
-  dcHPF.connect(bassHighpass).connect(output);
+  // Fourth-order Linkwitz-Riley: both branches are -6 dB and in phase at 120 Hz.
+  dcHPF.connect(bassMono)
+    .connect(butterworth(ctx, 'lowpass', BASS_MONO_HZ))
+    .connect(butterworth(ctx, 'lowpass', BASS_MONO_HZ))
+    .connect(sum);
+  dcHPF.connect(butterworth(ctx, 'highpass', BASS_MONO_HZ))
+    .connect(butterworth(ctx, 'highpass', BASS_MONO_HZ))
+    .connect(sum);
+  sum.connect(warmth).connect(output);
 
   return { input, output };
 }
