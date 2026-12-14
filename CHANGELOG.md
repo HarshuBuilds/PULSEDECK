@@ -3,6 +3,75 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.14.x] — Follow-ups 1–10 after Mix Doctor
+
+Ten ranked follow-ups, each committed separately with its own focused test.
+Racksmith is the pattern source for items 2, 6, 9 and 10; it has no licence,
+so only maths, rules and UI patterns were taken and written fresh.
+
+### Fixed
+- **Export cast contract (item 1, 3.14.1)** — `renderSongExport` in
+  `src/audio/wavExporter.ts` now throws when dynamic channels are present
+  without a `sectionActivity` cast, and when the cast and section row counts
+  differ, instead of silently bouncing a muted channel. `renderUniversalExport`
+  stays the safe wrapper that derives the cast. `tests/exportCastContract.test.ts`.
+
+### Added
+- **Mix Doctor agent tool (item 2, 3.14.2)** — `mixDoctorTool` in
+  `server/tools.ts` renders the song headlessly, decodes the WAV in
+  `server/render.ts` (`decodeWavSamples`), and scans it with the same
+  `analyzeMixFaults` rules. Exposed as MCP `pulsedeck_mix_doctor`, CLI
+  `mix-doctor`, and `fix: true` applies patches, saves, and re-renders.
+  `tests/mixDoctorTool.test.ts`.
+- **Mix Doctor listen switch (item 3, 3.14.3)** — a live-only `stripPreview`
+  override in `ChannelRack` lets the panel A/B the saved strip against the raw
+  channel and the EQ-fixed preview; the saved project never changes.
+  `AudioEngine.setChannelStripPreview`, `tests/stripPreview.test.ts`.
+- **Master fault suspect (item 4, 3.14.4)** — the master scan sweeps every
+  dynamic channel analyser with the same fault rules; `masterFaultSuspect`
+  qualifies only channels showing that fault kind and the hottest Goertzel
+  level wins, so the master pill becomes a "likely \<channel\>" button.
+  `tests/mixDoctor.test.ts`.
+- **EQ strip presets (item 7, 3.14.7)** — `StripPreset` in
+  `src/audio/channelStrip.ts`: six built-ins (Flat, Kick pocket, Sub clean,
+  Lo-fi soft, Vocal air, Pad wide), user presets in localStorage
+  (`pulsedeck-strip-presets-v1`, max 24), `presetsForRole` puts role pockets
+  first, and each dynamic channel card in `MixerWorkspace.tsx` applies them
+  through `onDynamicStrip`. `tests/stripPresets.test.ts`.
+- **Reference confidence gate (item 8, 3.14.8)** — `referenceMatchGate`
+  (`ready | no-tempo | weak-tempo | weak-key`) at
+  `REFERENCE_MATCH_MIN_CONFIDENCE = 0.35` locks Match with a reason chip in
+  `ReferenceTrackCard.tsx`. Tempo confidence was recalibrated: the old formula
+  read real beats at 0.18–0.27, so confidence is now normalised onset
+  autocorrelation at the winning lag times onset strength (beats ~0.5+, pads
+  and noise ~0). `tests/referenceGate.test.ts`.
+- **Per-strip meters (item 9, 3.14.9)** — each dynamic channel's post-strip
+  analyser (v3.13) now drives a meter: `rmsDbOf` / `analyserRmsDb` in
+  `src/audio/loudness.ts`, `AudioEngine.getChannelLevelDb`, and
+  `ChannelLevelMeter` in the dynamic cards. `tests/stripMeters.test.ts`.
+- **Skin finish variants (item 10, 3.14.10)** — appearance-only variants
+  (Studio Dark, Winamp ’98, TE Silver, Vintage Tape) over the learned persona:
+  `effectiveSkin` in `src/dna/sonicDna.ts` swaps name/short/accent/chassis
+  while the persona id, DNA scores, stage drawer and macro labels stay put.
+  `data-skin-variant` CSS surfaces are scoped to the owning persona; the pin
+  lives in localStorage only (`pulsedeck.skin-variant.v1`).
+  `tests/skinVariants.test.ts`.
+
+### Changed
+- **Hook split (item 6, 3.14.6)** — narration (pills, cursor, feedback, flash)
+  moved to `src/hooks/stageNarration.ts` and deck effects to
+  `src/hooks/deckEffects.ts`; `useStudioDeck.ts` shrank 2,907 → 2,755 lines
+  keeping all state, the dispatcher and public names. A browser smoke test of
+  the studio shell was not run after the split (item 5) — typecheck and
+  `tests/mixDoctor.test.ts` pass.
+
+### Docs
+- **Listening pass record (item 5, 3.14.5)** — `non fixable bugs(will be fixed
+  later on by dev).md` records the 2026-12-14
+  `tests/e2e/followups.mjs` run (14/14) and states honestly what a headless
+  pass cannot verify: first-play stutter after reload, real microphone, and
+  the subjective Opus-vs-WAV sound.
+
 ## [3.13.0] — Mix Doctor
 
 Adds an audio-level inspector to the mixer: a live spectrum from each dynamic
