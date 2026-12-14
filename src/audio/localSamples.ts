@@ -234,6 +234,103 @@ function softClip(value: number): number {
   return Math.tanh(value * 1.35) / Math.tanh(1.35);
 }
 
+/** Loop window as a share of the buffer, matching the sampler's old points. */
+export const LOOP_START_RATIO = 0.4;
+export const LOOP_END_RATIO = 0.85;
+
+/**
+ * v3.10 — Karplus-Strong pluck. A noise burst fills a fractional delay line
+ * that is then low-pass damped and fed back, which is what gives a real string
+ * its shimmering decay. Rendered offline, so it costs nothing at playback.
+ */
+export function renderKarplusStrong(
+  midi: number,
+  sampleRate = 44100,
+  seconds = 2.8,
+  random: () => number = seeded(midi * 7919 + 17),
+  /** Feedback per round trip; closer to 1 rings longer. */
+  damping = 0.996,
+): Float32Array {
+  const hz = Math.max(20, midiToHz(midi));
+  const frames = Math.max(1, Math.round(seconds * sampleRate));
+  const data = new Float32Array(frames);
+  const delay = Math.max(2, sampleRate / hz);
+  const size = Math.ceil(delay) + 2;
+  const line = new Float32Array(size);
+  for (let index = 0; index < size; index += 1) line[index] = random() * 2 - 1;
+
+  const frac = delay - Math.floor(delay);
+  let index = 0;
+  let previous = 0;
+
+  for (let frame = 0; frame < frames; frame += 1) {
+    const current = line[index] ?? 0;
+    const nextIndex = (index + 1) % size;
+    // Fractional delay keeps the pitch accurate between integer taps.
+    const delayed = current + frac * ((line[nextIndex] ?? 0) - current);
+    data[frame] = delayed * Math.exp((-frame / sampleRate) * 0.8);
+
+    const averaged = 0.5 * (delayed + previous);
+    previous = delayed;
+    line[index] = averaged * damping;
+    index = nextIndex;
+  }
+
+  return data;
+}
+
+/** Nearest upward zero crossing within ±`window` samples of `target`. */
+function upwardZeroCrossing(data: Float32Array, target: number, window: number): number {
+  const from = Math.max(1, target - window);
+  const to = Math.min(data.length - 2, target + window);
+  let best = Math.min(Math.max(1, target), data.length - 2);
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (let index = from; index <= to; index += 1) {
+    const current = data[index] ?? 0;
+    const previous = data[index - 1] ?? 0;
+    if (previous < 0 && current >= 0) {
+      const distance = Math.abs(index - target);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * v3.10 — snap a loop window to upward zero crossings, so `loopEnd → loopStart`
+ * never steps. Both points sit where the waveform crosses zero going up.
+ */
+export function loopWindowOf(data: Float32Array): { start: number; end: number } {
+  const window = Math.max(8, Math.round(data.length * 0.02));
+  const start = upwardZeroCrossing(data, Math.round(data.length * LOOP_START_RATIO), window);
+  const end = upwardZeroCrossing(data, Math.round(data.length * LOOP_END_RATIO), window);
+  return { start, end: Math.max(start + 64, end) };
+}
+
+/**
+ * v3.10 — equal-power crossfade across the loop splice: the material just
+ * before `end` becomes the material just before `start`, so the wrap continues
+ * the waveform instead of jumping.
+ */
+export function applyLoopCrossfade(data: Float32Array, start: number, end: number): void {
+  const span = end - start;
+  if (span <= 64) return;
+  const length = Math.min(Math.floor(span * 0.1), start - 1, 2048);
+  if (length < 8) return;
+
+  for (let index = 0; index < length; index += 1) {
+    const weight = index / length;
+    const fromTail = Math.cos(weight * Math.PI * 0.5);
+    const fromHead = Math.sin(weight * Math.PI * 0.5);
+    const tail = data[end - length + index] ?? 0;
+    const head = data[start - length + index] ?? 0;
+    data[end - length + index] = tail * fromTail + head * fromHead;
+  }
+}
+
 /**
  * Render one sample zone to raw PCM frames. Deterministic for a given profile,
  * note, rate and length; normalised to ~0.92 peak so no pack clips.
@@ -256,6 +353,23 @@ export function renderSampleFrames(
     return normalise(data);
   }
 
+  // v3.10 — plucked strings are physical-modelled, not stacked sines.
+  if (profile === 'guitar' || profile === 'world') {
+    const pluck = renderKarplusStrong(
+      midi,
+      sampleRate,
+      duration,
+      random,
+      profile === 'guitar' ? 0.996 : 0.993,
+    );
+    data.set(pluck.subarray(0, frames));
+    if (config.loopable) {
+      const loop = loopWindowOf(data);
+      applyLoopCrossfade(data, loop.start, loop.end);
+    }
+    return normalise(data);
+  }
+
   const nyquist = sampleRate / 2;
   const partialHz: number[] = [];
   const partialAmp: number[] = [];
@@ -274,12 +388,20 @@ export function renderSampleFrames(
   const releaseStart = Math.max(0, frames - releaseFrames);
   const phases = partialHz.map(() => random() * Math.PI * 2);
 
+  const secondsNow = (index: number): number => index / sampleRate;
+
   for (let index = 0; index < frames; index += 1) {
     let sample = 0;
+    const time = secondsNow(index);
     for (let partial = 0; partial < partialHz.length; partial += 1) {
       const phase = phases[partial] + (2 * Math.PI * partialHz[partial] * index) / sampleRate;
       const harmonicTilt = 1 / (1 + partial * 0.12);
-      sample += Math.sin(phase) * partialAmp[partial] * harmonicTilt;
+      // v3.10 — upper harmonics die faster than the fundamental, like a real
+      // string, piano or brass note darkening as it rings.
+      const partialDecay = Math.exp(
+        (-time * (3 / Math.max(0.1, config.decaySec)) * partial * 0.42),
+      );
+      sample += Math.sin(phase) * partialAmp[partial] * harmonicTilt * partialDecay;
     }
 
     // Amplitude envelope: attack → decay to sustain → release tail.
@@ -301,15 +423,11 @@ export function renderSampleFrames(
     data[index] = softClip((sample * 0.32 + noise * 0.4) * envelope);
   }
 
-  // A loopable pack needs matching loop edges: fade the last milliseconds so a
-  // sustained instrument does not click when it wraps.
+  // v3.10 — loopable packs loop on real zero crossings and carry an
+  // equal-power splice, so a held chord never clicks at the wrap.
   if (config.loopable && frames > 64) {
-    const fade = Math.min(256, Math.floor(frames / 40));
-    for (let i = 0; i < fade; i += 1) {
-      const gain = 1 - i / fade;
-      data[i] = (data[i] ?? 0) * (0.5 + 0.5 * gain);
-      data[frames - 1 - i] = (data[frames - 1 - i] ?? 0) * gain;
-    }
+    const loop = loopWindowOf(data);
+    applyLoopCrossfade(data, loop.start, loop.end);
   }
 
   return normalise(data);

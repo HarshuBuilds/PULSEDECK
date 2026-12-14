@@ -12,13 +12,14 @@
  */
 
 import type { Smplr } from 'smplr';
-import type { TrackChannel } from '../types/universal';
+import type { NoteExpression, TrackChannel } from '../types/universal';
 import { getInstrument } from './instrumentCatalog';
 import type { InstrumentDefinition } from '../types/instruments';
 import { LocalSamplerVoice } from './samplerVoice';
 import { SmplrLoader } from './smplrLoader';
 import { AtmosPad } from './voices/atmosPad';
 import { MetallicHook } from './voices/metallicHook';
+import { PolyBlepVoice } from './voices/polyblepVoice';
 import { Titan808, DEFAULT_TITAN_PARAMS } from './voices/titan808';
 import { drumVoiceForPitch } from '../types/universal';
 import { DRUM_BANDS, playDrumStep } from './voices/drums';
@@ -33,6 +34,65 @@ export interface HybridNote {
   time: number;
   durationSec: number;
   gateSteps: number;
+  /** v3.10 — portamento from the channel's previous pitch. */
+  glide?: boolean;
+  /** v3.10 — articulation, bend, vibrato and gain trim. */
+  expression?: NoteExpression;
+  /** v3.10 — chord strum per voice, in seconds (0–0.035). */
+  strumSec?: number;
+}
+
+/** Perceptual loudness curve for note velocity (v^1.5). */
+export const NOTE_LOUDNESS_EXPONENT = 1.5;
+
+/** One pitch of a chord after expression and velocity have been applied. */
+export interface PitchedTrigger {
+  pitch: number;
+  time: number;
+  velocity: number;
+}
+
+/** Map a raw velocity to the level the voices actually play at. */
+export function noteLevel(velocity: number, gainTrim = 1, accent = false): number {
+  const shaped = clamp01(velocity) ** NOTE_LOUDNESS_EXPONENT * clamp(gainTrim, 0, 1.5);
+  return clamp01(shaped * (accent ? 1.15 : 1));
+}
+
+/** Strum offset for voice `index` of a chord. */
+export function strumOffset(index: number, strumSec: number | undefined): number {
+  return index * clamp(strumSec ?? 0, 0, 0.035);
+}
+
+/** A note after expression, velocity and strum have been resolved. */
+export interface ResolvedNote {
+  voices: PitchedTrigger[];
+  durationSec: number;
+  bendSemitones: number;
+  vibratoDepth: number;
+  accent: boolean;
+}
+
+/**
+ * Pure resolver for one chord event: every pitch keeps its own velocity, a
+ * strum staggers the voices, `staccato` shortens the gate and `accent` lifts
+ * both level and timbre. Shared by every backend.
+ */
+export function resolveNote(note: HybridNote): ResolvedNote {
+  const expression = note.expression;
+  const accent = expression?.articulation === 'accent';
+  const staccato = expression?.articulation === 'staccato';
+  const gainTrim = clamp(expression?.gain ?? 1, 0, 1.5);
+  const bendSemitones = clamp(expression?.bendSemitones ?? 0, -2, 2);
+  const vibratoDepth = clamp01(expression?.vibratoDepth ?? 0);
+  const durationSec = Math.max(0.02, note.durationSec * (staccato ? 0.45 : 1));
+
+  const voices: PitchedTrigger[] = note.pitches.map((pitch, index) => ({
+    pitch,
+    time: note.time + strumOffset(index, note.strumSec),
+    velocity: noteLevel(note.velocities[index] ?? 0.8, gainTrim, accent),
+  }));
+
+  return { voices, durationSec, bendSemitones, vibratoDepth, accent };
 }
 
 export class ChannelInstrument {
@@ -44,11 +104,15 @@ export class ChannelInstrument {
   private instrument: InstrumentDefinition | undefined;
   private titan: Titan808 | null = null;
   private hook: MetallicHook | null = null;
+  /** v3.10 — PolyBLEP worklet lead, with the native saw as its fallback. */
+  private polyblep: PolyBlepVoice | null = null;
   private pad: AtmosPad | null = null;
   private local: LocalSamplerVoice | null = null;
   private smplr: Smplr | null = null;
   private prepareTask: Promise<void> | null = null;
   private disposed = false;
+  /** v3.10 — last pitch this channel played, for monophonic glide. */
+  private lastHz: number | null = null;
 
   constructor(
     ctx: BaseAudioContext,
@@ -95,6 +159,10 @@ export class ChannelInstrument {
       this.titan.setParams({ ...DEFAULT_TITAN_PARAMS }, 0);
     } else if (voice === 'pad') {
       this.pad = new AtmosPad(this.ctx, this.destination);
+    } else if (voice === 'saw') {
+      // v3.10 — the anti-aliased worklet lead, with the native saw fallback.
+      this.polyblep = new PolyBlepVoice(this.ctx, this.destination);
+      void this.polyblep.prepare();
     } else if (voice !== 'drums') {
       this.hook = new MetallicHook(this.ctx, this.destination);
     }
@@ -132,106 +200,164 @@ export class ChannelInstrument {
 
   trigger(note: HybridNote): void {
     if (this.disposed || note.pitches.length === 0) return;
-    const level =
-      note.velocities.length > 0
-        ? clamp01(
-            note.velocities.reduce((sum, value) => sum + value, 0) / note.velocities.length,
-          )
-        : 0.8;
+
+    const { voices, durationSec, bendSemitones, vibratoDepth, accent } = resolveNote(note);
 
     const sampler = this.smplr;
     if (sampler) {
-      for (const pitch of note.pitches) {
+      let fellBack = false;
+      for (const voice of voices) {
         try {
           sampler.start({
-            note: pitch,
-            velocity: Math.round(clamp01(level) * 127),
-            time: note.time,
-            duration: note.durationSec,
+            note: voice.pitch,
+            velocity: Math.round(voice.velocity * 127),
+            time: voice.time,
+            duration: durationSec,
           });
         } catch {
-          // A disposed sampler falls back to the local pack for this note.
+          // A disposed sampler hands the chord to the local pack below; doing it
+          // here as well would play every voice twice.
           this.smplr = null;
-          this.local?.trigger({ midi: pitch, velocity: level, time: note.time, durationSec: note.durationSec });
+          fellBack = true;
+          break;
         }
       }
-      return;
+      if (!fellBack) return;
     }
 
     if (this.local) {
-      for (const pitch of note.pitches) {
+      for (const voice of voices) {
         this.local.trigger({
-          midi: pitch,
-          velocity: level,
-          time: note.time,
-          durationSec: note.durationSec,
+          midi: voice.pitch,
+          velocity: voice.velocity,
+          time: voice.time,
+          durationSec,
+          bendSemitones,
+          vibratoDepth,
         });
       }
       return;
     }
 
-    this.triggerProcedural(note, level);
+    this.triggerProcedural(note, voices, durationSec, bendSemitones, vibratoDepth, accent);
   }
 
-  private triggerProcedural(note: HybridNote, level: number): void {
+  private triggerProcedural(
+    note: HybridNote,
+    voices: PitchedTrigger[],
+    durationSec: number,
+    bendSemitones: number,
+    vibratoDepth: number,
+    accent: boolean,
+  ): void {
     if (this.pad) {
-      this.pad.trigger({
-        time: note.time,
-        frequencies: note.pitches.map((pitch) => 440 * 2 ** ((pitch - 69) / 12)),
-        velocity: level,
-        durationSec: note.durationSec,
-      });
+      const expression = { bendSemitones, vibratoDepth };
+      if (note.strumSec && note.strumSec > 0) {
+        // A strummed chord enters one voice at a time.
+        for (const voice of voices) {
+          this.pad.trigger({
+            time: voice.time,
+            frequencies: [440 * 2 ** ((voice.pitch - 69) / 12)],
+            velocity: voice.velocity,
+            durationSec,
+            ...expression,
+          });
+        }
+      } else {
+        this.pad.trigger({
+          time: note.time,
+          frequencies: voices.map((voice) => 440 * 2 ** ((voice.pitch - 69) / 12)),
+          velocity: voices.reduce((sum, voice) => sum + voice.velocity, 0) / voices.length,
+          durationSec,
+          ...expression,
+        });
+      }
       return;
     }
 
     if (this.titan) {
+      const voice = voices[0]!;
+      const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
+      const glideFromHz =
+        note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
       this.titan.trigger({
         time: note.time,
-        frequency: 440 * 2 ** ((Math.min(...note.pitches) - 69) / 12),
-        velocity: level,
-        accent: note.pitches.length > 1,
+        frequency: hz,
+        velocity: voice.velocity,
+        accent: accent || note.pitches.length > 1,
         gate: clamp(note.gateSteps, 0.5, 8),
+        glideFromHz,
+        bendSemitones,
       });
+      this.lastHz = hz;
+      return;
+    }
+
+    if (this.polyblep) {
+      for (const voice of voices) {
+        const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
+        this.polyblep.trigger({
+          time: voice.time,
+          frequency: hz,
+          velocity: voice.velocity,
+          durationSec,
+          accent: accent || note.pitches.length > 1,
+          bendSemitones,
+          vibratoDepth,
+          glideFromHz:
+            note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined,
+        });
+        this.lastHz = hz;
+      }
       return;
     }
 
     if (this.hook) {
-      const voice = this.channel.instrumentSettings.voice;
-      for (const pitch of note.pitches) {
+      const mode = this.channel.instrumentSettings.voice;
+      for (const voice of voices) {
+        const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
+        const glideFromHz =
+          note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
         this.hook.trigger({
-          time: note.time,
-          frequency: 440 * 2 ** ((pitch - 69) / 12),
-          velocity: level,
-          mode: voice === 'saw' ? 'saw' : voice === 'fm' ? 'fm' : 'cowbell',
-          accent: note.pitches.length > 1,
+          time: voice.time,
+          frequency: hz,
+          velocity: voice.velocity,
+          mode: mode === 'saw' ? 'saw' : mode === 'fm' ? 'fm' : 'cowbell',
+          accent: accent || note.pitches.length > 1,
+          durationSec,
+          bendSemitones,
+          vibratoDepth,
+          glideFromHz,
         });
+        this.lastHz = hz;
       }
       return;
     }
 
     // Procedural drum stack: MIDI note selects kick / clap / hat.
-    for (const pitch of note.pitches) {
-      const voice = drumVoiceForPitch(pitch);
-      if (voice === 'kick') {
-        playDrumStep(this.ctx, this.destination, note.time, {
+    for (const voice of voices) {
+      const drum = drumVoiceForPitch(voice.pitch);
+      const level = voice.velocity;
+      if (drum === 'kick') {
+        playDrumStep(this.ctx, this.destination, voice.time, {
           step: 0,
           active: true,
           velocity: Math.max(DRUM_BANDS.clapMax + 0.01, level),
           accent: true,
         });
-        this.onKick?.(note.time);
-      } else if (voice === 'snare') {
-        playDrumStep(this.ctx, this.destination, note.time, {
+        this.onKick?.(voice.time);
+      } else if (drum === 'snare') {
+        playDrumStep(this.ctx, this.destination, voice.time, {
           step: 0,
           active: true,
           velocity: clamp(level, DRUM_BANDS.hatMax, DRUM_BANDS.clapMax),
         });
       } else {
-        playDrumStep(this.ctx, this.destination, note.time, {
+        playDrumStep(this.ctx, this.destination, voice.time, {
           step: 0,
           active: true,
           velocity: Math.min(DRUM_BANDS.hatMax - 0.01, level),
-          accent: voice === 'openHat',
+          accent: drum === 'openHat',
         });
       }
     }
@@ -240,6 +366,8 @@ export class ChannelInstrument {
   private teardownVoices(): void {
     this.titan = null;
     this.hook = null;
+    this.polyblep?.dispose();
+    this.polyblep = null;
     this.pad = null;
     this.local = null;
     if (this.smplr) {
@@ -251,6 +379,7 @@ export class ChannelInstrument {
       this.smplr = null;
     }
     this.prepareTask = null;
+    this.lastHz = null;
   }
 
   dispose(): void {

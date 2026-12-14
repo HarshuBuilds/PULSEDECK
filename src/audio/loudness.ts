@@ -97,6 +97,43 @@ export function kWeight(channels: Float32Array[], sampleRate: number): Float32Ar
   });
 }
 
+/** Short-term integration window from BS.1770 (3 s). */
+export const SHORT_TERM_SEC = 3;
+
+/**
+ * Short-term loudness: K-weighted mean square over the last `windowSec`
+ * seconds of the buffers, so a live meter integrates a musical phrase instead
+ * of one analyser frame. Shorter material uses everything it has.
+ */
+export function shortTermLufs(
+  channels: Float32Array[],
+  sampleRate: number,
+  windowSec = SHORT_TERM_SEC,
+): number {
+  if (channels.length === 0) return -Infinity;
+  const frames = channels.reduce((min, channel) => Math.min(min, channel.length), Infinity);
+  if (!Number.isFinite(frames) || frames === 0) return -Infinity;
+
+  const windowFrames = Math.min(frames, Math.max(1, Math.round(windowSec * sampleRate)));
+  const start = frames - windowFrames;
+  const weighted = kWeight(
+    channels.map((channel) => channel.subarray(start, frames)),
+    sampleRate,
+  );
+
+  let meanSquare = 0;
+  for (const channel of weighted) {
+    let sum = 0;
+    for (let index = 0; index < channel.length; index += 1) {
+      const sample = channel[index] ?? 0;
+      sum += sample * sample;
+    }
+    meanSquare += sum / channel.length;
+  }
+  if (meanSquare <= 1e-12) return -Infinity;
+  return -0.691 + 10 * Math.log10(meanSquare);
+}
+
 export interface LoudnessResult {
   /** Integrated loudness in LUFS; -Infinity for silence. */
   lufs: number;

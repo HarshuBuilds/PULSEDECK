@@ -48,7 +48,10 @@ import {
   type TimeSignature,
   type TrackChannel,
 } from '../types/universal';
-import { ChannelRack, createReverbImpulse } from './channelRack';
+import { ChannelRack } from './channelRack';
+import { buildPingPongDelayBus, computeSidechainReleaseSec } from './fxBuses';
+import { applyMasterGlue, buildMasterConditioning } from './masterBus';
+import { buildReverbBus } from './reverbImpulse';
 import { SmplrLoader } from './smplrLoader';
 import { audibleDynamicIds, sectionActivity } from './sectionCasting';
 import { LEGACY_CHANNEL_IDS, projectToLegacy } from '../state/migrations';
@@ -60,6 +63,7 @@ import {
   masterDriveGain,
 } from './automation';
 import { normalizeToLufs, peakOf } from './loudness';
+import { LIMITER_CEILING_DB, applyLookaheadLimiter } from './limiter';
 import { createZip, type ZipEntry } from './zipExport';
 import { exportProjectToMidi } from './midiExporter';
 import {
@@ -382,6 +386,8 @@ interface MasterBus {
   masterDrive: GainNode;
   /** v3.2 — shared per-channel delay line, mirroring the live engine. */
   delaySend: GainNode;
+  /** v3.10 — sum of every music bus, before the conditioning. */
+  musicSum: GainNode;
 }
 
 /**
@@ -408,11 +414,7 @@ function buildMasterBus(
   masterFilter.Q.value = 0.7;
 
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -12;
-  compressor.knee.value = 14;
-  compressor.ratio.value = 6;
-  compressor.attack.value = 0.003;
-  compressor.release.value = 0.18;
+  applyMasterGlue(compressor);
 
   tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
 
@@ -421,21 +423,24 @@ function buildMasterBus(
   masterDrive.gain.value = 1;
   masterDrive.connect(tapeShaper);
 
-  const delay = ctx.createDelay(1);
-  delay.delayTime.value = 0.28;
-  const delayFeedback = ctx.createGain();
-  delayFeedback.gain.value = 0.32;
-  const delayReturn = ctx.createGain();
-  delayReturn.gain.value = 0.5;
-  const delaySend = ctx.createGain();
+  // v3.10 — same conditioning as the live engine: 25 Hz guard, < 120 Hz mono.
+  const conditioning = buildMasterConditioning(ctx);
+  conditioning.output.connect(masterDrive);
+
+  // Every music bus sums here. The delay and reverb returns must not feed the
+  // delay's own input, or the graph becomes one long feedback loop.
+  const musicSum = ctx.createGain();
+  musicSum.gain.value = 1;
+  musicSum.connect(conditioning.input);
+
+  // v3.10 — the same tempo-synced stereo ping-pong delay as playback.
+  const delayBus = buildPingPongDelayBus(ctx, musicSum, project.bpm);
+  const delaySend = delayBus.input;
   delaySend.gain.value = 1;
-  delaySend.connect(delay);
-  delay.connect(delayFeedback).connect(delay);
-  delay.connect(delayReturn).connect(masterDrive);
 
   const sidechainGain = ctx.createGain();
   sidechainGain.gain.value = 1;
-  sidechainGain.connect(masterDrive);
+  sidechainGain.connect(musicSum);
 
   const trackGains: Record<TrackId, GainNode> = {
     drums: ctx.createGain(),
@@ -444,7 +449,7 @@ function buildMasterBus(
     pad: ctx.createGain(),
   };
 
-  trackGains.drums.connect(masterDrive);
+  trackGains.drums.connect(musicSum);
   for (const trackId of ['bass808', 'hook', 'pad'] as const) {
     trackGains[trackId].connect(sidechainGain);
   }
@@ -452,12 +457,13 @@ function buildMasterBus(
   if (crackle) buildCrackleBed(ctx, tapeShaper, random);
 
   // Same acoustic send as the live engine, for dynamic channels only.
-  const reverbSend = ctx.createGain();
-  const reverb = ctx.createConvolver();
-  reverb.buffer = createReverbImpulse(ctx, 2.4, 0.45, random);
-  const reverbReturn = ctx.createGain();
-  reverbReturn.gain.value = 0.85;
-  reverbSend.connect(reverb).connect(reverbReturn).connect(masterDrive);
+  const reverbBus = buildReverbBus(ctx, musicSum, {
+    decaySec: 2.4,
+    damping: 0.45,
+    seed: 7,
+    width: 0.85,
+  });
+  const reverbSend = reverbBus.send;
 
   return {
     masterFilter,
@@ -467,6 +473,7 @@ function buildMasterBus(
     reverbSend,
     masterDrive,
     delaySend,
+    musicSum,
   };
 }
 
@@ -651,6 +658,7 @@ export async function renderSongExport(
     reverbSend,
     masterDrive,
     delaySend,
+    musicSum,
   } = buildMasterBus(ctx, project, crackle, random);
 
   // v3.2 — the drawn envelopes, resolved by the same module the live engine
@@ -662,9 +670,11 @@ export async function renderSongExport(
     master: { drive: project.drive },
   };
 
-  // Same duck envelope as the live engine: 4 ms down, 160 ms recovery.
+  // Same duck envelope as the live engine: 4 ms down into an exponential
+  // recovery synced to an 8th note, so export matches playback.
   let duckUntil = 0;
   let lastDuckDepth = 1;
+  const release = computeSidechainReleaseSec(project.bpm);
   const duck = (time: number): void => {
     const depth = 1 - clamp01(project.sidechain) * 0.85;
     if (depth >= 0.999) return;
@@ -674,10 +684,10 @@ export async function renderSongExport(
     gain.cancelScheduledValues(time);
     gain.setValueAtTime(parked ? lastDuckDepth : 1, time);
     gain.linearRampToValueAtTime(depth, time + 0.004);
-    gain.linearRampToValueAtTime(1, time + 0.164);
+    gain.setTargetAtTime(1, time + 0.004, release / 3);
 
     lastDuckDepth = depth;
-    duckUntil = time + 0.164;
+    duckUntil = time + release;
   };
 
   const dynamicChannels = (options.dynamicChannels ?? []).filter((channel) =>
@@ -690,8 +700,10 @@ export async function renderSongExport(
       ? new ChannelRack(
           ctx,
           {
-            dry: masterDrive,
-            sidechain: sidechainGain,
+            // v3.10 — dynamic channels are ducked once, by the rack's own
+            // per-channel amount, so they bypass the shared sidechain bus.
+            dry: musicSum,
+            sidechain: musicSum,
             reverb: reverbSend,
             delay: delaySend,
           },
@@ -700,7 +712,18 @@ export async function renderSongExport(
           (time) => duck(time),
         )
       : null;
-  if (rack) await rack.preload();
+  if (rack) {
+    rack.setBpm(project.bpm);
+    // v3.10 — same groove/humanise/seed as live playback, so a roll or a
+    // micro-timed snare lands on the same sample in the WAV.
+    rack.setExpressionContext({
+      grooveTemplate: project.grooveTemplate ?? null,
+      humanize: project.humanize ?? 0,
+      seed: options.seed ?? project.variationSeed ?? 1,
+      stepsPerBar: barSteps,
+    });
+    await rack.preload();
+  }
   const dynamicActiveIds = audibleDynamicIds(dynamicChannels, undefined);
 
   const place = (
@@ -921,6 +944,10 @@ export async function renderSongExport(
     const peak = peakOf([left, right]);
     gain = peak > 0.95 ? 0.95 / peak : 1;
   }
+
+  // v3.10 — brickwall ceiling after normalisation, so the file can never
+  // overshoot −1.0 dBTP even when the −14 LUFS target pushes peaks up.
+  applyLookaheadLimiter([left, right], sampleRate, LIMITER_CEILING_DB);
 
   const wav = encodeWav(left, right, sampleRate, gain, bitDepth);
 

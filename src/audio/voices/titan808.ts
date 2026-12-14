@@ -60,6 +60,20 @@ export interface Titan808Trigger {
   accent?: boolean;
   /** Gate length in 16th steps; extends the body decay for held notes. */
   gate?: number;
+  /** v3.10 — pitch bend in semitones, −2 … 2. */
+  bendSemitones?: number;
+}
+
+/** Per-hit drive curves are cached by quantised amount; no per-hit allocation. */
+const driveCurveCache = new Map<number, Float32Array<ArrayBuffer>>();
+
+function cachedDriveCurve(amount: number): Float32Array<ArrayBuffer> {
+  const key = Math.round(clamp01(amount) * 20) / 20;
+  const cached = driveCurveCache.get(key);
+  if (cached) return cached;
+  const curve = createDriveCurve(key);
+  driveCurveCache.set(key, curve);
+  return curve;
 }
 
 /**
@@ -104,6 +118,31 @@ export class Titan808 {
   /** Audio-clock time the in-flight crossfade ends. */
   private fadeEnd = 0;
   private swapTimer: number | null = null;
+  /**
+   * v3.10 — the newest sounding body. Mono voice stealing: a retrigger chokes
+   * the previous note over 6 ms, so two sub notes never phase-cancel.
+   */
+  private activeBody: { gain: GainNode; oscillators: OscillatorNode[] } | null = null;
+
+  /** Fade out and stop the previous 808 body, 6 ms down, oscillators off at +8 ms. */
+  private stealActive(time: number): void {
+    const active = this.activeBody;
+    if (!active) return;
+    try {
+      active.gain.gain.cancelScheduledValues(time);
+      active.gain.gain.setTargetAtTime(0.0001, time, 0.0015);
+    } catch {
+      // A backend without scheduled cancels still ends the note below.
+    }
+    for (const oscillator of active.oscillators) {
+      try {
+        oscillator.stop(time + 0.008);
+      } catch {
+        // Already stopped.
+      }
+    }
+    this.activeBody = null;
+  }
 
   /**
    * `oversample` is configurable because the offline exporter renders the whole
@@ -188,17 +227,27 @@ export class Titan808 {
 
   trigger(trigger: Titan808Trigger): void {
     const { time } = trigger;
-    const target = Math.max(MIN_HZ, trigger.frequency);
-    const level = clamp01(trigger.velocity) * (trigger.accent ? 1 : 0.88);
+    // A bend shifts the target pitch without retriggering the drop.
+    const bend = 2 ** (Math.min(2, Math.max(-2, trigger.bendSemitones ?? 0)) / 12);
+    const target = Math.max(MIN_HZ, trigger.frequency * bend);
+    const velocity = clamp01(trigger.velocity);
+    const level = velocity * (trigger.accent ? 1 : 0.88);
     const glideFrom = trigger.glideFromHz;
+
+    // Monophonic voice stealing keeps the sub band clean on fast runs.
+    this.stealActive(time);
 
     // 15 ms 1.4 kHz attack click.
     const click = this.ctx.createOscillator();
     click.type = 'square';
     click.frequency.setValueAtTime(CLICK_HZ, time);
 
+    // v3.10 — harder hits click brighter and louder.
     const clickGain = this.ctx.createGain();
-    clickGain.gain.setValueAtTime(Math.max(0.0002, level * 0.16), time);
+    clickGain.gain.setValueAtTime(
+      Math.max(0.0002, level * 0.16 * (0.72 + velocity * 0.55)),
+      time,
+    );
     clickGain.gain.exponentialRampToValueAtTime(0.0001, time + CLICK_SEC);
 
     click.connect(clickGain).connect(this.preGain);
@@ -225,7 +274,11 @@ export class Titan808 {
 
     triangle.connect(triangleGain).connect(bodyGain);
     sine.connect(sineGain).connect(bodyGain);
-    bodyGain.connect(this.preGain);
+
+    // v3.10 — a touch of per-hit saturation pre-drive, scaled by velocity.
+    const hitDrive = this.ctx.createWaveShaper();
+    hitDrive.curve = cachedDriveCurve(0.18 + velocity * 0.5);
+    bodyGain.connect(hitDrive).connect(this.preGain);
 
     const glide = glideFrom !== undefined && glideFrom > 0;
     const attackFrom = glide ? Math.max(MIN_HZ, glideFrom) : Math.min(420, target * 2.6);
@@ -237,6 +290,8 @@ export class Titan808 {
       osc.start(time);
       osc.stop(time + decay + 0.02);
     }
+
+    this.activeBody = { gain: bodyGain, oscillators: [triangle, sine] };
   }
 
   private queueCrossfade(time: number): void {

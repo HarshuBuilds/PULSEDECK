@@ -13,9 +13,11 @@
  */
 
 import {
+  NEUTRAL_CHANNEL_STRIP,
   channelStripOf,
   type ChannelStrip,
   type TrackChannel,
+  type TrackRole,
 } from '../types/universal';
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -52,6 +54,31 @@ function nyquistLimit(sampleRate: number): number {
 /** Strip request for a channel, with every value defaulted and clamped. */
 export function stripSpec(channel: Pick<TrackChannel, 'strip'> | undefined): ChannelStrip {
   return channelStripOf(channel);
+}
+
+/**
+ * v3.10 — frequency-pocket defaults for a new channel. Bass and drums keep the
+ * whole low end; everything else is high-passed out of the way of the kick.
+ */
+export const ROLE_HPF_HZ: Record<TrackRole, number> = {
+  drums: 0,
+  bass: 0,
+  keys: 115,
+  pads: 115,
+  strings: 115,
+  choir: 115,
+  melody: 150,
+  guitars: 150,
+  brass: 150,
+  woodwinds: 150,
+  synth: 150,
+  world: 150,
+  percussion: 280,
+};
+
+/** A new channel's starting strip: neutral, with its role's high-pass. */
+export function defaultStripForRole(role: TrackRole): ChannelStrip {
+  return { ...NEUTRAL_CHANNEL_STRIP, hpfHz: ROLE_HPF_HZ[role] ?? 0 };
 }
 
 /**

@@ -229,7 +229,14 @@ export class SmplrLoader {
               cached: false,
             });
           },
-          notesToLoad: { notes: ['C2', 'C3', 'C4', 'C5', 'C6', 'C7'] },
+          // v3.10 — major-3rd zones (16 notes, C2…C7) instead of octaves, so a
+          // pitch shift never exceeds ±2 semitones and formants stay natural.
+          notesToLoad: {
+            notes: [
+              'C2', 'E2', 'G#2', 'C3', 'E3', 'G#3', 'C4', 'E4',
+              'G#4', 'C5', 'E5', 'G#5', 'C6', 'E6', 'G#6', 'C7',
+            ],
+          },
           volume: 100,
         });
         samplerRef = sampler;

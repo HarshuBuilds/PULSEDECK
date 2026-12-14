@@ -17,7 +17,9 @@ import {
   type ChannelBackend,
   type TrackChannel,
 } from '../types/universal';
+import type { GrooveTemplateId } from '../types/studio';
 import { noteFallsOnStep } from '../music/groove';
+import { expandTrackerEvent, strumSecOf } from '../music/trackerExpression';
 import { channelSwellAt } from './automation';
 import {
   applyChannelStrip,
@@ -27,7 +29,9 @@ import {
   type StripGraph,
 } from './channelStrip';
 import { ChannelInstrument } from './HybridVoiceManager';
+import { computeSidechainReleaseSec } from './fxBuses';
 import { getInstrument } from './instrumentCatalog';
+import { createVelvetReverbImpulse } from './reverbImpulse';
 import type { LegacyLaneStep, LegacyLaneUnit } from './legacyLanes';
 import type { SampleLoadState, SmplrLoader } from './smplrLoader';
 
@@ -59,28 +63,18 @@ interface ChannelNodes {
   audible: boolean;
 }
 
-/** Noise-shaped convolution tail with exponential decay and damping. */
+/**
+ * Convolution tail with pre-delay, early reflections and a filtered velvet
+ * late tail. Kept under the old name so existing imports keep working; the
+ * builder itself lives in `reverbImpulse.ts` and is shared with the exporter.
+ */
 export function createReverbImpulse(
   ctx: BaseAudioContext,
   decaySec: number,
   damping = 0.4,
-  random: () => number = Math.random,
+  _random?: () => number,
 ): AudioBuffer {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * Math.max(0.15, decaySec)));
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-
-  for (let channel = 0; channel < 2; channel += 1) {
-    const data = buffer.getChannelData(channel);
-    let previous = 0;
-    for (let index = 0; index < length; index += 1) {
-      const decay = Math.exp((-3.2 * index) / length);
-      const noise = random() * 2 - 1;
-      previous = previous + (1 - damping) * (noise - previous);
-      data[index] = previous * decay;
-    }
-  }
-
-  return buffer;
+  return createVelvetReverbImpulse(ctx, { decaySec, damping, seed: 7 });
 }
 
 export class ChannelRack {
@@ -91,6 +85,17 @@ export class ChannelRack {
   private nodes: ChannelNodes[] = [];
   /** v3.0 — the four shipped lanes' procedural DSP, held by the rack. */
   private legacy: LegacyLaneUnit | null = null;
+  /** v3.10 — tempo that the sidechain recovery and delay follow. */
+  private bpm = 120;
+  /** Sidechain envelope bookkeeping, so an overlapping duck never snaps. */
+  private duckUntil = 0;
+  private lastDuckDepth = 1;
+  /** v3.10 — groove pocket, humanise amount and seed for tracker expansion. */
+  private grooveTemplate: GrooveTemplateId | null = null;
+  private humanize = 0;
+  private songSeed = 1;
+  /** Steps in a bar, from the project meter. */
+  private stepsPerBar = 16;
 
   constructor(
     ctx: BaseAudioContext,
@@ -136,6 +141,27 @@ export class ChannelRack {
 
   get legacyLanes(): LegacyLaneUnit | null {
     return this.legacy;
+  }
+
+  /** v3.10 — keep the duck recovery in time with the project tempo. */
+  setBpm(bpm: number): void {
+    this.bpm = clamp(bpm, 60, 200);
+  }
+
+  /**
+   * v3.10 — the deterministic expression context: same groove, humanise and
+   * seed for live playback and the offline bounce.
+   */
+  setExpressionContext(context: {
+    grooveTemplate?: GrooveTemplateId | null;
+    humanize?: number;
+    seed?: number;
+    stepsPerBar?: number;
+  }): void {
+    this.grooveTemplate = context.grooveTemplate ?? null;
+    this.humanize = clamp01(context.humanize ?? 0);
+    this.songSeed = Math.max(1, Math.round(context.seed ?? 1));
+    if (context.stepsPerBar) this.stepsPerBar = Math.max(1, Math.round(context.stepsPerBar));
   }
 
   /** Fire one 16th of the legacy lanes; true when the kick should duck. */
@@ -309,10 +335,18 @@ export class ChannelRack {
 
       const gain = entry.gain.gain;
       const level = entry.channel.volume * entry.swell;
+      // A duck that lands before the previous recovery ends must resume from
+      // the parked depth, never jump back to unity.
+      const parked = time < this.duckUntil;
+      const from = parked ? this.lastDuckDepth * level : level;
+      const release = computeSidechainReleaseSec(this.bpm);
       gain.cancelScheduledValues(time);
-      gain.setValueAtTime(level, time);
+      gain.setValueAtTime(from, time);
       gain.linearRampToValueAtTime(depth * level, time + 0.004);
-      gain.linearRampToValueAtTime(level, time + 0.164);
+      // Exponential recovery: breathes with the groove instead of a linear step.
+      gain.setTargetAtTime(level, time + 0.004, release / 3);
+      this.duckUntil = time + release;
+      this.lastDuckDepth = depth;
     }
   }
 
@@ -341,19 +375,48 @@ export class ChannelRack {
       if (!audible) continue;
 
       const loopSteps = channelLoopSteps(entry.channel);
+      const stepInBar = stepInSong % this.stepsPerBar;
+      const barIndex = Math.floor(stepInSong / this.stepsPerBar);
 
       for (const note of entry.channel.notes) {
         if (!noteFallsOnStep(note.tick, loopSteps, stepInSong)) continue;
 
+        // v3.10 — groove, micro-timing, probability and ratchets expand here,
+        // identically for playback and export.
+        const expanded = expandTrackerEvent(
+          {
+            probability: note.expression?.probability,
+            ratchet: note.expression?.ratchet,
+            ratchetSlope: note.expression?.ratchetSlope,
+          },
+          {
+            songSeed: this.songSeed,
+            barIndex,
+            stepInBar,
+            trackId: entry.channel.id,
+            stepSeconds,
+            groove: this.grooveTemplate,
+            humanize: this.humanize,
+          },
+        );
+        if (!expanded.fires) continue;
+
         const fraction = (note.tick % TICKS_PER_STEP) / TICKS_PER_STEP;
         const gateSteps = Math.max(1, note.durationTicks / TICKS_PER_STEP);
-        entry.instrument.trigger({
-          pitches: note.pitch,
-          velocities: note.velocity,
-          time: hitTime + fraction * stepSeconds,
-          durationSec: Math.max(0.02, gateSteps * stepSeconds),
-          gateSteps,
-        });
+        const hits = expanded.triggers.length;
+
+        for (const trigger of expanded.triggers) {
+          entry.instrument.trigger({
+            pitches: note.pitch,
+            velocities: note.velocity.map((value) => clamp01(value * trigger.velocityScale)),
+            time: hitTime + fraction * stepSeconds + trigger.timeOffsetSec,
+            durationSec: Math.max(0.02, (gateSteps * stepSeconds) / hits),
+            gateSteps: gateSteps / hits,
+            glide: note.glide,
+            expression: note.expression,
+            strumSec: strumSecOf(note.expression?.strumMs),
+          });
+        }
       }
     }
   }

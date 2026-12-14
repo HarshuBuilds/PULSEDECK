@@ -57,7 +57,11 @@ import {
   normalizeAutomation,
 } from './automation';
 import { LEGACY_CHANNEL_IDS } from '../state/migrations';
-import { ChannelRack, createReverbImpulse } from './channelRack';
+import { ChannelRack } from './channelRack';
+import { buildPingPongDelayBus, computeSidechainReleaseSec, type PingPongDelayBus } from './fxBuses';
+import { buildSoftCeilingLimiter, prepareLimiterWorklet } from './limiter';
+import { applyMasterGlue, buildMasterConditioning, type MasterConditioning } from './masterBus';
+import { buildReverbBus, createVelvetReverbImpulse, type ReverbBus } from './reverbImpulse';
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
 import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
@@ -199,6 +203,11 @@ export class AudioEngine {
   private tapeShaper!: WaveShaperNode;
   private masterFilter!: BiquadFilterNode;
   private compressor!: DynamicsCompressorNode;
+  /** v3.10 — soft-ceiling limiter right before the analyser (−1.0 dBTP). */
+  private limiter!: WaveShaperNode;
+  /** v3.10 — lookahead worklet that replaces the shaper when it loads. */
+  private limiterNode: AudioWorkletNode | null = null;
+  private limiterPath: 'worklet' | 'shaper' = 'shaper';
   private analyser!: AnalyserNode;
   /** Reused buffer for the stage oscilloscope (no per-frame allocations). */
   private waveBuffer: Float32Array<ArrayBuffer> | null = null;
@@ -207,6 +216,14 @@ export class AudioEngine {
   private masterDrive!: GainNode;
   /** v3.2 — shared per-channel delay bus. */
   private delaySend!: GainNode;
+  /** v3.10 — tempo-synced stereo ping-pong delay, shared with the exporter. */
+  private delayBus: PingPongDelayBus | null = null;
+  /** v3.10 — velvet-noise reverb bus with pre-delay and a wet high-pass. */
+  private reverbBus: ReverbBus | null = null;
+  /** v3.10 — sub-sonic high-pass + bass-mono crossover before the tape chain. */
+  private masterConditioning: MasterConditioning | null = null;
+  /** v3.10 — sum of every music bus, before the master conditioning. */
+  private musicSum!: GainNode;
   private trackGains!: Record<TrackId, GainNode>;
   /** v3.2 — per-lane swell from the arrangement's volume automation. */
   private legacySwell: Record<TrackId, number> = { drums: 1, bass808: 1, hook: 1, pad: 1 };
@@ -246,7 +263,6 @@ export class AudioEngine {
   /** Shared acoustic reverb send for dynamic channels. */
   private reverbSend!: GainNode;
   private reverbConvolver: ConvolverNode | null = null;
-  private reverbReturn: GainNode | null = null;
   /** v1.5 — acoustic space applied to the convolution return. */
   private acousticDecaySec = 2.4;
   private acousticDamping = 0.45;
@@ -448,6 +464,9 @@ export class AudioEngine {
     if (this.ctx) {
       const now = this.ctx.currentTime;
       this.legacy?.setDrive(this.drive, now);
+      this.rack?.setBpm(this.project.bpm);
+      this.syncExpressionContext();
+      this.delayBus?.setBpm(this.project.bpm, now);
       this.masterFilter.frequency.cancelScheduledValues(now);
       this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
       if (this.playing) this.nextNoteTime = now + 0.02;
@@ -475,6 +494,9 @@ export class AudioEngine {
     if (this.ctx) {
       const now = this.ctx.currentTime;
       this.legacy?.setDrive(this.drive, now);
+      this.rack?.setBpm(this.project.bpm);
+      this.syncExpressionContext();
+      this.delayBus?.setBpm(this.project.bpm, now);
       this.masterFilter.frequency.cancelScheduledValues(now);
       this.masterFilter.frequency.setTargetAtTime(this.filterHz, now, 0.05);
     }
@@ -497,8 +519,21 @@ export class AudioEngine {
     this.emit(this.getSnapshot());
   }
 
+  /** v3.10 — push groove, humanise and seed into the rack. */
+  private syncExpressionContext(): void {
+    this.rack?.setExpressionContext({
+      grooveTemplate: this.project.grooveTemplate ?? null,
+      humanize: this.project.humanize ?? 0,
+      seed: this.project.variationSeed ?? 1,
+      stepsPerBar: this.stepsPerBar,
+    });
+  }
+
   setBpm(bpm: number): void {
     this.project.bpm = Math.round(clamp(bpm, 60, 200));
+    // v3.10 — a new tempo re-syncs the delay tap while the song keeps playing.
+    this.rack?.setBpm(this.project.bpm);
+    if (this.ctx) this.delayBus?.setBpm(this.project.bpm, this.ctx.currentTime);
     this.emit(this.getSnapshot());
   }
 
@@ -725,13 +760,13 @@ export class AudioEngine {
 
     if (!this.ctx) return;
     if (this.reverbConvolver) {
-      this.reverbConvolver.buffer = createReverbImpulse(
-        this.ctx,
-        space.decaySec,
-        space.damping,
-      );
+      this.reverbConvolver.buffer = createVelvetReverbImpulse(this.ctx, {
+        decaySec: space.decaySec,
+        damping: space.damping,
+        seed: 7,
+      });
     }
-    this.reverbReturn?.gain.setTargetAtTime(this.acousticWidth, this.ctx.currentTime, 0.08);
+    this.reverbBus?.return.gain.setTargetAtTime(this.acousticWidth, this.ctx.currentTime, 0.08);
   }
 
   /** v1.2 — sample status for the vault and rack badges. */
@@ -1262,11 +1297,7 @@ export class AudioEngine {
     this.masterFilter.Q.value = 0.7;
 
     this.compressor = ctx.createDynamicsCompressor();
-    this.compressor.threshold.value = -12;
-    this.compressor.knee.value = 14;
-    this.compressor.ratio.value = 6;
-    this.compressor.attack.value = 0.003;
-    this.compressor.release.value = 0.18;
+    applyMasterGlue(this.compressor);
 
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 2048;
@@ -1281,30 +1312,41 @@ export class AudioEngine {
     this.masterDrive.gain.value = 1;
     this.masterDrive.connect(this.tapeShaper);
 
-    // Shared delay: short feedback line so a channel's `delaySend` is real.
-    const delay = ctx.createDelay(1);
-    delay.delayTime.value = 0.28;
-    const delayFeedback = ctx.createGain();
-    delayFeedback.gain.value = 0.32;
-    const delayReturn = ctx.createGain();
-    delayReturn.gain.value = 0.5;
-    this.delaySend = ctx.createGain();
+    // v3.10 — every music bus is conditioned before the tape chain: a 25 Hz
+    // sub-sonic guard and a < 120 Hz mono crossover keep the low end coherent.
+    this.masterConditioning = buildMasterConditioning(ctx);
+    this.masterConditioning.output.connect(this.masterDrive);
+
+    // Every music bus sums here. The delay and reverb returns must not feed the
+    // delay's own input, or the graph becomes one long feedback loop.
+    this.musicSum = ctx.createGain();
+    this.musicSum.gain.value = 1;
+    this.musicSum.connect(this.masterConditioning.input);
+
+    // Shared delay: tempo-synced stereo ping-pong with a damped feedback loop.
+    this.delayBus = buildPingPongDelayBus(ctx, this.musicSum, this.project.bpm);
+    this.delaySend = this.delayBus.input;
     this.delaySend.gain.value = 1;
-    this.delaySend.connect(delay);
-    delay.connect(delayFeedback).connect(delay);
-    delay.connect(delayReturn).connect(this.masterDrive);
 
     // UI ticks bypass the tape bus: they are hardware feedback, not music.
     this.uiGain = ctx.createGain();
     this.uiGain.gain.value = 0.55;
     this.uiGain.connect(ctx.destination);
 
+    this.limiter = buildSoftCeilingLimiter(ctx);
+
     this.tapeShaper
       .connect(this.masterFilter)
       .connect(this.compressor)
+      .connect(this.limiter)
       .connect(this.analyser)
       .connect(this.masterGain)
       .connect(ctx.destination);
+
+    // v3.10 — swap the soft ceiling for the lookahead worklet when the host
+    // has one. The shaper stays in place until the module reports ready, so a
+    // refused or slow load never leaves the master bus unprotected.
+    void this.upgradeLimiter(ctx);
 
     // Real stereo output metering: the master bus is split into L/R taps. The
     // taps end in a muted gain so the browser keeps pulling them.
@@ -1350,29 +1392,34 @@ export class AudioEngine {
         .connect(this.trackMeters[trackId]);
     }
 
-    // The kick drives the duck, so the drum bus stays outside the sidechain.
-    this.trackMeters.drums.connect(this.masterDrive);
+    // v3.10 — drums bypass the duck; the pitched lanes are ducked once by the
+    // shared `sidechainGain` bus only.
+    this.trackMeters.drums.connect(this.musicSum);
     for (const trackId of ['bass808', 'hook', 'pad'] as const) {
       this.trackMeters[trackId].connect(this.sidechainGain);
     }
-    this.sidechainGain.connect(this.masterDrive);
+    this.sidechainGain.connect(this.musicSum);
 
     // v1.1 — acoustic space for dynamic channels. The four shipped lanes keep
     // their exact 1.0 routing; only new tracks send here.
-    this.reverbSend = ctx.createGain();
-    const reverb = ctx.createConvolver();
-    reverb.buffer = createReverbImpulse(ctx, this.acousticDecaySec, this.acousticDamping);
-    this.reverbConvolver = reverb;
-    const reverbReturn = ctx.createGain();
-    reverbReturn.gain.value = this.acousticWidth;
-    this.reverbReturn = reverbReturn;
-    this.reverbSend.connect(reverb).connect(reverbReturn).connect(this.masterDrive);
+    const reverbBus = buildReverbBus(ctx, this.musicSum, {
+      decaySec: this.acousticDecaySec,
+      damping: this.acousticDamping,
+      seed: 7,
+      width: this.acousticWidth,
+    });
+    this.reverbBus = reverbBus;
+    this.reverbSend = reverbBus.send;
+    this.reverbConvolver = reverbBus.convolver;
 
+    // v3.10 — dynamic channels are ducked exactly once, by their own strip's
+    // `sidechainAmount` in `rack.duck()`; they must not also ride the shared
+    // sidechain bus, which is what caused the double duck.
     this.rack = new ChannelRack(
       ctx,
       {
-        dry: this.masterDrive,
-        sidechain: this.sidechainGain,
+        dry: this.musicSum,
+        sidechain: this.musicSum,
         reverb: this.reverbSend,
         delay: this.delaySend,
       },
@@ -1380,6 +1427,14 @@ export class AudioEngine {
       this.sampleLoader,
       (time) => this.duck(time),
     );
+
+    this.rack.setBpm(this.project.bpm);
+    this.rack.setExpressionContext({
+      grooveTemplate: this.project.grooveTemplate ?? null,
+      humanize: this.project.humanize ?? 0,
+      seed: this.project.variationSeed ?? 1,
+      stepsPerBar: this.stepsPerBar,
+    });
 
     // v3.0 — the rack owns the four shipped lanes' procedural DSP, so live
     // playback and export share one dispatch surface.
@@ -1406,6 +1461,44 @@ export class AudioEngine {
     this.prewarmInstruments([]);
 
     return ctx;
+  }
+
+  /**
+   * v3.10 — replace the soft-ceiling shaper with the lookahead limiter worklet.
+   * Silent no-op on hosts without AudioWorklet (the shaper keeps the ceiling).
+   */
+  private async upgradeLimiter(ctx: AudioContext): Promise<void> {
+    const node = await prepareLimiterWorklet(ctx);
+    if (!node) return;
+    if (this.ctx !== ctx) {
+      node.disconnect();
+      return;
+    }
+
+    try {
+      this.compressor.disconnect(this.limiter);
+      this.limiter.disconnect(this.analyser);
+      this.compressor.connect(node);
+      node.connect(this.analyser);
+    } catch {
+      node.disconnect();
+      return;
+    }
+
+    this.limiterNode = node;
+    this.limiterPath = 'worklet';
+  }
+
+  /**
+   * v3.10 — which implementation the live graph actually runs. The lead is the
+   * PolyBLEP worklet only while the `saw` hook voice is selected and ready;
+   * the limiter is the worklet only after its module loaded.
+   */
+  getVoicePaths(): { lead: 'worklet' | 'native'; limiter: 'worklet' | 'shaper' } {
+    return {
+      lead: this.legacy?.leadUsesWorklet ? 'worklet' : 'native',
+      limiter: this.limiterNode ? 'worklet' : this.limiterPath,
+    };
   }
 
   /**
@@ -1649,12 +1742,16 @@ export class AudioEngine {
     };
   }
 
-  /** Automated sidechain duck: 4 ms down to the depth, 160 ms recovery. */
+  /**
+   * Automated sidechain duck: 4 ms down to the depth, then an exponential
+   * recovery synced to an 8th note (110–280 ms), so it breathes with the tempo.
+   */
   private duck(time: number): void {
     const depth = 1 - clamp01(this.project.sidechain) * 0.85;
     if (depth >= 0.999) return;
 
     const gain = this.sidechainGain.gain;
+    const release = computeSidechainReleaseSec(this.project.bpm);
     // A duck arriving before the previous recovery ends cancels that ramp and
     // leaves the gain parked at the old depth. Re-anchor at exactly that value
     // instead of snapping back to 1, which would step the whole bus.
@@ -1662,10 +1759,10 @@ export class AudioEngine {
     gain.cancelScheduledValues(time);
     gain.setValueAtTime(parked ? this.lastDuckDepth : 1, time);
     gain.linearRampToValueAtTime(depth, time + 0.004);
-    gain.linearRampToValueAtTime(1, time + 0.164);
+    gain.setTargetAtTime(1, time + 0.004, release / 3);
 
     this.lastDuckDepth = depth;
-    this.duckUntil = time + 0.164;
+    this.duckUntil = time + release;
 
     // Per-channel sidechain amounts are honoured on the dynamic rack.
     this.rack?.duck(time, this.project.sidechain);

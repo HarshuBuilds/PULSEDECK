@@ -8,11 +8,21 @@
 
 import type { InstrumentDefinition } from '../types/instruments';
 import type { ChannelVoice } from '../types/universal';
-import { SAMPLE_PROFILES, nearestZone, renderSampleFrames } from './localSamples';
+import {
+  SAMPLE_PROFILES,
+  loopWindowOf,
+  nearestZone,
+  renderSampleFrames,
+} from './localSamples';
+
+const VIBRATO_HZ = 5.5;
 
 interface CachedPack {
   buffer: AudioBuffer;
   hz: number;
+  /** Loop points snapped to upward zero crossings, in seconds. */
+  loopStart: number;
+  loopEnd: number;
 }
 
 const packCache = new WeakMap<BaseAudioContext, Map<string, CachedPack>>();
@@ -42,7 +52,14 @@ export function localSampleBuffer(
   const buffer = ctx.createBuffer(1, frames.length, ctx.sampleRate);
   buffer.getChannelData(0).set(frames);
 
-  const pack = { buffer, hz: 440 * 2 ** ((zone - 69) / 12) };
+  const loopable = SAMPLE_PROFILES[instrument.localProfile].loopable;
+  const loop = loopable ? loopWindowOf(frames) : null;
+  const pack = {
+    buffer,
+    hz: 440 * 2 ** ((zone - 69) / 12),
+    loopStart: loop ? loop.start / ctx.sampleRate : 0,
+    loopEnd: loop ? loop.end / ctx.sampleRate : 0,
+  };
   cache.set(key, pack);
   return pack;
 }
@@ -52,6 +69,10 @@ export interface SampledNote {
   velocity: number;
   time: number;
   durationSec: number;
+  /** v3.10 — pitch bend in semitones, −2 … 2. */
+  bendSemitones?: number;
+  /** v3.10 — 0–1 vibrato depth. */
+  vibratoDepth?: number;
 }
 
 export class LocalSamplerVoice {
@@ -79,12 +100,46 @@ export class LocalSamplerVoice {
     source.buffer = pack.buffer;
     source.playbackRate.value = rate;
 
+    // v3.10 — a bend slides the playback rate into the new pitch.
+    const bend = Math.min(2, Math.max(-2, note.bendSemitones ?? 0));
+    if (bend !== 0) {
+      source.playbackRate.setValueAtTime(rate, note.time);
+      source.playbackRate.exponentialRampToValueAtTime(
+        Math.max(0.0625, Math.min(16, rate * 2 ** (bend / 12))),
+        note.time + 0.12,
+      );
+    }
+
+    const vibrato = Math.min(1, Math.max(0, note.vibratoDepth ?? 0));
+    if (vibrato > 0) {
+      const lfo = this.ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = VIBRATO_HZ;
+      const amount = this.ctx.createGain();
+      amount.gain.value = vibrato * 30;
+      lfo.connect(amount).connect(source.detune);
+      lfo.start(note.time);
+      lfo.stop(note.time + note.durationSec + config.releaseSec + 0.1);
+    }
+
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = Math.min(
+    const cutoff = Math.min(
       16000,
       Math.max(400, config.brightnessHz * (0.55 + note.velocity * 0.7) * (targetHz / 261.63) ** 0.35),
     );
+    // v3.10 — plucked and struck profiles open the filter briefly on attack.
+    const plucked =
+      this.instrument.localProfile === 'piano' ||
+      this.instrument.localProfile === 'guitar' ||
+      this.instrument.localProfile === 'mallet' ||
+      this.instrument.localProfile === 'world';
+    if (plucked && note.velocity > 0.2) {
+      filter.frequency.setValueAtTime(Math.min(16000, cutoff * (1.2 + note.velocity * 0.9)), note.time);
+      filter.frequency.exponentialRampToValueAtTime(cutoff, note.time + 0.045);
+    } else {
+      filter.frequency.value = cutoff;
+    }
     filter.Q.value = 0.6;
 
     const gain = this.ctx.createGain();
@@ -98,10 +153,11 @@ export class LocalSamplerVoice {
     gain.gain.setTargetAtTime(level * Math.max(0.05, config.sustain), note.time + attack, 0.25);
 
     if (config.loopable) {
-      // Hold the note for its full musical duration, then release.
+      // Hold the note for its full musical duration, then release. The loop
+      // window comes from the zero-crossing splice built into the pack.
       source.loop = true;
-      source.loopStart = pack.buffer.duration * 0.4;
-      source.loopEnd = Math.max(source.loopStart + 0.05, pack.buffer.duration * 0.85);
+      source.loopStart = pack.loopStart;
+      source.loopEnd = Math.max(pack.loopStart + 0.05, pack.loopEnd);
       gain.gain.setValueAtTime(level * Math.max(0.05, config.sustain), note.time + hold);
       gain.gain.exponentialRampToValueAtTime(0.0001, note.time + hold + release);
       source.start(note.time);

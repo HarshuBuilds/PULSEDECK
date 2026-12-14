@@ -13,6 +13,7 @@
 import { getInstrument } from './instrumentCatalog';
 import { DRUM_BANDS } from './voices/drums';
 import { degreeToMidi, keyMode, keyRoot } from '../music/scales';
+import { expandTrackerEvent, strumSecOf } from '../music/trackerExpression';
 import { projectToLegacy } from '../state/migrations';
 import {
   TRACK_IDS,
@@ -130,6 +131,65 @@ function swingTicksForStep(stepIndex: number, swing: number): number {
   return Math.round((TICKS_PER_STEP / 3) * amount);
 }
 
+/** The tracker columns a step or note can carry into the MIDI file. */
+interface TrackerFields {
+  microOffset?: number;
+  probability?: number;
+  ratchet?: number;
+  ratchetSlope?: 'flat' | 'up' | 'down';
+  strumMs?: number;
+}
+
+/**
+ * v3.10 — expand the tracker columns into concrete MIDI hits with the same
+ * `expandTrackerEvent()` the live rack and the WAV bounce use, so a laid-back
+ * step, a probability and a ratchet land on the same beat in every output.
+ */
+function trackerHits(
+  fields: TrackerFields,
+  context: {
+    trackId: string;
+    stepInSong: number;
+    barSteps: number;
+    seed: number;
+    groove: UniversalProject['musical']['grooveTemplate'] | null;
+    humanize: number;
+    stepSeconds: number;
+    baseTick: number;
+  },
+): { tick: number; velocityScale: number }[] {
+  const expanded = expandTrackerEvent(
+    {
+      microOffset: fields.microOffset,
+      probability: fields.probability,
+      ratchet: fields.ratchet,
+      ratchetSlope: fields.ratchetSlope,
+    },
+    {
+      songSeed: context.seed,
+      barIndex: Math.floor(context.stepInSong / context.barSteps),
+      stepInBar: context.stepInSong % context.barSteps,
+      trackId: context.trackId,
+      stepSeconds: context.stepSeconds,
+      groove: context.groove ?? null,
+      humanize: context.humanize,
+    },
+  );
+  if (!expanded.fires) return [];
+
+  const toTicks = (seconds: number): number =>
+    Math.round((seconds / context.stepSeconds) * TICKS_PER_STEP);
+  return expanded.triggers.map((trigger) => ({
+    tick: context.baseTick + toTicks(trigger.timeOffsetSec),
+    velocityScale: trigger.velocityScale,
+  }));
+}
+
+/** Strum spacing between chord voices, in ticks. */
+function strumTicks(strumMs: number | undefined, stepSeconds: number): number {
+  return Math.round((strumSecOf(strumMs) / stepSeconds) * TICKS_PER_STEP);
+}
+
 function pushNote(
   track: RawMidiEvent[],
   channel: number,
@@ -187,6 +247,11 @@ export function exportProjectToMidi(
   const barTicks = ticksPerBar(universal.musical.timeSignature);
   const barSteps = stepsPerBar(universal.musical.timeSignature);
   const swing = universal.musical.swing ?? legacy.swing ?? 0;
+  // Tracker expression context, identical to the live rack and the WAV bounce.
+  const groove = universal.musical.grooveTemplate ?? null;
+  const humanize = clamp01(universal.musical.humanize ?? 0);
+  const seed = Math.max(1, Math.round(universal.variationSeed ?? 1));
+  const stepSeconds = 60 / bpm / (TICKS_PER_QUARTER / TICKS_PER_STEP);
 
   const tempoUs = Math.round(60_000_000 / bpm);
   const denomPow = Math.max(0, Math.round(Math.log2(Math.max(1, meter.denominator))));
@@ -245,23 +310,63 @@ export function exportProjectToMidi(
             if (!event?.active) continue;
 
             const startTick = barStartTick + stepInBar * TICKS_PER_STEP + swingTicksForStep(stepInBar, swing);
+            const hits = trackerHits(event, {
+              trackId,
+              stepInSong: Math.round(barStartTick / TICKS_PER_STEP) + stepInBar,
+              barSteps,
+              seed,
+              groove,
+              humanize,
+              stepSeconds,
+              baseTick: startTick,
+            });
+            if (hits.length === 0) continue;
+            // A ratchet hit only sounds while its own sub-step lasts.
+            const ratchetGate =
+              hits.length > 1 ? Math.max(12, Math.round((TICKS_PER_STEP / hits.length) * 0.8)) : 0;
 
             if (isDrums) {
-              pushNote(evs, midiCh, legacyDrumMidiPitch(event), event.velocity, startTick, Math.round(TICKS_PER_STEP * 0.5));
+              for (const hit of hits) {
+                pushNote(
+                  evs,
+                  midiCh,
+                  legacyDrumMidiPitch(event),
+                  event.velocity * hit.velocityScale,
+                  hit.tick,
+                  ratchetGate || Math.round(TICKS_PER_STEP * 0.5),
+                );
+              }
             } else if (trackId === 'bass808') {
               const gateSteps = Math.max(1, event.length ?? 1);
               const midi = degreeToMidi(legacy.scale, event.degree ?? 0);
-              pushNote(evs, midiCh, midi, event.velocity, startTick, gateSteps * TICKS_PER_STEP * 0.92);
+              const duration = ratchetGate || gateSteps * TICKS_PER_STEP * 0.92;
+              for (const hit of hits) {
+                pushNote(evs, midiCh, midi, event.velocity * hit.velocityScale, hit.tick, duration);
+              }
             } else if (trackId === 'hook') {
               const midi = degreeToMidi(legacy.scale, event.degree ?? 7);
-              pushNote(evs, midiCh, midi, event.velocity, startTick, Math.round(TICKS_PER_STEP * 0.9));
+              const duration = ratchetGate || Math.round(TICKS_PER_STEP * 0.9);
+              for (const hit of hits) {
+                pushNote(evs, midiCh, midi, event.velocity * hit.velocityScale, hit.tick, duration);
+              }
             } else {
               const holdSteps = stepsUntilNextHit(pattern, stepIndex, length);
               const rootDegree = event.degree ?? 0;
               const voices = event.accent ? 4 : 3;
-              for (let v = 0; v < voices; v += 1) {
-                const midi = degreeToMidi(legacy.scale, rootDegree + v * 2);
-                pushNote(evs, midiCh, midi, event.velocity * 0.85, startTick, holdSteps * TICKS_PER_STEP * 0.95);
+              const duration = ratchetGate || holdSteps * TICKS_PER_STEP * 0.95;
+              const strum = strumTicks(event.strumMs, stepSeconds);
+              for (const hit of hits) {
+                for (let v = 0; v < voices; v += 1) {
+                  const midi = degreeToMidi(legacy.scale, rootDegree + v * 2);
+                  pushNote(
+                    evs,
+                    midiCh,
+                    midi,
+                    event.velocity * 0.85 * hit.velocityScale,
+                    hit.tick + v * strum,
+                    duration,
+                  );
+                }
               }
             }
           }
@@ -329,12 +434,30 @@ export function exportProjectToMidi(
 
         const stepInSong = Math.floor(rawTick / TICKS_PER_STEP);
         const startTick = rawTick + swingTicksForStep(stepInSong, swing);
-        const dur = Math.max(Math.round(TICKS_PER_STEP * 0.5), note.durationTicks);
-
-        note.pitch.forEach((pitch, idx) => {
-          const vel = note.velocity[idx] ?? note.velocity[0] ?? 0.8;
-          pushNote(evs, midiCh, pitch, vel, startTick, dur);
+        const hits = trackerHits(note.expression ?? {}, {
+          trackId: channel.id,
+          stepInSong,
+          barSteps,
+          seed,
+          groove,
+          humanize,
+          stepSeconds,
+          baseTick: startTick,
         });
+        if (hits.length === 0) continue;
+
+        const dur =
+          hits.length > 1
+            ? Math.max(12, Math.round((TICKS_PER_STEP / hits.length) * 0.8))
+            : Math.max(Math.round(TICKS_PER_STEP * 0.5), note.durationTicks);
+        const strum = strumTicks(note.expression?.strumMs, stepSeconds);
+
+        for (const hit of hits) {
+          note.pitch.forEach((pitch, idx) => {
+            const vel = (note.velocity[idx] ?? note.velocity[0] ?? 0.8) * hit.velocityScale;
+            pushNote(evs, midiCh, pitch, vel, hit.tick + idx * strum, dur);
+          });
+        }
       }
     }
 
