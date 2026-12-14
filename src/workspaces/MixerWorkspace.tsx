@@ -14,7 +14,15 @@ import {
 } from '../types/studio';
 import { channelStripOf, type ChannelStrip, type TrackChannel } from '../types/universal';
 import { getInstrument } from '../audio/instrumentCatalog';
-import { describeStrip } from '../audio/channelStrip';
+import {
+  BUILTIN_STRIP_PRESETS,
+  describeStrip,
+  loadUserStripPresets,
+  makeStripPreset,
+  presetsForRole,
+  saveUserStripPresets,
+  type StripPreset,
+} from '../audio/channelStrip';
 
 export interface MixerWorkspaceProps {
   engine: AudioEngine;
@@ -74,6 +82,9 @@ export function MixerWorkspace({
   onDynamicStrip,
   onDynamicRetry,
 }: MixerWorkspaceProps) {
+  const [userStripPresets, setUserStripPresets] = useState<StripPreset[]>(() =>
+    loadUserStripPresets(),
+  );
   return (
     <section
       aria-label="Mixer"
@@ -528,6 +539,47 @@ export function MixerWorkspace({
                           aria-label={`${channel.name} delay send`}
                         />
                       </label>
+                    </div>
+                  ) : null}
+
+                  {onDynamicStrip ? (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-2">
+                      <span className="font-mono text-[10px] uppercase text-muted">Preset</span>
+                      {presetsForRole(
+                        [...BUILTIN_STRIP_PRESETS, ...userStripPresets],
+                        channel.role,
+                      ).map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          title={`${preset.name} · ${preset.detail}`}
+                          onClick={() => onDynamicStrip(channel.id, preset.strip)}
+                          className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
+                          aria-label={`Apply ${preset.name} strip preset to ${channel.name}`}
+                        >
+                          {preset.name}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const name = window.prompt(
+                            'Name this strip preset',
+                            `${channel.name} strip`,
+                          );
+                          if (!name) return;
+                          const next = [
+                            ...userStripPresets,
+                            makeStripPreset(name, strip, channel.role),
+                          ].slice(-24);
+                          setUserStripPresets(next);
+                          saveUserStripPresets(next);
+                        }}
+                        className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
+                        aria-label={`Save ${channel.name} strip as a preset`}
+                      >
+                        Save strip
+                      </button>
                     </div>
                   ) : null}
 

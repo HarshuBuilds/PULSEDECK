@@ -89,6 +89,144 @@ export function defaultStripForRole(role: TrackRole): ChannelStrip {
 }
 
 /**
+ * v3.14 — strip presets (item 7). A preset is a full strip spec plus the
+ * roles and genres it suits, so the mixer can offer "save this strip" and
+ * "apply a pocket" without a second data model. Built-in presets are role
+ * pockets; user presets are stored strips under a name.
+ */
+export interface StripPreset {
+  id: string;
+  name: string;
+  /** Short hint shown in the mixer row. */
+  detail: string;
+  strip: ChannelStrip;
+  /** Roles this pocket was voiced for (empty = any channel). */
+  roles: TrackRole[];
+  /** Genre tags, e.g. 'phonk', 'lo-fi'. */
+  genres: string[];
+  builtin: boolean;
+}
+
+/** Built-in role/genre pockets. Values stay inside the strip's legal ranges. */
+export const BUILTIN_STRIP_PRESETS: StripPreset[] = [
+  {
+    id: 'preset-flat',
+    name: 'Flat',
+    detail: 'neutral · no EQ, no drive',
+    strip: { ...NEUTRAL_CHANNEL_STRIP },
+    roles: [],
+    genres: [],
+    builtin: true,
+  },
+  {
+    id: 'preset-kick-pocket',
+    name: 'Kick pocket',
+    detail: 'drums · low weight, top bite kept',
+    strip: { lowDb: 3, midDb: -2, highDb: 2, hpfHz: 0, lpfHz: 0, delaySend: 0, drive: 0.08 },
+    roles: ['drums'],
+    genres: ['phonk', 'trap'],
+    builtin: true,
+  },
+  {
+    id: 'preset-sub-clean',
+    name: 'Sub clean',
+    detail: 'bass · rumble out, weight stays',
+    strip: { lowDb: 2, midDb: -4, highDb: -3, hpfHz: 32, lpfHz: 8000, delaySend: 0, drive: 0.12 },
+    roles: ['bass'],
+    genres: ['phonk', 'trap', 'techno'],
+    builtin: true,
+  },
+  {
+    id: 'preset-lofi-soft',
+    name: 'Lo-fi soft',
+    detail: 'dusty · dark top, gentle drive',
+    strip: { lowDb: 3, midDb: -1, highDb: -5, hpfHz: 110, lpfHz: 6500, delaySend: 0.18, drive: 0.3 },
+    roles: ['keys', 'pads', 'melody', 'guitars'],
+    genres: ['lo-fi', 'chill'],
+    builtin: true,
+  },
+  {
+    id: 'preset-vocal-air',
+    name: 'Vocal air',
+    detail: 'lead · presence and air, mud cut',
+    strip: { lowDb: -3, midDb: 3, highDb: 4, hpfHz: 95, lpfHz: 0, delaySend: 0.15, drive: 0.05 },
+    roles: ['melody', 'choir'],
+    genres: ['pop', 'rock'],
+    builtin: true,
+  },
+  {
+    id: 'preset-pad-wide',
+    name: 'Pad wide',
+    detail: 'pads/strings · warm body, soft top',
+    strip: { lowDb: 2, midDb: 0, highDb: -2, hpfHz: 115, lpfHz: 12000, delaySend: 0.3, drive: 0.1 },
+    roles: ['pads', 'strings', 'keys'],
+    genres: ['ambient', 'chill'],
+    builtin: true,
+  },
+];
+
+const USER_PRESET_KEY = 'pulsedeck-strip-presets-v1';
+const MAX_USER_PRESETS = 24;
+
+/** Read user presets back, tolerating junk storage. Never throws. */
+export function loadUserStripPresets(storage?: Pick<Storage, 'getItem'> | null): StripPreset[] {
+  try {
+    const raw = (storage ?? globalThis.localStorage)?.getItem(USER_PRESET_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((entry): entry is StripPreset =>
+        typeof entry === 'object' && entry !== null &&
+        typeof (entry as StripPreset).id === 'string' &&
+        typeof (entry as StripPreset).name === 'string' &&
+        typeof (entry as StripPreset).strip === 'object' && (entry as StripPreset).strip !== null)
+      .map((entry) => ({
+        ...entry,
+        strip: channelStripOf({ strip: entry.strip }),
+        roles: Array.isArray(entry.roles) ? entry.roles.filter((r): r is TrackRole => typeof r === 'string') : [],
+        genres: Array.isArray(entry.genres) ? entry.genres.filter((g): g is string => typeof g === 'string') : [],
+        builtin: false,
+      }))
+      .slice(0, MAX_USER_PRESETS);
+  } catch {
+    return [];
+  }
+}
+
+/** Persist user presets. Returns false when storage is unavailable or full. */
+export function saveUserStripPresets(presets: StripPreset[], storage?: Pick<Storage, 'setItem'> | null): boolean {
+  try {
+    (storage ?? globalThis.localStorage)?.setItem(USER_PRESET_KEY, JSON.stringify(presets.slice(0, MAX_USER_PRESETS)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Make a preset from the channel's current strip. Inputs are clamped. */
+export function makeStripPreset(name: string, strip: ChannelStrip, role?: TrackRole): StripPreset {
+  const clean = name.trim().slice(0, 40) || 'My strip';
+  return {
+    id: `preset-user-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'strip'}`,
+    name: clean,
+    detail: `saved · ${describeStrip(strip)}`,
+    strip: channelStripOf({ strip }),
+    roles: role ? [role] : [],
+    genres: [],
+    builtin: false,
+  };
+}
+
+/** Presets that suit a channel: its role pockets first, then the rest. */
+export function presetsForRole(presets: StripPreset[], role?: TrackRole): StripPreset[] {
+  if (!role) return presets;
+  const suited = presets.filter((preset) => preset.roles.includes(role));
+  const rest = presets.filter((preset) => !preset.roles.includes(role));
+  return [...suited, ...rest];
+}
+
+/**
  * Soft saturation curve. At amount 0 it is exactly linear (so a neutral strip
  * cannot colour the signal); as it rises the tanh knee tightens.
  */
