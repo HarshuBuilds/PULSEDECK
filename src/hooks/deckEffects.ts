@@ -10,7 +10,7 @@
 
 import { useEffect, type MutableRefObject } from 'react';
 import type { AudioEngine } from '../audio/AudioEngine';
-import { saveDna } from '../dna/sonicDna';
+import { saveDna, skinVariantById, type SkinVariantId } from '../dna/sonicDna';
 import { bridgeAuthHeaders } from '../state/librarySync';
 import {
   PROJECT_SCHEMA_VERSION,
@@ -33,6 +33,7 @@ export interface DeckEffectsInput {
   engine: AudioEngine;
   dna: SonicDNA;
   skinPersona: PersonaId;
+  skinVariant: SkinVariantId | null;
   motion: 'full' | 'reduced';
   uiSounds: boolean;
   channels: ChannelMix;
@@ -54,6 +55,7 @@ export function useDeckEffects(input: DeckEffectsInput): void {
     engine,
     dna,
     skinPersona,
+    skinVariant,
     motion,
     uiSounds,
     channels,
@@ -77,6 +79,18 @@ export function useDeckEffects(input: DeckEffectsInput): void {
   useEffect(() => {
     document.documentElement.dataset.persona = skinPersona;
   }, [skinPersona]);
+
+  // v3.14 — the pinned finish (item 10). Only exposed when the variant
+  // belongs to the active persona; the two-attribute CSS selectors enforce
+  // the same rule, so surfaces and painted accent can never disagree.
+  useEffect(() => {
+    const variant = skinVariantById(skinVariant);
+    if (variant && variant.persona === skinPersona) {
+      document.documentElement.dataset.skinVariant = variant.id;
+    } else {
+      delete document.documentElement.dataset.skinVariant;
+    }
+  }, [skinPersona, skinVariant]);
 
   useEffect(() => {
     document.documentElement.dataset.motion = motion;

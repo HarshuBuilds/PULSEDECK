@@ -34,7 +34,7 @@ import { type AgentEvent, type AgentEventStatus, type AgentChange } from '.././c
 import { type MacroId, type MacroKnob } from '.././components/MacroRack';
 import { type BridgeStatus, type PresetChip, type ShareMode } from '.././components/TopBar';
 import { mutatePattern } from '.././components/TrackMixer';
-import { BPM_LISTEN_THRESHOLD_SEC, KEEP_BONUS, SKINS, clearStoredDna, createDefaultDna, dominantPersona, keepPattern, learnFromListening, loadDna, type DnaSample } from '.././dna/sonicDna';
+import { BPM_LISTEN_THRESHOLD_SEC, KEEP_BONUS, SKINS, clearStoredDna, createDefaultDna, dominantPersona, effectiveSkin, keepPattern, learnFromListening, loadDna, loadSkinVariantId, saveSkinVariantId, type DnaSample, type SkinVariantId } from '.././dna/sonicDna';
 import { channelDefaultsFor, getInstrument } from '.././audio/instrumentCatalog';
 import { applyEnsemble, getEnsemble, type EnsembleId, type EnsembleMode } from '.././music/genreEnsembles';
 import { stepDurationSec } from '.././music/groove';
@@ -226,7 +226,10 @@ export function useStudioDeck() {
     sharedSong?.persona ?? null,
   );
   const skinPersona = skinPreview ?? dominant.persona;
-  const skin = SKINS[skinPersona];
+  // v3.14 — Racksmith-style finish variants (item 10). A variant only changes
+  // the painted finish; the persona, DNA and stage drawer stay untouched.
+  const [skinVariant, setSkinVariant] = useState<SkinVariantId | null>(() => loadSkinVariantId());
+  const skin = effectiveSkin(skinPersona, skinVariant);
   const [dnaPulse, setDnaPulse] = useState(0);
 
   // v1.0 — creator utilities.
@@ -686,7 +689,7 @@ export function useStudioDeck() {
   };
 
   useDeckEffects({
-    engine, dna, skinPersona, motion, uiSounds, channels, dynamicChannels, project, deckPersona,
+    engine, dna, skinPersona, skinVariant, motion, uiSounds, channels, dynamicChannels, project, deckPersona,
     universalRef, projectRef,
     onAutosaved: (payload) => { setSession(payload); setSaveState('saved'); },
     setProjects, setTrash, locks, bridgeStatus, bridgeToken,
@@ -2729,6 +2732,11 @@ export function useStudioDeck() {
     shareProject,
     skin,
     skinPersona,
+    skinVariant,
+    setSkinVariant: (variant: SkinVariantId | null) => {
+      setSkinVariant(variant);
+      saveSkinVariantId(variant);
+    },
     skinPreview, snapshot, stageExpanded,
     stageFeedback,
     stepMs,

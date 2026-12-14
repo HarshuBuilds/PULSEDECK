@@ -157,6 +157,82 @@
   --color-deck-600: #294c3f;
 }
 
+/*
+ * v3.14 — Racksmith-style finish variants (item 10). A variant is pinned on
+ * top of its persona: `data-skin-variant` swaps the same surface tokens.
+ * Selectors carry both attributes, so a variant only ever paints under its
+ * own persona (studio-dark under phonk, winamp-98 under synthwave, te-silver
+ * under jazz, vintage-tape under lofi).
+ */
+
+:root[data-persona='phonk'][data-skin-variant='studio-dark'] {
+  --accent: #ff7a1a;
+  --accent-alt: #3a3f4e;
+  --deck-page: #08090d;
+  --deck-glow: rgba(255, 122, 26, 0.12);
+  --deck-texture: rgba(255, 255, 255, 0.008);
+  --footer-accent: #ff7a1a;
+
+  --color-deck-950: #08090d;
+  --color-deck-900: #101118;
+  --color-deck-850: #15161f;
+  --color-deck-800: #1b1c26;
+  --color-deck-700: #242633;
+  --color-deck-600: #333646;
+}
+
+:root[data-persona='synthwave'][data-skin-variant='winamp-98'] {
+  --accent: #00ff41;
+  --accent-alt: #7a5cff;
+  --deck-page: #14161f;
+  --deck-glow: rgba(0, 255, 65, 0.12);
+  --deck-texture: rgba(255, 255, 255, 0.01);
+  --footer-accent: #00ff41;
+
+  --color-deck-950: #12131a;
+  --color-deck-900: #1a1c26;
+  --color-deck-850: #21232f;
+  --color-deck-800: #2a2d3e;
+  --color-deck-700: #363a4f;
+  --color-deck-600: #4a4f68;
+}
+
+:root[data-persona='jazz'][data-skin-variant='te-silver'] {
+  color-scheme: dark;
+
+  --accent: #ff5a00;
+  --accent-alt: #b9bdc4;
+  --deck-page: #121317;
+  --deck-glow: rgba(255, 90, 0, 0.12);
+  --deck-texture: rgba(255, 255, 255, 0.012);
+  --footer-accent: #ff5a00;
+
+  /* Brushed silver at reduced contrast: the faceplate names the finish but
+     the light-on-light trap the lofi skin guards against stays shut. */
+  --color-deck-950: #101114;
+  --color-deck-900: #191a1e;
+  --color-deck-850: #222328;
+  --color-deck-800: #2c2d33;
+  --color-deck-700: #3b3c44;
+  --color-deck-600: #55575f;
+}
+
+:root[data-persona='lofi'][data-skin-variant='vintage-tape'] {
+  --accent: #c89b5a;
+  --accent-alt: #6b4a2e;
+  --deck-page: #e7dfcf;
+  --deck-glow: rgba(200, 155, 90, 0.26);
+  --deck-texture: rgba(74, 54, 32, 0.04);
+  --footer-accent: #7a5220;
+
+  --color-deck-950: #211c16;
+  --color-deck-900: #2d261e;
+  --color-deck-850: #383027;
+  --color-deck-800: #443a2f;
+  --color-deck-700: #534639;
+  --color-deck-600: #685741;
+}
+
 html,
 body,
 #root {

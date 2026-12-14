@@ -47,7 +47,7 @@ export default function App() {
     presetIndex, previewDna, project, projectRef, projects, pushPill, queueAction, recents, redo, removeInstrument, replacePattern, replacedProject, resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent,
     retryChannelSamples, runDemo, saveProject, saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed, togglePinnedProject, saveState, scale, selectPreset, selectedChannel,
     selectedChannelId, selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen, setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId, setSelectedTrack, setStageExpanded,
-    setVault, setWorkspace, shareProject, skin, skinPersona, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
+    setVault, setWorkspace, shareProject, skin, skinPersona, skinVariant, setSkinVariant, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
     toggleTrackLock, toggleTransitions, toggleTransport, toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation, vault, palette, setPalette, previewPrompt, previewEnsembleSamples, workspace,
   } = useStudioDeck();
 
@@ -86,11 +86,10 @@ export default function App() {
     )
   ) : null;
 
-
   return (
     <div
       className="deck-skin relative min-h-screen"
-      data-persona={skinPersona}
+      data-persona={skinPersona} data-skin-variant={skinVariant ?? undefined}
       style={{ '--accent': skin.accent } as CSSProperties}
     >
       <GhostCursor
@@ -155,11 +154,11 @@ export default function App() {
             scores: dna.scores,
             keeps: dna.signals.keeps,
             gravityBpm: dna.signals.bpmWeight > 0 ? Math.round(dna.signals.bpmAverage) : null,
-            skin: skinPersona,
+            skin: skinPersona, skinVariant,
             previewing: skinPreview !== null,
           }}
           dnaPulse={dnaPulse}
-          onPreviewDna={previewDna}
+          onPreviewDna={previewDna} onSelectSkinVariant={setSkinVariant}
           onResetDna={resetDna}
         />
 
@@ -395,7 +394,7 @@ export default function App() {
                 accent={persona.accent}
                 dominant={dominant}
                 skinPersona={skinPersona}
-                previewing={skinPreview !== null}
+                previewing={skinPreview !== null} skinVariant={skinVariant} onSelectSkinVariant={setSkinVariant}
                 currentPreset={presetIndex}
                 onPreview={previewDna}
                 onReset={resetDna}

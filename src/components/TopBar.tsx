@@ -19,7 +19,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { PERSONA_IDS, SKINS } from '../dna/sonicDna';
+import { PERSONA_IDS, SKINS, skinVariantsForPersona, type SkinVariantId } from '../dna/sonicDna';
 import { KEY_ROOTS, keyRoot, SCALES } from '../music/scales';
 import type { PersonaId, ScaleName, ScaleRoot } from '../types/studio';
 import { stepsPerBar, type TimeSignature } from '../types/universal';
@@ -54,6 +54,8 @@ export interface DnaSummary {
   skin: PersonaId;
   /** True while a judge is previewing a skin that is not the learned DNA. */
   previewing: boolean;
+  /** v3.14 — pinned finish variant currently applied (item 10), if any. */
+  skinVariant?: SkinVariantId | null;
 }
 
 export interface TopBarProps {
@@ -88,6 +90,7 @@ export interface TopBarProps {
   /** Bumped on every Keep so the pill pulses. */
   dnaPulse: number;
   onPreviewDna: (persona: PersonaId | null) => void;
+  onSelectSkinVariant?: (variant: SkinVariantId | null) => void;
   onResetDna: () => void;
 }
 
@@ -134,6 +137,7 @@ export function TopBar({
   dna,
   dnaPulse,
   onPreviewDna,
+  onSelectSkinVariant,
   onResetDna,
 }: TopBarProps) {
   const drag = useRef<{ y: number; bpm: number } | null>(null);
@@ -338,6 +342,7 @@ export function TopBar({
             summary={dna}
             pulse={dnaPulse}
             onPreview={onPreviewDna}
+            onSelectSkinVariant={onSelectSkinVariant}
             onReset={onResetDna}
           />
 
@@ -763,12 +768,14 @@ function DnaPill({
   summary,
   pulse,
   onPreview,
+  onSelectSkinVariant,
   onReset,
 }: {
   accent: string;
   summary: DnaSummary;
   pulse: number;
   onPreview: (persona: PersonaId | null) => void;
+  onSelectSkinVariant?: (variant: SkinVariantId | null) => void;
   onReset: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -912,6 +919,54 @@ function DnaPill({
               );
             })}
           </div>
+
+          {skinVariantsForPersona(summary.skin).length > 0 && onSelectSkinVariant ? (
+            <>
+              <p className="mt-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Finish · {SKINS[summary.skin].name}
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onSelectSkinVariant(null)}
+                  aria-pressed={!summary.skinVariant}
+                  className="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
+                  style={{
+                    borderColor: !summary.skinVariant ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                    background: !summary.skinVariant ? `${accent}1c` : 'transparent',
+                    color: !summary.skinVariant ? '#ffffff' : 'var(--color-muted)',
+                  }}
+                >
+                  Standard
+                </button>
+                {skinVariantsForPersona(summary.skin).map((variant) => {
+                  const selected = summary.skinVariant === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => onSelectSkinVariant(selected ? null : variant.id)}
+                      aria-pressed={selected}
+                      title={variant.chassis}
+                      className="flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
+                      style={{
+                        borderColor: selected ? `${variant.accent}88` : 'rgba(255,255,255,0.12)',
+                        background: selected ? `${variant.accent}1c` : 'transparent',
+                        color: selected ? '#ffffff' : 'var(--color-muted)',
+                      }}
+                    >
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: variant.accent }}
+                      />
+                      {variant.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
 
           <div className="mt-3 flex items-center gap-2 border-t border-white/[0.08] pt-3">
             <p className="font-mono text-[11px] text-muted">

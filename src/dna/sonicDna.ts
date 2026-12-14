@@ -79,6 +79,141 @@ export type MacroKey = 'drive' | 'sidechain' | 'swing' | 'filter';
 /** Stage rendering style each persona asks for. */
 export type StageStyle = 'shockwave' | 'tape' | 'grid';
 
+/**
+ * v3.14 — appearance-only variant of a persona skin (item 10). A variant
+ * swaps the accent and chassis text without touching taste scores, DNA
+ * guidance, the stage drawer, or the macro labels: the deck follows the
+ * learned persona exactly as before, only the hardware finish changes.
+ * Variants are previewed/pinned from the skin picker, persisted locally,
+ * and never written into a saved song.
+ */
+export type SkinVariantId =
+  | 'studio-dark'
+  | 'winamp-98'
+  | 'te-silver'
+  | 'vintage-tape';
+
+export interface SkinVariant {
+  id: SkinVariantId;
+  /** Persona finish this variant re-colours. */
+  persona: PersonaId;
+  name: string;
+  short: string;
+  accent: string;
+  accentAlt: string;
+  chassis: string;
+}
+
+/**
+ * Variant finishes adapted from the Racksmith skin catalogue (its own code
+ * is unlicensed, so only the finish ideas are taken, written fresh here).
+ * The `--skin-variant` CSS variables in `index.css` carry the full surface
+ * tokens; these fields carry the accent the app paints with directly.
+ */
+export const SKIN_VARIANTS: SkinVariant[] = [
+  {
+    id: 'studio-dark',
+    persona: 'phonk',
+    name: 'Studio Dark',
+    short: 'Studio Dark finish',
+    accent: '#FF7A1A',
+    accentAlt: '#3A3F4E',
+    chassis: 'graphite #13141A faceplate, orange LEDs, neutral studio finish',
+  },
+  {
+    id: 'winamp-98',
+    persona: 'synthwave',
+    name: 'Winamp ’98',
+    short: 'Winamp ’98 finish',
+    accent: '#00FF41',
+    accentAlt: '#7A5CFF',
+    chassis: 'dark blue-grey #2A2D3E shell, green LCD readout, purple trim',
+  },
+  {
+    id: 'te-silver',
+    persona: 'jazz',
+    name: 'TE Silver',
+    short: 'TE Silver finish',
+    accent: '#FF5A00',
+    accentAlt: '#B9BDC4',
+    chassis: 'brushed silver #D8DADE faceplate, orange legends, machined detail',
+  },
+  {
+    id: 'vintage-tape',
+    persona: 'lofi',
+    name: 'Vintage Tape',
+    short: 'Vintage Tape finish',
+    accent: '#C89B5A',
+    accentAlt: '#6B4A2E',
+    chassis: 'aged tape-deck walnut and cream, warm amber lamps',
+  },
+];
+
+/** Variant lookup by id; unknown ids return null so callers fall back. */
+export function skinVariantById(id: string | null | undefined): SkinVariant | null {
+  if (!id) return null;
+  return SKIN_VARIANTS.find((variant) => variant.id === id) ?? null;
+}
+
+/** Variants offered for one persona, in catalogue order. */
+export function skinVariantsForPersona(persona: PersonaId): SkinVariant[] {
+  return SKIN_VARIANTS.filter((variant) => variant.persona === persona);
+}
+
+/**
+ * The skin the UI paints with. A variant overrides only the finish fields
+ * (name, short, accent, accentAlt, chassis); visualizer style, macro labels
+ * and hints always come from the persona skin. The returned `id` stays the
+ * persona id, so stage drawers, DNA and saved songs are unaffected.
+ */
+export function effectiveSkin(
+  persona: PersonaId,
+  variantId: SkinVariantId | null | undefined,
+): SkinConfig {
+  const base = SKINS[persona];
+  const variant = variantId ? skinVariantById(variantId) : null;
+  if (!variant || variant.persona !== persona) return base;
+  return {
+    ...base,
+    name: variant.name,
+    short: variant.short,
+    accent: variant.accent,
+    accentAlt: variant.accentAlt,
+    chassis: variant.chassis,
+  };
+}
+
+/** Local storage key for the pinned finish (device-only, like the DNA). */
+export const SKIN_VARIANT_STORAGE_KEY = 'pulsedeck.skin-variant.v1';
+
+/** Read the pinned variant id back, tolerating junk storage. Never throws. */
+export function loadSkinVariantId(
+  storage?: Pick<Storage, 'getItem'> | null,
+): SkinVariantId | null {
+  try {
+    const raw = (storage ?? globalThis.localStorage)?.getItem(SKIN_VARIANT_STORAGE_KEY);
+    return raw ? skinVariantById(raw)?.id ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Persist the pinned variant (null clears it). Reports storage failure. */
+export function saveSkinVariantId(
+  variantId: SkinVariantId | null,
+  storage?: Pick<Storage, 'setItem' | 'removeItem'> | null,
+): boolean {
+  try {
+    const store = storage ?? globalThis.localStorage;
+    if (!store) return false;
+    if (variantId === null) store.removeItem(SKIN_VARIANT_STORAGE_KEY);
+    else store.setItem(SKIN_VARIANT_STORAGE_KEY, variantId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** One complete hardware skin: palette, labels and visualizer character. */
 export interface SkinConfig {
   id: PersonaId;

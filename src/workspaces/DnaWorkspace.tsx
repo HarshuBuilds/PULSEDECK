@@ -4,7 +4,7 @@ import {
   favoriteInstruments,
   type AdaptivePreferences,
 } from '../dna/adaptivePreferences';
-import { PERSONA_GUIDANCE, PERSONA_IDS, PERSONA_LABELS, SKINS } from '../dna/sonicDna';
+import { PERSONA_GUIDANCE, PERSONA_IDS, PERSONA_LABELS, SKINS, effectiveSkin, skinVariantsForPersona, type SkinVariantId } from '../dna/sonicDna';
 import { STARTER_PRESETS } from '../music/presets';
 import { getScale } from '../music/scales';
 import type { PersonaId, SonicDNA, SongProject } from '../types/studio';
@@ -19,6 +19,9 @@ export interface DnaWorkspaceProps {
   previewing: boolean;
   currentPreset: number;
   onPreview: (persona: PersonaId | null) => void;
+  /** v3.14 — pinned finish variant for the on-screen persona (item 10). */
+  skinVariant?: SkinVariantId | null;
+  onSelectSkinVariant?: (variant: SkinVariantId | null) => void;
   onReset: () => void;
   onLoadPreset: (index: number) => void;
   /** v1.6 — concrete learned choices from the instrument vault. */
@@ -63,6 +66,8 @@ export function DnaWorkspace({
   previewing,
   currentPreset,
   onPreview,
+  skinVariant = null,
+  onSelectSkinVariant,
   onReset,
   onLoadPreset,
   preferences,
@@ -99,7 +104,7 @@ export function DnaWorkspace({
           <Fingerprint size={15} style={{ color: accent }} />
           <h2 className="text-[14px] font-semibold text-ink">Sonic DNA</h2>
           <span className="font-mono text-[11px] text-muted">
-            {SKINS[skinPersona].name} skin · learning locally and reversibly
+            {SKINS[skinPersona].name} skin · {effectiveSkin(skinPersona, skinVariant).name} finish · learning locally and reversibly
           </span>
           <button
             type="button"
@@ -196,6 +201,52 @@ export function DnaWorkspace({
                 </button>
               ) : null}
             </div>
+
+            {onSelectSkinVariant && skinVariantsForPersona(skinPersona).length > 0 ? (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Finish
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onSelectSkinVariant(null)}
+                  aria-pressed={!skinVariant}
+                  className="h-8 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
+                  style={{
+                    borderColor: !skinVariant ? `${accent}99` : 'rgba(255,255,255,0.12)',
+                    backgroundColor: !skinVariant ? `${accent}1a` : 'rgba(255,255,255,0.03)',
+                    color: !skinVariant ? accent : 'var(--color-ink)',
+                  }}
+                >
+                  Standard
+                </button>
+                {skinVariantsForPersona(skinPersona).map((variant) => {
+                  const selected = skinVariant === variant.id;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      onClick={() => onSelectSkinVariant(selected ? null : variant.id)}
+                      aria-pressed={selected}
+                      title={variant.chassis}
+                      className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
+                      style={{
+                        borderColor: selected ? `${variant.accent}99` : 'rgba(255,255,255,0.12)',
+                        backgroundColor: selected ? `${variant.accent}1a` : 'rgba(255,255,255,0.03)',
+                        color: selected ? variant.accent : 'var(--color-ink)',
+                      }}
+                    >
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 rounded-full"
+                        style={{ background: variant.accent }}
+                      />
+                      {variant.name}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
           <div>
