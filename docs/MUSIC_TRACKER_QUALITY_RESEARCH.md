@@ -2,6 +2,46 @@
 
 > Deep technical audit of PulseDeck's current audio/music pipeline combined with modern Web Audio DSP, hardware/software tracker expressiveness (Renoise, Polyend Tracker, Dirtywave M8), and studio mixing/mastering practices. Use this document as the blueprint for upgrading PulseDeck's sound fidelity, groove feel, and tracker expressiveness while preserving live/offline WAV export parity.
 
+## Implementation status (v3.10)
+
+All four phases of [`MUSIC_TRACKER_QUALITY_PLAN.md`](./MUSIC_TRACKER_QUALITY_PLAN.md)
+are implemented. The audit in section 1 describes the pipeline **before** this
+work; the modules below are where each fix now lives:
+
+| Area | Module |
+| :--- | :--- |
+| Tempo-synced stereo ping-pong delay, sidechain release maths | `src/audio/fxBuses.ts` |
+| Pre-delay + early reflections + velvet-noise reverb | `src/audio/reverbImpulse.ts` |
+| 25 Hz sub-sonic guard, <120 Hz bass-mono crossover, glue defaults | `src/audio/masterBus.ts` |
+| −1.0 dBTP lookahead limiter and live soft ceiling | `src/audio/limiter.ts` |
+| Micro-timing, probability, ratchets, humanise | `src/music/trackerExpression.ts` |
+| Groove templates | `src/music/groove.ts` (`GROOVE_TEMPLATES`) |
+| Voice-led chord voicings | `src/music/voiceLeading.ts` |
+| PolyBLEP lead (worklet + native fallback) | `src/audio/voices/polyblepVoice.ts`, `public/worklets/polyblep-synth.js` |
+| True-peak limiter worklet | `public/worklets/true-peak-limiter.js` |
+| Live short-term LUFS + headroom | `src/audio/loudness.ts`, `src/components/LoudnessMeter.tsx` |
+
+Verification status (what a test actually drives, not what the code claims):
+
+| Item | Verified by | Result |
+| :--- | :--- | :--- |
+| PolyBLEP worklet loads and sounds | `tests/e2e/worklets-and-tracker.mjs` in Chromium | `usesWorklet === true`, audible output |
+| Limiter worklet holds −1.0 dBTP | same suite, offline render of a +12 dB source | peak ≤ 0.891, signal present |
+| Engine runs both worklets | same suite, real `AudioEngine` with the `saw` lead | `{ lead: 'worklet', limiter: 'worklet' }`, master peak ≤ 0.9 |
+| Tracker controls reach stored data | same suite at 375 px and 1440 px | values autosaved and restored after reload |
+| Groove + humanise controls | same suite, `MacroRack` selector and slider | stored, restored after reload, no overflow |
+| Tracker columns survive the schema | `tests/trackerExpression.test.ts` | legacy → schema 2 → legacy keeps every column |
+| Groove/humanise survive a deck sync | `tests/trackerExpression.test.ts` | `syncUniversalFromLegacy()` keeps both |
+| Tracker columns reach the MIDI file | `src/audio/midiExporter.ts` (`trackerHits()`) | groove, probability, ratchet, strum and micro-timing expand with the same helper as playback |
+| Composer chords are voice-led | `src/music/composer.ts` (`voiceLeadHarmony()`) | harmonic channels re-voiced after the ensemble pass |
+| Live LUFS uses a 3 s window | `tests/masterLimiter.test.ts` | `shortTermLufs()` reads `SHORT_TERM_SEC` of audio, not one analyser frame |
+| Worklet renders saw, square and pulse | `tests/e2e/worklets-and-tracker.mjs` | each shape is audible; the square is flat-topped where the saw is a ramp |
+
+Note from section 4.3: the live short-term LUFS meter reads the master analyser
+tap (kept in a rolling 3 s ring and measured with `shortTermLufs()`) rather than
+the limiter worklet's message port. The plan allows either source, so this is a
+design note, not an open item.
+
 ---
 
 ## 1. Current PulseDeck Pipeline Audit (Concrete Bottlenecks)

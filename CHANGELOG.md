@@ -3,6 +3,104 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.12.0] — Music playback & tracker quality (phases 1–4)
+
+Implements `docs/MUSIC_TRACKER_QUALITY_PLAN.md`: a cleaner mix bus, expressive
+voices, real tracker columns and a mastering ceiling, all shared by live
+playback and the offline WAV so a bounce matches what the room hears.
+
+### Added
+- **Shared FX buses** — `src/audio/fxBuses.ts` (`buildPingPongDelayBus`,
+  `delayTapSec`, `computeSidechainReleaseSec`) gives both paths a tempo-synced
+  stereo ping-pong delay with a damped feedback loop.
+- **Velvet reverb** — `src/audio/reverbImpulse.ts` (`createVelvetReverbImpulse`,
+  `buildReverbBus`) adds a 10–35 ms pre-delay, 15 early reflections, a filtered
+  velvet-noise tail and a 200 Hz wet high-pass; `createReverbImpulse` in
+  `channelRack.ts` now delegates to it.
+- **Master conditioning** — `src/audio/masterBus.ts` (`buildMasterConditioning`,
+  `applyMasterGlue`) inserts a 25 Hz sub-sonic guard and a <120 Hz bass-mono
+  crossover before the tape chain, with gentler glue compressor defaults.
+- **Tracker expression** — `src/music/trackerExpression.ts`
+  (`expandTrackerEvent`, `deterministicRoll`, `ratchetVelocities`) expands
+  micro-timing, probability, ratchets and humanise deterministically;
+  `src/music/groove.ts` gains six curated `GROOVE_TEMPLATES`.
+- **Voice leading** — `src/music/voiceLeading.ts` (`voiceLeadChord`) searches
+  every inversion and octave inside the register and keeps the closest voicing.
+  It is the single implementation: `theory.ts` delegates to it for the composer
+  and song script, and the pad lane (`legacyLanes.ts`) uses it directly.
+- **Mastering** — `src/audio/limiter.ts` (`applyLookaheadLimiter`,
+  `softCeilingCurve`, `prepareLimiterWorklet`) holds −1.0 dBTP offline and live.
+  `AudioEngine` swaps its soft-ceiling shaper for the lookahead worklet as soon
+  as the module loads and reports the result through `getVoicePaths()`, so a
+  host without AudioWorklet keeps the shaper instead of losing the ceiling.
+- **PolyBLEP lead** — `public/worklets/polyblep-synth.js` now drives the `saw`
+  hook voice (`LegacyLaneUnit`), with `src/audio/voices/polyblepVoice.ts`
+  falling back to the native saw lead offline and on old browsers. The worklet
+  renders saw, square and pulse (`shape` / `pulseWidth` messages), all three
+  proven in Chromium.
+- **MIDI parity** — `src/audio/midiExporter.ts` (`trackerHits()`) expands
+  groove, probability, ratchets, strum and micro-timing with the same
+  `expandTrackerEvent()` the live rack and the WAV bounce use, for the four
+  lanes and for dynamic channels.
+- **Tests** — `tests/audioQualityPhase1.test.ts`, `tests/expressiveVoices.test.ts`,
+  `tests/trackerExpression.test.ts`, `tests/voiceLeading.test.ts` and
+  `tests/masterLimiter.test.ts`.
+- **Browser proof** — `tests/e2e/worklets-and-tracker.mjs` loads both real
+  worklet modules in Chromium (`npm test` runs it), asserts the worklet branch
+  instead of the native fallback, and drives every new tracker control at
+  375 px and 1440 px through the autosaved session and a reload.
+
+### Changed
+- **Note expression reaches the voices** — `HybridVoiceManager.ts` keeps one
+  velocity per chord tone, honours strum, staccato, accent, bend, vibrato and
+  glide; `channelRack.ts` forwards `NoteEvent.expression` and expands tracker
+  columns for playback and export alike.
+- **Velocity shapes timbre** — `metallicHook.ts`, `titan808.ts`, `atmosPad.ts`
+  and `drums.ts` map velocity to filter, FM index, click and decay; the pad now
+  uses a per-chord filter and LFO-modulated chorus, and the hats use the
+  6-oscillator metallic cluster with a closed-hat choke group.
+- **Sample packs** — `localSamples.ts` decays upper harmonics faster, renders
+  plucked strings with Karplus-Strong and splices loops on zero crossings;
+  `samplerVoice.ts` uses those loop points and a velocity filter attack;
+  `smplrLoader.ts` loads 16 major-3rd zones instead of six octaves.
+- **Composer voice leading** — `composer.ts` (`voiceLeadHarmony()`) re-voices
+  consecutive chords in pads, keys, strings and choir through `voiceLeadChord()`
+  after the ensemble/refine pass, inside one octave of where they were written.
+- **Live LUFS window** — `LoudnessMeter.tsx` keeps a rolling 3 s ring of master
+  analyser frames and measures it with `shortTermLufs()` (`SHORT_TERM_SEC`), so
+  the short-term number integrates a phrase instead of one 46 ms frame.
+- **Mastering cost** — `applyLookaheadLimiter` builds its lookahead envelope
+  with a three-pass block max (`forwardMax`) instead of rescanning the window
+  per sample: 1182 ms → 75 ms on a 30 s stereo bounce (identical output), and
+  the limiter worklet keeps its required-gain values in a monotonic queue.
+- **Schema** — `StepEvent` gains `microOffset`, `probability`, `ratchet`,
+  `ratchetSlope` and `strumMs`; `NoteExpression` gains `probability`, `ratchet`,
+  `ratchetSlope` and `strumMs`; `SongProject`/`MusicalConfig` gain
+  `grooveTemplate` and `humanize`, preserved by `migrations.ts`.
+- **Studio UI** — `LaneEditor.tsx` adds per-step ratchet, probability,
+  micro-timing and pad strum; `PianoRoll.tsx` adds Glide/Strum/Probability/
+  Ratchet toggles for the selection; `MacroRack.tsx` adds the groove template
+  selector and the humanise slider next to the swing macro.
+
+### Fixed
+- **Double sidechain ducking** — dynamic channels are ducked once by their own
+  `sidechainAmount`; the shared bus only ducks the four shipped lanes.
+- **Linear sidechain pump** — the duck now recovers exponentially over a
+  tempo-synced 8th note (110–280 ms) in `AudioEngine.ts`, `channelRack.ts` and
+  `wavExporter.ts`.
+- **808 phase cancellation** — `titan808.ts` steals the previous body over 6 ms
+  instead of stacking sub notes.
+- **Groove and humanise lost on autosave** — `syncUniversalFromLegacy()` now
+  carries `musical.grooveTemplate` and `musical.humanize` from the deck
+  projection, so a reload no longer resets the pocket to straight.
+- **Tracker columns lost on load** — `normalizeLegacySteps()` now keeps
+  `microOffset`, `probability`, `ratchet`, `ratchetSlope` and `strumMs`, so the
+  four shipped lanes no longer forget their tracker settings after a save and
+  reload. Default values still stay out of the document, so older projects read
+  back byte-identical.
+- **Delay feedback loop** — the delay and reverb returns feed a dedicated
+  `musicSum` node, so the graph is not one long feedback cycle.
+
 ## [3.11.0] — Cast-aware repair, section clash, 6/8 grooves and toolchain freshness
 
 Fixes composition, audit, repair, and CLI toolchain defects uncovered during

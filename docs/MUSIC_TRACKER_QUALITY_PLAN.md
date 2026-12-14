@@ -1,7 +1,7 @@
 # PulseDeck — Music Playback & Tracker Quality Implementation Plan
 
 **Companion Research:** [`docs/MUSIC_TRACKER_QUALITY_RESEARCH.md`](./MUSIC_TRACKER_QUALITY_RESEARCH.md)  
-**Status:** Planned (ready for phased execution)  
+**Status:** Implemented (phases 1–4 shipped in v3.10; see the milestone tracker)  
 **Goal:** Upgrade PulseDeck's live audio quality, instrument realism, mix clarity, and tracker expressiveness across four incremental, fully tested phases—while keeping 100% live-vs-offline WAV parity and backward compatibility with all existing schema v1/v2 songs, templates, and tests.
 
 ---
@@ -30,7 +30,7 @@
 - **Files:** `src/audio/fxBuses.ts` *(new)*, `src/audio/AudioEngine.ts`, `src/audio/wavExporter.ts`
 - **Changes:**
   - Create `buildPingPongDelayBus(ctx, destination, bpm, subdivision = 'dotted8')` returning `{ input, setBpm, setSubdivision, dispose }`.
-  - Graph: `input -> HPF (240 Hz) -> LPF (4.8 kHz) -> delayL -> panL (-0.75) -> wetReturn -> destination`, cross-fed `delayL -> feedbackLPF (3.6 kHz) -> fbGain (0.34) -> delayR -> panR (+0.75) -> wetReturn` and `delayR -> fbGain -> delayL`.
+  - Graph: `input -> HPF (240 Hz) -> LPF (4.8 kHz) -> delayL -> panL (-0.75) -> wetReturn -> destination`, cross-fed `delayL -> feedbackLPF (3.6 kHz) -> fbGain (0.34) -> delayR -> panR (+0.75) -> wetReturn` and `delayR -> fbGain (0.34) -> delayL`.
   - Call `delayBus.setBpm(this.project.bpm)` on `setBpm()`, `loadProject()`, and `syncProject()` using smooth `setTargetAtTime` ramps.
   - Wire the identical `buildPingPongDelayBus` inside `wavExporter.ts`.
 
@@ -64,14 +64,15 @@
 - **Files:** `src/audio/instrumentCatalog.ts`, `src/audio/channelStrip.ts`
 - **Changes:**
   - Give newly created channels clean default `strip.hpfHz` based on role (`bass`: `0`, `drums`: `0`, `pad`/`harmony`/`keys`: `115`, `melody`/`lead`: `150`, `percussion`: `280`), while preserving explicit user overrides and existing saved documents.
+    - The table lives in `channelStrip.ts` as `ROLE_HPF_HZ`, applied by `defaultStripForRole()`; `universalProject.addTrackChannel()` uses it for every new channel, so `instrumentCatalog.ts` needs no change.
 
 ### Phase 1 Verification & Exit Criteria
-- [ ] New `tests/audioQualityPhase1.test.ts` covering:
+- [x] New `tests/audioQualityPhase1.test.ts` covering:
   - Velvet-noise IR determinism, pre-delay silence window, stereo decorrelation, and finite bounded peak/RMS.
   - Tempo-synced delay time & sidechain release calculations across `70–180 BPM`.
   - Master bass-mono crossover verifying low-frequency L/R phase alignment and high-frequency stereo retention.
   - Non-silent WAV export parity check via `renderSongExport`.
-- [ ] `npm run typecheck`, `npm test`, `npm run templates:audit`, and `npm run build` pass.
+- [x] `npm run typecheck`, `npm test`, `npm run templates:audit`, and `npm run build` pass.
 
 ---
 
@@ -123,12 +124,12 @@
   - Expand melodic `notesToLoad` from 6 octave notes (`C2–C7`) to major-3rd spacing (`C2, E2, G#2, C3, E3, G#3, C4, E4, G#4, C5, E5, G#5, C6, E6, G#6, C7` — 16 notes, max `±2` semitone stretch) while keeping IndexedDB caching and bounded load timeouts.
 
 ### Phase 2 Verification & Exit Criteria
-- [ ] New `tests/expressiveVoices.test.ts` verifying:
+- [x] New `tests/expressiveVoices.test.ts` verifying:
   - Per-pitch velocity independence and chord strum timing offsets.
   - Karplus-Strong buffer non-silence, pitch accuracy, and bounded peak.
   - Loopable `localSamples` zero-crossing continuity (no amplitude step discontinuity across `loopEnd -> loopStart`).
   - Harmonic spectral tilt (high harmonics decay faster than fundamental over time).
-- [ ] `npm run typecheck`, `npm test`, `npm run templates:audit`, and `npm run build` pass.
+- [x] `npm run typecheck`, `npm test`, `npm run templates:audit`, and `npm run build` pass.
 
 ---
 
@@ -157,7 +158,7 @@
     - `mpc54`, `mpc58`, `mpc62` (classic swing feels with subtle off-beat velocity feel)
     - `dilla_pocket` (snare/backbeat laid back `+9 ms`, alternating hats pushed/pulled)
     - `triplet_bounce` (jazz/blues/phonk shuffle)
-  - Implement pure `expandTrackerEvent(event, context)` in `trackerExpression.ts`:
+  - Implement pure `expandTrackerEvent(event, context)` in `trackerExpression.ts`; the bounded seeded drift it applies comes from `humanize.ts`:
     - Deterministically evaluates `probability` from `(songSeed, barIndex, stepIndex, trackId)` so live playback and WAV export agree 100%.
     - Expands `ratchet` (`2x/3x/4x`) into evenly spaced sub-triggers inside the step window with `up`/`down`/`flat` velocity ramps.
     - Applies `grooveTemplate` + `microOffset` + bounded seeded `humanize` timing/velocity drift.
@@ -168,6 +169,8 @@
 - **Changes:**
   - Implement pure `voiceLeadChord(previousMidi: number[] | null, nextPitchClasses: number[], range: [number, number]): number[]` that searches valid inversions/octaves inside `range` and selects the voicing minimizing total voice-movement distance while keeping common tones stationary.
   - Integrate into `composer.ts`, `script.ts`, and `legacyLanes.ts` (for consecutive pad chords) so chord progressions glide smoothly without jarring parallel jumps.
+    - `composer.ts` calls `voiceLeadHarmony()` after the ensemble/refine pass: every chord in a harmonic channel (pads, keys, strings, choir) is re-voiced inside one octave either side of where it was written.
+    - `script.ts` voices each part through `voiceLeadChord()` per part register, `legacyLanes.ts` keeps the previous pad voicing for the next chord.
 
 ### 3.4 Tracker Expression Controls in Studio UI
 - **Files:** `src/components/LaneEditor.tsx`, `src/components/PianoRoll.tsx`, `src/components/MacroRack.tsx` (or `TopBar.tsx`)
@@ -177,10 +180,29 @@
   - **Groove & Humanize Controls:** Add a compact **Groove** template selector and **Humanize** knob/slider alongside Swing so users can feel groove changes live while transport plays.
 
 ### Phase 3 Verification & Exit Criteria
-- [ ] New `tests/trackerExpression.test.ts` verifying probability determinism, ratchet subdivision timing/velocity slopes, micro-timing clamping, and groove template offsets.
-- [ ] New `tests/voiceLeading.test.ts` verifying voice-leading minimizes semitone distance vs. root-position chords across `ii–V–I`, `I–V–vi–IV`, and `Andalusian` progressions.
-- [ ] Existing migration (`tests/universal.test.ts`, `tests/universal2.test.ts`), share-link (`tests/shareApp.test.ts`), and MIDI (`tests/midi.test.ts`) round-trip tests pass with the new fields.
-- [ ] Browser visual check (Playwright) confirming clean layout at `375px`, `1024px`, and `1440px` with zero overflow or console errors.
+- [x] New `tests/trackerExpression.test.ts` verifying probability determinism, ratchet subdivision timing/velocity slopes, micro-timing clamping, and groove template offsets.
+- [x] New `tests/voiceLeading.test.ts` verifying voice-leading minimizes semitone distance vs. root-position chords across `ii–V–I`, `I–V–vi–IV`, and `Andalusian` progressions.
+- [x] Existing migration (`tests/universal.test.ts`, `tests/universal2.test.ts`), share-link (`tests/shareApp.test.ts`), and MIDI (`tests/midi.test.ts`) round-trip tests pass with the new fields.
+- [x] Browser visual check (Playwright) confirming clean layout at `375px`, `1024px`, and `1440px` with zero overflow or console errors.
+
+> **UI note:** per-step Ratchet / Probability / Micro-timing / Chord Strum live in
+> `LaneEditor.tsx`, the selected-note Glide / Strum / Probability / Ratchet
+> toggles live in the `PianoRoll.tsx` toolbar, and the **Groove** template
+> selector plus the **Humanise** slider sit in `MacroRack.tsx` under the swing
+> macro (`changeGroove` / `changeHumanize` in `useStudioDeck.ts`).
+>
+> `tests/e2e/worklets-and-tracker.mjs` clicks every one of those controls at
+> 375 px and 1440 px, checks for no page overflow, and proves the values reach
+> the autosaved session and come back after a reload. The same suite caught two
+> real bugs: `normalizeLegacySteps()` dropped the tracker columns on load, and
+> `syncUniversalFromLegacy()` dropped the groove and humanise on every autosave.
+> `tests/trackerExpression.test.ts` now locks both round trips.
+>
+> `midiExporter.ts` runs the same `expandTrackerEvent()` through its
+> `trackerHits()` helper for both the four lanes and the dynamic channels, so a
+> groove offset, a probability roll, a ratchet and a strum land on the same
+> beats in the MIDI file as in the room. The LaneEditor micro-timing control
+> nudges in 1/8 steps inside the plan's −25%…+25% range.
 
 ---
 
@@ -207,11 +229,26 @@
   - Add a rolling 3-second K-weighted Short-Term LUFS estimator using a pre-allocated ring buffer (or tapping the limiter worklet's `MessagePort` throttled to `10 Hz`) so `LoudnessMeter.tsx` shows real-time LUFS and true-peak headroom during playback—not just after offline export.
 
 ### Phase 4 Verification & Exit Criteria
-- [ ] New `tests/masterLimiter.test.ts` verifying:
+- [x] New `tests/masterLimiter.test.ts` verifying:
   - Peak output never exceeds `-1.0 dBTP` (`~0.891`) even under `+12 dB` transient bursts.
   - Quiet signals below threshold pass transparently (`< 0.05 dB` gain error).
   - PolyBLEP residual math reduces high-register aliasing compared to naive sawtooth waves.
-- [ ] Full verification suite: `npm run typecheck`, `npm test` (unit + `e2e-studio` + `e2e-followups` + `e2e-visual`), `npm run templates:audit`, and `npm run build`.
+- [x] New `tests/e2e/worklets-and-tracker.mjs` (real Chromium) verifying the worklet branch, not the fallback:
+  - `PolyBlepVoice.prepare()` reports `usesWorklet` and its note is audible through an analyser.
+  - The limiter worklet, rendered offline with a +12 dB source, holds the −1.0 dBTP ceiling and still passes signal.
+  - A real `AudioEngine` with the `saw` lead reports `{ lead: 'worklet', limiter: 'worklet' }`, plays above silence and keeps the master peak under the ceiling.
+- [x] Full verification suite: `npm run typecheck`, `npm test` (unit + `e2e-studio` + `e2e-followups` + `e2e-worklets-and-tracker` + `e2e-visual`), `npm run templates:audit`, and `npm run build`.
+
+> **Live LUFS source:** `LoudnessMeter.tsx` keeps a rolling 3 s ring of the
+> newest master-analyser frames (pre-allocated `Float32Array`) and measures it
+> with `shortTermLufs()` in `loudness.ts` (`SHORT_TERM_SEC = 3`), so the number
+> integrates a phrase instead of one 46 ms frame. It reads the analyser tap, not
+> the limiter worklet's message port; the plan allows either source.
+>
+> **PolyBLEP shapes:** the worklet renders saw, square and pulse (`shape` and
+> `pulseWidth` messages from `PolyBlepVoice.trigger()`); `tests/e2e/worklets-and-tracker.mjs`
+> renders all three through the real worklet and checks the square is
+> flat-topped where the saw is a ramp.
 
 ---
 
@@ -219,7 +256,7 @@
 
 | Phase | Target Deliverable | Key New Modules | Primary Test Suite | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phase 1** | Clean mix bus, ping-pong delay, velvet reverb, 808 mono-steal, hat choke, sidechain fix | `src/audio/fxBuses.ts`, `src/audio/reverbImpulse.ts`, `src/audio/masterBus.ts` | `tests/audioQualityPhase1.test.ts` | Pending |
-| **Phase 2** | Full note expression, velocity-to-timbre, metallic hats, animated pad, Karplus-Strong + loopable local samples, denser `smplr` zones | Updates across `src/audio/voices/*`, `localSamples.ts`, `samplerVoice.ts`, `HybridVoiceManager.ts`, `smplrLoader.ts` | `tests/expressiveVoices.test.ts` | Pending |
-| **Phase 3** | Micro-timing, probability, ratchets, chord strum, groove templates, voice-led chords + Studio UI | `src/music/trackerExpression.ts`, `src/music/voiceLeading.ts` | `tests/trackerExpression.test.ts`, `tests/voiceLeading.test.ts` | Pending |
-| **Phase 4** | AudioWorklet PolyBLEP synth, lookahead true-peak limiter (`-1.0 dBTP`), live LUFS meter | `src/audio/limiter.ts`, `public/worklets/true-peak-limiter.js`, `public/worklets/polyblep-synth.js` | `tests/masterLimiter.test.ts` | Pending |
+| **Phase 1** | Clean mix bus, ping-pong delay, velvet reverb, 808 mono-steal, hat choke, sidechain fix | `src/audio/fxBuses.ts`, `src/audio/reverbImpulse.ts`, `src/audio/masterBus.ts` | `tests/audioQualityPhase1.test.ts` | Done |
+| **Phase 2** | Full note expression, velocity-to-timbre, metallic hats, animated pad, Karplus-Strong + loopable local samples, denser `smplr` zones | Updates across `src/audio/voices/*`, `localSamples.ts`, `samplerVoice.ts`, `HybridVoiceManager.ts`, `smplrLoader.ts` | `tests/expressiveVoices.test.ts` | Done |
+| **Phase 3** | Micro-timing, probability, ratchets, chord strum, groove templates, voice-led chords + Studio UI | `src/music/trackerExpression.ts`, `src/music/voiceLeading.ts` | `tests/trackerExpression.test.ts`, `tests/voiceLeading.test.ts`, `tests/e2e/worklets-and-tracker.mjs` (UI) | Done (UI verified at 375 px and 1440 px) |
+| **Phase 4** | AudioWorklet PolyBLEP synth, lookahead true-peak limiter (`-1.0 dBTP`), live LUFS meter | `src/audio/limiter.ts`, `public/worklets/true-peak-limiter.js`, `public/worklets/polyblep-synth.js` | `tests/masterLimiter.test.ts`, `tests/e2e/worklets-and-tracker.mjs` (worklet path) | Done (worklet lead + limiter verified in Chromium; LUFS reads the analyser tap) |
