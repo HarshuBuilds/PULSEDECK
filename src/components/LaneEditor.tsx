@@ -27,6 +27,28 @@ const VOICES: { id: HookVoice; label: string }[] = [
   { id: 'saw', label: 'Saw' },
 ];
 
+/* v3.10 — tracker columns: ratchet, probability, micro-timing, chord strum. */
+const RATCHET_CYCLE = [1, 2, 3, 4] as const;
+const PROBABILITY_CYCLE = [1, 0.75, 0.5, 0.25] as const;
+const STRUM_CYCLE = [0, 8, 16, 24] as const;
+
+function nextInCycle<T>(list: readonly T[], value: T): T {
+  const index = list.indexOf(value);
+  return list[(index + 1) % list.length] ?? list[0]!;
+}
+
+/** Nudge micro-timing inside ±25% of a step (the plan's column range), 1/8 at a time. */
+function nudgeMicro(value: number, delta: number): number {
+  return Math.max(-0.25, Math.min(0.25, Math.round((value + delta) * 1000) / 1000));
+}
+
+/** `0`, `+1/8` or `−2/8`: the current micro-timing in eighths of a step. */
+function microLabel(value: number): string {
+  const eighths = Math.round(value * 8);
+  if (eighths === 0) return '0';
+  return `${eighths > 0 ? '+' : '−'}${Math.abs(eighths)}/8`;
+}
+
 /**
  * Compact editor for lanes that have no dedicated instrument page: real
  * per-step velocity, in-key transposition, glide and the hook's voice switch.
@@ -152,8 +174,9 @@ export function LaneEditor({
               notes.map((note) => (
                 <div
                   key={note.step}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-deck-950/60 px-2.5 py-1.5"
+                  className="space-y-1.5 rounded-lg border border-white/[0.08] bg-deck-950/60 px-2.5 py-1.5"
                 >
+                  <div className="flex items-center gap-1.5">
                   <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-muted">
                     {String(note.step + 1).padStart(2, '0')}
                   </span>
@@ -221,6 +244,93 @@ export function LaneEditor({
                   >
                     <Trash2 size={11} />
                   </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1 pl-7">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(
+                          note.step,
+                          { ratchet: nextInCycle(RATCHET_CYCLE, note.ratchet ?? 1) },
+                          'Set ratchet',
+                        )
+                      }
+                      aria-label={`Step ${note.step + 1} ratchet`}
+                      title="Ratchet: 1x / 2x / 3x / 4x inside the step"
+                      className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    >
+                      R{note.ratchet ?? 1}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(
+                          note.step,
+                          { probability: nextInCycle(PROBABILITY_CYCLE, note.probability ?? 1) },
+                          'Set probability',
+                        )
+                      }
+                      aria-label={`Step ${note.step + 1} probability`}
+                      title="Chance the step fires (deterministic per bar)"
+                      className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    >
+                      {Math.round((note.probability ?? 1) * 100)}%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(
+                          note.step,
+                          { microOffset: nudgeMicro(note.microOffset ?? 0, -0.125) },
+                          'Nudged step earlier',
+                        )
+                      }
+                      aria-label={`Step ${note.step + 1} earlier`}
+                      title={`Micro-timing: 1/8 step earlier within ±25% (now ${microLabel(note.microOffset ?? 0)})`}
+                      className="h-6 w-6 rounded border border-white/[0.1] font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    >
+                      ‒
+                    </button>
+                    <span
+                      title="Micro-timing offset in 1/8 steps"
+                      className="min-w-6 text-center font-mono text-[10px] tabular-nums"
+                      style={{ color: note.microOffset ? accent : 'var(--color-muted)' }}
+                    >
+                      {microLabel(note.microOffset ?? 0)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(
+                          note.step,
+                          { microOffset: nudgeMicro(note.microOffset ?? 0, 0.125) },
+                          'Nudged step later',
+                        )
+                      }
+                      aria-label={`Step ${note.step + 1} later`}
+                      title={`Micro-timing: 1/8 step later within ±25% (now ${microLabel(note.microOffset ?? 0)})`}
+                      className="h-6 w-6 rounded border border-white/[0.1] font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                    >
+                      +
+                    </button>
+                    {trackId === 'pad' ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          patch(
+                            note.step,
+                            { strumMs: nextInCycle(STRUM_CYCLE, note.strumMs ?? 0) },
+                            'Set chord strum',
+                          )
+                        }
+                        aria-label={`Step ${note.step + 1} chord strum`}
+                        title="Chord strum per voice, in milliseconds"
+                        className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] uppercase text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      >
+                        str {note.strumMs ?? 0}
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               ))
             )}

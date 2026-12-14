@@ -56,7 +56,7 @@ import { addTrackChannel, removeTrackChannel, syncUniversalFromLegacy, updateTra
 import { loadFavorites, loadRecents, rememberRecent, saveFavorites } from '.././state/vaultPrefs';
 import { loadPreferences, rememberGenre, rememberInstrument, savePreferences, type AdaptivePreferences } from '.././dna/adaptivePreferences';
 import { ACOUSTIC_SPACES, PROJECT_SCHEMA_VERSION, dynamicChannels as selectDynamicChannels, type TrackChannel, type UniversalProject } from '.././types/universal';
-import { TRACK_IDS, createEmptyLocks, trackLength, type AgentAction, type ChannelMix, type ChannelState, type NarrationTone, type PersonaId, type ScaleName, type SongProject, type SonicDNA, type StepEvent, type StudioLocks, type TrackId, type WorkspaceId } from '.././types/studio';
+import { TRACK_IDS, createEmptyLocks, trackLength, type AgentAction, type ChannelMix, type ChannelState, type GrooveTemplateId, type NarrationTone, type PersonaId, type ScaleName, type SongProject, type SonicDNA, type StepEvent, type StudioLocks, type TrackId, type WorkspaceId } from '.././types/studio';
 
 const PRESET_LABELS = ['Phonk', 'Lo-Fi', 'Synth', 'Trap'];
 
@@ -581,6 +581,51 @@ export function useStudioDeck() {
     };
     applyUniversalDocument(next, { record: `Meter · ${signature}` });
     pushPill(`🎚 Meter · ${signature}`, 'info');
+  };
+
+  /**
+   * v3.10 — groove pocket and humanise are live musical settings. They live in
+   * the canonical document, so the deck projection and the engine both get the
+   * new value in the same commit.
+   */
+  const commitMusical = (
+    musical: UniversalProject['musical'],
+    label: string,
+    coalesceKey?: string,
+  ) => {
+    const previousUniversal = universalRef.current;
+    // Fold the deck's current lane steps in first: the canonical document can
+    // be one debounce behind, and a musical-only edit must not revert them.
+    const merged = syncUniversalFromLegacy(previousUniversal, projectRef.current, {
+      channels,
+      persona: deckPersona,
+    });
+    const next: UniversalProject = {
+      ...merged,
+      musical,
+      metadata: { ...merged.metadata, updatedAt: Date.now() },
+    };
+    applyUniversalDocument(next);
+    const legacy = projectToLegacy(next);
+    commitProject(legacy, label, coalesceKey, previousUniversal);
+    engine.syncProject(legacy, deckPersona);
+  };
+
+  const changeGroove = (template: GrooveTemplateId) => {
+    commitMusical(
+      { ...universalRef.current.musical, grooveTemplate: template },
+      `Groove · ${template}`,
+    );
+    pushPill(`🥁 Groove · ${template}`, 'info');
+  };
+
+  const changeHumanize = (amount: number) => {
+    const humanize = Math.min(1, Math.max(0, amount));
+    commitMusical(
+      { ...universalRef.current.musical, humanize },
+      `Humanise · ${Math.round(humanize * 100)}%`,
+      'humanize',
+    );
   };
 
   const changeAcousticSpace = (spaceId: UniversalProject['acoustics']['id']) => {
@@ -2705,7 +2750,9 @@ export function useStudioDeck() {
     changeBassParams,
     changeChannel,
     changeChannelStrip,
+    changeGroove,
     changeHookVoice,
+    changeHumanize,
     changeMeter,
     changeMix,
     changeScale,

@@ -13,7 +13,7 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
-import type { NoteEvent, TrackChannel } from '../types/universal';
+import type { NoteEvent, NoteExpression, TrackChannel } from '../types/universal';
 import { TICKS_PER_QUARTER, TICKS_PER_STEP } from '../types/universal';
 import type { ScaleName } from '../types/studio';
 import {
@@ -335,6 +335,33 @@ export function PianoRoll({
     onChange(next, patch === 'duration' ? 'Changed note length' : 'Changed note velocity');
   };
 
+  /** v3.10 — tracker expression on the selected notes. */
+  const applyExpression = (patch: Partial<NoteExpression>, label: string) => {
+    if (!channel || selectedIds.length === 0) return;
+    onChange(
+      channel.notes.map((note) =>
+        selectedIds.includes(note.id)
+          ? { ...note, expression: { ...note.expression, ...patch } }
+          : note,
+      ),
+      label,
+    );
+  };
+
+  const toggleGlide = () => {
+    if (!channel || selectedIds.length === 0) return;
+    onChange(
+      channel.notes.map((note) =>
+        selectedIds.includes(note.id) ? { ...note, glide: !note.glide } : note,
+      ),
+      'Toggled glide',
+    );
+  };
+
+  const selectedExpression = selectedEvent?.expression;
+  const nextOf = <T,>(list: readonly T[], value: T): T =>
+    list[(list.indexOf(value) + 1) % list.length] ?? list[0]!;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5">
       <section
@@ -531,6 +558,69 @@ export function PianoRoll({
               className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
             >
               <TrendingUp size={12} /> Ramp
+            </button>
+          </span>
+
+          {/* v3.10 — tracker columns for the selected notes. */}
+          <span className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleGlide}
+              disabled={selectedIds.length === 0}
+              aria-pressed={Boolean(selectedEvent?.glide)}
+              aria-label="Toggle glide on the selection"
+              className="h-8 rounded-lg border px-2.5 font-mono text-[10px] uppercase transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+              style={{
+                borderColor: selectedEvent?.glide ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                color: selectedEvent?.glide ? accent : 'var(--color-muted)',
+              }}
+            >
+              Glide
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                applyExpression(
+                  { strumMs: nextOf([0, 8, 16, 24] as const, (selectedExpression?.strumMs ?? 0) as 0 | 8 | 16 | 24) },
+                  'Set chord strum',
+                )
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Cycle chord strum on the selection"
+              title="Chord strum per voice, in milliseconds"
+              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] uppercase text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+            >
+              Strum {selectedExpression?.strumMs ?? 0}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                applyExpression(
+                  { probability: nextOf([1, 0.75, 0.5, 0.25] as const, (selectedExpression?.probability ?? 1) as 1 | 0.75 | 0.5 | 0.25) },
+                  'Set probability',
+                )
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Cycle probability on the selection"
+              title="Chance the note fires (deterministic per bar)"
+              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+            >
+              {Math.round((selectedExpression?.probability ?? 1) * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                applyExpression(
+                  { ratchet: nextOf([1, 2, 3, 4] as const, (selectedExpression?.ratchet ?? 1) as 1 | 2 | 3 | 4) },
+                  'Set ratchet',
+                )
+              }
+              disabled={selectedIds.length === 0}
+              aria-label="Cycle ratchet on the selection"
+              title="Ratchet: 1x / 2x / 3x / 4x inside the step"
+              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+            >
+              R{selectedExpression?.ratchet ?? 1}
             </button>
           </span>
 

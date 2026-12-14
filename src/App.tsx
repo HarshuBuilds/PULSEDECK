@@ -39,7 +39,7 @@ import { trackLength } from './types/studio';
 export default function App() {
   const {
     PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument, agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
-    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip, changeHookVoice, changeMeter, changeMix, changeScale, changeTempo,
+    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip,     changeHookVoice, changeHumanize, changeGroove, changeMeter, changeMix, changeScale, changeTempo,
     channels, commitProject, commitSections, composePrompt, currentProjectId, cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync, dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant,
     duplicateProject, dynamicChannels, drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack, applyReference, compressing, deleteSongVersion, exportCompressed, exportError, exportMaster, exportMidiOnly, exportOpen,
     exportProjectFile, exportStems, exporting, importMidiFiles, repairs, repairing, repairSong, restoreSongVersion, saveCurrentVersion, versions, favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack, kickNow, knobs,
@@ -263,7 +263,11 @@ export default function App() {
                       )
                     }
                   />
-                  <MacroRack knobs={knobs} accent={persona.accent} />
+                  <MacroRack
+                    knobs={knobs}
+                    accent={persona.accent}
+                    groove={{ groove: project.grooveTemplate ?? 'straight', humanize: project.humanize ?? 0, onGroove: changeGroove, onHumanize: changeHumanize }}
+                  />
                 </div>
 
                 <EnsembleBar

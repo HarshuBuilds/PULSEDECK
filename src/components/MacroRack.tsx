@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Gauge, Lock, LockOpen } from 'lucide-react';
+import { GROOVE_TEMPLATES } from '../music/groove';
+import type { GrooveTemplateId } from '../types/studio';
 
 export type MacroId = 'drive' | 'sidechain' | 'swing' | 'filter';
 
@@ -30,7 +32,23 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const SWEEP = CIRCUMFERENCE * 0.75;
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
-export function MacroRack({ knobs, accent }: { knobs: MacroKnob[]; accent: string }) {
+export interface GrooveControls {
+  groove: GrooveTemplateId;
+  humanize: number;
+  onGroove: (template: GrooveTemplateId) => void;
+  onHumanize: (amount: number) => void;
+}
+
+export function MacroRack({
+  knobs,
+  accent,
+  groove,
+}: {
+  knobs: MacroKnob[];
+  accent: string;
+  /** v3.10 — groove pocket and humanise, next to the swing macro. */
+  groove?: GrooveControls;
+}) {
   return (
     <section
       aria-label="Macro rack"
@@ -49,6 +67,42 @@ export function MacroRack({ knobs, accent }: { knobs: MacroKnob[]; accent: strin
           <Knob key={knob.id} {...knob} />
         ))}
       </div>
+
+      {groove ? (
+        <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3" data-agent-target="groove">
+          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
+            Groove
+            <select
+              value={groove.groove}
+              onChange={(event) => groove.onGroove(event.target.value as GrooveTemplateId)}
+              aria-label="Groove template"
+              className="ml-auto h-7 max-w-[58%] rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
+            >
+              {Object.values(GROOVE_TEMPLATES).map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
+            Humanise
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(groove.humanize * 100)}
+              onChange={(event) => groove.onHumanize(Number(event.target.value) / 100)}
+              aria-label="Humanise amount"
+              className="ml-auto w-[52%] accent-current"
+              style={{ color: accent }}
+            />
+            <span className="w-8 text-right font-mono text-[11px] tabular-nums text-ink">
+              {Math.round(groove.humanize * 100)}%
+            </span>
+          </label>
+        </div>
+      ) : null}
 
       <p className="mt-4 border-t border-white/[0.08] pt-2.5 text-[11px] leading-relaxed text-muted">
         Drag or scroll · double-click resets · lock blocks agent edits
