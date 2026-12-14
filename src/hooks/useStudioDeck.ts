@@ -8,6 +8,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useDeckHistory } from './useDeckHistory';
+import { useStageNarration } from './stageNarration';
+import { useDeckEffects } from './deckEffects';
 import { ActionDispatcher, basslineFromDegrees, describeAction, drumPatternFromEuclidean, hookFromDegrees, normalizeSteps, padFromDegrees, sanitizeSections, targetForAction } from '.././agent/actionDispatcher';
 import { demoScenarioFor } from '.././agent/demoAgent';
 import { retuneProject } from '.././music/composer';
@@ -32,8 +34,7 @@ import { type AgentEvent, type AgentEventStatus, type AgentChange } from '.././c
 import { type MacroId, type MacroKnob } from '.././components/MacroRack';
 import { type BridgeStatus, type PresetChip, type ShareMode } from '.././components/TopBar';
 import { mutatePattern } from '.././components/TrackMixer';
-import { type StagePill } from '.././components/VisualStage';
-import { BPM_LISTEN_THRESHOLD_SEC, KEEP_BONUS, SKINS, clearStoredDna, createDefaultDna, dominantPersona, keepPattern, learnFromListening, loadDna, saveDna, type DnaSample } from '.././dna/sonicDna';
+import { BPM_LISTEN_THRESHOLD_SEC, KEEP_BONUS, SKINS, clearStoredDna, createDefaultDna, dominantPersona, keepPattern, learnFromListening, loadDna, type DnaSample } from '.././dna/sonicDna';
 import { channelDefaultsFor, getInstrument } from '.././audio/instrumentCatalog';
 import { applyEnsemble, getEnsemble, type EnsembleId, type EnsembleMode } from '.././music/genreEnsembles';
 import { stepDurationSec } from '.././music/groove';
@@ -41,7 +42,7 @@ import { applyPromptEdits, composeFromPrompt } from '.././music/promptComposer';
 import { STARTER_PRESETS } from '.././music/presets';
 import { getScale } from '.././music/scales';
 import { buildShareUrlForProject, readShareFromLocation } from '.././share/shareLink';
-import { clearSession, hydrateLibrary, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, pruneTrash, saveSession, serializeProjectFile, subscribeLibrary, type SavedProject, type SavedSession, type TrashEntry } from '.././state/projectLibrary';
+import { clearSession, libraryStorageMode, loadProjects, loadSession, newProjectId, parseProjectFile, persistProjects, pruneTrash, serializeProjectFile, type SavedProject, type SavedSession, type TrashEntry } from '.././state/projectLibrary';
 import {
   bridgeAuthHeaders,
   deleteDiskProject,
@@ -56,7 +57,7 @@ import { addTrackChannel, removeTrackChannel, syncUniversalFromLegacy, updateTra
 import { loadFavorites, loadRecents, rememberRecent, saveFavorites } from '.././state/vaultPrefs';
 import { loadPreferences, rememberGenre, rememberInstrument, savePreferences, type AdaptivePreferences } from '.././dna/adaptivePreferences';
 import { ACOUSTIC_SPACES, PROJECT_SCHEMA_VERSION, dynamicChannels as selectDynamicChannels, type TrackChannel, type UniversalProject } from '.././types/universal';
-import { TRACK_IDS, createEmptyLocks, trackLength, type AgentAction, type ChannelMix, type ChannelState, type GrooveTemplateId, type NarrationTone, type PersonaId, type ScaleName, type SongProject, type SonicDNA, type StepEvent, type StudioLocks, type TrackId, type WorkspaceId } from '.././types/studio';
+import { TRACK_IDS, createEmptyLocks, trackLength, type AgentAction, type ChannelMix, type ChannelState, type GrooveTemplateId, type PersonaId, type ScaleName, type SongProject, type SonicDNA, type StepEvent, type StudioLocks, type TrackId, type WorkspaceId } from '.././types/studio';
 
 const PRESET_LABELS = ['Phonk', 'Lo-Fi', 'Synth', 'Trap'];
 
@@ -180,12 +181,7 @@ export function useStudioDeck() {
     project.sections[0]?.id ?? null,
   );
   const [stageExpanded, setStageExpanded] = useState(false);
-  const [agentFlash, setAgentFlash] = useState<{
-    trackId: TrackId;
-    steps: number[];
-    at: number;
-  } | null>(null);
-  const flashTimer = useRef<number | null>(null);
+  // agentFlash, stageFeedback and flashTrack live in useStageNarration (v3.14).
   const [macroTouch, setMacroTouch] = useState<Record<MacroId, number>>({
     drive: 0,
     sidechain: 0,
@@ -195,15 +191,6 @@ export function useStudioDeck() {
   const touchMacro = (id: MacroId) =>
     setMacroTouch((current) => ({ ...current, [id]: current[id] + 1 }));
 
-  const flashTrack = (trackId: TrackId, steps: StepEvent[]) => {
-    setAgentFlash({
-      trackId,
-      steps: steps.filter((event) => event.active).map((event) => event.step),
-      at: Date.now(),
-    });
-    if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
-    flashTimer.current = window.setTimeout(() => setAgentFlash(null), 1800);
-  };
 
   // v1.1 — projects library. v3.4 — IndexedDB is the library, no 24-entry cap.
   const [projects, setProjects] = useState<SavedProject[]>(() => loadProjects());
@@ -282,7 +269,6 @@ export function useStudioDeck() {
   const [bridgeStatus, setBridgeStatus] = useState<BridgeStatus>('connecting');
   const [activeSource, setActiveSource] = useState<'bridge' | 'demo' | null>(null);
   const [lastSync, setLastSync] = useState<number | null>(null);
-  const [stageFeedback, setStageFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     setSnapshot(engine.getSnapshot());
@@ -699,104 +685,25 @@ export function useStudioDeck() {
     learn(3);
   };
 
-  useEffect(() => {
-    saveDna(dna);
-  }, [dna]);
+  useDeckEffects({
+    engine, dna, skinPersona, motion, uiSounds, channels, dynamicChannels, project, deckPersona,
+    universalRef, projectRef,
+    onAutosaved: (payload) => { setSession(payload); setSaveState('saved'); },
+    setProjects, setTrash, locks, bridgeStatus, bridgeToken,
+  });
 
-  useEffect(() => {
-    document.documentElement.dataset.persona = skinPersona;
-  }, [skinPersona]);
-
-  useEffect(() => {
-    document.documentElement.dataset.motion = motion;
-  }, [motion]);
-
-  useEffect(() => {
-    engine.setVinylCrackle(skinPersona === 'lofi');
-  }, [engine, skinPersona]);
-
-  useEffect(() => {
-    engine.setUiSounds(uiSounds);
-  }, [engine, uiSounds]);
-
-  /** Keep the engine's real mixer nodes in step with the UI channel state. */
-  useEffect(() => {
-    for (const trackId of TRACK_IDS) {
-      engine.setTrackVolume(trackId, channels[trackId].volume);
-      engine.setTrackPan(trackId, channels[trackId].pan);
-    }
-  }, [engine, channels]);
-
-  /** v1.1 — dynamic tracks (anything beyond the four shipped lanes) are real. */
-  useEffect(() => {
-    engine.setDynamicChannels(dynamicChannels);
-    engine.setDynamicSectionActivity(universalRef.current.sections);
-  }, [engine, dynamicChannels]);
-
-  /**
-   * Autosave the whole deck: canonical schema-2 document, 1.0 projection, mix
-   * and persona. Extra dynamic tracks survive every debounce because they live
-   * on the canonical document, not on the four legacy lanes.
-   */
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const document = syncUniversalFromLegacy(universalRef.current, projectRef.current, {
-        channels,
-        persona: deckPersona,
-      });
-      universalRef.current = document;
-      engine.setDynamicSectionActivity(document.sections);
-
-      const payload: SavedSession = {
-        savedAt: Date.now(),
-        persona: deckPersona,
-        project: projectRef.current,
-        channels,
-        universal: document,
-        schemaVersion: PROJECT_SCHEMA_VERSION,
-      };
-      saveSession(payload);
-      setSession(payload);
-      setSaveState('saved');
-    }, 900);
-
-    return () => window.clearTimeout(timer);
-  }, [project, deckPersona, channels, dynamicChannels, engine]);
-
-  /**
-   * v3.4 — hydrate the full IndexedDB library over the boot mirror.
-   * v3.6 — read the trash too, and re-read when another tab writes, so two
-   * open tabs cannot drop each other's rows.
-   */
-  useEffect(() => {
-    let cancelled = false;
-    const load = () => {
-      void hydrateLibrary().then((record) => {
-        if (cancelled) return;
-        setProjects(record.projects);
-        setTrash(record.trash);
-      });
-    };
-    load();
-    const stop = subscribeLibrary(load);
-    return () => {
-      cancelled = true;
-      stop();
-    };
-  }, []);
-
-  // v3.6 — an agent reads /agent, so the locks must live there too.
-  useEffect(() => {
-    if (bridgeStatus !== 'online' || typeof fetch !== 'function') return;
-    const timer = window.setTimeout(() => {
-      void fetch('/agent/locks', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', ...bridgeAuthHeaders(bridgeToken) },
-        body: JSON.stringify({ tracks: locks.tracks, arrangement: locks.arrangement }),
-      }).catch(() => undefined);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [locks, bridgeStatus, bridgeToken]);
+  const applyRef = useRef<(action: AgentAction, remaining: number) => void>(() => undefined);
+  const dispatcherRef = useRef<ActionDispatcher | null>(null);
+  if (dispatcherRef.current === null) {
+    dispatcherRef.current = new ActionDispatcher({
+      apply: (action, remaining) => applyRef.current(action, remaining),
+      onIdle: () => {
+        setDemoRunning(false);
+        setAgentQueue(0);
+      },
+    });
+  }
+  const dispatcher = dispatcherRef.current;
 
   const listened = useRef({ bpm: 0, seconds: 0 });
   useEffect(() => {
@@ -823,64 +730,8 @@ export function useStudioDeck() {
 
   /* ---------------- narration, cursor and queue ---------------- */
 
-  const [pills, setPills] = useState<StagePill[]>([]);
-  const pillSeq = useRef(0);
-  const pillTimers = useRef(new Set<number>());
+  const { pills, cursor, stageFeedback, agentFlash, pushPill, showFeedback, showCursor, flashTrack } = useStageNarration();
 
-  const [cursor, setCursor] = useState<{ target: string; label: string } | null>(null);
-  const cursorTimer = useRef<number | null>(null);
-  const feedbackTimer = useRef<number | null>(null);
-
-  const applyRef = useRef<(action: AgentAction, remaining: number) => void>(() => undefined);
-  const dispatcherRef = useRef<ActionDispatcher | null>(null);
-  if (dispatcherRef.current === null) {
-    dispatcherRef.current = new ActionDispatcher({
-      apply: (action, remaining) => applyRef.current(action, remaining),
-      onIdle: () => {
-        setDemoRunning(false);
-        setAgentQueue(0);
-      },
-    });
-  }
-  const dispatcher = dispatcherRef.current;
-
-  const pushPill = (message: string, tone: NarrationTone = 'info') => {
-    pillSeq.current += 1;
-    const id = pillSeq.current;
-    setPills((current) => [...current.slice(-2), { id, message, tone }]);
-
-    const timer = window.setTimeout(() => {
-      pillTimers.current.delete(timer);
-      setPills((current) => current.filter((pill) => pill.id !== id));
-    }, 4600);
-    pillTimers.current.add(timer);
-  };
-
-  const showFeedback = (message: string | null) => {
-    setStageFeedback(message);
-    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
-    if (message) {
-      feedbackTimer.current = window.setTimeout(() => setStageFeedback(null), 6000);
-    }
-  };
-
-  const showCursor = (target: string | null, label: string) => {
-    if (!target) return;
-    setCursor({ target, label });
-    if (cursorTimer.current !== null) window.clearTimeout(cursorTimer.current);
-    cursorTimer.current = window.setTimeout(() => setCursor(null), 1800);
-  };
-
-  useEffect(
-    () => () => {
-      for (const timer of pillTimers.current) window.clearTimeout(timer);
-      pillTimers.current.clear();
-      if (cursorTimer.current !== null) window.clearTimeout(cursorTimer.current);
-      if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
-      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
-    },
-    [],
-  );
 
   /* ---------------- agent event log ---------------- */
 
