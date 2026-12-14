@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { AudioWaveform, Upload } from 'lucide-react';
-import { analyzeReference, type ReferenceAnalysis } from '../audio/referenceAnalysis';
+import { AudioWaveform, Lock, Upload } from 'lucide-react';
+import { analyzeReference, REFERENCE_MATCH_MIN_CONFIDENCE, referenceMatchGate, type ReferenceAnalysis } from '../audio/referenceAnalysis';
 import type { ScaleName } from '../types/studio';
 
 export interface ReferenceTrackCardProps {
@@ -96,7 +96,7 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
               >
                 <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{label}</p>
                 <p className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-ink">{value}</p>
-                {Number(confidence) < 0.35 ? (
+                {Number(confidence) < REFERENCE_MATCH_MIN_CONFIDENCE ? (
                   <p className="mt-0.5 font-mono text-[9px] uppercase text-[color:var(--color-warn)]">
                     low confidence
                   </p>
@@ -118,19 +118,30 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
               {fileName} · local estimate. Low confidence means the song has little pulse or an
               ambiguous key.
             </p>
-            {onApply && analysis.bpm > 0 ? (
-              <button
-                type="button"
-                onClick={() => onApply(analysis.bpm, analysis.key)}
-                className="h-8 rounded-lg border px-3 text-[12px] font-semibold transition-colors hover:opacity-90"
-                style={{
-                  borderColor: `${accent}88`,
-                  backgroundColor: `${accent}1a`,
-                  color: accent,
-                }}
-              >
-                Match tempo & key
-              </button>
+            {onApply ? (
+              referenceMatchGate(analysis).allowed && analysis.bpm > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onApply(analysis.bpm, analysis.key)}
+                  className="h-8 rounded-lg border px-3 text-[12px] font-semibold transition-colors hover:opacity-90"
+                  style={{
+                    borderColor: `${accent}88`,
+                    backgroundColor: `${accent}1a`,
+                    color: accent,
+                  }}
+                >
+                  Match tempo & key
+                </button>
+              ) : (
+                <span
+                  role="status"
+                  title={referenceMatchGate(analysis).message}
+                  className="flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-white/[0.15] px-3 text-[12px] font-medium text-muted"
+                >
+                  <Lock size={12} aria-hidden />
+                  {referenceMatchGate(analysis).message}
+                </span>
+              )
             ) : null}
           </div>
         </>

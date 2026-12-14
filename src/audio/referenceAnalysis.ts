@@ -18,7 +18,11 @@ export interface ReferenceAnalysis {
   keyLabel: string;
   /** 0–1; how clearly the chroma matched the chosen key profile. */
   keyConfidence: number;
-  /** 0–1 tempo-autocorrelation strength. */
+  /**
+   * 0–1 tempo confidence (v3.14): normalised onset autocorrelation at the
+   * winning lag, scaled by onset strength. A steady pulse scores ~0.5+; a
+   * flat pad or steady noise scores near 0.
+   */
   tempoConfidence: number;
   /** Mean RMS of the analysed audio. */
   rms: number;
@@ -58,7 +62,7 @@ function frameRms(mono: Float32Array, hop: number): Float32Array {
 }
 
 /** Tempo from an onset-strength autocorrelation, with a 120 BPM preference. */
-function detectBpm(onsets: Float32Array, frameRate: number): { bpm: number; confidence: number } {
+function detectBpm(onsets: Float32Array, frameRate: number, rmsFramesMean: number): { bpm: number; confidence: number } {
   const count = onsets.length;
   if (count < 8) return { bpm: 0, confidence: 0 };
 
@@ -72,6 +76,7 @@ function detectBpm(onsets: Float32Array, frameRate: number): { bpm: number; conf
   const maxLag = Math.min(count - 2, Math.ceil((frameRate * 60) / 60));
   let bestLag = 0;
   let bestScore = 0;
+  let bestRaw = 0;
   let energy = 0;
   for (let index = 0; index < count; index += 1) energy += (centred[index] ?? 0) ** 2;
   if (energy <= 1e-9) return { bpm: 0, confidence: 0 };
@@ -88,6 +93,7 @@ function detectBpm(onsets: Float32Array, frameRate: number): { bpm: number; conf
     if (score > bestScore) {
       bestScore = score;
       bestLag = lag;
+      bestRaw = sum;
     }
   }
 
@@ -95,7 +101,28 @@ function detectBpm(onsets: Float32Array, frameRate: number): { bpm: number; conf
   let bpm = (frameRate * 60) / bestLag;
   while (bpm < 60) bpm *= 2;
   while (bpm > 200) bpm /= 2;
-  return { bpm: Math.round(bpm * 10) / 10, confidence: Math.min(1, bestScore / (energy / count) / 3) };
+  // v3.14 — proper 0–1 confidence. The old score divided by 3, so a clear
+  // pulse read ~0.2 and a pad read ~0.16: unusable for a gate. Normalise the
+  // autocorrelation at the winning lag (a periodic onset envelope is near
+  // ±1), then scale by how much of the signal is actually onsets: a flat
+  // pad correlates too, but its onset/RMS ratio is tiny and must not win.
+  let shiftedEnergy = 0;
+  let headEnergy = 0;
+  for (let index = bestLag; index < count; index += 1) {
+    shiftedEnergy += (centred[index] ?? 0) ** 2;
+    headEnergy += (centred[index - bestLag] ?? 0) ** 2;
+  }
+  const correlationAtLag =
+    shiftedEnergy > 1e-9 && headEnergy > 1e-9
+      ? bestRaw / Math.sqrt(shiftedEnergy * headEnergy)
+      : 0;
+  let onsetMean = 0;
+  for (const value of onsets) onsetMean += value;
+  onsetMean /= count;
+  const onsetStrength =
+    rmsFramesMean > 1e-9 ? Math.min(1, onsetMean / rmsFramesMean / 0.2) : 0;
+  const confidence = Math.max(0, Math.min(1, correlationAtLag * onsetStrength));
+  return { bpm: Math.round(bpm * 10) / 10, confidence };
 }
 
 /** Goertzel magnitude at one frequency over a windowed frame. */
@@ -183,6 +210,42 @@ function detectKey(chroma: number[]): { key: ScaleName; label: string; confidenc
   return best;
 }
 
+/**
+ * v3.14 — confidence gate before Match (item 8). A guessy estimate must not
+ * set the whole song's tempo and key, so Match unlocks only when both
+ * signals read clearly. The reason names the weak signal, so the UI can
+ * say exactly what is missing instead of a bare disabled button.
+ */
+export const REFERENCE_MATCH_MIN_CONFIDENCE = 0.35;
+
+export type ReferenceGateReason =
+  | 'ready'
+  | 'no-tempo'
+  | 'weak-tempo'
+  | 'weak-key';
+
+export interface ReferenceMatchGate {
+  allowed: boolean;
+  reason: ReferenceGateReason;
+  /** Human-readable line for the card. */
+  message: string;
+}
+
+export function referenceMatchGate(
+  analysis: Pick<ReferenceAnalysis, 'bpm' | 'tempoConfidence' | 'keyConfidence'>,
+): ReferenceMatchGate {
+  if (!(analysis.bpm > 0)) {
+    return { allowed: false, reason: 'no-tempo', message: 'No pulse found — Match needs a clearer beat.' };
+  }
+  if (analysis.tempoConfidence < REFERENCE_MATCH_MIN_CONFIDENCE) {
+    return { allowed: false, reason: 'weak-tempo', message: 'Tempo is a guess — Match is locked until the pulse reads clearly.' };
+  }
+  if (analysis.keyConfidence < REFERENCE_MATCH_MIN_CONFIDENCE) {
+    return { allowed: false, reason: 'weak-key', message: 'Key is ambiguous — Match is locked until the key reads clearly.' };
+  }
+  return { allowed: true, reason: 'ready', message: 'Tempo and key read clearly.' };
+}
+
 /** Analyse mono PCM (or a set of channels, mixed to mono). */
 export function analyzeReference(
   channels: Float32Array[] | Float32Array,
@@ -222,7 +285,8 @@ export function analyzeReference(
   for (let index = 1; index < rmsFrames.length; index += 1) {
     onsets[index] = Math.max(0, (rmsFrames[index] ?? 0) - (rmsFrames[index - 1] ?? 0));
   }
-  const tempo = detectBpm(onsets, frameRate);
+  const rmsFramesMean = rmsFrames.reduce((sum, value) => sum + value, 0) / Math.max(1, rmsFrames.length);
+  const tempo = detectBpm(onsets, frameRate, rmsFramesMean);
   const key = detectKey(chromaFor(mono, sampleRate));
 
   const slices = 8;
