@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Headphones, Lock, LockOpen, SlidersHorizontal, VolumeX } from 'lucide-react';
 import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
+import { ChannelLevelMeter } from '../components/ChannelLevelMeter';
 import { LevelMeter } from '../components/LevelMeter';
 import { LoudnessMeter } from '../components/LoudnessMeter';
 import { MicRecorderCard } from '../components/MicRecorderCard';
@@ -361,6 +362,16 @@ export function MixerWorkspace({
                     >
                       Remove
                     </button>
+                  </div>
+
+                  <div className="mt-2.5">
+                    <ChannelLevelMeter
+                      engine={engine}
+                      channelId={channel.id}
+                      channelName={channel.name}
+                      playing={playing}
+                      accent={accent}
+                    />
                   </div>
 
                   <label className="mt-2.5 block" title={`${channel.name} fader`}>

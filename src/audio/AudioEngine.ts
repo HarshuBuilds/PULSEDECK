@@ -66,6 +66,7 @@ import { buildReverbBus, createVelvetReverbImpulse, type ReverbBus } from './rev
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
 import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
+import { analyserRmsDb } from './loudness';
 import { WorkerTicker } from './workerTicker';
 import {
   planBarTransition,
@@ -806,6 +807,20 @@ export class AudioEngine {
    */
   setChannelStripPreview(channelId: string, spec: ChannelStrip | null): void {
     this.rack?.setStripPreview(channelId, spec);
+  }
+
+  /**
+   * v3.14 — real per-strip RMS in dBFS for a dynamic channel, read from its
+   * post-strip analyser (the same tap the Mix Doctor scans). −100 when the
+   * channel or the graph does not exist yet.
+   */
+  getChannelLevelDb(channelId: string): number {
+    const analyser = this.rack?.getAnalyser(channelId) ?? null;
+    if (!analyser) return -100;
+    if (!this.meterBuffer || this.meterBuffer.length !== analyser.fftSize) {
+      this.meterBuffer = new Float32Array(analyser.fftSize);
+    }
+    return analyserRmsDb(analyser, this.meterBuffer);
   }
 
   /** v3.13 — FFT tap on the master output for the Mix Doctor's master view. */

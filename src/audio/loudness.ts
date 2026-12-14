@@ -250,3 +250,36 @@ export function peakOf(channels: Float32Array[]): number {
   }
   return peak;
 }
+
+/**
+ * v3.14 — RMS in dBFS for one strip meter frame, floored at −100 dB.
+ * Pure, so the per-strip meters (item 9) and their tests share one formula
+ * with the engine's lane meters.
+ */
+export function rmsDbOf(samples: Float32Array): number {
+  if (samples.length === 0) return -100;
+  let sum = 0;
+  for (let index = 0; index < samples.length; index += 1) {
+    const sample = samples[index] ?? 0;
+    sum += sample * sample;
+  }
+  const rms = Math.sqrt(sum / samples.length);
+  return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
+}
+
+/**
+ * v3.14 — RMS dBFS read from an analyser's time-domain frame. `buffer` is
+ * reused by the caller across frames; a too-small buffer is replaced by a
+ * local one only when no reusable buffer is supplied.
+ */
+export function analyserRmsDb(
+  analyser: Pick<AnalyserNode, 'fftSize' | 'getFloatTimeDomainData'>,
+  buffer?: Float32Array<ArrayBuffer>,
+): number {
+  const frame =
+    buffer && buffer.length === analyser.fftSize
+      ? buffer
+      : new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(frame);
+  return rmsDbOf(frame);
+}
