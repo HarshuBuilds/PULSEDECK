@@ -96,6 +96,20 @@ export const GROOVES: Record<string, GrooveDefinition> = {
 
 export const GROOVE_IDS = Object.keys(GROOVES);
 
+/** Last quarter, in sixteenths. Zero leaves space for the underlying kick. */
+export function turnaround(groove: GrooveDefinition, section: number): number[] {
+  const alternate = section % 2 === 1;
+  switch (groove.id) {
+    case 'swing_ride':
+    case 'brushed_shuffle': return alternate ? [38, 0, 0, 42] : [42, 0, 38, 0];
+    case 'trap_rolls': return alternate ? [38, 42, 42, 46] : [38, 0, 42, 42];
+    case 'four_floor': return alternate ? [38, 38, 46, 0] : [38, 0, 46, 38];
+    case 'boom_bap': return alternate ? [38, 0, 42, 38] : [38, 0, 0, 38];
+    case 'double_kick': return alternate ? [38, 36, 38, 36] : [38, 38, 36, 36];
+    default: return alternate ? [38, 38, 0, 46] : [38, 0, 38, 38];
+  }
+}
+
 export function getGroove(id: string): GrooveDefinition {
   return GROOVES[id] ?? GROOVES.backbeat!;
 }

@@ -50,6 +50,7 @@ import {
   type Motif,
   type MotifTransform,
   type PhraseBar,
+  phraseMotif,
 } from './melody/phrase';
 import { SCALES, keyTonic } from './scales';
 import { createRng, seedFrom, type Rng } from './random';
@@ -759,16 +760,17 @@ function generatePartBar(
     }
 
     case 'arp': {
-      const order = [0, 1, 2, 3, 2, 1, 0, 2];
+      const order = phraseMotif({ degrees: [0, 1, 2, 3, 2, 1, 0, 2], rhythms: [] }, globalBar).degrees;
       for (let slot = 0; slot < stepsPerBar; slot += 1) {
         if (slot % 2 !== 0) continue;
         const tick = slot * TICKS_PER_STEP;
         const current = chords[segmentOf(tick)]!;
         const tones = [...current.notes.map((note) => note + shift), ...current.notes.map((note) => note + shift + 12)];
-        const index = (slot / 2 + globalBar) % order.length;
+        const degree = order[(slot / 2) % order.length]!;
+        const index = degree < 0 ? current.notes.length + degree : degree;
         emit(
           barStart + tick,
-          [tones[order[index]! % tones.length] ?? current.root + shift],
+          [tones[index % tones.length] ?? current.root + shift],
           velocity(slot % 8 === 0 ? 0.6 : 0.44),
           Math.round(TICKS_PER_STEP * 1.2),
         );
@@ -808,7 +810,7 @@ function generatePartBar(
         sectionIndex === lastSection || energy >= 0.85
           ? 'octave_lift'
           : context.development[sectionIndex] ?? 'repeat';
-      const motif = developMotif(context.motif, development);
+      const motif = phraseMotif(developMotif(context.motif, development), globalBar);
       const [minPitch, maxPitch] = getInstrument(part.instrumentId)?.noteRange ?? [0, 127];
       const fit = (value: number): number => {
         let next = value;
@@ -845,7 +847,7 @@ function generatePartBar(
         const chance = strong ? Math.max(0.5, density) : density * (0.55 + energy * 0.35);
         if (context.rng() > chance) continue;
 
-        const motifIndex = (globalBar * 2 + slot) % motif.degrees.length;
+        const motifIndex = slot % motif.degrees.length;
         const degree = motif.degrees[motifIndex] ?? 0;
         const pitch = snapToScale(
           context.theory.rootMidi + 24 + shift,

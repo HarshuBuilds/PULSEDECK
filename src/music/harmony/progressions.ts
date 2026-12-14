@@ -132,6 +132,25 @@ export const PROGRESSIONS: Record<string, ProgressionDefinition> = {
 
 export const PROGRESSION_IDS = Object.keys(PROGRESSIONS);
 
+/** Colour a written root-position chord without replacing its harmonic rhythm. */
+export function colourChord(
+  pitches: number[], progression: ProgressionDefinition, bar: number, inKey: (pitch: number) => boolean,
+): number[] {
+  const root = pitches[0]!;
+  const third = pitches[1]! - root;
+  if (pitches.length < 3 || (third !== 3 && third !== 4) || pitches[2]! !== root + 7) return pitches;
+  const chord = [...pitches];
+  if (progression.seventh) {
+    const seventh = [10, 11].find(interval => inKey(root + interval));
+    if (chord.length === 3 && seventh) chord.push(root + seventh);
+    if (chord.length === 4 && bar % 2 === 0 && inKey(root + 14)) chord.push(root + 14);
+  } else if (chord.length === 3 && bar % 2 === 1) {
+    const suspension = bar % 4 === 1 ? 2 : 5;
+    if (inKey(root + suspension)) chord[1] = root + suspension;
+  }
+  return chord;
+}
+
 export function getProgression(id: string): ProgressionDefinition {
   return PROGRESSIONS[id] ?? PROGRESSIONS.pop_axis!;
 }

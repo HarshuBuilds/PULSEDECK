@@ -147,6 +147,21 @@ export function developMotif(
   }
 }
 
+/** Echo the call in contrary motion, sequence it, then settle back on its anchor. */
+export function phraseMotif(call: Motif, bar: number): Motif {
+  const phrase = Math.floor(bar / 4);
+  const theme = phrase % 2 ? developMotif(call, 'sequence') : call;
+  switch (bar % 4) {
+    case 1: return developMotif(developMotif(theme, 'invert'), 'rhythmic_var');
+    case 2: return developMotif(theme, 'sequence', 2);
+    case 3: {
+      const anchor = call.degrees[0] ?? 0;
+      return { degrees: [anchor + 2, anchor + 1, anchor, anchor], rhythms: [1, 2, 3, 3] };
+    }
+    default: return theme;
+  }
+}
+
 /** The development plan for a form: statement, answer, lift, homecoming. */
 export function motifPlan(sectionCount: number, seed = 1): MotifTransform[] {
   const rng = createRng(seed >>> 0);
