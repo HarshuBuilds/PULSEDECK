@@ -34,6 +34,7 @@ import {
 } from '../src/audio/reverbImpulse';
 import { createReverbImpulse } from '../src/audio/channelRack';
 import { renderSongExport } from '../src/audio/wavExporter';
+import { triggerClap, triggerHat, triggerKick } from '../src/audio/voices/drums';
 import { STARTER_PRESETS } from '../src/music/presets';
 import { equal, ok, run, test } from './harness';
 
@@ -172,6 +173,7 @@ async function renderThroughConditioning(
   leftHz: number,
   rightHz: number,
   seconds = 0.2,
+  amplitude = 0.5,
 ): Promise<{ left: Float32Array; right: Float32Array }> {
   const frames = Math.round(SAMPLE_RATE * seconds);
   const ctx = new EngineOfflineAudioContext(2, frames, SAMPLE_RATE);
@@ -183,7 +185,7 @@ async function renderThroughConditioning(
     const hz = channel === 0 ? leftHz : rightHz;
     const data = buffer.getChannelData(channel);
     for (let index = 0; index < frames; index += 1) {
-      data[index] = hz > 0 ? Math.sin((2 * Math.PI * hz * index) / SAMPLE_RATE) * 0.5 : 0;
+      data[index] = hz > 0 ? Math.sin((2 * Math.PI * hz * index) / SAMPLE_RATE) * amplitude : 0;
     }
   }
 
@@ -258,6 +260,34 @@ test('[V3.10] a bounce through the new bus is non-silent and never clips', async
   }
   ok(energy > 0, 'the export is not silent');
   ok(max <= 1, 'the export never exceeds full scale');
+});
+
+test('Master preserves crossover punch and rounds overloaded float samples', async () => {
+  const tone = await renderThroughConditioning(120, 120);
+  const level = rms(tone.left, 4410);
+  ok(level > 0.33 && level < 0.37, `120 Hz RMS ${level} stays near unity gain`);
+  const hot = await renderThroughConditioning(440, 880, 0.2, 4);
+  for (const channel of [hot.left, hot.right]) {
+    const maximum = peak(channel);
+    ok(maximum > 0.9 && maximum < 0.96, `bounded float peak ${maximum}`);
+  }
+});
+
+test('Drum hits stay isolated, audible and below full scale before mastering', async () => {
+  const ctx = new EngineOfflineAudioContext(1, SAMPLE_RATE, SAMPLE_RATE);
+  triggerKick(ctx, ctx.destination, { time: 0, velocity: 1 });
+  triggerClap(ctx, ctx.destination, { time: 0.4, velocity: 1 });
+  triggerHat(ctx, ctx.destination, { time: 0.65, velocity: 0.15 });
+  triggerHat(ctx, ctx.destination, { time: 0.8, velocity: 0.49 });
+  const buffer = await (ctx as unknown as OfflineAudioContext).startRendering();
+  const data = buffer.getChannelData(0);
+  const level = (ms: number, duration: number) =>
+    rms(data, Math.round(ms * SAMPLE_RATE / 1000), Math.round((ms + duration) * SAMPLE_RATE / 1000));
+  ok(peak(data) < 1, 'scheduling more voices does not multiply earlier hits');
+  ok(level(0, 10) > 0.3 && level(75, 30) > 0.1, 'kick has attack and sub body');
+  ok(level(400, 10) > 0.1 && level(440, 10) > 0.01, 'snare has attack and tail');
+  ok(level(650, 5) > 0.0001, 'quiet hat is audible');
+  ok(level(825, 5) / level(800, 5) > level(675, 5) / level(650, 5), 'harder hat rings longer');
 });
 
 void run();
