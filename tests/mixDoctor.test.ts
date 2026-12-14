@@ -18,6 +18,7 @@ import {
   faultVerdict,
   fixMoveDb,
   goertzelDb,
+  masterFaultSuspect,
 } from '../src/audio/mixDoctor';
 import { NEUTRAL_CHANNEL_STRIP } from '../src/types/universal';
 import { equal, ok, run, test } from './harness';
@@ -122,6 +123,27 @@ test('[V3.13] Fix patches stay inside the strip range and move the fault', () =>
   equal(faultVerdict({ fixDeltaDb: 3 }, -2), 'worsened', 'a cut worsens a boost');
   equal(faultVerdict({ fixDeltaDb: 3 }, 1.5), 'resolved', 'a lift resolves a boost');
   equal(faultVerdict({ fixDeltaDb: -3 }, -0.2), 'unresolved', 'a tiny move is unresolved');
+});
+
+test('[V3.14] A master fault names its likely worst channel', () => {
+  const scan = (channelId: string, channelName: string, samples: Float32Array) => ({
+    channelId,
+    channelName,
+    samples,
+    sampleRate: SAMPLE_RATE,
+  });
+  const bass = scan('bass', 'Bass', mix(tone(180, 0.35), tone(1000, 0.02)));
+  const keys = scan('keys', 'Keys', mix(tone(180, 0.12), tone(1000, 0.05)));
+  const pads = scan('pads', 'Pads', mix(tone(500, 0.1), tone(1000, 0.05)));
+
+  const suspect = masterFaultSuspect({ kind: 'mud', hz: 180 }, [keys, bass, pads]);
+  ok(suspect !== null, 'a muddy master names a suspect');
+  equal(suspect!.channelId, 'bass', 'the hottest channel wins, not the first');
+  equal(suspect!.pin?.kind, 'mud', 'the suspect carries its own mud pin');
+  ok(suspect!.levelDb > -30, `the level at 180 Hz is hot (${suspect!.levelDb.toFixed(1)} dBFS)`);
+
+  const none = masterFaultSuspect({ kind: 'mud', hz: 180 }, [pads]);
+  equal(none, null, 'no channel showing mud means no suspect');
 });
 
 void run();

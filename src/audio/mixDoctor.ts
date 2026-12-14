@@ -43,6 +43,63 @@ export interface MixFaultPin {
 
 export type MixFixVerdict = 'resolved' | 'worsened' | 'unresolved';
 
+/**
+ * v3.14 — the likely worst offender behind one master-bus pin: which
+ * channel carries the same fault, and how hot it runs there. `null` means
+ * no channel shows that fault kind, so the master problem is the sum of
+ * many small ones (or the legacy lanes, which have no strip to fix).
+ */
+export interface MasterFaultSuspect {
+  channelId: string;
+  channelName: string;
+  /** Goertzel level at the pin's frequency on that channel's scan, dBFS. */
+  levelDb: number;
+  /** The channel's own pin of the same kind, when it scanned one. */
+  pin: MixFaultPin | null;
+}
+
+/**
+ * v3.14 — find the channel most likely behind a master fault. For each
+ * channel scan we measure the level at the pin frequency against the same
+ * neighbourhood rules `analyzeMixFaults` uses, so a channel is named only
+ * when it shows the fault itself, not just loud content there. The hottest
+ * offender wins; ties break on the channel's own pin.
+ */
+export function masterFaultSuspect(
+  pin: Pick<MixFaultPin, 'kind' | 'hz'>,
+  channelScans: ReadonlyArray<{
+    channelId: string;
+    channelName: string;
+    samples: Float32Array;
+    sampleRate: number;
+  }>,
+): MasterFaultSuspect | null {
+  let best: MasterFaultSuspect | null = null;
+  for (const scan of channelScans) {
+    const own = analyzeMixFaults(scan.samples, scan.sampleRate).find((entry) => entry.kind === pin.kind);
+    const level = goertzelDb(scan.samples, scan.sampleRate, pin.hz);
+    const qualifies =
+      own !== undefined ||
+      // Same shape of evidence the scan demands, checked at the pin's own Hz.
+      (pin.hz <= 92 ? level > -46 : level > -42);
+    if (!qualifies) continue;
+    const candidate: MasterFaultSuspect = {
+      channelId: scan.channelId,
+      channelName: scan.channelName,
+      levelDb: level,
+      pin: own ?? null,
+    };
+    if (
+      !best ||
+      candidate.levelDb > best.levelDb ||
+      (candidate.levelDb === best.levelDb && candidate.pin && !best.pin)
+    ) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 

@@ -10,6 +10,8 @@ import {
   faultFixPatch,
   faultVerdict,
   fixMoveDb,
+  masterFaultSuspect,
+  type MasterFaultSuspect,
   type MixFaultPin,
   type MixFixVerdict,
 } from '../audio/mixDoctor';
@@ -84,6 +86,8 @@ export function MixDoctorPanel({
   const [selectedId, setSelectedId] = useState(() => channels[0]?.id ?? MASTER_ID);
   /** `null` means this source has not been scanned yet. */
   const [scan, setScan] = useState<MixFaultPin[] | null>(null);
+  /** v3.14 — per-pin master suspect channel (master view only). */
+  const [suspects, setSuspects] = useState<Record<string, MasterFaultSuspect | null>>({});
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
   /** v3.14 — A/B listen: 'saved' plays the saved strip, 'raw' bypasses it,
    * 'fixed' previews the merged fault fixes without writing them. */
@@ -117,6 +121,7 @@ export function MixDoctorPanel({
   useEffect(() => {
     setScan(null);
     setVerdicts({});
+    setSuspects({});
   }, [selectedId]);
 
   /** Merged fix spec for the pins on screen, or null when there is nothing to preview. */
@@ -296,8 +301,31 @@ export function MixDoctorPanel({
     setScanning(true);
     try {
       const samples = await collectSamples(analyser);
-      setScan(analyzeMixFaults(samples, analyser.context.sampleRate));
+      const found = analyzeMixFaults(samples, analyser.context.sampleRate);
+      setScan(found);
       setVerdicts({});
+      // Master view (item 4): sweep every channel with the same rules so a
+      // master fault can name its likely worst offender. Sequential, like
+      // the scan itself; master has no strip to fix, only suspects.
+      if (!channel && found.length > 0 && channels.length > 0) {
+        const channelScans: Array<Parameters<typeof masterFaultSuspect>[1][number]> = [];
+        for (const entry of channels) {
+          const tap = engine.getChannelAnalyser(entry.id);
+          if (!tap) continue;
+          const tapSamples = await collectSamples(tap);
+          channelScans.push({
+            channelId: entry.id,
+            channelName: entry.name,
+            samples: tapSamples,
+            sampleRate: tap.context.sampleRate,
+          });
+        }
+        const byPin: Record<string, MasterFaultSuspect | null> = {};
+        for (const pin of found) byPin[pin.id] = masterFaultSuspect(pin, channelScans);
+        setSuspects(byPin);
+      } else {
+        setSuspects({});
+      }
     } finally {
       setScanning(false);
     }
@@ -480,7 +508,19 @@ export function MixDoctorPanel({
                       {result.verdict} {formatSigned(result.moveDb)}
                     </span>
                   ) : isMaster ? (
-                    <span className="uppercase text-muted">pick a channel</span>
+                    suspects[pin.id] ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(suspects[pin.id]!.channelId)}
+                        className="rounded-full border border-current/40 px-1 uppercase transition-opacity hover:opacity-80"
+                        aria-label={`Open ${suspects[pin.id]!.channelName} in Mix Doctor`}
+                        title={`${suspects[pin.id]!.channelName} carries this fault at ${formatSigned(suspects[pin.id]!.levelDb)} dBFS. Open its strip to fix it.`}
+                      >
+                        likely {suspects[pin.id]!.channelName}
+                      </button>
+                    ) : (
+                      <span className="uppercase text-muted">no single channel</span>
+                    )
                   ) : (
                     <button
                       type="button"
