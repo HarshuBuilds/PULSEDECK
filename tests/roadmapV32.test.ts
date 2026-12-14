@@ -66,7 +66,7 @@ import {
   toggleNoteAt,
   transposeSelection,
 } from '../src/music/noteEditing';
-import { TICKS_PER_QUARTER } from '../src/types/universal';
+import { TICKS_PER_QUARTER, TICKS_PER_STEP } from '../src/types/universal';
 import { composeSong } from '../src/music/composer';
 import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { syncUniversalFromLegacy } from '../src/state/universalProject';
@@ -146,7 +146,7 @@ function fixture(): UniversalProject {
     automation: {
       filterHz: [0.15, 0.98],
       drive: [0, 0.85],
-      volume: { [loud]: [0.35, 1] },
+      volume: { [loud]: [0.15, 1] },
     },
   };
 }
@@ -157,6 +157,15 @@ function fixture(): UniversalProject {
 
 test('[V3.2] channel strip and automation reach the written WAV', async () => {
   const project = fixture();
+  // Compare the same riff twice: a different bass line or drum turnaround
+  // changes brightness independently of the automation under test.
+  const bar = 4 * TICKS_PER_QUARTER;
+  project.tracks = project.tracks.map(track => ({
+    ...track,
+    notes: track.notes.filter(n => n.tick < bar - TICKS_PER_STEP / 2).flatMap(n => [
+      n, { ...n, id: `${n.id}-repeat`, tick: n.tick + bar },
+    ]).sort((a, b) => a.tick - b.tick),
+  }));
   const neutral: UniversalProject = {
     ...project,
     tracks: project.tracks.map((channel) => ({ ...channel, strip: undefined })),

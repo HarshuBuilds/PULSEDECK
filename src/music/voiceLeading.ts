@@ -17,8 +17,7 @@ export function pitchClassOf(midi: number): number {
 /** MIDI note at or above `lowest` that carries `pitchClass`. */
 function firstAtOrAbove(pitchClass: number, lowest: number): number {
   const pc = ((Math.round(pitchClass) % 12) + 12) % 12;
-  const base = Math.ceil(lowest / 12) * 12 + pc;
-  return base < lowest ? base + 12 : base;
+  return Math.ceil((lowest - pc) / 12) * 12 + pc;
 }
 
 /** Every legal placement of a pitch class inside a register, ascending. */
@@ -75,7 +74,8 @@ export function voiceLeadChord(
   const [low, high] = [Math.round(range[0]), Math.round(range[1])];
   const classes = nextPitchClasses
     .map((value) => pitchClassOf(value))
-    .filter((value, index, all) => all.indexOf(value) === index);
+    .filter((value, index, all) => all.indexOf(value) === index)
+    .sort((a, b) => a - b); // A ninth belongs between root and third in close position.
   if (classes.length === 0) return previous ? [...previous] : [];
 
   let best: number[] | null = null;

@@ -18,8 +18,10 @@ import { seedFrom, createRng, type Rng } from './random';
 import { degreeToMidiTheory, snapToScale, theoryForLegacyScale } from './theory';
 import { voiceLeadChord } from './voiceLeading';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES, applyEnsemble, type EnsembleId } from './genreEnsembles';
-import { refineComposedProject } from './patternSearch';
-import { createMotif, developMotif, motifPlan } from './melody/phrase';
+import { recipeForStyle, refineComposedProject } from './patternSearch';
+import { colourChord } from './harmony/progressions';
+import { turnaround } from './rhythm/grooves';
+import { createMotif, developMotif, motifPlan, phraseMotif } from './melody/phrase';
 import { PERSONA_IDS, SCALE_TONIC, migrateProject, projectToLegacy } from '../state/migrations';
 import { addTrackChannel } from '../state/universalProject';
 import { STARTER_PRESETS } from './presets';
@@ -443,14 +445,15 @@ function generatedLead(
       // One bar of air at the top of a middle section, sometimes.
       if (!isFirst && !isLast && bar === 0 && rng() < 0.18) continue;
 
+      const cell = phraseMotif(sectionMotif, bar);
       for (let slot = 0; slot < stepsPerBarHere; slot += beatStep) {
         const strong = slot % (beatStep * 2) === 0;
         const chance = density * weight * (strong ? 1 : 0.5);
         if (rng() > chance) continue;
 
-        const motifIndex = (absoluteBar * 2 + slot / beatStep) % sectionMotif.degrees.length;
-        const degree = sectionMotif.degrees[motifIndex] ?? 0;
-        const gate = sectionMotif.rhythms[motifIndex] ?? 1;
+        const motifIndex = (slot / beatStep) % cell.degrees.length;
+        const degree = cell.degrees[motifIndex] ?? 0;
+        const gate = cell.rhythms[motifIndex] ?? 1;
         // Melody register: one octave above the theory root used for the key.
         const midi = degreeToMidiTheory(theory.rootMidi + 12, theory.scale, degree);
         const snapped = snapToScale(theory.rootMidi + 12, theory.scale, midi);
@@ -606,11 +609,11 @@ function sectionIndexAt(project: UniversalProject, tick: number): number {
  *   • each later pass is humanised by a few ms of tick jitter and velocity
  *     drift, and a small seeded chance removes an off-beat note;
  *   • the first section sits back, the last lifts;
- *   • kit channels get a five-hit fill at every section boundary.
+ *   • kit channels trade the last beat of multi-bar sections for a turnaround.
  */
-function throughCompose(project: UniversalProject, rng: Rng): UniversalProject {
+function throughCompose(project: UniversalProject, rng: Rng, style: EnsembleId): UniversalProject {
   const barTicks = ticksPerBar(project.musical.timeSignature);
-  const barSteps = Math.round(barTicks / TICKS_PER_STEP);
+  const { groove } = recipeForStyle(style);
   const songBars = project.sections.reduce((sum, section) => sum + section.bars, 0);
   const songTicks = songBars * barTicks;
   const lastSection = project.sections.length - 1;
@@ -652,7 +655,7 @@ function throughCompose(project: UniversalProject, rng: Rng): UniversalProject {
       }
     }
 
-    // Section transitions: a short rising snare fill and a crash impact on
+    // Section transitions: a groove-specific fill and a crash impact on
     // section entry, on kit channels only. Deterministic, and live/offline use
     // the same event list, so the WAV matches playback.
     if (channel.role === 'drums' && /kit|drum/.test(channel.instrumentId)) {
@@ -679,29 +682,30 @@ function throughCompose(project: UniversalProject, rng: Rng): UniversalProject {
           }
         }
         entryBar += section.bars;
-      }
+        if (section.bars < 2 || !section.activeTrackIds.includes(channel.id)) continue;
 
-      for (let sectionIndex = 0; sectionIndex < lastSection; sectionIndex += 1) {
-        const section = project.sections[sectionIndex]!;
-        if (!section.activeTrackIds.includes(channel.id)) continue;
-
-        let start = 0;
-        for (let index = 0; index < sectionIndex; index += 1) start += project.sections[index]!.bars;
-        const fillStart = (start + section.bars - 1) * barTicks;
-
-        for (let hit = 0; hit < 5; hit += 1) {
-          const step = Math.max(0, barSteps - 5 + hit);
-          const tick = fillStart + step * TICKS_PER_STEP;
-          if (occupied.has(tick)) continue;
-          occupied.add(tick);
+        const end = entryBar * barTicks;
+        const fillStart = end - TICKS_PER_QUARTER;
+        // Replace rather than double jittered backbeats. Keep the kick pulse.
+        const kicks = new Set<number>();
+        for (let i = expanded.length - 1; i >= 0; i--) {
+          const note = expanded[i]!;
+          const grid = Math.round(note.tick / TICKS_PER_STEP) * TICKS_PER_STEP;
+          if (grid < fillStart || grid >= end) continue;
+          if (drumVoiceForPitch(note.pitch[0]!) === 'kick') kicks.add(grid);
+          else expanded.splice(i, 1);
+        }
+        turnaround(groove, sectionIndex).forEach((pitch, hit) => {
+          const tick = fillStart + hit * TICKS_PER_STEP;
+          if (!pitch || (pitch === 36 && kicks.has(tick))) return;
           expanded.push({
             id: `fill-${sectionIndex}-${hit}-${channel.id}`,
             tick,
-            pitch: [snarePitch],
-            velocity: [Number((0.48 + hit * 0.09).toFixed(2))],
-            durationTicks: Math.round(TICKS_PER_STEP * 0.8),
+            pitch: [pitch === 38 ? snarePitch : pitch],
+            velocity: [(groove.swing > 0 ? 0.34 : 0.54) + hit * 0.08],
+            durationTicks: TICKS_PER_STEP,
           });
-        }
+        });
       }
     }
 
@@ -799,7 +803,7 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
 
   // 5. Through-compose: expand the ensemble loops across the whole form, honour
   //    each section's cast, humanise repeats and add transition fills.
-  project = throughCompose(project, rng);
+  project = throughCompose(project, rng, style);
 
   // 6. Extra catalog instruments requested by name.
   for (const raw of brief.instruments ?? []) {
@@ -863,12 +867,13 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
   //    `evolve: false` for the raw template.
   if (brief.evolve !== false) {
     project = refineComposedProject(project, style, seed);
+    project = developBass(project, style);
   }
 
   // 8b. v3.10 — clause: consecutive chords in a harmonic channel are re-voiced
   //     with the nearest inversion, so progressions glide instead of jumping
   //     from root position to root position.
-  project = voiceLeadHarmony(project);
+  project = voiceLeadHarmony(project, brief.evolve === false ? undefined : style);
 
   // 9. Final validation: every note must sit inside its instrument's range.
   project = clampToInstrumentRanges(project, warnings);
@@ -997,15 +1002,93 @@ function applyMood(
   };
 }
 
+/** Work from the performed kick ticks and written bass anchors, after humanization. */
+function developBass(project: UniversalProject, style: EnsembleId): UniversalProject {
+  const { groove } = recipeForStyle(style);
+  const { rootMidi, scale } = theoryForLegacyScale(project.musical.scale);
+  const step = TICKS_PER_STEP;
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const grid = (note: NoteEvent) => Math.round(note.tick / step) * step;
+  const kicks = new Map<number, number>();
+  for (const track of project.tracks) {
+    if (track.role !== 'drums' || !/kit|drum/.test(track.instrumentId)) continue;
+    for (const note of track.notes) {
+      if (drumVoiceForPitch(note.pitch[0]!) === 'kick') kicks.set(grid(note), note.tick);
+    }
+  }
+
+  const tracks = project.tracks.map(channel => {
+    if (channel.legacyTrackId || channel.role !== 'bass' || !channel.notes.length) return channel;
+    const [low, high] = getInstrument(channel.instrumentId)?.noteRange ?? [24, 60];
+    const events = new Map(channel.notes.map(note => [grid(note), { ...note }]));
+    const anchors = new Map<number, NoteEvent>();
+    for (const [tick, note] of events) {
+      const bar = Math.floor(tick / barTicks);
+      if (!anchors.has(bar)) anchors.set(bar, note);
+    }
+    for (const [bar, anchor] of anchors) {
+      const start = bar * barTicks;
+      const root = anchor.pitch[0]!;
+      const accent = bar % 2 ? root + 12 : snapToScale(rootMidi - 24, scale, root + 7);
+      const pitch = accent <= high ? accent : accent - 12;
+      const insert = (tick: number, value: number, strength: number) => {
+        events.set(tick, {
+          id: `bass-${channel.id}-${tick}`, tick, pitch: [value],
+          velocity: [anchor.velocity[0]! * strength], durationTicks: 2 * step,
+        });
+      };
+      // Answer the first syncopated kick, or lift an existing weak beat.
+      let answered = false;
+      for (let tick = start; tick < start + barTicks; tick += step) {
+        const kick = groove.bassLock ? kicks.get(tick) : undefined;
+        if (kick === undefined) continue;
+        if (!answered && tick % TICKS_PER_QUARTER !== 0) {
+          insert(tick, pitch, 0.85);
+          answered = true;
+        }
+        const note = events.get(tick);
+        if (note) note.tick = kick;
+      }
+      if (!answered) {
+        const tick = grid(anchor) + TICKS_PER_QUARTER;
+        if (tick < start + barTicks - step) insert(tick, pitch, 0.78);
+      }
+      // Approach the actual next downbeat from below; never bridge a rest.
+      const next = events.get(start + barTicks);
+      if (next && bar % 2 === 1) {
+        const target = next.pitch[0]!;
+        const below = snapToScale(rootMidi - 24, scale, target - 1);
+        const pickup = below < target ? below : snapToScale(rootMidi - 24, scale, target - 2);
+        if (pickup >= low && pickup < target) insert(start + barTicks - step, pickup, 0.65);
+      }
+    }
+    const notes = [...events.values()].sort((a, b) => a.tick - b.tick);
+    // Work backwards so a slightly early downbeat still leaves a full pickup.
+    let end = channel.loopTicks;
+    for (let i = notes.length - 1; i >= 0; i--) {
+      const note = notes[i]!;
+      note.tick = Math.min(note.tick, end - step);
+      note.durationTicks = Math.min(note.durationTicks, end - note.tick);
+      end = note.tick;
+    }
+    return { ...channel, notes };
+  });
+  return { ...project, tracks };
+}
+
 /** Roles whose notes are chords and therefore benefit from voice leading. */
-const HARMONIC_ROLES: ReadonlySet<string> = new Set(['pads', 'keys', 'strings', 'choir']);
+const HARMONIC_ROLES: ReadonlySet<string> = new Set(['pads', 'keys', 'strings', 'choir', 'synth']);
 
 /**
  * Re-voice each successive chord in a harmonic channel with `voiceLeadChord`,
  * inside a register one octave either side of where the part was written. The
- * harmony (pitch classes) never changes; only the inversion and octave do.
+ * style supplies chord colour before the inversion and octave search.
  */
-function voiceLeadHarmony(project: UniversalProject): UniversalProject {
+function voiceLeadHarmony(project: UniversalProject, style?: EnsembleId): UniversalProject {
+  const progression = style && recipeForStyle(style).progression;
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const { rootMidi, scale } = theoryForLegacyScale(project.musical.scale);
+  const inKey = (pitch: number) => snapToScale(rootMidi, scale, pitch) === pitch;
   let changed = false;
   const tracks = project.tracks.map((channel) => {
     if (!HARMONIC_ROLES.has(channel.role)) return channel;
@@ -1019,13 +1102,21 @@ function voiceLeadHarmony(project: UniversalProject): UniversalProject {
 
     for (const { note, index } of order) {
       if (note.pitch.length < 3) continue;
-      const low = Math.max(0, Math.min(...note.pitch) - 12);
-      const high = Math.min(127, Math.max(...note.pitch) + 12);
-      const voiced = voiceLeadChord(previous, note.pitch, [low, high]);
-      if (voiced.length !== note.pitch.length) continue;
+      // Add colour after refinement, which thins dense source chords to triads.
+      const bar = Math.floor(Math.round(note.tick / TICKS_PER_STEP) * TICKS_PER_STEP / barTicks);
+      const chord = progression ? colourChord(note.pitch, progression, bar, inKey) : note.pitch;
+      const range = getInstrument(channel.instrumentId)?.noteRange;
+      const low = Math.max(range?.[0] ?? 0, Math.min(...note.pitch) - 12);
+      const high = Math.min(range?.[1] ?? 127, Math.max(...note.pitch) + 12);
+      const voiced = voiceLeadChord(previous, chord, [low, high]);
+      if (voiced.length !== chord.length || !chord.every(p => voiced.some(v => (p - v) % 12 === 0))) continue;
       previous = voiced;
-      if (voiced.every((value, position) => value === note.pitch[position])) continue;
-      notes[index] = { ...note, pitch: voiced };
+      if (voiced.length === note.pitch.length && voiced.every((value, position) => value === note.pitch[position])) continue;
+      const velocity = voiced.map(value => {
+        const source = chord.findIndex(p => (p - value) % 12 === 0);
+        return note.velocity[source] ?? note.velocity[0]! * 0.8;
+      });
+      notes[index] = { ...note, pitch: voiced, velocity };
       touched = true;
     }
 
