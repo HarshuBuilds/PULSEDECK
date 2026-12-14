@@ -170,9 +170,11 @@ export interface RenderExportOptions {
    */
   dynamicChannels?: TrackChannel[];
   /**
-   * Active channel ids per section, aligned with `project.sections`. Without
-   * it an export cannot know the arrangement's casts and plays every unmuted
-   * channel in every section, which disagrees with live playback.
+   * Active channel ids per section, aligned with `project.sections`. Required
+   * when `dynamicChannels` is non-empty: without it an export would play every
+   * unmuted channel in every section, which disagrees with live playback.
+   * Callers that hold a whole document should use `renderUniversalExport`,
+   * which derives the cast itself.
    */
   sectionActivity?: readonly (readonly string[])[];
   /**
@@ -595,6 +597,24 @@ export async function renderSongExport(
 
   const stepSec = stepDurationSec(project.bpm);
   const barSteps = stepsInMeter(options.timeSignature ?? '4/4');
+  // v3.14 — a cast is required when dynamic channels ride along. The old
+  // fallback played every unmuted channel in every section, so a caller that
+  // forgot the cast exported a song the deck never played. Fail loud instead:
+  // throw here, before any audio work, and point at the safe wrapper.
+  if ((options.dynamicChannels?.length ?? 0) > 0 && !options.sectionActivity) {
+    throw new Error(
+      'renderSongExport needs sectionActivity when dynamicChannels are present. ' +
+        'Use renderUniversalExport with the whole document, or pass sectionActivity(project).',
+    );
+  }
+  if (
+    options.sectionActivity &&
+    options.sectionActivity.length !== project.sections.length
+  ) {
+    throw new Error(
+      `sectionActivity has ${options.sectionActivity.length} rows but the song has ${project.sections.length} sections.`,
+    );
+  }
   const barSec = stepSec * barSteps;
   const bars = project.sections.reduce((total, section) => total + section.bars, 0);
   if (bars <= 0) throw new Error('Nothing to export: this song has no sections.');
@@ -755,7 +775,8 @@ export async function renderSongExport(
           ? section.activeTracks.filter((trackId) => trackId === laneScope)
           : section.activeTracks,
     );
-    // Casts are optional so existing callers keep the mute-only behaviour; the
+    // The cast is required above when dynamic channels are present, so this
+    // only falls back to mute-only for a legacy-lane-only bounce. The
     // resolution itself lives in one place (`sectionCasting.ts`).
     const activeDynamicIds = options.sectionActivity
       ? audibleDynamicIds(dynamicChannels, options.sectionActivity[sectionIndex])
