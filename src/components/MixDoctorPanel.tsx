@@ -13,7 +13,7 @@ import {
   type MixFaultPin,
   type MixFixVerdict,
 } from '../audio/mixDoctor';
-import { channelStripOf, type ChannelStrip, type TrackChannel } from '../types/universal';
+import { channelStripOf, NEUTRAL_CHANNEL_STRIP, type ChannelStrip, type TrackChannel } from '../types/universal';
 
 const LOG_MIN = Math.log10(MIX_MIN_HZ);
 const LOG_MAX = Math.log10(MIX_MAX_HZ);
@@ -85,6 +85,9 @@ export function MixDoctorPanel({
   /** `null` means this source has not been scanned yet. */
   const [scan, setScan] = useState<MixFaultPin[] | null>(null);
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
+  /** v3.14 — A/B listen: 'saved' plays the saved strip, 'raw' bypasses it,
+   * 'fixed' previews the merged fault fixes without writing them. */
+  const [listen, setListen] = useState<'saved' | 'raw' | 'fixed'>('saved');
   const [scanning, setScanning] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const binsRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
@@ -115,6 +118,37 @@ export function MixDoctorPanel({
     setScan(null);
     setVerdicts({});
   }, [selectedId]);
+
+  /** Merged fix spec for the pins on screen, or null when there is nothing to preview. */
+  const fixedPreviewSpec = (): ChannelStrip | null => {
+    if (!channel || pins.length === 0) return null;
+    const merged: ChannelStrip = { ...strip };
+    for (const pin of pins) Object.assign(merged, faultFixPatch(pin));
+    return merged;
+  };
+
+  const applyListen = (mode: 'saved' | 'raw' | 'fixed') => {
+    setListen(mode);
+    if (!channel) return;
+    if (mode === 'raw') {
+      engine.setChannelStripPreview(channel.id, { ...NEUTRAL_CHANNEL_STRIP, drive: strip.drive, delaySend: strip.delaySend });
+    } else if (mode === 'fixed') {
+      engine.setChannelStripPreview(channel.id, fixedPreviewSpec());
+    } else {
+      engine.setChannelStripPreview(channel.id, null);
+    }
+  };
+
+  // Leave no preview behind: pick the master, or unmount the panel.
+  useEffect(() => {
+    if (isMaster) setListen('saved');
+  }, [isMaster]);
+  useEffect(() => {
+    const id = channel?.id;
+    return () => {
+      if (id) engine.setChannelStripPreview(id, null);
+    };
+  }, [engine, channel?.id]);
 
   // One animation loop: bars from the live analyser, curve from the strip math.
   useEffect(() => {
@@ -383,6 +417,40 @@ export function MixDoctorPanel({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {channel ? (
+          <span className="flex items-center gap-1" role="group" aria-label="Listen switch">
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">listen</span>
+            {(['saved', 'raw', 'fixed'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => applyListen(mode)}
+                disabled={mode === 'fixed' && pins.length === 0}
+                className="rounded-full border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                style={{
+                  borderColor: listen === mode ? `${accent}99` : 'rgba(255,255,255,0.14)',
+                  backgroundColor: listen === mode ? `${accent}1f` : 'transparent',
+                  color: listen === mode ? accent : 'var(--color-muted)',
+                }}
+                title={
+                  mode === 'saved'
+                    ? 'Play the saved strip'
+                    : mode === 'raw'
+                      ? 'Bypass the strip and hear the raw channel'
+                      : pins.length === 0
+                        ? 'Scan first to preview a fix'
+                        : 'Preview the merged fault fixes (not saved)'
+                }
+                aria-pressed={listen === mode}
+              >
+                {mode}
+              </button>
+            ))}
+            {listen === 'fixed' ? (
+              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-warn">preview only</span>
+            ) : null}
+          </span>
+        ) : null}
         {pins.length === 0 ? (
           <span className="font-mono text-[10px] leading-relaxed text-muted">{emptyText}</span>
         ) : (

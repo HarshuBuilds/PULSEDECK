@@ -45,6 +45,7 @@ import {
   type AcousticSpace,
   type ArrangementAutomation,
   type ChannelBackend,
+  type ChannelStrip,
   type TimeSignature,
   type TrackChannel,
 } from '../types/universal';
@@ -797,6 +798,14 @@ export class AudioEngine {
   /** v3.13 — post-strip analyser for the Mix Doctor spectrum and EQ pins. */
   getChannelAnalyser(channelId: string): AnalyserNode | null {
     return this.rack?.getAnalyser(channelId) ?? null;
+  }
+
+  /**
+   * v3.14 — Mix Doctor A/B listen switch. Applies only to the live graph;
+   * the saved strip never changes. Null restores the saved strip.
+   */
+  setChannelStripPreview(channelId: string, spec: ChannelStrip | null): void {
+    this.rack?.setStripPreview(channelId, spec);
   }
 
   /** v3.13 — FFT tap on the master output for the Mix Doctor's master view. */

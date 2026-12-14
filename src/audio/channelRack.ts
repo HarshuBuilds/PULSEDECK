@@ -15,6 +15,7 @@ import {
   channelLoopSteps,
   type ArrangementAutomation,
   type ChannelBackend,
+  type ChannelStrip,
   type TrackChannel,
 } from '../types/universal';
 import type { GrooveTemplateId } from '../types/studio';
@@ -61,6 +62,12 @@ interface ChannelNodes {
   swell: number;
   /** Admitted by the section cast for the step being scheduled. */
   sectionAudible: boolean;
+  /**
+   * v3.14 — Mix Doctor A/B preview: a strip-sound override applied only to
+   * the audio graph. `null` plays the saved strip. The analyser sits after
+   * the strip, so a preview also changes what a scan hears.
+   */
+  stripPreview: ChannelStrip | null;
   /** Final mute/solo/section verdict, so ducking never lifts a silent channel. */
   audible: boolean;
 }
@@ -222,7 +229,7 @@ export class ChannelRack {
     send.connect(this.routing.reverb);
 
     const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
-    return { channel, gain, pan, send, instrument, strip, analyser, swell: 1, sectionAudible: true, audible: !channel.mute };
+    return { channel, gain, pan, send, instrument, strip, analyser, swell: 1, sectionAudible: true, audible: !channel.mute, stripPreview: null };
   }
 
   /** v3.2 — the strip graph for a channel, so the mixer can describe it. */
@@ -233,6 +240,22 @@ export class ChannelRack {
   /** v3.13 — post-strip analyser for the Mix Doctor. */
   getAnalyser(channelId: string): AnalyserNode | null {
     return this.nodes.find((entry) => entry.channel.id === channelId)?.analyser ?? null;
+  }
+
+  /**
+   * v3.14 — A/B preview, live only. `spec` null restores the saved strip;
+   * a neutral spec plays the raw channel. The saved project never changes.
+   */
+  setStripPreview(channelId: string, spec: ChannelStrip | null): void {
+    const entry = this.nodes.find((node) => node.channel.id === channelId);
+    if (!entry) return;
+    entry.stripPreview = spec;
+    applyChannelStrip(entry.strip, spec ?? stripSpec(entry.channel), this.ctx.currentTime);
+  }
+
+  /** Current live preview for a channel, if any. */
+  getStripPreview(channelId: string): ChannelStrip | null {
+    return this.nodes.find((entry) => entry.channel.id === channelId)?.stripPreview ?? null;
   }
 
   /**
@@ -304,7 +327,7 @@ export class ChannelRack {
       const audible = this.audibleNow(next, anySolo, entry.sectionAudible);
       entry.audible = audible;
       // v3.2 — strip edits are live, ramped, and never rebuild the voice.
-      applyChannelStrip(entry.strip, stripSpec(next), now);
+      applyChannelStrip(entry.strip, entry.stripPreview ?? stripSpec(next), now);
       entry.gain.gain.setTargetAtTime(
         audible ? next.volume * entry.swell : 0,
         now,
