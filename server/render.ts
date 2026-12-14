@@ -27,7 +27,7 @@ import { dynamicChannels, type UniversalProject } from '../src/types/universal';
 let installed = false;
 
 /** Install the pure-JS Web Audio backend exactly once per process. */
-function installOfflineContext(): void {
+export function installOfflineContext(): void {
   if (installed) return;
   (globalThis as unknown as { OfflineAudioContext: unknown }).OfflineAudioContext =
     EngineOfflineAudioContext;
@@ -103,6 +103,70 @@ export function analyzeWav(bytes: Uint8Array): WavAnalysis {
     rms: Number(Math.sqrt(sumSquares / Math.max(1, samples)).toFixed(4)),
     silent: peak < 0.0005,
   };
+}
+
+export interface WavSamples {
+  /** Mono mix of every channel, −1…1. */
+  mono: Float32Array;
+  /** Per-channel samples, in file order. */
+  channels: Float32Array[];
+  sampleRate: number;
+}
+
+/**
+ * Decode a 16-bit PCM WAV (the layout `encodeWav` writes) into float samples,
+ * so a headless pass can inspect the rendered audio without a browser. Only
+ * 16-bit is supported: that is the default bounce, and 24-bit renders are
+ * decoded by the browser path instead.
+ */
+export function decodeWavSamples(bytes: Uint8Array): WavSamples {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (offset: number): string =>
+    String.fromCharCode(bytes[offset] ?? 0, bytes[offset + 1] ?? 0, bytes[offset + 2] ?? 0, bytes[offset + 3] ?? 0);
+
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') {
+    throw new Error('Not a RIFF/WAVE file.');
+  }
+
+  let channels = 0;
+  let sampleRate = 0;
+  let bitsPerSample = 0;
+  let dataOffset = -1;
+  let dataSize = 0;
+  let cursor = 12;
+  while (cursor + 8 <= bytes.length) {
+    const id = tag(cursor);
+    const size = view.getUint32(cursor + 4, true);
+    if (id === 'fmt ') {
+      channels = view.getUint16(cursor + 10, true);
+      sampleRate = view.getUint32(cursor + 12, true);
+      bitsPerSample = view.getUint16(cursor + 22, true);
+    } else if (id === 'data') {
+      dataOffset = cursor + 8;
+      dataSize = Math.min(size, bytes.length - dataOffset);
+      break;
+    }
+    cursor += 8 + size + (size % 2);
+  }
+
+  if (dataOffset < 0 || bitsPerSample !== 16 || channels < 1 || sampleRate <= 0) {
+    throw new Error('WAV is not 16-bit PCM; only the default bounce can be decoded here.');
+  }
+
+  const frames = Math.floor(dataSize / (2 * channels));
+  const channelData: Float32Array[] = Array.from({ length: channels }, () => new Float32Array(frames));
+  const mono = new Float32Array(frames);
+  for (let frame = 0; frame < frames; frame += 1) {
+    let sum = 0;
+    for (let channel = 0; channel < channels; channel += 1) {
+      const offset = dataOffset + (frame * channels + channel) * 2;
+      const value = view.getInt16(offset, true) / 32768;
+      channelData[channel]![frame] = value;
+      sum += value;
+    }
+    mono[frame] = sum / channels;
+  }
+  return { mono, channels: channelData, sampleRate };
 }
 
 export interface RenderOptions {

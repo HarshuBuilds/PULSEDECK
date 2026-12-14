@@ -51,13 +51,22 @@ import {
   ACOUSTIC_SPACES,
   TICKS_PER_QUARTER,
   TICKS_PER_STEP,
+  channelStripOf,
   ticksPerBar,
   type AcousticSpaceId,
   type TimeSignature,
   type UniversalProject,
 } from '../src/types/universal';
-import type { ScaleName } from '../src/types/studio';
-import { renderProjectToFiles, type RenderResult } from './render';
+import type { ScaleName, TrackId } from '../src/types/studio';
+import { renderUniversalExport } from '../src/audio/wavExporter';
+import {
+  analyzeMixFaults,
+  faultFixPatch,
+  faultVerdict,
+  fixMoveDb,
+  type MixFaultPin,
+} from '../src/audio/mixDoctor';
+import { decodeWavSamples, installOfflineContext, renderProjectToFiles, type RenderResult } from './render';
 import {
   listSongFiles,
   loadSongFile,
@@ -403,6 +412,142 @@ export async function improveTool(args: Record<string, unknown> = {}): Promise<R
     pass: failuresAfter.length === 0 && after.clash <= 0.45,
     recommendations: buildRecommendations(after, repaired.project),
     summary: summarizeProject(repaired.project),
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Mix Doctor (v3.14)
+ * ------------------------------------------------------------------ */
+
+/** Apply a Mix Doctor fix patch to one channel's strip, in place. */
+function applyFixToChannel(project: UniversalProject, channelId: string, patch: Partial<ReturnType<typeof channelStripOf>>): boolean {
+  const channel = project.tracks.find((entry) => entry.id === channelId);
+  if (!channel) return false;
+  channel.strip = { ...channelStripOf(channel), ...patch };
+  return true;
+}
+
+/**
+ * Render the saved song the same way the headless bounce does, then run the
+ * Mix Doctor fault scan over the result. The browser panel scans a live tap;
+ * an agent has no live tap, so it renders first and scans the WAV — the same
+ * voices, the same strips, the same rules. `master` always runs; when
+ * `channelId` is given (or `fix: true`), that channel is also rendered on its
+ * own stem and scanned, and its pins carry the strip patch that answers them.
+ *
+ * With `fix: true` the patches are applied to the saved song and the song is
+ * re-rendered, so the response reports before/after pins and the verdict of
+ * each fix against the strip the render actually used.
+ */
+export async function mixDoctorTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const target = asString(args.song ?? args.path);
+  if (!target) throw new Error('mix-doctor needs a song path (or a title from the library).');
+  const loaded = await loadSongFile(target);
+  const seed = asNumber(args.seed) ?? loaded.meta.seed ?? 1;
+  const wantFix = args.fix === true;
+  const requestedChannel = asString(args.channelId);
+
+  const renderMono = async (project: UniversalProject, stem?: { onlyChannelIds?: string[] | null; onlyLegacyLane?: TrackId | null }) => {
+    installOfflineContext();
+    const result = await renderUniversalExport(project, {
+      seed,
+      headless: true,
+      onlyChannelIds: stem?.onlyChannelIds,
+      onlyLegacyLane: stem?.onlyLegacyLane,
+    });
+    const bytes = new Uint8Array(await result.wav.arrayBuffer());
+    return decodeWavSamples(bytes);
+  };
+
+  const master = await renderMono(loaded.project);
+  const masterPins = analyzeMixFaults(master.mono, master.sampleRate);
+
+  const channelIds = requestedChannel
+    ? [requestedChannel]
+    : wantFix
+      ? loaded.project.tracks.filter((channel) => channel.notes.length > 0 && !channel.mute).map((channel) => channel.id)
+      : [];
+  const channels: Array<Record<string, unknown>> = [];
+  const applied: Array<Record<string, unknown>> = [];
+
+  for (const channelId of channelIds) {
+    const channel = loaded.project.tracks.find((entry) => entry.id === channelId);
+    if (!channel) throw new Error(`mix-doctor: no channel with id ${channelId}.`);
+    const stem = await renderMono(loaded.project, { onlyChannelIds: [channelId], onlyLegacyLane: null });
+    const pins = analyzeMixFaults(stem.mono, stem.sampleRate);
+    const before = channelStripOf(channel);
+    const patches = pins.map((pin) => {
+      const patch = faultFixPatch(pin);
+      const moveDb = fixMoveDb(before, { ...before, ...patch }, pin.hz, stem.sampleRate);
+      return { pin, patch, moveDb, verdict: faultVerdict(pin, moveDb) };
+    });
+    channels.push({
+      id: channel.id,
+      name: channel.name,
+      pins: pins.map((pin) => describePin(pin)),
+      fixes: patches.map((entry) => ({
+        pinId: entry.pin.id,
+        patch: entry.patch,
+        moveDb: Number(entry.moveDb.toFixed(2)),
+        verdict: entry.verdict,
+      })),
+    });
+
+    if (wantFix && pins.length > 0) {
+      const merged = { ...before };
+      for (const entry of patches) Object.assign(merged, entry.patch);
+      if (applyFixToChannel(loaded.project, channelId, merged)) {
+        applied.push({ channelId, name: channel.name, pins: pins.map((pin) => pin.id) });
+      }
+    }
+  }
+
+  let after: Record<string, unknown> | undefined;
+  if (wantFix && applied.length > 0) {
+    const saved = await saveSongFile(loaded.project, {
+      path: loaded.path,
+      id: loaded.meta.id,
+      brief: loaded.meta.brief,
+      seed: loaded.meta.seed,
+      persona: loaded.project.metadata.persona,
+    });
+    const reRender = await renderMono(loaded.project);
+    const afterPins = analyzeMixFaults(reRender.mono, reRender.sampleRate);
+    after = {
+      path: saved.path,
+      masterPins: afterPins.map((pin) => describePin(pin)),
+      summary: summarizeProject(loaded.project),
+    };
+  }
+
+  return {
+    ok: true,
+    path: loaded.path,
+    title: loaded.project.title,
+    method: 'rendered WAV scan (same voices, strips and rules as the live panel)',
+    master: {
+      pins: masterPins.map((pin) => describePin(pin)),
+      sampleRate: master.sampleRate,
+      durationSec: Number((master.mono.length / master.sampleRate).toFixed(3)),
+    },
+    channels,
+    applied,
+    ...(after ? { after } : {}),
+    summary: summarizeProject(loaded.project),
+  };
+}
+
+/** Serialisable pin shape; the patch and move need the channel's own strip. */
+function describePin(pin: MixFaultPin): Record<string, unknown> {
+  return {
+    id: pin.id,
+    kind: pin.kind,
+    hz: pin.hz,
+    label: pin.label,
+    severity: pin.severity,
+    fixDeltaDb: pin.fixDeltaDb,
+    patchPrompt: pin.patchPrompt,
+    fixPatch: faultFixPatch(pin),
   };
 }
 

@@ -16,6 +16,7 @@
 import { createInterface } from 'node:readline';
 import {
   auditTool,
+  mixDoctorTool,
   compileScriptTool,
   composeTool,
   editTool,
@@ -264,6 +265,21 @@ const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: 'pulsedeck_mix_doctor',
+    description:
+      'Run the Mix Doctor fault scan on a rendered bounce: hum, mud, harshness, sibilance and thin-body pins for the master and (with channelId or fix) per channel, each with its EQ fix patch and patch prompt. Set fix=true to apply the patches to the saved song and re-render.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...SONG_ARG,
+        channelId: { type: 'string', description: 'Scan only this channel stem.' },
+        fix: { type: 'boolean', description: 'Apply each pin fix to its channel strip and save.' },
+        seed: { type: 'number', description: 'Deterministic render seed.' },
+      },
+      required: ['song'],
+    },
+  },
+  {
     name: 'pulsedeck_improve',
     description:
       'Audit, deterministically repair and save a song in one call. Returns the repairs applied, before/after audits and remaining recommendations. Set live=true to push the improved song into the open studio.',
@@ -312,6 +328,8 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
     }
     case 'pulsedeck_audit':
       return auditTool(args);
+    case 'pulsedeck_mix_doctor':
+      return mixDoctorTool(args);
     case 'pulsedeck_improve': {
       const result = await improveTool(args);
       if (args.live === true && typeof result.path === 'string') {

@@ -14,6 +14,7 @@
 
 import {
   auditTool,
+  mixDoctorTool,
   improveTool,
   compileScriptTool,
   composeTool,
@@ -131,6 +132,8 @@ PulseDeck — compose and render music from a command line.
   inspect <song.json>   Show key, tempo, sections, channels and note counts
   audit <song.json>     Quality gates, recommendations and optional audio headroom
     --audio
+  mix-doctor <song.json>  Mix Doctor fault scan on a rendered bounce
+    --channel <id>  --fix (apply pin patches and save)  --seed <n>
   improve <song.json>   Audit, repair and save in one pass
     --style <id>  --seed <n>
   edit <song.json>      Apply structured operations
@@ -329,6 +332,21 @@ function printHuman(command: string, result: Record<string, unknown>): void {
     return;
   }
 
+  if (command === 'mix-doctor') {
+    write(`PULSEDECK · mix-doctor ${String(result.title)}`);
+    const master = (result.master as Record<string, unknown>) ?? {};
+    const masterPins = (master.pins as Array<Record<string, unknown>>) ?? [];
+    write(`  master: ${masterPins.length === 0 ? 'clean' : masterPins.map((pin) => String(pin.label)).join(', ')}`);
+    for (const channel of (result.channels as Array<Record<string, unknown>>) ?? []) {
+      const pins = (channel.pins as Array<Record<string, unknown>>) ?? [];
+      write(`  ${String(channel.name)}: ${pins.length === 0 ? 'clean' : pins.map((pin) => String(pin.label)).join(', ')}`);
+    }
+    for (const entry of (result.applied as Array<Record<string, unknown>>) ?? []) {
+      write(`  fixed ${String(entry.name)} · pins ${((entry.pins as string[]) ?? []).join(', ')}`);
+    }
+    return;
+  }
+
   if (command === 'edit') {
     write(`PULSEDECK · edited ${String(result.path)}`);
     write(`  applied: ${(result.applied as string[]).join(', ') || 'none'}`);
@@ -371,6 +389,18 @@ async function main(): Promise<void> {
       const song = positionals[0] ?? text(flags, 'song');
       if (!song) throw new Error('audit needs a song path: npm run deck -- audit <song.json>');
       result = await auditTool({ song, audio: flags.audio === true });
+      break;
+    }
+
+    case 'mix-doctor': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('mix-doctor needs a song path: npm run deck -- mix-doctor <song.json>');
+      result = await mixDoctorTool({
+        song,
+        channelId: text(flags, 'channel'),
+        fix: flags.fix === true,
+        seed: number(flags, 'seed'),
+      });
       break;
     }
 
