@@ -3,6 +3,15 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.15.0] — Music Composition & Audio Engine Upgrades
+
+### Added
+- **Genre-specific drum turnarounds & fills** — `turnaround` in `src/music/rhythm/grooves.ts` and `src/music/composer.ts` adds alternating section-end fills that preserve the kick pulse.
+- **Kick-locked bass & melodic phrasing** — `developBass` (`src/music/composer.ts`) locks bass attacks to performed kicks with octave jumps, fifths, and scale-aware pickups; `phraseMotif` (`src/music/melody/phrase.ts`) and `generatedLead` (`src/music/composer.ts`) add call-and-response phrasing, inverted motifs, and melodic cadences.
+- **Chord extensions & voice leading** — `colourChord` (`src/music/harmony/progressions.ts`) and `firstAtOrAbove` / `voiceLeadChord` (`src/music/voiceLeading.ts`) support sevenths, ninths, and `sus2`/`sus4` voicings.
+- **Analog warmth & drum transient upgrades** — `src/audio/voices/drums.ts` (`triggerKick`, `triggerClap`, `triggerHat`, `saturationNode`, `drumCurve`) adds a 44 Hz sub-body kick, stronger snare shells, velocity-responsive hats, and per-hit saturation isolation; `src/audio/masterBus.ts` (`buildMasterConditioning`, `butterworth`, `warmthCurve`) adds a phase-aligned crossover and soft saturation with a sub-0 dBFS ceiling.
+- **Tests** — `tests/compositionUpgrade.test.ts` (4/4) and expanded `tests/audioQualityPhase1.test.ts` (11/11).
+
 ## [3.14.x] — Follow-ups 1–10 after Mix Doctor
 
 Ten ranked follow-ups, each committed separately with its own focused test.
