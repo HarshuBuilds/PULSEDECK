@@ -1,7 +1,7 @@
 {
   "id": "house-afterhours",
   "title": "AFTER HOURS",
-  "style": "lofi",
+  "style": "house",
   "bpm": 124,
   "meter": "4/4",
   "key": "A_minor",
@@ -131,7 +131,8 @@
     "filterHz": 10000,
     "drive": 0.45,
     "sidechain": 0.45,
-    "swing": 0.03
+    "swing": 0.03,
+    "transitions": true
   },
   "humanize": 0.2
 }

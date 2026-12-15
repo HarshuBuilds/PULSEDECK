@@ -90,6 +90,8 @@ test('[V3.0] the document export matches the explicit-cast export byte for byte'
     timeSignature: project.musical.timeSignature,
     dynamicChannels: channels,
     sectionActivity: sectionActivity(project),
+    automation: project.automation,
+    acoustics: project.acoustics,
   });
   const native = await renderUniversalExport(project, { seed: 7, headless: true });
 

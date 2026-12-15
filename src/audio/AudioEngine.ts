@@ -1668,13 +1668,39 @@ export class AudioEngine {
     const hitTime = time + swingOffset;
     const { tracks, scale } = this.project;
     const stepSec = stepDurationSec(this.project.bpm);
+    const activeDynamicIds =
+      this.dynamicChannels.length > 0
+        ? (() => {
+            const sectionIds =
+              this.dynamicSectionIds?.[location.sectionIndex] ??
+              this.dynamicChannels.map((channel) => channel.id);
+            const anySolo = this.dynamicChannels.some((channel) => channel.solo);
+            return sectionIds.filter((id) => {
+              if (!anySolo) return true;
+              return Boolean(this.dynamicChannels.find((channel) => channel.id === id)?.solo);
+            });
+          })()
+        : [];
+    const hasDynamicDrums = this.dynamicChannels.some(
+      (channel) =>
+        activeDynamicIds.includes(channel.id) &&
+        (channel.role === 'drums' || channel.category === 'drums' || channel.role === 'percussion') &&
+        !channel.mute &&
+        channel.notes.length > 0,
+    );
     const transitionsOn = this.project.transitions === true;
     const transitionPlan = transitionsOn
-      ? planBarTransition(sections, location.sectionIndex, location.bar - 1, this.stepsPerBar)
+      ? planBarTransition(
+          sections,
+          location.sectionIndex,
+          location.bar - 1,
+          this.stepsPerBar,
+          audible.has('drums') || hasDynamicDrums,
+        )
       : null;
 
     if (transitionPlan && location.stepInBar === 0) {
-      const fxDest = this.tapeShaper;
+      const fxDest = this.musicSum;
       const rootHz = degreeToHz(scale, 0);
       if (transitionPlan.impact) triggerImpact(ctx, fxDest, time, rootHz);
       if (transitionPlan.crash > 0) triggerCrash(ctx, fxDest, time, transitionPlan.crash);
@@ -1726,19 +1752,11 @@ export class AudioEngine {
 
     // v1.1 — dynamic channels ride the exact same lookahead and swing grid.
     if (this.dynamicChannels.length > 0) {
-      const sectionIds =
-        this.dynamicSectionIds?.[location.sectionIndex] ??
-        this.dynamicChannels.map((channel) => channel.id);
-      const anySolo = this.dynamicChannels.some((channel) => channel.solo);
-      const activeIds = sectionIds.filter((id) => {
-        if (!anySolo) return true;
-        return Boolean(this.dynamicChannels.find((channel) => channel.id === id)?.solo);
-      });
       this.rack?.scheduleStep(
         this.absoluteStep,
         hitTime,
         stepDurationSec(this.project.bpm),
-        activeIds,
+        activeDynamicIds,
       );
     }
 

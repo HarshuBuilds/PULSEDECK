@@ -111,7 +111,8 @@
     "filterHz": 9000,
     "drive": 0.5,
     "sidechain": 0.35,
-    "swing": 0.04
+    "swing": 0.04,
+    "transitions": true
   },
   "humanize": 0.25
 }

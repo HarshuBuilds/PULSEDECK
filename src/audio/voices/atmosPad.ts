@@ -55,6 +55,8 @@ export class AtmosPad {
   private readonly output: GainNode;
   /** Shared entry to the chorus network; each chord reaches this through its own filter. */
   private readonly chorusIn: GainNode;
+  private readonly chorusLfos: OscillatorNode[] = [];
+  private readonly nodes: AudioNode[] = [];
 
   constructor(ctx: BaseAudioContext, destination: AudioNode) {
     this.ctx = ctx;
@@ -93,6 +95,19 @@ export class AtmosPad {
     this.chorusIn.connect(right).connect(rightGain).connect(panRight).connect(this.output);
     left.connect(feedback).connect(right);
 
+    this.nodes.push(
+      this.output,
+      this.chorusIn,
+      dry,
+      left,
+      right,
+      leftGain,
+      rightGain,
+      panLeft,
+      panRight,
+      feedback,
+    );
+
     // Opposite-phase LFOs on the two delay times.
     this.modulate(left.delayTime, CHORUS_LFO_DEPTH_SEC);
     this.modulate(right.delayTime, -CHORUS_LFO_DEPTH_SEC);
@@ -106,6 +121,33 @@ export class AtmosPad {
     amount.gain.value = depthSec;
     lfo.connect(amount).connect(param);
     lfo.start();
+    this.chorusLfos.push(lfo);
+    this.nodes.push(amount);
+  }
+
+  /** Stop chorus LFOs and disconnect internal chorus graph nodes. */
+  dispose(): void {
+    for (const lfo of this.chorusLfos) {
+      try {
+        lfo.stop();
+      } catch {
+        // Already stopped or never started.
+      }
+      try {
+        lfo.disconnect();
+      } catch {
+        // Already disconnected.
+      }
+    }
+    this.chorusLfos.length = 0;
+    for (const node of this.nodes) {
+      try {
+        node.disconnect();
+      } catch {
+        // Already disconnected.
+      }
+    }
+    this.nodes.length = 0;
   }
 
   trigger({

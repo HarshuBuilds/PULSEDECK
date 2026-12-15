@@ -17,12 +17,21 @@ import { getInstrument } from './instrumentCatalog';
 import type { InstrumentDefinition } from '../types/instruments';
 import { LocalSamplerVoice } from './samplerVoice';
 import { SmplrLoader } from './smplrLoader';
+import { Acid303Voice } from './voices/acid303';
 import { AtmosPad } from './voices/atmosPad';
 import { MetallicHook } from './voices/metallicHook';
 import { PolyBlepVoice } from './voices/polyblepVoice';
 import { Titan808, DEFAULT_TITAN_PARAMS } from './voices/titan808';
 import { drumVoiceForPitch } from '../types/universal';
-import { DRUM_BANDS, playDrumStep } from './voices/drums';
+import {
+  DRUM_BANDS,
+  playDrumStep,
+  triggerCrash as triggerKitCrash,
+  triggerHat,
+  triggerRide,
+  triggerRim,
+  triggerTom,
+} from './voices/drums';
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
@@ -103,6 +112,7 @@ export class ChannelInstrument {
   private channel: TrackChannel;
   private instrument: InstrumentDefinition | undefined;
   private titan: Titan808 | null = null;
+  private acid: Acid303Voice | null = null;
   private hook: MetallicHook | null = null;
   /** v3.10 — PolyBLEP worklet lead, with the native saw as its fallback. */
   private polyblep: PolyBlepVoice | null = null;
@@ -154,7 +164,9 @@ export class ChannelInstrument {
     }
 
     const voice = channel.instrumentSettings.voice;
-    if (voice === 'titan808') {
+    if (channel.instrumentId === 'acid_303') {
+      this.acid = new Acid303Voice(this.ctx, this.destination);
+    } else if (voice === 'titan808') {
       this.titan = new Titan808(this.ctx, this.destination, 0.5, 'none');
       this.titan.setParams({ ...DEFAULT_TITAN_PARAMS }, 0);
     } else if (voice === 'pad') {
@@ -227,6 +239,9 @@ export class ChannelInstrument {
 
     if (this.local) {
       for (const voice of voices) {
+        const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
+        const glideFromHz =
+          note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
         this.local.trigger({
           midi: voice.pitch,
           velocity: voice.velocity,
@@ -234,7 +249,10 @@ export class ChannelInstrument {
           durationSec,
           bendSemitones,
           vibratoDepth,
+          glideFromHz,
+          accent,
         });
+        this.lastHz = hz;
       }
       return;
     }
@@ -272,6 +290,25 @@ export class ChannelInstrument {
           ...expression,
         });
       }
+      return;
+    }
+
+    if (this.acid) {
+      const voice = voices[0]!;
+      const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
+      const glideFromHz =
+        note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
+      this.acid.trigger({
+        time: note.time,
+        frequency: hz,
+        velocity: voice.velocity,
+        durationSec,
+        accent: accent || note.pitches.length > 1,
+        glideFromHz,
+        bendSemitones,
+        vibratoDepth,
+      });
+      this.lastHz = hz;
       return;
     }
 
@@ -334,7 +371,7 @@ export class ChannelInstrument {
       return;
     }
 
-    // Procedural drum stack: MIDI note selects kick / clap / hat.
+    // Procedural drum stack: MIDI note selects kick / rim / snare / tom / hat / crash / ride.
     for (const voice of voices) {
       const drum = drumVoiceForPitch(voice.pitch);
       const level = voice.velocity;
@@ -346,28 +383,39 @@ export class ChannelInstrument {
           accent: true,
         });
         this.onKick?.(voice.time);
+      } else if (drum === 'rim') {
+        triggerRim(this.ctx, this.destination, { time: voice.time, velocity: level });
       } else if (drum === 'snare') {
         playDrumStep(this.ctx, this.destination, voice.time, {
           step: 0,
           active: true,
           velocity: clamp(level, DRUM_BANDS.hatMax, DRUM_BANDS.clapMax),
         });
+      } else if (drum === 'tom') {
+        triggerTom(this.ctx, this.destination, { time: voice.time, velocity: level }, voice.pitch);
+      } else if (drum === 'ride') {
+        triggerRide(this.ctx, this.destination, { time: voice.time, velocity: level });
+      } else if (drum === 'crash') {
+        triggerKitCrash(this.ctx, this.destination, { time: voice.time, velocity: level });
       } else {
-        playDrumStep(this.ctx, this.destination, voice.time, {
-          step: 0,
-          active: true,
-          velocity: Math.min(DRUM_BANDS.hatMax - 0.01, level),
-          accent: drum === 'openHat',
-        });
+        triggerHat(
+          this.ctx,
+          this.destination,
+          { time: voice.time, velocity: Math.min(DRUM_BANDS.hatMax - 0.01, level), accent },
+          drum === 'openHat',
+        );
       }
     }
   }
 
   private teardownVoices(): void {
     this.titan = null;
+    this.acid?.dispose();
+    this.acid = null;
     this.hook = null;
     this.polyblep?.dispose();
     this.polyblep = null;
+    this.pad?.dispose();
     this.pad = null;
     this.local = null;
     if (this.smplr) {

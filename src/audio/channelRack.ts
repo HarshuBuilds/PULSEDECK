@@ -70,6 +70,9 @@ interface ChannelNodes {
   stripPreview: ChannelStrip | null;
   /** Final mute/solo/section verdict, so ducking never lifts a silent channel. */
   audible: boolean;
+  /** Per-channel sidechain envelope bookkeeping, so overlapping ducks never snap or leak across channels. */
+  duckUntil: number;
+  lastDuckDepth: number;
 }
 
 /**
@@ -96,9 +99,6 @@ export class ChannelRack {
   private legacy: LegacyLaneUnit | null = null;
   /** v3.10 — tempo that the sidechain recovery and delay follow. */
   private bpm = 120;
-  /** Sidechain envelope bookkeeping, so an overlapping duck never snaps. */
-  private duckUntil = 0;
-  private lastDuckDepth = 1;
   /** v3.10 — groove pocket, humanise amount and seed for tracker expansion. */
   private grooveTemplate: GrooveTemplateId | null = null;
   private humanize = 0;
@@ -229,7 +229,21 @@ export class ChannelRack {
     send.connect(this.routing.reverb);
 
     const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
-    return { channel, gain, pan, send, instrument, strip, analyser, swell: 1, sectionAudible: true, audible: !channel.mute, stripPreview: null };
+    return {
+      channel,
+      gain,
+      pan,
+      send,
+      instrument,
+      strip,
+      analyser,
+      swell: 1,
+      sectionAudible: true,
+      audible: !channel.mute,
+      stripPreview: null,
+      duckUntil: 0,
+      lastDuckDepth: 1,
+    };
   }
 
   /** v3.2 — the strip graph for a channel, so the mixer can describe it. */
@@ -364,6 +378,7 @@ export class ChannelRack {
   duck(time: number, projectSidechain: number): void {
     const projectDepth = clamp01(projectSidechain);
     if (projectDepth <= 0) return;
+    const release = computeSidechainReleaseSec(this.bpm);
 
     for (const entry of this.nodes) {
       if (!entry.audible) continue;
@@ -374,17 +389,16 @@ export class ChannelRack {
       const gain = entry.gain.gain;
       const level = entry.channel.volume * entry.swell;
       // A duck that lands before the previous recovery ends must resume from
-      // the parked depth, never jump back to unity.
-      const parked = time < this.duckUntil;
-      const from = parked ? this.lastDuckDepth * level : level;
-      const release = computeSidechainReleaseSec(this.bpm);
+      // this channel's own parked depth, never jump back to unity or borrow another channel's depth.
+      const parked = time < entry.duckUntil;
+      const from = parked ? entry.lastDuckDepth * level : level;
       gain.cancelScheduledValues(time);
       gain.setValueAtTime(from, time);
       gain.linearRampToValueAtTime(depth * level, time + 0.004);
       // Exponential recovery: breathes with the groove instead of a linear step.
       gain.setTargetAtTime(level, time + 0.004, release / 3);
-      this.duckUntil = time + release;
-      this.lastDuckDepth = depth;
+      entry.duckUntil = time + release;
+      entry.lastDuckDepth = depth;
     }
   }
 
@@ -423,6 +437,7 @@ export class ChannelRack {
         // identically for playback and export.
         const expanded = expandTrackerEvent(
           {
+            microOffset: note.expression?.microOffset,
             probability: note.expression?.probability,
             ratchet: note.expression?.ratchet,
             ratchetSlope: note.expression?.ratchetSlope,

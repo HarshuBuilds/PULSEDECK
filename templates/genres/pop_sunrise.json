@@ -1,7 +1,7 @@
 {
   "id": "pop-sunrise",
   "title": "SUNRISE RADIO",
-  "style": "ballad",
+  "style": "pop",
   "bpm": 120,
   "meter": "4/4",
   "key": "C_major",
@@ -135,7 +135,8 @@
     "filterHz": 15000,
     "drive": 0.3,
     "sidechain": 0.22,
-    "swing": 0
+    "swing": 0,
+    "transitions": true
   },
   "humanize": 0.3
 }

@@ -18,6 +18,7 @@ import { getInstrument } from '../audio/instrumentCatalog';
 import { DRUM_BANDS } from '../audio/voices/drums';
 import {
   TRACK_IDS,
+  type GrooveTemplateId,
   type ScaleName,
   type SongProject,
   type StepEvent,
@@ -27,10 +28,12 @@ import {
   TICKS_PER_STEP,
   createNoteEvent,
   ticksPerBar,
+  type ArrangementAutomation,
   type NoteEvent,
   type TrackChannel,
   type TrackRole,
   type UniversalProject,
+  type UniversalSection,
 } from '../types/universal';
 
 /** 6-band spectral energy weights: [Sub, Bass, LowMid, Mid, High, Air]. */
@@ -472,9 +475,43 @@ const STYLE_RECIPE_MAP: Record<string, StyleRecipeMapping> = {
   blues_hall: { progressionId: 'blues_twelve', grooveId: 'swing_ride', energyShape: 'arch' },
 };
 
+export const STYLE_GROOVE_TEMPLATE: Record<string, GrooveTemplateId> = {
+  jazz_quartet: 'triplet_bounce',
+  jazz: 'triplet_bounce',
+  blues_hall: 'triplet_bounce',
+  blues: 'triplet_bounce',
+  lofi_den: 'dilla_pocket',
+  lofi: 'dilla_pocket',
+  acoustic_ballad: 'dilla_pocket',
+  ballad: 'dilla_pocket',
+  phonk_rig: 'mpc54',
+  phonk: 'mpc54',
+  trap_night: 'mpc54',
+  trap: 'mpc54',
+  house_club: 'mpc54',
+  house: 'mpc54',
+  romantic_orchestra: 'mpc54',
+  orchestral: 'mpc54',
+  opera_house: 'mpc58',
+  opera: 'mpc58',
+  world_ensemble: 'mpc54',
+  world: 'mpc54',
+  rock_band: 'straight',
+  rock: 'straight',
+  metal_stack: 'straight',
+  metal: 'straight',
+  pop_stage: 'straight',
+  pop: 'straight',
+};
+
+export function grooveTemplateForStyle(styleId: string): GrooveTemplateId {
+  return STYLE_GROOVE_TEMPLATE[styleId] ?? 'straight';
+}
+
 export function recipeForStyle(styleId: string): {
   progression: ProgressionDefinition;
   groove: GrooveDefinition;
+  grooveTemplate: GrooveTemplateId;
   energyShape: EnergyShape;
   humanize: number;
 } {
@@ -486,9 +523,54 @@ export function recipeForStyle(styleId: string): {
   return {
     progression: getProgression(mapped.progressionId),
     groove: getGroove(mapped.grooveId),
+    grooveTemplate: grooveTemplateForStyle(styleId),
     energyShape: mapped.energyShape,
     humanize: humanizeFor(styleId),
   };
+}
+
+function hzToAutomationNorm(hz: number): number {
+  const clamped = Math.max(120, Math.min(18_000, hz));
+  return clamp01(Math.log(clamped / 120) / Math.log(18_000 / 120));
+}
+
+/**
+ * Generate per-bar filter and drive automation curves from section roles and energy:
+ * build/rise sections sweep the filter and drive up into drops, while breaks stay warm.
+ */
+export function buildArrangementAutomation(
+  sections: readonly Pick<UniversalSection, 'name' | 'bars' | 'filterTargetHz' | 'driveTarget'>[],
+): ArrangementAutomation {
+  const filterHz: (number | null)[] = [];
+  const drive: (number | null)[] = [];
+
+  for (let index = 0; index < sections.length; index += 1) {
+    const section = sections[index]!;
+    const bars = Math.max(1, section.bars);
+    const clean = section.name.trim().toLowerCase();
+    const nextClean = sections[index + 1]?.name.trim().toLowerCase() ?? '';
+    const isBuild = /build|rise|pre/.test(clean);
+    const nextIsDrop = /drop|peak|chorus|climax|shout|finale|hook/.test(nextClean);
+    const baseFilter = Math.max(0.55, hzToAutomationNorm(section.filterTargetHz));
+    const baseDrive = clamp01(section.driveTarget);
+
+    for (let bar = 0; bar < bars; bar += 1) {
+      const progress = bars > 1 ? bar / (bars - 1) : 1;
+      if (isBuild || (nextIsDrop && bars >= 2 && !/drop|peak|chorus|climax|shout|finale|hook/.test(clean))) {
+        const startFilter = Math.max(0.48, baseFilter - 0.24);
+        const endFilter = Math.min(0.98, Math.max(baseFilter, 0.92));
+        const startDrive = Math.max(0.15, baseDrive * 0.72);
+        const endDrive = Math.min(0.88, baseDrive + 0.16);
+        filterHz.push(Number((startFilter + (endFilter - startFilter) * progress).toFixed(3)));
+        drive.push(Number((startDrive + (endDrive - startDrive) * progress).toFixed(3)));
+      } else {
+        filterHz.push(Number(baseFilter.toFixed(3)));
+        drive.push(Number(baseDrive.toFixed(3)));
+      }
+    }
+  }
+
+  return { filterHz, drive, volume: {} };
 }
 
 /**
@@ -505,7 +587,6 @@ export function refineComposedProject(
   const phrases: PhraseBar[] = phrasePlan(totalBars, seed);
   const energies = energyArc(project.sections.length, recipe.energyShape);
   const barTicks = ticksPerBar(project.musical.timeSignature);
-  const maxHumanizeTicks = Math.round(TICKS_PER_STEP * 0.08 * recipe.humanize);
 
   // Shape section filter/drive targets along the v2.6 energy arc
   const sections = project.sections.map((section, idx) => {
@@ -519,8 +600,8 @@ export function refineComposedProject(
     };
   });
 
-  // Refine melodic/lead/arp channels with phrase weights, bounded humanize jitter,
-  // and 6-band spectral clash checks against dense companion channels.
+  // Refine melodic/lead/arp channels with phrase weights, bounded microOffset
+  // (never shifting note.tick across step/bar boundaries), and 6-band clash checks.
   const tracks: TrackChannel[] = project.tracks.map((channel) => {
     if (channel.legacyTrackId || channel.notes.length === 0) return channel;
 
@@ -538,15 +619,24 @@ export function refineComposedProject(
       }
 
       const weight = isLead && phrase ? phrase.weight : 0.85;
-      const tickDelta = isDrums ? 0 : Math.round(jitter(seed + idx * 17, maxHumanizeTicks));
-      const nextTick = Math.max(0, note.tick + tickDelta);
+      const microDelta = isDrums ? 0 : jitter(seed + idx * 17, 0.1 * recipe.humanize);
+      const nextMicro = Number(
+        Math.max(-0.4, Math.min(0.4, (note.expression?.microOffset ?? 0) + microDelta)).toFixed(3),
+      );
+      const nextExpression =
+        Math.abs(nextMicro) >= 0.005 || note.expression
+          ? {
+              ...note.expression,
+              ...(Math.abs(nextMicro) >= 0.005 ? { microOffset: nextMicro } : {}),
+            }
+          : undefined;
 
       refined.push(
         createNoteEvent(
           {
             ...note,
-            tick: nextTick,
             velocity: note.velocity.map((v) => clamp01(v * (0.8 + weight * 0.25))),
+            ...(nextExpression ? { expression: nextExpression } : {}),
           },
           { loopTicks: channel.loopTicks || barTicks, idPrefix: 'opt' },
         ),
@@ -555,7 +645,6 @@ export function refineComposedProject(
 
     return {
       ...channel,
-      // Humanization moves ticks; re-sort after it so notes stay in order.
       notes:
         refined.length > 0
           ? [...refined].sort((a, b) => a.tick - b.tick || (a.pitch[0] ?? 0) - (b.pitch[0] ?? 0))
@@ -569,9 +658,11 @@ export function refineComposedProject(
       ...project.musical,
       // `0` is a deliberate straight-groove choice, not a missing value.
       swing: project.musical.swing ?? recipe.groove.swing,
+      grooveTemplate: project.musical.grooveTemplate ?? recipe.grooveTemplate,
+      humanize: project.musical.humanize ?? recipe.humanize,
     },
     sections,
-    // Masking first, then the range clamp: jitter can push a note out of range.
+    // Masking first, then the range clamp.
     tracks: thinMaskedParts(tracks, barTicks).map(clampChannelRange),
   };
 }
@@ -610,6 +701,7 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
   );
 
   let panIndex = 0;
+  let octaveShiftIndex = 0;
   return tracks.map((channel) => {
     const mine = strengths.get(channel.id);
     if (!mine || channel.role === 'melody') return channel;
@@ -622,21 +714,27 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
 
     const isLow = channel.role === 'bass' || channel.category === 'drums';
 
-    // 1. Octave separation: a colliding inner part moves into a freer register
-    //    when its whole voicing still fits the instrument range.
+    // 1. Octave separation: alternate +12 / -12 across colliding inner parts
+    //    so multiple dense tracks spread apart instead of moving into the same octave.
     let notes = channel.notes;
     if (!isLow) {
       const range = getInstrument(channel.instrumentId)?.noteRange;
       const average =
         channel.notes.reduce((sum, note) => sum + (note.pitch[0] ?? 60), 0) /
         Math.max(1, channel.notes.length);
-      const direction = average < 60 ? 12 : -12;
-      if (
-        range &&
-        channel.notes.every((note) =>
-          note.pitch.every((pitch) => pitch + direction >= range[0] && pitch + direction <= range[1]),
-        )
-      ) {
+      const preferred =
+        octaveShiftIndex % 2 === 0 ? (average < 60 ? 12 : -12) : (average < 60 ? -12 : 12);
+      const fallback = -preferred;
+      const fits = (dir: number): boolean =>
+        Boolean(
+          range &&
+            channel.notes.every((note) =>
+              note.pitch.every((pitch) => pitch + dir >= range[0] && pitch + dir <= range[1]),
+            ),
+        );
+      const direction = fits(preferred) ? preferred : fits(fallback) ? fallback : 0;
+      if (direction !== 0) {
+        octaveShiftIndex += 1;
         notes = channel.notes.map((note) => ({
           ...note,
           pitch: note.pitch.map((pitch) => pitch + direction),
@@ -658,18 +756,37 @@ export function thinMaskedParts(tracks: TrackChannel[], barTicks: number): Track
         ? { lowDb: 0, midDb: 0, highDb: 0, hpfHz, lpfHz: 0, delaySend: 0, drive: 0 }
         : undefined;
 
-    // 4. Chord thinning: a busy chord keeps its three strongest tones.
+    // 4. Chord thinning: drop the 5th first and preserve 3rd and 7th/9th guide tones.
     const dense = notes.some((note) => note.pitch.length > 3);
     if (dense) {
-      const loudest = new Map<string, number[]>();
       notes = notes.map((note) => {
         if (note.pitch.length <= 3) return note;
+        const pcs = new Set(note.pitch.map((pitch) => ((pitch % 12) + 12) % 12));
+        const rootPc = [...pcs].find(
+          (candidate) =>
+            (pcs.has((candidate + 3) % 12) || pcs.has((candidate + 4) % 12)) &&
+            (pcs.has((candidate + 7) % 12) ||
+              pcs.has((candidate + 10) % 12) ||
+              pcs.has((candidate + 11) % 12)),
+        );
+        const guidePriority = (pitch: number): number => {
+          if (rootPc === undefined) return 1;
+          const interval = (((pitch - rootPc) % 12) + 12) % 12;
+          if (interval === 3 || interval === 4 || interval === 10 || interval === 11) return 4;
+          if (interval === 2) return 3;
+          if (interval === 0) return 2;
+          if (interval === 7) return 0; // Drop the 5th first.
+          return 1;
+        };
         const pairs = note.pitch
-          .map((pitch, index) => ({ pitch, velocity: note.velocity[index] ?? 0.8 }))
-          .sort((a, b) => b.velocity - a.velocity)
+          .map((pitch, index) => ({
+            pitch,
+            velocity: note.velocity[index] ?? 0.8,
+            priority: guidePriority(pitch),
+          }))
+          .sort((a, b) => b.priority - a.priority || b.velocity - a.velocity)
           .slice(0, 3)
           .sort((a, b) => a.pitch - b.pitch);
-        loudest.set(note.id, pairs.map((pair) => pair.pitch));
         return {
           ...note,
           pitch: pairs.map((pair) => pair.pitch),

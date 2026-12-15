@@ -1,7 +1,7 @@
 {
   "id": "trap-night",
   "title": "COLD PLATE",
-  "style": "phonk",
+  "style": "trap",
   "bpm": 130,
   "meter": "4/4",
   "key": "D_phrygian",
@@ -121,7 +121,8 @@
     "filterHz": 8000,
     "drive": 0.45,
     "sidechain": 0.4,
-    "swing": 0
+    "swing": 0,
+    "transitions": true
   },
   "humanize": 0.25
 }

@@ -138,8 +138,20 @@ export function colourChord(
 ): number[] {
   const root = pitches[0]!;
   const third = pitches[1]! - root;
-  if (pitches.length < 3 || (third !== 3 && third !== 4) || pitches[2]! !== root + 7) return pitches;
+  if (pitches.length < 3 || (third !== 3 && third !== 4)) return pitches;
+  const fifthOrSeventh = pitches[2]! - root;
+  const isTriad = fifthOrSeventh === 7;
+  const isShell = pitches.length === 3 && (fifthOrSeventh === 10 || fifthOrSeventh === 11);
+  if (!isTriad && !isShell) return pitches;
+
   const chord = [...pitches];
+  if (isShell) {
+    if (!progression.seventh) return pitches;
+    if (inKey(root + 7)) chord.splice(2, 0, root + 7);
+    if (bar % 2 === 0 && inKey(root + 14)) chord.push(root + 14);
+    return chord;
+  }
+
   if (progression.seventh) {
     const seventh = [10, 11].find(interval => inKey(root + interval));
     if (chord.length === 3 && seventh) chord.push(root + seventh);

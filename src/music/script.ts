@@ -21,15 +21,17 @@ import {
   TICKS_PER_STEP,
   TICKS_PER_QUARTER,
   TRACK_ROLES,
+  drumVoiceForPitch,
   ticksPerBar,
   type AcousticSpaceId,
   type NoteEvent,
+  type NoteExpression,
   type TimeSignature,
   type TrackRole,
   type UniversalProject,
   type UniversalSection,
 } from '../types/universal';
-import type { PersonaId, ScaleName } from '../types/studio';
+import type { GrooveTemplateId, PersonaId, ScaleName } from '../types/studio';
 import { migrateProject } from '../state/migrations';
 import { addTrackChannel } from '../state/universalProject';
 import { GENRE_ENSEMBLES, type EnsembleId } from './genreEnsembles';
@@ -42,6 +44,8 @@ import {
   voiceLeadChord,
   type ChordQuality,
 } from './theory';
+import { colourChord, type ProgressionDefinition } from './harmony/progressions';
+import { getGroove, turnaround } from './rhythm/grooves';
 import {
   createMotif,
   developMotif,
@@ -62,7 +66,12 @@ import {
   sectionStats,
   type SectionStats,
 } from './composer';
-import { refineComposedProject } from './patternSearch';
+import {
+  buildArrangementAutomation,
+  grooveTemplateForStyle,
+  recipeForStyle,
+  refineComposedProject,
+} from './patternSearch';
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
@@ -140,6 +149,7 @@ export interface ScriptMix {
   drive?: number;
   sidechain?: number;
   swing?: number;
+  transitions?: boolean;
 }
 
 export interface SongScript {
@@ -458,6 +468,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       drive: clamp(Number(mixRaw.drive ?? 0.35), 0, 1),
       sidechain: clamp(Number(mixRaw.sidechain ?? 0.3), 0, 1),
       swing: clamp(Number(mixRaw.swing ?? ensemble?.swing ?? 0), 0, 1),
+      ...(mixRaw.transitions !== undefined ? { transitions: mixRaw.transitions !== false } : {}),
     },
     humanize: clamp(Number(raw.humanize ?? 0.35), 0, 1),
     notes: text(raw.notes, 500),
@@ -471,6 +482,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
  * ------------------------------------------------------------------ */
 
 interface Chord {
+  degree: number;
   bass: number;
   root: number;
   quality: ChordQuality;
@@ -479,6 +491,8 @@ interface Chord {
 
 interface Context {
   script: SongScript;
+  style: EnsembleId | null;
+  progressionDef: ProgressionDefinition;
   theory: ReturnType<typeof theoryForLegacyScale>;
   meter: TimeSignature;
   barTicks: number;
@@ -524,7 +538,7 @@ function chordAt(
     context.slashBassDegree !== undefined
       ? degreeToMidiTheory(context.theory.rootMidi, context.theory.scale, context.slashBassDegree)
       : triad.root;
-  return { bass, root, quality, notes: buildChord(root, quality) };
+  return { degree, bass, root, quality, notes: buildChord(root, quality) };
 }
 
 function partOctave(part: ScriptPart): number {
@@ -585,6 +599,42 @@ function emitTimpaniBar(
   }
 }
 
+interface EmitOptions {
+  glide?: boolean;
+  expression?: NoteExpression;
+  velocities?: number[];
+}
+
+type PartEmitter = (
+  tick: number,
+  pitches: number[],
+  velocity: number,
+  durationTicks: number,
+  options?: EmitOptions,
+) => void;
+
+function snapToChordTone(
+  pitch: number,
+  chordPitches: readonly number[],
+  min: number,
+  max: number,
+): number {
+  if (chordPitches.length === 0) return clamp(pitch, min, max);
+  const pcs = new Set(chordPitches.map((p) => ((p % 12) + 12) % 12));
+  if (pcs.has(((pitch % 12) + 12) % 12)) return clamp(pitch, min, max);
+  let best = clamp(pitch, min, max);
+  let bestDist = Infinity;
+  for (let delta = -6; delta <= 6; delta += 1) {
+    const candidate = pitch + delta;
+    if (candidate < min || candidate > max) continue;
+    if (pcs.has(((candidate % 12) + 12) % 12) && Math.abs(delta) < bestDist) {
+      bestDist = Math.abs(delta);
+      best = candidate;
+    }
+  }
+  return best;
+}
+
 /** One bar of one part, derived from the chord grid. */
 function generatePartBar(
   context: Context,
@@ -593,7 +643,8 @@ function generatePartBar(
   globalBar: number,
   barStart: number,
   section: ScriptSection,
-  emit: (tick: number, pitches: number[], velocity: number, durationTicks: number) => void,
+  emit: PartEmitter,
+  isSectionEntry = false,
 ): void {
   const { meter, barTicks, stepsPerBar } = context;
   const beat = TICKS_PER_QUARTER;
@@ -612,17 +663,32 @@ function generatePartBar(
   const velocity = (base: number): number =>
     Number(clamp(base + (energy - 0.7) * 0.22 + (context.rng() - 0.5) * 0.05, 0.05, 1).toFixed(2));
   const pattern = part.pattern ?? DEFAULT_PATTERN[part.role];
+  const isSynthBass = part.instrumentId === 'titan_808' || part.instrumentId === 'acid_303';
+  const isTrapOrPhonk =
+    context.style === 'phonk_rig' ||
+    context.style === 'trap_night' ||
+    part.instrumentId === 'trap_drums';
+  const instrumentRange = getInstrument(part.instrumentId)?.noteRange ?? [24, 108];
+  const inKey = (pitch: number): boolean =>
+    snapToScale(context.theory.rootMidi, context.theory.scale, pitch) === pitch;
 
-  // The chord's own voicing, moved into the part's register, then voice-led
-  // from the previous bar so inner voices move by the smallest interval.
-  const pitchClasses = chord.notes.map((note) => (note + shift) % 12);
-  const voiceRange: [number, number] = [
-    Math.max(24, chord.root + shift - 12),
-    Math.min(108, chord.root + shift + 24),
-  ];
-  const voiced = voiceLeadChord(context.voicing.get(part.id) ?? [], pitchClasses, voiceRange);
-  if (voiced.length > 0) context.voicing.set(part.id, voiced);
-  const chordNotes = voiced.length > 0 ? voiced : chord.notes.map((note) => note + shift);
+  const voiceChord = (target: Chord, barSlot: number): number[] => {
+    const raw = target.notes.map((note) => note + shift);
+    const isBorrowed = context.borrowedDegrees.includes(target.degree);
+    const coloured = isBorrowed
+      ? raw
+      : colourChord(raw, context.progressionDef, barSlot, inKey);
+    const pitchClasses = coloured.map((note) => ((note % 12) + 12) % 12);
+    const voiceRange: [number, number] = [
+      Math.max(instrumentRange[0], Math.max(24, target.root + shift - 12)),
+      Math.min(instrumentRange[1], Math.min(108, target.root + shift + 24)),
+    ];
+    const voiced = voiceLeadChord(context.voicing.get(part.id) ?? [], pitchClasses, voiceRange);
+    if (voiced.length > 0) context.voicing.set(part.id, voiced);
+    return voiced.length > 0 ? voiced : coloured;
+  };
+
+  const chordNotes = voiceChord(chord, globalBar);
 
   switch (pattern) {
     case 'kick_snare':
@@ -635,6 +701,12 @@ function generatePartBar(
       }
       const isSixEight = meter === '6/8';
       const four = stepsPerBar >= 16;
+
+      // Section entry crash cymbal on downbeat (excluding intro bar 0).
+      if (isSectionEntry && energy >= 0.45) {
+        emit(barStart, [49], velocity(0.62), TICKS_PER_STEP * 2);
+      }
+
       const kicks = isSixEight
         ? pattern === 'four_on_floor'
           ? [0, 1.5]
@@ -655,50 +727,130 @@ function generatePartBar(
                 ? [0, 2.5]
                 : [0, 2];
       const snares = isSixEight ? [1.5] : four ? [1, 3] : [1];
+      const occupiedPerc = new Set<number>();
 
       for (const beatIndex of kicks) {
         if (context.rng() < density * 0.15 && beatIndex !== 0) continue;
-        const tick = barStart + Math.round(beatIndex * beat);
-        if (tick < barStart + barTicks) emit(tick, [36], velocity(beatIndex === 0 ? 0.82 : 0.62), TICKS_PER_STEP);
+        const tick = Math.round(beatIndex * beat);
+        if (tick < barTicks) {
+          occupiedPerc.add(tick);
+          emit(barStart + tick, [36], velocity(beatIndex === 0 ? 0.82 : 0.62), TICKS_PER_STEP);
+        }
       }
       for (const beatIndex of snares) {
-        emit(barStart + Math.round(beatIndex * beat), [38], velocity(0.66), TICKS_PER_STEP);
+        const tick = Math.round(beatIndex * beat);
+        if (tick < barTicks) {
+          occupiedPerc.add(tick);
+          emit(barStart + tick, [38], velocity(0.66), TICKS_PER_STEP);
+        }
       }
 
-      const hatEvery = pattern === 'breakbeat' ? TICKS_PER_STEP : eighth;
-      for (let tick = 0; tick < barTicks; tick += hatEvery) {
-        const sixteenthIndex = Math.round(tick / TICKS_PER_STEP);
-        const essential = sixteenthIndex % 2 === 0;
-        if (!essential && context.rng() > density) continue;
-        emit(
-          barStart + tick,
-          [42],
-          velocity(essential ? 0.28 : 0.17),
-          Math.round(TICKS_PER_STEP * 0.4),
-        );
+      if (pattern === 'shuffle') {
+        // Jazz / swing ride pattern + beat-2/4 hi-hat pedal chick.
+        const rideBeats = isSixEight ? [0, 1.5] : four ? [0, 1, 2, 3] : [0, 1, 2];
+        for (const beatIndex of rideBeats) {
+          const tick = Math.round(beatIndex * beat);
+          if (tick < barTicks) {
+            emit(barStart + tick, [51], velocity(0.36), Math.round(beat * 0.65));
+          }
+          const skipTick = tick + eighth;
+          if (skipTick < barTicks && context.rng() <= 0.4 + density * 0.6) {
+            emit(
+              barStart + skipTick,
+              [51],
+              velocity(0.25),
+              Math.round(TICKS_PER_STEP * 1.2),
+              { expression: { microOffset: 0.24 } },
+            );
+          }
+        }
+        const chickBeats = isSixEight ? [1.5] : four ? [1, 3] : [1];
+        for (const beatIndex of chickBeats) {
+          const tick = Math.round(beatIndex * beat);
+          if (tick < barTicks) {
+            emit(barStart + tick, [42], velocity(0.34), Math.round(TICKS_PER_STEP * 0.45));
+          }
+        }
+      } else {
+        const hatEvery = pattern === 'breakbeat' || isTrapOrPhonk ? TICKS_PER_STEP : eighth;
+        const openHatTick = barTicks - eighth;
+        for (let tick = 0; tick < barTicks; tick += hatEvery) {
+          const sixteenthIndex = Math.round(tick / TICKS_PER_STEP);
+          const essential = sixteenthIndex % 2 === 0;
+          if (!essential && context.rng() > density) continue;
+
+          // Open hat lift on upbeat before turnaround on alternating bars.
+          const useOpenHat =
+            tick === openHatTick &&
+            density >= 0.45 &&
+            (globalBar % 2 === 1 || pattern === 'breakbeat');
+          const hatPitch = useOpenHat ? 46 : 42;
+          const expr: NoteExpression = {};
+          if (isTrapOrPhonk && !useOpenHat) {
+            if (sixteenthIndex === 14 || sixteenthIndex === 6) {
+              expr.ratchet = sixteenthIndex === 14 ? 3 : 2;
+              expr.ratchetSlope = 'up';
+              expr.probability = 0.85;
+            } else if (!essential) {
+              expr.probability = 0.82;
+            }
+          }
+          emit(
+            barStart + tick,
+            [hatPitch],
+            velocity(useOpenHat ? 0.34 : essential ? 0.28 : 0.17),
+            Math.round(TICKS_PER_STEP * (useOpenHat ? 1.4 : 0.4)),
+            Object.keys(expr).length > 0 ? { expression: expr } : undefined,
+          );
+        }
+      }
+
+      // Low-velocity snare ghost notes on off-beat 16ths when density permits.
+      if (density >= 0.5 && stepsPerBar >= 12) {
+        const ghostSlots = [7, 9, 15].filter((s) => s < stepsPerBar);
+        for (const slot of ghostSlots) {
+          const tick = slot * TICKS_PER_STEP;
+          if (!occupiedPerc.has(tick) && context.rng() < density * 0.45) {
+            emit(barStart + tick, [38], velocity(0.24), Math.round(TICKS_PER_STEP * 0.65));
+          }
+        }
       }
       break;
     }
 
     case 'root': {
       for (let index = 0; index < segmentCount; index += 1) {
+        const pitch = chords[index]!.bass + shift;
+        const prevPitch = index > 0 ? chords[index - 1]!.bass + shift : pitch;
         emit(
           barStart + index * segmentTicks,
-          [chords[index]!.bass + shift],
+          [pitch],
           velocity(0.76),
           Math.round(segmentTicks * 0.92),
+          isSynthBass && Math.abs(pitch - prevPitch) >= 5 ? { glide: true } : undefined,
         );
       }
       break;
     }
 
     case 'eighths': {
+      let prevPitch: number | null = null;
       for (let tick = 0; tick < barTicks; tick += eighth) {
         const strong = tick % beat === 0;
         if (!strong && context.rng() > density) continue;
         const root = chords[segmentOf(tick)]!.bass + shift;
-        const pitch = tick >= barTicks - eighth ? root + 7 : root;
-        emit(barStart + tick, [pitch], velocity(strong ? 0.72 : 0.56), Math.round(eighth * 0.7));
+        const isJump = tick >= barTicks - eighth;
+        const pitch = isJump ? root + 7 : root;
+        const shouldGlide =
+          isSynthBass && prevPitch !== null && Math.abs(pitch - prevPitch) >= 5;
+        emit(
+          barStart + tick,
+          [pitch],
+          velocity(strong ? 0.72 : 0.56),
+          Math.round(eighth * 0.7),
+          shouldGlide ? { glide: true } : undefined,
+        );
+        prevPitch = pitch;
       }
       break;
     }
@@ -718,19 +870,31 @@ function generatePartBar(
             : beatIndex === 2
               ? root + fifth
               : root + (context.rng() < 0.5 ? 1 : -1);
-        emit(barStart + tick, [pitch], velocity(beatIndex === 0 ? 0.76 : 0.6), Math.round(beat * 0.8));
+        emit(
+          barStart + tick,
+          [pitch],
+          velocity(beatIndex === 0 ? 0.76 : 0.6),
+          Math.round(beat * 0.8),
+          isSynthBass && beatIndex === 3 ? { glide: true } : undefined,
+        );
       }
       break;
     }
 
     case 'comp': {
+      const strumExpr: NoteExpression | undefined =
+        part.role === 'guitars' || part.instrumentId === 'rhodes'
+          ? { strumMs: part.instrumentId === 'rhodes' ? 16 : 20 }
+          : undefined;
       if (segmentCount > 1) {
         for (let index = 0; index < segmentCount; index += 1) {
+          const voiced = index === 0 ? chordNotes : voiceChord(chords[index]!, globalBar + index);
           emit(
             barStart + index * segmentTicks,
-            chords[index]!.notes.map((note) => note + shift),
+            voiced,
             velocity(0.56),
             Math.round(segmentTicks * 0.9),
+            strumExpr ? { expression: strumExpr } : undefined,
           );
         }
       } else {
@@ -739,7 +903,13 @@ function generatePartBar(
         for (const beatIndex of compBeats) {
           const tick = barStart + Math.round(beatIndex * beat);
           if (tick >= barStart + barTicks) continue;
-          emit(tick, chordNotes, velocity(0.56), duration);
+          emit(
+            tick,
+            chordNotes,
+            velocity(0.56),
+            duration,
+            strumExpr ? { expression: strumExpr } : undefined,
+          );
         }
       }
       break;
@@ -748,10 +918,14 @@ function generatePartBar(
     case 'pad':
     case 'sustain': {
       for (let index = 0; index < segmentCount; index += 1) {
-        const notes = chords[index]!.notes.map((note) => note + shift);
+        const voiced = index === 0 ? chordNotes : voiceChord(chords[index]!, globalBar + index);
+        const notes =
+          pattern === 'pad'
+            ? voiced.slice(0, Math.min(4, voiced.length))
+            : voiced;
         emit(
           barStart + index * segmentTicks,
-          notes.slice(0, pattern === 'pad' ? Math.min(3, notes.length) : notes.length),
+          notes,
           velocity(0.4),
           Math.round(segmentTicks * 0.98),
         );
@@ -768,9 +942,10 @@ function generatePartBar(
         const tones = [...current.notes.map((note) => note + shift), ...current.notes.map((note) => note + shift + 12)];
         const degree = order[(slot / 2) % order.length]!;
         const index = degree < 0 ? current.notes.length + degree : degree;
+        const safeIndex = ((index % tones.length) + tones.length) % tones.length;
         emit(
           barStart + tick,
-          [tones[index % tones.length] ?? current.root + shift],
+          [tones[safeIndex] ?? current.root + shift],
           velocity(slot % 8 === 0 ? 0.6 : 0.44),
           Math.round(TICKS_PER_STEP * 1.2),
         );
@@ -791,14 +966,30 @@ function generatePartBar(
 
     case 'strum': {
       const strumBeats = meter === '6/8' ? [0.5, 2] : barTicks >= 4 * beat ? [1, 3] : [1];
-      for (const beatIndex of strumBeats) {
+      strumBeats.forEach((beatIndex, strokeIndex) => {
         const tick = Math.round(beatIndex * beat);
-        if (tick >= barTicks) continue;
-        const notes = chords[segmentOf(tick)]!.notes.map((note) => note + shift);
-        notes.forEach((pitch, index) => {
-          emit(barStart + tick + index * 6, [pitch], velocity(0.54), Math.round(beat * 0.8));
+        if (tick >= barTicks) return;
+        const segIndex = segmentOf(tick);
+        const notes = segIndex === 0 ? chordNotes : voiceChord(chords[segIndex]!, globalBar + segIndex);
+        const downstroke = strokeIndex % 2 === 0;
+        const baseVel = velocity(downstroke ? 0.58 : 0.48);
+        const velocities = notes.map((_, idx) => {
+          const factor = downstroke
+            ? 1 - idx * 0.04
+            : 0.85 + (idx / Math.max(1, notes.length - 1)) * 0.15;
+          return Number(clamp(baseVel * factor, 0.05, 1).toFixed(2));
         });
-      }
+        emit(
+          barStart + tick,
+          notes,
+          baseVel,
+          Math.round(beat * 0.9),
+          {
+            velocities,
+            expression: { strumMs: downstroke ? 16 : 22 },
+          },
+        );
+      });
       break;
     }
 
@@ -811,7 +1002,7 @@ function generatePartBar(
           ? 'octave_lift'
           : context.development[sectionIndex] ?? 'repeat';
       const motif = phraseMotif(developMotif(context.motif, development), globalBar);
-      const [minPitch, maxPitch] = getInstrument(part.instrumentId)?.noteRange ?? [0, 127];
+      const [minPitch, maxPitch] = instrumentRange;
       const fit = (value: number): number => {
         let next = value;
         while (next > maxPitch) next -= 12;
@@ -820,28 +1011,72 @@ function generatePartBar(
       };
 
       if (pattern === 'counter') {
-        // Answer only while the lead rests; otherwise hold the chord root.
-        if (context.phrases[globalBar]?.role === 'rest') {
-          const answer = chordNotes[1] ?? chordNotes[0] ?? chord.root + shift;
+        // Call-and-response voice using rhythmic guide tones (3rd / 7th / 5th)
+        // in lead gaps rather than a static root drone.
+        const phraseRole = context.phrases[globalBar]?.role ?? 'statement';
+        const third = chordNotes[1] ?? chord.notes[1] ?? chord.root + shift;
+        const seventhOrFifth =
+          chordNotes[3] ?? chordNotes[2] ?? chord.notes[2] ?? chord.root + shift;
+        const anchor = chordNotes[0] ?? chord.root + shift;
+
+        if (phraseRole === 'rest') {
           emit(
-            barStart + Math.round(barTicks / 2),
-            [fit(answer)],
-            velocity(0.34),
-            Math.round(beat * 0.6),
+            barStart + Math.round(barTicks * 0.5),
+            [fit(third)],
+            velocity(0.38),
+            Math.round(beat * 0.65),
+            { expression: { vibratoDepth: 0.25 } },
           );
           emit(
             barStart + Math.round(barTicks * 0.75),
-            [fit(chordNotes[0] ?? chord.root + shift)],
-            velocity(0.3),
-            Math.round(beat * 0.5),
+            [fit(seventhOrFifth)],
+            velocity(0.34),
+            Math.round(beat * 0.55),
+          );
+        } else if (phraseRole === 'response' || phraseRole === 'cadence') {
+          emit(
+            barStart + Math.round(barTicks * 0.375),
+            [fit(third)],
+            velocity(0.38),
+            Math.round(beat * 0.85),
+            { expression: { vibratoDepth: 0.25 } },
+          );
+          emit(
+            barStart + Math.round(barTicks * 0.75),
+            [fit(phraseRole === 'cadence' ? anchor : seventhOrFifth)],
+            velocity(0.35),
+            Math.round(beat * 0.75),
           );
         } else {
-          emit(barStart, [chordNotes[0] ?? chord.root + shift], velocity(0.4), Math.round(barTicks * 0.9));
+          emit(
+            barStart,
+            [fit(third)],
+            velocity(0.4),
+            Math.round(beat * 1.4),
+            { expression: { vibratoDepth: 0.3 } },
+          );
+          if (barTicks >= 3 * beat) {
+            emit(
+              barStart + Math.round(barTicks * 0.625),
+              [fit(seventhOrFifth)],
+              velocity(0.33),
+              Math.round(beat * 0.8),
+            );
+          }
         }
         break;
       }
 
+      // Center lead octave inside the instrument's comfortable middle register.
+      const centre = (minPitch + maxPitch) / 2 - 4 + shift;
+      const rootPc = ((context.theory.rootMidi % 12) + 12) % 12;
+      let leadRoot = Math.round((centre - rootPc) / 12) * 12 + rootPc;
+      while (leadRoot < minPitch + 4 && leadRoot + 12 <= maxPitch - 7) leadRoot += 12;
+      while (leadRoot > maxPitch - 7 && leadRoot - 12 >= minPitch + 4) leadRoot -= 12;
+      leadRoot = clamp(leadRoot, minPitch, maxPitch);
+
       const slots = Math.max(4, Math.round(stepsPerBar / 2));
+      const occupiedLead = new Set<number>();
       for (let slot = 0; slot < slots; slot += 1) {
         const strong = slot === 0 || slot === Math.floor(slots / 2);
         const chance = strong ? Math.max(0.5, density) : density * (0.55 + energy * 0.35);
@@ -849,17 +1084,43 @@ function generatePartBar(
 
         const motifIndex = slot % motif.degrees.length;
         const degree = motif.degrees[motifIndex] ?? 0;
-        const pitch = snapToScale(
-          context.theory.rootMidi + 24 + shift,
+        let pitch = snapToScale(
+          leadRoot,
           context.theory.scale,
-          degreeToMidiTheory(context.theory.rootMidi + 24 + shift, context.theory.scale, degree),
+          degreeToMidiTheory(leadRoot, context.theory.scale, degree),
         );
+        pitch = fit(pitch);
+
+        const baseTick = slot * eighth;
+        const activeChord = chords[segmentOf(baseTick)]!;
+        if (strong) {
+          pitch = snapToChordTone(pitch, activeChord.notes, minPitch, maxPitch);
+        }
+
+        // Occasional 16th-note anticipation before beat 3 inside the bar.
+        const anticipate =
+          strong &&
+          slot > 0 &&
+          energy >= 0.5 &&
+          context.rng() < 0.28 &&
+          !occupiedLead.has(baseTick - TICKS_PER_STEP);
+        const noteTick = anticipate ? baseTick - TICKS_PER_STEP : baseTick;
+        occupiedLead.add(noteTick);
+
         const gate = motif.rhythms[motifIndex] ?? 1;
+        const durationTicks = Math.round(TICKS_PER_STEP * gate);
+        const vel = velocity(strong ? 0.62 : 0.48);
+        const expr: NoteExpression = {};
+        if (durationTicks >= beat) expr.vibratoDepth = 0.28;
+        if (strong && vel >= 0.6) expr.articulation = 'accent';
+        else if (gate <= 1 && context.rng() < 0.35) expr.articulation = 'staccato';
+
         emit(
-          barStart + slot * eighth,
-          [fit(pitch)],
-          velocity(strong ? 0.62 : 0.48),
-          Math.round(TICKS_PER_STEP * gate),
+          barStart + noteTick,
+          [pitch],
+          vel,
+          durationTicks,
+          Object.keys(expr).length > 0 ? { expression: expr } : undefined,
         );
       }
       break;
@@ -887,9 +1148,20 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
   const style = script.style ? (STYLE_ALIASES[script.style] ?? (script.style as EnsembleId)) : null;
   const ensemble = style ? GENRE_ENSEMBLES[style] : undefined;
   const persona = style ? STYLE_PERSONA[style] ?? 'lofi' : 'lofi';
+  const recipe = recipeForStyle(style ?? '');
+  const grooveTemplate: GrooveTemplateId = style
+    ? grooveTemplateForStyle(style)
+    : (script.mix?.swing ?? 0) >= 0.2
+      ? 'triplet_bounce'
+      : 'straight';
 
   const context: Context = {
     script,
+    style,
+    progressionDef: {
+      ...recipe.progression,
+      seventh: script.harmony?.seventh === true,
+    },
     theory,
     meter,
     barTicks,
@@ -921,6 +1193,8 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       scale,
       key: keyTonic(scale),
       swing: script.mix?.swing ?? ensemble?.swing ?? 0,
+      grooveTemplate,
+      humanize: script.humanize ?? 0.35,
     },
     acoustics: { ...ACOUSTIC_SPACES[script.mix?.space ?? ensemble?.acoustics ?? 'studio'] },
     master: {
@@ -928,6 +1202,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       filterHz: script.mix?.filterHz ?? 14_000,
       drive: script.mix?.drive ?? 0.35,
       sidechain: script.mix?.sidechain ?? 0.3,
+      transitions: script.mix?.transitions ?? true,
     },
   };
 
@@ -991,47 +1266,72 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
           globalBar,
           barStart,
           section,
-          (tick, pitches, velocity, durationTicks) => {
+          (tick, pitches, vel, durationTicks, emitOptions) => {
+            const velocities =
+              emitOptions?.velocities && emitOptions.velocities.length === pitches.length
+                ? emitOptions.velocities
+                : pitches.map((_, index) => clamp(vel - index * 0.015, 0.05, 1));
             list.push({
               id: `script-${part.id}-${sectionIndex}-${bar}-${list.length}`,
               tick,
               pitch: [...pitches],
-              velocity: pitches.map((_, index) => clamp(velocity - index * 0.015, 0.05, 1)),
+              velocity: velocities,
               durationTicks: Math.max(TICKS_PER_STEP, Math.round(durationTicks)),
+              ...(emitOptions?.glide ? { glide: true } : {}),
+              ...(emitOptions?.expression ? { expression: { ...emitOptions.expression } } : {}),
             });
           },
+          sectionIndex > 0 && bar === 0,
         );
       }
     }
     barCursor += section.bars;
   });
 
-  // 4. Section-boundary fills on kit parts.
+  // 4. Groove-aware section-boundary turnaround fills on kit parts.
   script.form.slice(0, -1).forEach((section, sectionIndex) => {
     let startBar = 0;
     for (let index = 0; index < sectionIndex; index += 1) startBar += script.form[index]!.bars;
-    const fillStart = (startBar + section.bars - 1) * barTicks;
+    const fillEnd = (startBar + section.bars) * barTicks;
+    const fillStart = fillEnd - TICKS_PER_QUARTER;
     const cast = new Set(section.parts ?? script.parts.map((part) => part.id));
     for (const part of script.parts) {
       if (part.role !== 'drums' || !cast.has(part.id)) continue;
       if (!/kit|drum/i.test(part.instrumentId)) continue;
       const list = notesByPart.get(part.id)!;
-      for (let hit = 0; hit < 5; hit += 1) {
-        const step = Math.max(0, stepsPerBar - 5 + hit);
+      const groove = style
+        ? recipe.groove
+        : part.pattern === 'shuffle'
+          ? getGroove('swing_ride')
+          : part.pattern === 'four_on_floor'
+            ? getGroove('four_floor')
+            : part.pattern === 'breakbeat'
+              ? getGroove('trap_rolls')
+              : getGroove('backbeat');
+      const kicks = new Set<number>();
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        const note = list[i]!;
+        const grid = Math.round(note.tick / TICKS_PER_STEP) * TICKS_PER_STEP;
+        if (grid < fillStart || grid >= fillEnd) continue;
+        if (drumVoiceForPitch(note.pitch[0] ?? 36) === 'kick') kicks.add(grid);
+        else list.splice(i, 1);
+      }
+      turnaround(groove, sectionIndex).forEach((pitch, hit) => {
+        const tick = fillStart + hit * TICKS_PER_STEP;
+        if (!pitch || tick >= fillEnd || (pitch === 36 && kicks.has(tick))) return;
         list.push({
           id: `script-fill-${sectionIndex}-${hit}-${part.id}`,
-          tick: fillStart + step * TICKS_PER_STEP,
-          pitch: [38],
-          velocity: [Number((0.48 + hit * 0.09).toFixed(2))],
+          tick,
+          pitch: [pitch],
+          velocity: [Number(clamp((groove.swing > 0 ? 0.38 : 0.54) + hit * 0.08, 0.05, 1).toFixed(2))],
           durationTicks: Math.round(TICKS_PER_STEP * 0.8),
         });
-      }
+      });
     }
   });
 
-  // 5. Humanise, sort and clamp every part to its instrument.
+  // 5. Humanise via expression.microOffset (preserving step/bar grid), sort and clamp every part.
   const humanize = script.humanize ?? 0.35;
-  const jitter = Math.round(humanize * 9); // ≤ ~5 ms at 120 BPM
   const tracks = project.tracks.map((channel) => {
     const entry = [...channelByPart.entries()].find(([, id]) => id === channel.id);
     if (!entry) return channel;
@@ -1041,21 +1341,27 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     let clamped = 0;
     const notes = (notesByPart.get(part.id) ?? [])
       .map((note) => {
-        // Humanisation may not drag a note back before its own bar line.
-        const barFloor = Math.floor(note.tick / barTicks) * barTicks;
-        const tick = Math.max(barFloor, note.tick + Math.round((context.rng() - 0.5) * 2 * jitter));
+        const microDelta =
+          part.role === 'drums' ? 0 : (context.rng() - 0.5) * humanize * 0.1;
+        const nextMicro = Number(
+          clamp((note.expression?.microOffset ?? 0) + microDelta, -0.4, 0.4).toFixed(3),
+        );
         const pitch = note.pitch.map((value) => {
           const next = clamp(value, min, max);
           if (next !== value) clamped += 1;
           return next;
         });
+        const nextExpression: NoteExpression = {
+          ...(note.expression ?? {}),
+          ...(Math.abs(nextMicro) >= 0.005 ? { microOffset: nextMicro } : {}),
+        };
         return {
           ...note,
-          tick,
           pitch,
           velocity: note.velocity.map((value) =>
             Number(clamp(value + (context.rng() - 0.5) * humanize * 0.08, 0.05, 1).toFixed(2)),
           ),
+          ...(Object.keys(nextExpression).length > 0 ? { expression: nextExpression } : {}),
         };
       })
       .sort((a, b) => a.tick - b.tick);
@@ -1072,6 +1378,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     ...project,
     sections,
     tracks,
+    automation: buildArrangementAutomation(sections),
     id: `song-script-${seed.toString(36)}-${(script.id ?? script.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`,
     metadata: {
       ...project.metadata,

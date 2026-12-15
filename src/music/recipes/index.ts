@@ -55,7 +55,7 @@ const JAZZ: SongScript = {
     part('sax', 'melody', 'tenor_sax', 'lead', { octave: -1, density: 0.7 }),
     part('kit', 'drums', 'jazz_kit', 'shuffle', { density: 0.75 }),
   ],
-  mix: { space: 'room', filterHz: 12_000, drive: 0.28, sidechain: 0.1, swing: 0.28 },
+  mix: { space: 'room', filterHz: 12_000, drive: 0.28, sidechain: 0.1, swing: 0.28, transitions: true },
   humanize: 0.55,
 };
 
@@ -84,7 +84,7 @@ const CINEMATIC: SongScript = {
     part('timpani', 'drums', 'timpani', 'four_on_floor', { density: 0.4 }),
     part('lead', 'melody', 'violin', 'lead', { octave: 1, density: 0.6 }),
   ],
-  mix: { space: 'hall', filterHz: 12_000, drive: 0.12, sidechain: 0.05, swing: 0 },
+  mix: { space: 'hall', filterHz: 12_000, drive: 0.12, sidechain: 0.05, swing: 0, transitions: true },
   humanize: 0.45,
 };
 
@@ -111,7 +111,7 @@ const OPERA: SongScript = {
     part('timpani', 'drums', 'timpani', 'four_on_floor', { density: 0.45, volume: 0.6 }),
     part('soprano', 'melody', 'soprano_lead', 'lead', { octave: 0, density: 0.65, volume: 0.8 }),
   ],
-  mix: { space: 'cathedral', filterHz: 11_000, drive: 0.1, sidechain: 0.03, swing: 0.06 },
+  mix: { space: 'cathedral', filterHz: 11_000, drive: 0.1, sidechain: 0.03, swing: 0.06, transitions: true },
   humanize: 0.4,
 };
 
@@ -139,7 +139,7 @@ const ACOUSTIC: SongScript = {
     part('cello', 'strings', 'cello', 'counter', { density: 0.5 }),
     part('lead', 'melody', 'flute', 'lead', { octave: 1, density: 0.5 }),
   ],
-  mix: { space: 'room', filterHz: 11_000, drive: 0.18, sidechain: 0.06, swing: 0.08 },
+  mix: { space: 'room', filterHz: 11_000, drive: 0.18, sidechain: 0.06, swing: 0.08, transitions: true },
   humanize: 0.6,
 };
 
@@ -166,7 +166,7 @@ const LOFI: SongScript = {
     part('drums', 'drums', 'jazz_kit', 'shuffle', { density: 0.55 }),
     part('lead', 'melody', 'vibraphone', 'lead', { density: 0.45 }),
   ],
-  mix: { space: 'room', filterHz: 8_200, drive: 0.3, sidechain: 0.12, swing: 0.24 },
+  mix: { space: 'room', filterHz: 8_200, drive: 0.3, sidechain: 0.12, swing: 0.24, transitions: true },
   humanize: 0.55,
 };
 
@@ -193,14 +193,14 @@ const PHONK: SongScript = {
     part('drums', 'drums', 'trap_drums', 'kick_snare', { density: 0.85 }),
     part('hook', 'melody', 'tr808_cowbell', 'lead', { density: 0.6 }),
   ],
-  mix: { space: 'studio', filterHz: 9_000, drive: 0.5, sidechain: 0.35, swing: 0.04 },
+  mix: { space: 'studio', filterHz: 9_000, drive: 0.5, sidechain: 0.35, swing: 0.04, transitions: true },
   humanize: 0.25,
 };
 
 const TRAP: SongScript = {
   id: 'trap-night',
   title: 'COLD PLATE',
-  style: 'phonk',
+  style: 'trap',
   bpm: 130,
   meter: '4/4',
   key: 'D_phrygian',
@@ -221,7 +221,7 @@ const TRAP: SongScript = {
     part('drums', 'drums', 'trap_drums', 'breakbeat', { density: 0.8 }),
     part('hook', 'melody', 'tr808_cowbell', 'lead', { density: 0.6 }),
   ],
-  mix: { space: 'studio', filterHz: 8_000, drive: 0.45, sidechain: 0.4, swing: 0 },
+  mix: { space: 'studio', filterHz: 8_000, drive: 0.45, sidechain: 0.4, swing: 0, transitions: true },
   humanize: 0.25,
 };
 
@@ -250,14 +250,14 @@ const ROCK: SongScript = {
     part('kit', 'drums', 'rock_kit', 'kick_snare', { density: 0.85 }),
     part('lead', 'melody', 'distortion_guitar', 'lead', { density: 0.55 }),
   ],
-  mix: { space: 'studio', filterHz: 14_000, drive: 0.5, sidechain: 0.2, swing: 0 },
+  mix: { space: 'studio', filterHz: 14_000, drive: 0.5, sidechain: 0.2, swing: 0, transitions: true },
   humanize: 0.35,
 };
 
 const METAL: SongScript = {
   id: 'metal-forge',
   title: 'IRON CHOIR',
-  style: 'rock',
+  style: 'metal',
   bpm: 160,
   meter: '4/4',
   key: 'F_phrygian',
@@ -278,14 +278,14 @@ const METAL: SongScript = {
     part('kit', 'drums', 'rock_kit', 'breakbeat', { density: 0.9 }),
     part('lead', 'melody', 'distortion_guitar', 'lead', { density: 0.6 }),
   ],
-  mix: { space: 'plate', filterHz: 13_000, drive: 0.6, sidechain: 0.25, swing: 0 },
+  mix: { space: 'plate', filterHz: 13_000, drive: 0.6, sidechain: 0.25, swing: 0, transitions: true },
   humanize: 0.3,
 };
 
 const POP: SongScript = {
   id: 'pop-sunrise',
   title: 'SUNRISE RADIO',
-  style: 'ballad',
+  style: 'pop',
   bpm: 120,
   meter: '4/4',
   key: 'C_major',
@@ -307,14 +307,14 @@ const POP: SongScript = {
     part('kit', 'drums', 'acoustic_kit', 'four_on_floor', { density: 0.7 }),
     part('lead', 'melody', 'trumpet', 'lead', { octave: 0, density: 0.55 }),
   ],
-  mix: { space: 'studio', filterHz: 15_000, drive: 0.3, sidechain: 0.22, swing: 0 },
+  mix: { space: 'studio', filterHz: 15_000, drive: 0.3, sidechain: 0.22, swing: 0, transitions: true },
   humanize: 0.3,
 };
 
 const HOUSE: SongScript = {
   id: 'house-afterhours',
   title: 'AFTER HOURS',
-  style: 'lofi',
+  style: 'house',
   bpm: 124,
   meter: '4/4',
   key: 'A_minor',
@@ -336,14 +336,14 @@ const HOUSE: SongScript = {
     part('stab', 'keys', 'rhodes', 'comp', { density: 0.55 }),
     part('lead', 'melody', 'fm_pluck', 'lead', { density: 0.5 }),
   ],
-  mix: { space: 'studio', filterHz: 10_000, drive: 0.45, sidechain: 0.45, swing: 0.03 },
+  mix: { space: 'studio', filterHz: 10_000, drive: 0.45, sidechain: 0.45, swing: 0.03, transitions: true },
   humanize: 0.2,
 };
 
 const BLUES: SongScript = {
   id: 'blues-midnight',
   title: 'MIDNIGHT CROSSROADS',
-  style: 'jazz',
+  style: 'blues',
   bpm: 96,
   meter: '4/4',
   key: 'F_mixolydian',
@@ -363,7 +363,7 @@ const BLUES: SongScript = {
     part('organ', 'keys', 'rock_organ', 'sustain', { density: 0.5 }),
     part('sax', 'melody', 'tenor_sax', 'lead', { octave: -1, density: 0.6 }),
   ],
-  mix: { space: 'room', filterHz: 10_000, drive: 0.35, sidechain: 0.1, swing: 0.25 },
+  mix: { space: 'room', filterHz: 10_000, drive: 0.35, sidechain: 0.1, swing: 0.25, transitions: true },
   humanize: 0.6,
 };
 
@@ -392,7 +392,7 @@ const WORLD: SongScript = {
     part('tabla', 'percussion', 'world_percussion', 'kick_snare', { density: 0.7 }),
     part('flute', 'melody', 'pan_flute', 'lead', { octave: 1, density: 0.55 }),
   ],
-  mix: { space: 'hall', filterHz: 11_000, drive: 0.2, sidechain: 0.08, swing: 0.05 },
+  mix: { space: 'hall', filterHz: 11_000, drive: 0.2, sidechain: 0.08, swing: 0.05, transitions: true },
   humanize: 0.5,
 };
 

@@ -1,7 +1,7 @@
 {
   "id": "blues-midnight",
   "title": "MIDNIGHT CROSSROADS",
-  "style": "jazz",
+  "style": "blues",
   "bpm": 96,
   "meter": "4/4",
   "key": "F_mixolydian",
@@ -120,7 +120,8 @@
     "filterHz": 10000,
     "drive": 0.35,
     "sidechain": 0.1,
-    "swing": 0.25
+    "swing": 0.25,
+    "transitions": true
   },
   "humanize": 0.6
 }

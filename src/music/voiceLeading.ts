@@ -28,6 +28,19 @@ function placements(pitchClass: number, range: [number, number]): number[] {
   return notes;
 }
 
+/** Penalty for muddy close-position 2nd clusters in lower/mid registers (< C4). */
+function mudPenalty(candidate: number[]): number {
+  let penalty = 0;
+  for (let index = 1; index < candidate.length; index += 1) {
+    const low = candidate[index - 1]!;
+    const interval = candidate[index]! - low;
+    if (low < 60 && interval <= 2) {
+      penalty += interval === 1 ? (low < 54 ? 8 : 5) : low < 54 ? 5 : 3;
+    }
+  }
+  return penalty;
+}
+
 /**
  * Distance a candidate voicing has to travel from the previous chord.
  * Voices are matched low-to-high, the standard voice-leading metric, so one
@@ -45,14 +58,14 @@ function movementCost(candidate: number[], previous: number[]): number {
   }
   // Small penalty for spreading the chord over more than two octaves.
   const spread = next[next.length - 1]! - next[0]!;
-  return cost + Math.max(0, spread - 24) * 0.25;
+  return cost + Math.max(0, spread - 24) * 0.25 + mudPenalty(next);
 }
 
 /** Cost of a first chord: sit near the middle of the register without spreading. */
 function centredCost(candidate: number[], centre: number): number {
   const distance = candidate.reduce((sum, note) => sum + Math.abs(note - centre), 0);
   const spread = candidate[candidate.length - 1]! - candidate[0]!;
-  return distance + spread * 0.4;
+  return distance + spread * 0.4 + mudPenalty(candidate);
 }
 
 /**

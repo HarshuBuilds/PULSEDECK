@@ -147,7 +147,7 @@ export function developMotif(
   }
 }
 
-/** Echo the call in contrary motion, sequence it, then settle back on its anchor. */
+/** Echo the call in contrary motion, sequence it, then settle back on its anchor with varied cadences. */
 export function phraseMotif(call: Motif, bar: number): Motif {
   const phrase = Math.floor(bar / 4);
   const theme = phrase % 2 ? developMotif(call, 'sequence') : call;
@@ -156,7 +156,16 @@ export function phraseMotif(call: Motif, bar: number): Motif {
     case 2: return developMotif(theme, 'sequence', 2);
     case 3: {
       const anchor = call.degrees[0] ?? 0;
-      return { degrees: [anchor + 2, anchor + 1, anchor, anchor], rhythms: [1, 2, 3, 3] };
+      switch (phrase % 3) {
+        case 1:
+          // Half-cadence lift to the fifth so mid-song phrases stay open.
+          return { degrees: [anchor + 4, anchor + 3, anchor + 2, anchor + 4], rhythms: [2, 1, 2, 3] };
+        case 2:
+          // Ascending leading-tone resolution home.
+          return { degrees: [anchor - 1, anchor + 1, anchor + 2, anchor], rhythms: [1, 1, 2, 4] };
+        default:
+          return { degrees: [anchor + 2, anchor + 1, anchor, anchor], rhythms: [1, 2, 3, 3] };
+      }
     }
     default: return theme;
   }

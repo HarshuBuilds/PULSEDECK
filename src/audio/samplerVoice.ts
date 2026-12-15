@@ -73,6 +73,10 @@ export interface SampledNote {
   bendSemitones?: number;
   /** v3.10 — 0–1 vibrato depth. */
   vibratoDepth?: number;
+  /** v3.10 — portamento start pitch in Hz. */
+  glideFromHz?: number;
+  /** v3.10 — accent brightness boost. */
+  accent?: boolean;
 }
 
 export class LocalSamplerVoice {
@@ -100,9 +104,22 @@ export class LocalSamplerVoice {
     source.buffer = pack.buffer;
     source.playbackRate.value = rate;
 
-    // v3.10 — a bend slides the playback rate into the new pitch.
+    // v3.10 — portamento glide + bend slide the playback rate into the target pitch.
     const bend = Math.min(2, Math.max(-2, note.bendSemitones ?? 0));
-    if (bend !== 0) {
+    const hasGlide = typeof note.glideFromHz === 'number' && note.glideFromHz > 0;
+    const glideRate = hasGlide
+      ? Math.max(0.0625, Math.min(16, note.glideFromHz! / pack.hz))
+      : rate;
+    if (hasGlide && Math.abs(glideRate - rate) > 0.001) {
+      source.playbackRate.setValueAtTime(glideRate, note.time);
+      source.playbackRate.exponentialRampToValueAtTime(rate, note.time + 0.08);
+      if (bend !== 0) {
+        source.playbackRate.exponentialRampToValueAtTime(
+          Math.max(0.0625, Math.min(16, rate * 2 ** (bend / 12))),
+          note.time + 0.16,
+        );
+      }
+    } else if (bend !== 0) {
       source.playbackRate.setValueAtTime(rate, note.time);
       source.playbackRate.exponentialRampToValueAtTime(
         Math.max(0.0625, Math.min(16, rate * 2 ** (bend / 12))),
@@ -124,9 +141,16 @@ export class LocalSamplerVoice {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
+    const accentScale = note.accent ? 1.25 : 1;
     const cutoff = Math.min(
       16000,
-      Math.max(400, config.brightnessHz * (0.55 + note.velocity * 0.7) * (targetHz / 261.63) ** 0.35),
+      Math.max(
+        400,
+        config.brightnessHz *
+          (0.55 + note.velocity * 0.7) *
+          (targetHz / 261.63) ** 0.35 *
+          accentScale,
+      ),
     );
     // v3.10 — plucked and struck profiles open the filter briefly on attack.
     const plucked =

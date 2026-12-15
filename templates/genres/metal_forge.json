@@ -1,7 +1,7 @@
 {
   "id": "metal-forge",
   "title": "IRON CHOIR",
-  "style": "rock",
+  "style": "metal",
   "bpm": 160,
   "meter": "4/4",
   "key": "F_phrygian",
@@ -120,7 +120,8 @@
     "filterHz": 13000,
     "drive": 0.6,
     "sidechain": 0.25,
-    "swing": 0
+    "swing": 0,
+    "transitions": true
   },
   "humanize": 0.3
 }

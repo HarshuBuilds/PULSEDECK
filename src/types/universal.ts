@@ -146,6 +146,8 @@ export interface NoteExpression {
   ratchetSlope?: 'flat' | 'up' | 'down';
   /** v3.10 — chord strum per voice, in milliseconds (0–35). */
   strumMs?: number;
+  /** v3.10 — micro-timing nudge inside the 16th step, −0.5…+0.5. */
+  microOffset?: number;
 }
 
 /**
@@ -191,21 +193,39 @@ const clamp = (value: number, min: number, max: number): number =>
 
 const clamp01 = (value: number): number => clamp(Number.isFinite(value) ? value : 0, 0, 1);
 
-/** Five MIDI notes for the drum stack the 1.0 velocity bands describe. */
+/** MIDI notes for the drum stack (`kick` through `ride`). */
 export const DRUM_MIDI = {
   kick: 36,
+  rim: 37,
   snare: 38,
+  tom: 45,
   closedHat: 42,
   openHat: 46,
+  crash: 49,
+  ride: 51,
 } as const;
 
 export type DrumVoice = keyof typeof DRUM_MIDI;
 
 /** The drum voice a note drives, chosen by MIDI note. */
 export function drumVoiceForPitch(pitch: number): DrumVoice {
-  if (pitch <= 37) return 'kick';
+  if (pitch <= 36) return 'kick';
+  if (pitch === 37) return 'rim';
   if (pitch <= 40) return 'snare';
-  if (pitch === DRUM_MIDI.openHat) return 'openHat';
+  if (pitch === 42 || pitch === 44) return 'closedHat';
+  if (pitch === 46) return 'openHat';
+  if (pitch === 49 || pitch === 57) return 'crash';
+  if (pitch === 51 || pitch === 53 || pitch === 59) return 'ride';
+  if (
+    pitch === 41 ||
+    pitch === 43 ||
+    pitch === 45 ||
+    pitch === 47 ||
+    pitch === 48 ||
+    pitch === 50
+  ) {
+    return 'tom';
+  }
   return 'closedHat';
 }
 

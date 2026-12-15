@@ -619,7 +619,7 @@ export const INSTRUMENT_CATALOG: readonly InstrumentDefinition[] = [
   }),
   def('acid_303', 'Acid 303', 'bass', 'bass', ['electronic'], {
     backend: 'procedural',
-    voice: 'titan808',
+    voice: 'saw',
     noteRange: [24, 60],
     reverbSend: 0.18,
     description: 'Resonant squelching bass line.',

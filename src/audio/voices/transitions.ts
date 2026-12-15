@@ -186,6 +186,7 @@ export function planBarTransition(
   sectionIndex: number,
   barInSection: number,
   barSteps: number,
+  hasDrumsOverride?: boolean,
 ): BarTransitionPlan {
   const section = sections[sectionIndex];
   if (!section) {
@@ -205,7 +206,7 @@ export function planBarTransition(
   const nextRole = nextSection ? classifySection(nextSection.name) : 'groove';
   const isFirstBar = barInSection === 0;
   const isLastBar = barInSection >= Math.max(0, section.bars - 1);
-  const hasDrums = section.activeTracks.includes('drums');
+  const hasDrums = hasDrumsOverride ?? section.activeTracks.includes('drums');
 
   const impact = isFirstBar && role === 'drop';
   const crash = !isFirstBar

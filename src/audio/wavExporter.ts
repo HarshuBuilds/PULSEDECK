@@ -62,13 +62,14 @@ import {
   lastAutomationBar,
   masterDriveGain,
 } from './automation';
-import { normalizeToLufs, peakOf } from './loudness';
+import { integratedLoudness, normalizeToLufs, peakOf } from './loudness';
 import { LIMITER_CEILING_DB, applyLookaheadLimiter } from './limiter';
 import { createZip, type ZipEntry } from './zipExport';
 import { exportProjectToMidi } from './midiExporter';
 import {
   dynamicChannels as projectDynamicChannels,
   meterLabel,
+  type AcousticSpace,
   type ArrangementAutomation,
   type UniversalProject,
 } from '../types/universal';
@@ -200,6 +201,10 @@ export interface RenderExportOptions {
   onlyLegacyLane?: TrackId | null;
   /** v3.2 — export only these dynamic channels (stem bounce). */
   onlyChannelIds?: readonly string[] | null;
+  /** Acoustic space for the reverb bus, matching the live engine. */
+  acoustics?: AcousticSpace;
+  /** Bypass master tape shaper, glue compressor, limiter, and crackle (for dry stems). */
+  dryStem?: boolean;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -402,7 +407,9 @@ function buildMasterBus(
   project: SongProject,
   crackle: boolean,
   random: Rng,
+  options: { acoustics?: AcousticSpace; dryStem?: boolean } = {},
 ): MasterBus {
+  const dryStem = options.dryStem === true;
   const tapeShaper = ctx.createWaveShaper();
   // The live deck oversamples 4x for realtime aliasing headroom. Offline we run
   // the entire song through the same curve in one pass, where the extra
@@ -418,12 +425,16 @@ function buildMasterBus(
   const compressor = ctx.createDynamicsCompressor();
   applyMasterGlue(compressor);
 
-  tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
-
   // v3.2 — music passes one drive pre-gain before the fixed tape curve.
   const masterDrive = ctx.createGain();
   masterDrive.gain.value = 1;
-  masterDrive.connect(tapeShaper);
+
+  if (dryStem) {
+    masterDrive.connect(masterFilter).connect(ctx.destination);
+  } else {
+    masterDrive.connect(tapeShaper);
+    tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
+  }
 
   // v3.10 — same conditioning as the live engine: 25 Hz guard, < 120 Hz mono.
   const conditioning = buildMasterConditioning(ctx);
@@ -456,15 +467,24 @@ function buildMasterBus(
     trackGains[trackId].connect(sidechainGain);
   }
 
-  if (crackle) buildCrackleBed(ctx, tapeShaper, random);
+  if (crackle && !dryStem) buildCrackleBed(ctx, tapeShaper, random);
 
   // Same acoustic send as the live engine, for dynamic channels only.
-  const reverbBus = buildReverbBus(ctx, musicSum, {
-    decaySec: 2.4,
-    damping: 0.45,
-    seed: 7,
-    width: 0.85,
-  });
+  const reverbOptions = options.acoustics
+    ? {
+        decaySec: options.acoustics.decaySec,
+        damping: options.acoustics.damping,
+        preDelaySec: options.acoustics.preDelaySec,
+        seed: 7,
+        width: 0.35 + options.acoustics.width * 0.6,
+      }
+    : {
+        decaySec: 2.4,
+        damping: 0.45,
+        seed: 7,
+        width: 0.85,
+      };
+  const reverbBus = buildReverbBus(ctx, musicSum, reverbOptions);
   const reverbSend = reverbBus.send;
 
   return {
@@ -566,6 +586,7 @@ export async function renderUniversalExport(
     sectionActivity: sectionActivity(project),
     transitions: options.transitions ?? project.master.transitions === true,
     automation: options.automation ?? project.automation,
+    acoustics: options.acoustics ?? project.acoustics,
   });
 }
 
@@ -674,12 +695,14 @@ export async function renderSongExport(
     masterFilter,
     sidechainGain,
     trackGains,
-    tapeShaper,
     reverbSend,
     masterDrive,
     delaySend,
     musicSum,
-  } = buildMasterBus(ctx, project, crackle, random);
+  } = buildMasterBus(ctx, project, crackle, random, {
+    acoustics: options.acoustics,
+    dryStem: options.dryStem,
+  });
 
   // v3.2 — the drawn envelopes, resolved by the same module the live engine
   // and the timeline use. An absent lane leaves the 1.0 behaviour untouched.
@@ -689,6 +712,8 @@ export async function renderSongExport(
     sections: project.sections,
     master: { drive: project.drive },
   };
+
+  let rack: ChannelRack | null = null;
 
   // Same duck envelope as the live engine: 4 ms down into an exponential
   // recovery synced to an 8th note, so export matches playback.
@@ -708,6 +733,7 @@ export async function renderSongExport(
 
     lastDuckDepth = depth;
     duckUntil = time + release;
+    rack?.duck(time, project.sidechain);
   };
 
   const dynamicChannels = (options.dynamicChannels ?? []).filter((channel) =>
@@ -715,7 +741,7 @@ export async function renderSongExport(
       ? false
       : !options.onlyChannelIds || options.onlyChannelIds.includes(channel.id),
   );
-  const rack =
+  rack =
     dynamicChannels.length > 0
       ? new ChannelRack(
           ctx,
@@ -832,16 +858,29 @@ export async function renderSongExport(
         rack?.applyAutomation(automationSource, absoluteBar, barStart);
       }
 
+      const hasDynamicDrums = dynamicChannels.some(
+        (channel) =>
+          activeDynamicIds.includes(channel.id) &&
+          (channel.role === 'drums' || channel.category === 'drums' || channel.role === 'percussion') &&
+          !channel.mute &&
+          channel.notes.length > 0,
+      );
       const transitionPlan = transitionsOn
-        ? planBarTransition(project.sections, sectionIndex, bar, barSteps)
+        ? planBarTransition(
+            project.sections,
+            sectionIndex,
+            bar,
+            barSteps,
+            audible.has('drums') || hasDynamicDrums,
+          )
         : null;
 
       if (transitionPlan) {
-        if (transitionPlan.impact) triggerImpact(ctx, tapeShaper, barStart, rootHz);
-        if (transitionPlan.crash > 0) triggerCrash(ctx, tapeShaper, barStart, transitionPlan.crash);
-        if (transitionPlan.downlift) triggerDownlift(ctx, tapeShaper, barStart, Math.min(3, barSec));
+        if (transitionPlan.impact) triggerImpact(ctx, musicSum, barStart, rootHz);
+        if (transitionPlan.crash > 0) triggerCrash(ctx, musicSum, barStart, transitionPlan.crash);
+        if (transitionPlan.downlift) triggerDownlift(ctx, musicSum, barStart, Math.min(3, barSec));
         if (transitionPlan.riser) {
-          triggerRiser(ctx, tapeShaper, barStart, stepSec * Math.max(2, transitionPlan.gapFromStep), rootHz * 4);
+          triggerRiser(ctx, musicSum, barStart, stepSec * Math.max(2, transitionPlan.gapFromStep), rootHz * 4);
         }
       }
 
@@ -949,26 +988,28 @@ export async function renderSongExport(
   const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
 
   const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
+  const bypassLimiter = options.dryStem === true;
   let gain = 1;
   let loudnessLufs: number | undefined;
 
   if (typeof options.normalizeLufs === 'number') {
-    // v3.2 — the loudness normaliser measures as part of normalising and
-    // applies its own gain, capped at a 0.98 peak, so the peak trim below must
-    // not run as well.
     const normalized = normalizeToLufs([left, right], sampleRate, options.normalizeLufs);
     loudnessLufs = normalized.after;
-  } else {
-    // No target, no measurement: K-weighting every sample costs real time on a
-    // long bounce, and nothing reads the number when the level is untouched.
-    // Headroom only where it is needed: never squash a quiet render upward.
+  }
+
+  if (!bypassLimiter) {
+    // v3.10 — brickwall ceiling after normalisation, so the file can never
+    // overshoot −1.0 dBTP even when the −14 LUFS target pushes peaks up.
+    applyLookaheadLimiter([left, right], sampleRate, LIMITER_CEILING_DB);
+    if (typeof options.normalizeLufs === 'number') {
+      // Re-measure after limiting so `loudnessLufs` reflects the final mastered buffer.
+      loudnessLufs = integratedLoudness([left, right], sampleRate, options.normalizeLufs).lufs;
+    }
+  } else if (typeof options.normalizeLufs !== 'number') {
+    // Only apply simple peak headroom trim when limiting is explicitly bypassed.
     const peak = peakOf([left, right]);
     gain = peak > 0.95 ? 0.95 / peak : 1;
   }
-
-  // v3.10 — brickwall ceiling after normalisation, so the file can never
-  // overshoot −1.0 dBTP even when the −14 LUFS target pushes peaks up.
-  applyLookaheadLimiter([left, right], sampleRate, LIMITER_CEILING_DB);
 
   const wav = encodeWav(left, right, sampleRate, gain, bitDepth);
 
@@ -1092,6 +1133,7 @@ export async function renderStemBundle(
     ...options,
     bitDepth,
     normalizeLufs: null,
+    dryStem: true,
     automation: options.automation ?? project.automation,
   };
 

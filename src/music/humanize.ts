@@ -15,16 +15,31 @@ import { createRng } from './random';
 
 const HUMANIZE_BY_STYLE: Record<string, number> = {
   jazz: 0.55,
+  jazz_quartet: 0.55,
   orchestral: 0.45,
+  romantic_orchestra: 0.45,
   opera: 0.4,
+  opera_house: 0.4,
   ballad: 0.6,
+  acoustic_ballad: 0.6,
   lofi: 0.55,
+  lofi_den: 0.55,
   phonk: 0.25,
+  phonk_rig: 0.25,
+  trap: 0.25,
+  trap_night: 0.25,
   rock: 0.35,
+  rock_band: 0.35,
+  metal: 0.3,
+  metal_stack: 0.3,
   pop: 0.3,
+  pop_stage: 0.3,
   house: 0.2,
+  house_club: 0.2,
   blues: 0.6,
+  blues_hall: 0.6,
   world: 0.5,
+  world_ensemble: 0.5,
 };
 
 export function humanizeFor(style: string): number {

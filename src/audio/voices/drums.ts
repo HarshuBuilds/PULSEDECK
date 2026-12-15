@@ -67,14 +67,52 @@ export function drumSaturationCurve(): Float32Array<ArrayBuffer> {
   return curve;
 }
 
-// Share the curve, not the node: each hit must feed only its own destination.
+// Cache a single persistent shaper per (context, destination) so hits allocate zero WaveShaperNodes.
 const drumCurve = drumSaturationCurve();
+const shaperCache = new WeakMap<BaseAudioContext, WeakMap<AudioNode, WaveShaperNode>>();
+const hatClusterCache = new WeakMap<BaseAudioContext, AudioBuffer>();
 
-function saturationNode(ctx: BaseAudioContext): WaveShaperNode {
-  const shaper = ctx.createWaveShaper();
-  shaper.oversample = '2x';
-  shaper.curve = drumCurve;
+function saturationInput(ctx: BaseAudioContext, destination: AudioNode): WaveShaperNode {
+  let byDestination = shaperCache.get(ctx);
+  if (!byDestination) {
+    byDestination = new WeakMap<AudioNode, WaveShaperNode>();
+    shaperCache.set(ctx, byDestination);
+  }
+  let shaper = byDestination.get(destination);
+  if (!shaper) {
+    shaper = ctx.createWaveShaper();
+    shaper.oversample = '2x';
+    shaper.curve = drumCurve;
+    const out = ctx.createGain();
+    out.gain.value = 0.945;
+    shaper.connect(out).connect(destination);
+    byDestination.set(destination, shaper);
+  }
   return shaper;
+}
+
+/** Pre-rendered 6-oscillator 808/909 inharmonic metallic cluster, cached per context. */
+export function hatClusterBuffer(ctx: BaseAudioContext): AudioBuffer {
+  const cached = hatClusterCache.get(ctx);
+  if (cached) return cached;
+
+  const frames = Math.max(1, Math.round(ctx.sampleRate));
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  const sr = ctx.sampleRate;
+
+  for (let i = 0; i < frames; i += 1) {
+    const t = i / sr;
+    let sample = 0;
+    for (const baseHz of HAT_CLUSTER_HZ) {
+      const phase = (t * baseHz) % 1;
+      sample += (phase < 0.5 ? 1 : -1) * 0.16;
+    }
+    data[i] = sample;
+  }
+
+  hatClusterCache.set(ctx, buffer);
+  return buffer;
 }
 
 /**
@@ -142,13 +180,9 @@ export function triggerKick(ctx: BaseAudioContext, destination: AudioNode, trigg
   const { time } = trigger;
   const velocity = Math.min(1, Math.max(0.05, trigger.velocity));
 
-  const out = ctx.createGain();
-  out.gain.value = 0.95;
-  out.connect(destination);
-
-  const shaper = saturationNode(ctx);
+  const shaper = saturationInput(ctx, destination);
   const sum = ctx.createGain();
-  sum.connect(shaper).connect(out);
+  sum.connect(shaper);
 
   const body = ctx.createOscillator();
   body.type = 'sine';
@@ -191,12 +225,8 @@ export function triggerClap(ctx: BaseAudioContext, destination: AudioNode, trigg
   const velocity = Math.min(1, Math.max(0.05, trigger.velocity));
   const variation = drumMicroVariation(time, 2);
 
-  const out = ctx.createGain();
-  out.gain.value = 0.94;
-  out.connect(destination);
-
   const sum = ctx.createGain();
-  sum.connect(saturationNode(ctx)).connect(out);
+  sum.connect(saturationInput(ctx, destination));
 
   for (let burst = 0; burst < 3; burst += 1) {
     const start = time + burst * 0.014;
@@ -304,16 +334,13 @@ export function triggerHat(
   band.connect(highpass).connect(gain).connect(out);
 
   const stopAt = time + decay + 0.04;
-  for (const baseHz of HAT_CLUSTER_HZ) {
-    const osc = ctx.createOscillator();
-    osc.type = 'square';
-    osc.frequency.value = baseHz * variation;
-    const weight = ctx.createGain();
-    weight.gain.value = 0.16;
-    osc.connect(weight).connect(band);
-    osc.start(time);
-    osc.stop(stopAt);
-  }
+  const cluster = ctx.createBufferSource();
+  cluster.buffer = hatClusterBuffer(ctx);
+  cluster.loop = true;
+  cluster.playbackRate.value = variation;
+  cluster.connect(band);
+  cluster.start(time);
+  cluster.stop(stopAt);
 
   // Noise sheen on top of the metallic cluster.
   const source = noiseSource(ctx);
@@ -324,6 +351,196 @@ export function triggerHat(
   source.stop(stopAt);
 
   if (open) trackOpenHat(ctx, { gain, endAt: stopAt });
+}
+
+/**
+ * Rimshot / cross-stick: tight woody click + resonant band-pass transient.
+ */
+export function triggerRim(ctx: BaseAudioContext, destination: AudioNode, trigger: DrumTrigger): void {
+  const { time } = trigger;
+  const velocity = Math.min(1, Math.max(0.05, trigger.velocity));
+  const variation = drumMicroVariation(time, 5);
+
+  const sum = ctx.createGain();
+  sum.connect(saturationInput(ctx, destination));
+
+  const body = ctx.createOscillator();
+  body.type = 'triangle';
+  body.frequency.setValueAtTime(490 * variation, time);
+  body.frequency.exponentialRampToValueAtTime(280 * variation, time + 0.012);
+
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, time);
+  bodyGain.gain.linearRampToValueAtTime(velocity * 0.65, time + 0.001);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.024);
+  body.connect(bodyGain).connect(sum);
+  body.start(time);
+  body.stop(time + 0.03);
+
+  const click = noiseSource(ctx);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = Math.min(ctx.sampleRate * 0.42, (1750 + velocity * 500) * variation);
+  bp.Q.value = 4.2;
+
+  const clickGain = ctx.createGain();
+  clickGain.gain.setValueAtTime(0.0001, time);
+  clickGain.gain.linearRampToValueAtTime(velocity * 0.72, time + 0.0008);
+  clickGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.02);
+  click.connect(bp).connect(clickGain).connect(sum);
+  click.start(time);
+  click.stop(time + 0.025);
+}
+
+/**
+ * Tuned tom: MIDI pitch (41–50) maps to low/mid/high fundamental with pitch drop.
+ */
+export function triggerTom(
+  ctx: BaseAudioContext,
+  destination: AudioNode,
+  trigger: DrumTrigger,
+  pitch = 45,
+): void {
+  const { time } = trigger;
+  const velocity = Math.min(1, Math.max(0.05, trigger.velocity));
+  const variation = drumMicroVariation(time, 6);
+  const baseHz = 78 * 2 ** ((Math.min(52, Math.max(40, pitch)) - 41) / 9) * variation;
+  const decay = 0.24 + (1 - Math.min(1, (pitch - 41) / 12)) * 0.1;
+
+  const sum = ctx.createGain();
+  sum.connect(saturationInput(ctx, destination));
+
+  const body = ctx.createOscillator();
+  body.type = 'sine';
+  body.frequency.setValueAtTime(baseHz * 1.55, time);
+  body.frequency.exponentialRampToValueAtTime(baseHz, time + 0.045);
+
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, time);
+  bodyGain.gain.linearRampToValueAtTime(velocity * 0.78, time + 0.002);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+  body.connect(bodyGain).connect(sum);
+  body.start(time);
+  body.stop(time + decay + 0.03);
+
+  const attack = noiseSource(ctx);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = Math.min(ctx.sampleRate * 0.42, baseHz * 4.5);
+  bp.Q.value = 1.4;
+  const attackGain = ctx.createGain();
+  attackGain.gain.setValueAtTime(0.0001, time);
+  attackGain.gain.linearRampToValueAtTime(velocity * 0.25, time + 0.001);
+  attackGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.018);
+  attack.connect(bp).connect(attackGain).connect(sum);
+  attack.start(time);
+  attack.stop(time + 0.024);
+}
+
+/**
+ * Ride cymbal: metallic cluster + bell ping harmonic, long shimmer without hat choke.
+ */
+export function triggerRide(ctx: BaseAudioContext, destination: AudioNode, trigger: DrumTrigger): void {
+  const { time } = trigger;
+  const velocity = Math.min(1, Math.max(0.04, trigger.velocity));
+  const variation = drumMicroVariation(time, 7);
+  const decay = 0.46 + velocity * 0.22;
+  const stopAt = time + decay + 0.05;
+
+  const out = ctx.createGain();
+  out.gain.value = 1.25;
+  out.connect(destination);
+
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, time);
+  env.gain.linearRampToValueAtTime(Math.max(0.0002, velocity * 0.34), time + 0.002);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = Math.min(ctx.sampleRate * 0.44, (5400 + velocity * 1400) * variation);
+  band.Q.value = 1.5;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = Math.min(ctx.sampleRate * 0.4, 3200 * variation);
+  hp.Q.value = 0.7;
+
+  band.connect(hp).connect(env).connect(out);
+
+  const cluster = ctx.createBufferSource();
+  cluster.buffer = hatClusterBuffer(ctx);
+  cluster.loop = true;
+  cluster.playbackRate.value = 1.06 * variation;
+  cluster.connect(band);
+  cluster.start(time);
+  cluster.stop(stopAt);
+
+  // Bell ping partial.
+  const bell = ctx.createOscillator();
+  bell.type = 'sine';
+  bell.frequency.value = 2850 * variation;
+  const bellGain = ctx.createGain();
+  bellGain.gain.setValueAtTime(0.0001, time);
+  bellGain.gain.linearRampToValueAtTime(velocity * 0.14, time + 0.0015);
+  bellGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+  bell.connect(bellGain).connect(env);
+  bell.start(time);
+  bell.stop(time + 0.1);
+
+  const sheen = noiseSource(ctx);
+  const sheenGain = ctx.createGain();
+  sheenGain.gain.value = 0.12 + 0.12 * velocity;
+  sheen.connect(sheenGain).connect(band);
+  sheen.start(time);
+  sheen.stop(stopAt);
+}
+
+/**
+ * Crash cymbal: wide metallic cluster + broad noise wash, long ~1.1 s decay.
+ */
+export function triggerCrash(ctx: BaseAudioContext, destination: AudioNode, trigger: DrumTrigger): void {
+  const { time } = trigger;
+  const velocity = Math.min(1, Math.max(0.05, trigger.velocity));
+  const variation = drumMicroVariation(time, 8);
+  const decay = 0.95 + velocity * 0.4;
+  const stopAt = time + decay + 0.06;
+
+  const out = ctx.createGain();
+  out.gain.value = 1.25;
+  out.connect(destination);
+
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, time);
+  env.gain.linearRampToValueAtTime(Math.max(0.0002, velocity * 0.42), time + 0.004);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = Math.min(ctx.sampleRate * 0.44, (4400 + velocity * 1800) * variation);
+  band.Q.value = 0.85;
+
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = Math.min(ctx.sampleRate * 0.4, 2800 * variation);
+  hp.Q.value = 0.65;
+
+  band.connect(hp).connect(env).connect(out);
+
+  const cluster = ctx.createBufferSource();
+  cluster.buffer = hatClusterBuffer(ctx);
+  cluster.loop = true;
+  cluster.playbackRate.value = 0.88 * variation;
+  cluster.connect(band);
+  cluster.start(time);
+  cluster.stop(stopAt);
+
+  const wash = noiseSource(ctx);
+  const washGain = ctx.createGain();
+  washGain.gain.value = 0.35 + 0.25 * velocity;
+  wash.connect(washGain).connect(band);
+  wash.start(time);
+  wash.stop(stopAt);
 }
 
 /** Fire whichever drum voice a lane step asks for. */

@@ -28,10 +28,34 @@ export function dbToLinear(db: number): number {
   return 10 ** (db / 20);
 }
 
+/** Catmull-Rom cubic interpolation at fractional offset `t` between `y1` and `y2`. */
+function catmullRom(y0: number, y1: number, y2: number, y3: number, t: number): number {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    0.5 *
+    (2 * y1 +
+      (-y0 + y2) * t +
+      (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2 +
+      (-y0 + 3 * y1 - 3 * y2 + y3) * t3)
+  );
+}
+
+/** 4x cubic inter-sample peak across `[y1, y2]` using surrounding context `[y0, y3]`. */
+function cubicTruePeak(y0: number, y1: number, y2: number, y3: number): number {
+  return Math.max(
+    Math.abs(y1),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.25)),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.5)),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.75)),
+  );
+}
+
 /**
- * Lookahead limiter. Applies a forward-looking gain envelope so no sample
- * exceeds `ceilingDb`, with an instant attack (it knows the peak in advance)
- * and a smooth release. Quiet material passes with gain exactly 1.
+ * Lookahead limiter. Applies a forward-looking gain envelope so no sample or
+ * 4x cubic inter-sample peak exceeds `ceilingDb`, with an instant attack (it
+ * knows the peak in advance) and a smooth release. Quiet material passes with
+ * gain exactly 1.
  *
  * The buffers are modified in place.
  */
@@ -47,14 +71,16 @@ export function applyLookaheadLimiter(
   const ceiling = dbToLinear(ceilingDb);
   const lookahead = Math.max(1, Math.round(lookaheadSec * sampleRate));
 
-  // Per-sample peak across the channels, then one monotonic-deque pass for the
-  // forward-looking window `[i, i + lookahead)`. Walking the window per sample
-  // would cost frames × lookahead × channels (billions of operations on a long
-  // bounce); this is frames × channels.
+  // Per-sample 4x cubic true-peak across the channels, then one linear-time
+  // forwardMax pass for `[i, i + lookahead)`.
   const peaks = new Float32Array(frames);
   for (const channel of channels) {
     for (let index = 0; index < frames; index += 1) {
-      const value = Math.abs(channel[index] ?? 0);
+      const y1 = channel[index] ?? 0;
+      const y0 = index >= 1 ? (channel[index - 1] ?? y1) : y1;
+      const y2 = index + 1 < frames ? (channel[index + 1] ?? y1) : y1;
+      const y3 = index + 2 < frames ? (channel[index + 2] ?? y2) : y2;
+      const value = cubicTruePeak(y0, y1, y2, y3);
       if (value > peaks[index]!) peaks[index] = value;
     }
   }

@@ -20,6 +20,29 @@ function dbToLinear(db) {
   return 10 ** (db / 20);
 }
 
+function catmullRom(y0, y1, y2, y3, t) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    0.5 *
+    (2 * y1 +
+      (-y0 + y2) * t +
+      (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2 +
+      (-y0 + 3 * y1 - 3 * y2 + y3) * t3)
+  );
+}
+
+function interpPeak4(y0, y1, y2, y3) {
+  return Math.max(
+    Math.abs(y1),
+    Math.abs(y2),
+    Math.abs(y3),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.25)),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.5)),
+    Math.abs(catmullRom(y0, y1, y2, y3, 0.75)),
+  );
+}
+
 class TruePeakLimiter extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -32,6 +55,10 @@ class TruePeakLimiter extends AudioWorkletProcessor {
     this.write = 0;
     this.gain = 1;
     this.release = 1 - Math.exp(-1 / (RELEASE_SEC * sampleRate));
+
+    // Pre-allocated 3-sample history per channel for 4x cubic inter-sample peaks.
+    this.histL = new Float32Array(3);
+    this.histR = new Float32Array(3);
 
     // Monotonic queue of the required gains, oldest first, values rising.
     // `capacity` is one slot larger than the window, so head never meets tail.
@@ -50,11 +77,11 @@ class TruePeakLimiter extends AudioWorkletProcessor {
     };
   }
 
-  /** Peak of the sample plus its midpoints to the previous sample. */
-  peakOf(left, right, previousLeft, previousRight) {
-    const interLeft = Math.abs(left + previousLeft) * 0.5;
-    const interRight = Math.abs(right + previousRight) * 0.5;
-    return Math.max(Math.abs(left), Math.abs(right), interLeft, interRight);
+  /** 4x Catmull-Rom inter-sample true peak across 4 consecutive samples. */
+  peakOf(left, right, histL = this.histL, histR = this.histR) {
+    const peakL = interpPeak4(histL[0], histL[1], histL[2], left);
+    const peakR = interpPeak4(histR[0], histR[1], histR[2], right);
+    return Math.max(peakL, peakR);
   }
 
   /** Smallest gain still required inside the lookahead window. */
@@ -95,13 +122,13 @@ class TruePeakLimiter extends AudioWorkletProcessor {
       const sampleL = inLeft ? inLeft[index] : 0;
       const sampleR = inRight ? inRight[index] : sampleL;
 
-      const previousSlot = (this.write + this.size - 1) % this.size;
-      const peak = this.peakOf(
-        sampleL,
-        sampleR,
-        this.left[previousSlot],
-        this.right[previousSlot],
-      );
+      const peak = this.peakOf(sampleL, sampleR, this.histL, this.histR);
+      this.histL[0] = this.histL[1];
+      this.histL[1] = this.histL[2];
+      this.histL[2] = sampleL;
+      this.histR[0] = this.histR[1];
+      this.histR[1] = this.histR[2];
+      this.histR[2] = sampleR;
 
       this.left[this.write] = sampleL;
       this.right[this.write] = sampleR;
