@@ -392,26 +392,40 @@ export async function improveTool(args: Record<string, unknown> = {}): Promise<R
   const seed = asNumber(args.seed) ?? loaded.meta.seed ?? 1;
 
   const repaired = autoRepairProject(loaded.project, style, seed);
-  const after = analyzeProject(repaired.project);
-  const failuresAfter = auditFailures(after);
-  const saved = await saveSongFile(repaired.project, {
+  const attempted = analyzeProject(repaired.project);
+  const attemptedFailures = auditFailures(attempted);
+  const passBefore = failuresBefore.length === 0 && before.clash <= 0.45;
+  const passAttempted = attemptedFailures.length === 0 && attempted.clash <= 0.45;
+  // Never save a regression: keep the loaded song when the repair pass adds
+  // gate failures or breaks a song that already passed every gate.
+  const regressed =
+    (passBefore && !passAttempted) || attemptedFailures.length > failuresBefore.length;
+  const finalProject = regressed ? loaded.project : repaired.project;
+  const after = regressed ? before : attempted;
+  const failuresAfter = regressed ? failuresBefore : attemptedFailures;
+  const saved = await saveSongFile(finalProject, {
     path: loaded.path,
     id: loaded.meta.id,
     brief: loaded.meta.brief,
     seed: loaded.meta.seed,
-    persona: repaired.project.metadata.persona,
+    persona: finalProject.metadata.persona,
   });
 
   return {
     ok: true,
     path: saved.path,
-    title: repaired.project.title,
-    repairs: repaired.repairs,
+    title: finalProject.title,
+    repairs: regressed ? [] : repaired.repairs,
+    attemptedRepairs: repaired.repairs,
+    keptOriginal: regressed,
+    ...(regressed
+      ? { rejected: { audit: attempted, failures: attemptedFailures, repairs: repaired.repairs } }
+      : {}),
     before: { audit: before, failures: failuresBefore },
     after: { audit: after, failures: failuresAfter },
     pass: failuresAfter.length === 0 && after.clash <= 0.45,
-    recommendations: buildRecommendations(after, repaired.project),
-    summary: summarizeProject(repaired.project),
+    recommendations: buildRecommendations(after, finalProject),
+    summary: summarizeProject(finalProject),
   };
 }
 

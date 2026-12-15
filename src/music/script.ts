@@ -937,6 +937,8 @@ function generatePartBar(
       const order = phraseMotif({ degrees: [0, 1, 2, 3, 2, 1, 0, 2], rhythms: [] }, globalBar).degrees;
       for (let slot = 0; slot < stepsPerBar; slot += 1) {
         if (slot % 2 !== 0) continue;
+        // Density thins non-downbeat arpeggio steps; the bar's first step stays.
+        if (slot > 0 && context.rng() > density) continue;
         const tick = slot * TICKS_PER_STEP;
         const current = chords[segmentOf(tick)]!;
         const tones = [...current.notes.map((note) => note + shift), ...current.notes.map((note) => note + shift + 12)];

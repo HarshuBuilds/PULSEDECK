@@ -3,6 +3,19 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.16.1] — Sample Album, Repair Regression Guard & ARP Density Fix
+
+### Fixed
+- **ARP density ignored** — `compileSongScript` (`src/music/script.ts`) now thins non-downbeat `arp` steps with the part `density` (the first step of each bar always stays), matching `eighths`; previously a low-density arp always emitted every other 16th note and could push songs past the 600-note gate.
+- **`improve` saved regressed songs** — `improveTool` (`server/tools.ts`) now compares the repair result with the loaded song and keeps the original when repair adds gate failures or breaks a passing song (`keptOriginal: true`, rejected audit under `rejected`, `repairs: []`); the CLI `improve` output (`cli/main.ts`) reports the kept original and the rejected clash. This stops the phrase pass from shipping a song that fails `clash <= 0.45` or the note gate.
+
+### Added
+- **50-track sample album** — moved the album builder, 50 SongScripts, 50 compiled songs, 13 briefs, reports, discovery data, coverage and `final-gates.json` to `samples/50-track-album/` (renders stay local in `.pulsedeck/renders/50/`); updated `samples/50-track-album/build-album.mjs`, `samples/README.md` and the root `README.md` link.
+- **Focused regression tests** — `tests/musicExpressiveness.test.ts` checks arp density thinning and downbeats; `tests/auditFixes.test.ts` checks `improveTool` keeps a passing song when repair regresses clash.
+
+### Changed
+- **Skills and guides updated from the album pass** — `skills/pulsedeck/SKILL.md`, `skills/pulsedeck/GUIDE.md`, `skills/pulsedeck-scripter/SKILL.md`, `src/music/scriptGuide.ts` and `docs/SONG-SCRIPT.md` now document `role: "melody"` for melody coverage, the 200–600 note budget with dense `arp`/`eighths` and 6/8 double-hit patterns, `improve`'s `keptOriginal` fallback, and the final `audit --audio` after all edits.
+
 ## [3.16.0] — Full-Stack Audio, Music, UI/3D Stage, Persistence, Security & Build Upgrades
 
 ### Fixed

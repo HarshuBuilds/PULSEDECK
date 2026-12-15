@@ -87,7 +87,13 @@ npm run deck -- render songs/signal.json --out renders --midi
 7. **Validate, compile, audit.** Run `validate-script` and fix warnings. Compile
    (use `--auto-repair` or `improve` as needed), inspect notes/bar (roughly 8–28;
    keep total pitched notes in 200–600—note `6/8` `power`/`comp` hit twice per
-   bar so balance `density` and casts), and run `audit --audio` until gates pass.
+   bar, and dense `arp`/`eighths` parts also add up, so balance `density` and
+   casts), and run `audit --audio` until gates pass. Give the lead/counter part
+   `role: "melody"` or melody coverage stays 0. `improve` keeps the original
+   song when its repair pass would regress (`pass: false` or `keptOriginal:
+   true`); if that happens, lower density or thin the cast and recompile instead
+   of shipping the regressed song. Run the final `audit --audio` after every last
+   edit (`improve`, `mix-doctor --fix`).
 8. **Render and report.** Run `render --midi`. Give absolute `.wav`, `_beats.json`,
    and `.mid` paths, duration, peak, RMS. Never claim you listened.
 
@@ -153,7 +159,10 @@ Supported patterns: `kick_snare`, `four_on_floor`, `breakbeat`, `shuffle`,
   + `pan_flute` or `marimba`, `world_percussion`, `cello` drone, `hall`/`plate`.
 
 Complete scripts: `examples/rock-script.json`, `examples/lofi-script.json`,
-`examples/cinematic-script.json`.
+`examples/cinematic-script.json`. For a wider set of working scripts with all
+96 keys, 15 patterns and 56 instruments in use, see
+`samples/50-track-album/` (50 original sample tracks with scripts, songs and
+per-track toolchain receipts).
 
 ## Guardrails
 
@@ -166,6 +175,14 @@ Complete scripts: `examples/rock-script.json`, `examples/lofi-script.json`,
 - Do not hand-edit compiled notes; edit the script and recompile.
 - Do not overwrite a user's song unless asked.
 - Never claim the audio was listened to.
+- Set `role: "melody"` on lead/counter parts; a saxophone or violin with a
+  type role counts as 0 melody coverage.
+- `density` thins `arp` and `eighths`; if a song is over 600 notes, lower those
+  densities, lower the lead density, or remove a doubling part from the
+  full-cast section.
+- Trust only the audit of the exact song you render. `improve` now keeps the
+  original song if repair regresses a gate; read `pass`, `keptOriginal` and
+  `rejected`, and re-audit with `--audio` after the last edit.
 
 ## Failure handling
 

@@ -76,6 +76,36 @@ test('[EXPRESSIVE] SongScript arp handles negative inverted motif degrees safely
   );
 });
 
+test('[EXPRESSIVE] SongScript arp density thins steps and keeps each bar downbeat', () => {
+  const build = (density: number) =>
+    compileSongScript({
+      id: `arp-density-${density}`,
+      title: 'ARP DENSITY',
+      key: 'A_minor',
+      bpm: 120,
+      meter: '4/4',
+      seed: 23,
+      form: [
+        { name: 'A', bars: 4, energy: 0.6 },
+        { name: 'B', bars: 4, energy: 0.85 },
+      ],
+      parts: [
+        { id: 'arp', role: 'synth', instrumentId: 'supersaw', pattern: 'arp', density },
+      ],
+    }).project.tracks.find((c) => c.instrumentId === 'supersaw')!;
+
+  const sparse = build(0.25);
+  const dense = build(0.9);
+  ok(sparse.notes.length < dense.notes.length, `lower density emits fewer notes (${sparse.notes.length} < ${dense.notes.length})`);
+  const barTicks = ticksPerBar('4/4');
+  for (let bar = 0; bar < 8; bar += 1) {
+    ok(
+      sparse.notes.some((note) => note.tick === bar * barTicks),
+      `arp keeps the downbeat in bar ${bar}`,
+    );
+  }
+});
+
 test('[EXPRESSIVE] v3.10 expression: trap ratchets, bass glide, guitar strumMs, and lead vibrato', () => {
   const trap = composeSong({ style: 'trap', bars: 8, seed: 77, lead: { instrumentId: 'supersaw', density: 0.7 } }).project;
   equal(trap.musical.grooveTemplate, 'mpc54', 'trap maps to mpc54 pocket');

@@ -6,11 +6,11 @@
  * running through the migration/clamping path.
  */
 
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { saveSongFile } from '../server/songFiles';
-import { auditTool } from '../server/tools';
+import { auditTool, improveTool } from '../server/tools';
 import { getInstrument } from '../src/audio/instrumentCatalog';
 import { analyzeProject, buildRecommendations } from '../src/music/analysis/analyze';
 import { composeSong } from '../src/music/composer';
@@ -343,6 +343,37 @@ test('[AUDIT] auditTool({ audio: true }) does not leave stray WAV files in rende
     ok(Boolean((result.render as Record<string, unknown>)?.analysis), 'render analysis is preserved');
     equal(readdirSync(rendersDir).length, 0, 'no stray WAV file is left in renders/');
     ok(!existsSync(join(rendersDir, 'audit-audio-test.wav')), 'title-slug WAV was not written to renders/');
+  } finally {
+    if (prevHome === undefined) delete process.env.PULSEDECK_HOME;
+    else process.env.PULSEDECK_HOME = prevHome;
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('[AUDIT] improveTool keeps the original song when repair regresses a passing song', async () => {
+  const prevHome = process.env.PULSEDECK_HOME;
+  const home = mkdtempSync(join(tmpdir(), 'pulsedeck-improve-guard-'));
+  const songsDir = join(home, 'songs');
+  mkdirSync(songsDir, { recursive: true });
+  process.env.PULSEDECK_HOME = home;
+
+  try {
+    // Track 14 compiled with --auto-repair passes every gate (clash 0.329), while
+    // the improve phrase pass pushes clash to 0.574. The tool must keep the song.
+    const fixture = readFileSync(join(process.cwd(), 'samples', '50-track-album', 'songs', '14-war-drums-march.json'), 'utf8');
+    const songFile = join(songsDir, '14-war-drums-march.json');
+    writeFileSync(songFile, fixture);
+
+    const result = await improveTool({ song: songFile, style: 'romantic_orchestra' });
+    equal(result.ok, true, 'improveTool succeeds');
+    equal(result.pass, true, 'the saved song still passes');
+    equal(result.keptOriginal, true, 'the regressed repair is rejected');
+    const after = result.after as { audit: { clash: number } };
+    const rejected = result.rejected as { audit: { clash: number } };
+    ok(after.audit.clash <= 0.45, `saved clash stays under the gate (${after.audit.clash})`);
+    ok(rejected.audit.clash > 0.45, `the rejected repair really regressed (${rejected.audit.clash})`);
+    const reloaded = JSON.parse(readFileSync(songFile, 'utf8')) as { project: UniversalProject };
+    equal(analyzeProject(reloaded.project).clash, after.audit.clash, 'the saved file is the un-regressed song');
   } finally {
     if (prevHome === undefined) delete process.env.PULSEDECK_HOME;
     else process.env.PULSEDECK_HOME = prevHome;

@@ -356,6 +356,13 @@ export function printHuman(command: string, result: Record<string, unknown>): vo
     write(
       `  gates: ${beforeFailures.length} → ${afterFailures.length} failed · clash ${String(afterAudit.clash ?? '?')} · ${result.pass === true ? 'PASS' : 'NEEDS WORK'}`,
     );
+    if (result.keptOriginal === true) {
+      const rejected = (result.rejected as Record<string, unknown>) ?? {};
+      const rejectedFailures = (rejected.failures as Array<Record<string, unknown>>) ?? [];
+      write(
+        `  kept the original song; the repair pass regressed (${rejectedFailures.length} failed, clash ${String((rejected.audit as Record<string, unknown> | undefined)?.clash ?? '?')})`,
+      );
+    }
     for (const item of (result.recommendations as Array<Record<string, unknown>>) ?? []) {
       write(`  → ${String(item.action)}: ${String(item.reason)}`);
     }

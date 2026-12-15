@@ -84,12 +84,12 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 | `breakbeat` | drums | Syncopated kicks, snare 2/4, 16th hats (`6/8`: syncopated 2-pulse kicks + 6 hats). |
 | `shuffle` | drums | Sparse kick/snare for swing styles (`6/8`: swung 2-pulse ride/brush grid). |
 | `root` | bass | One root per chord segment. |
-| `eighths` | bass | Eighth-note root with a fifth pickup. |
+| `eighths` | bass | Eighth-note root with a fifth pickup; `density` thins non-strong eighths. |
 | `walking` | bass | Root, third, fifth, approach per beat. |
 | `comp` | keys/guitar | Chord stabs on beats 1 and 3 (`6/8`: beats `[0, 1.5]` when `chordsPerBar: 1`). |
 | `pad` | pads/keys | Sustained shell voicing for the bar. |
 | `sustain` | strings/brass/choir | Long chord. |
-| `arp` | keys | Eighth-note chord arpeggio. |
+| `arp` | keys | Eighth-note chord arpeggio; `density` thins non-downbeat steps. |
 | `power` | guitars | Root + fifth + octave on 1 and 3 (`6/8`: beats `[0, 1.5]`). |
 | `strum` | guitars | Chord on 2 and 4 with a rolled attack (`6/8`: beats `[0.5, 2]`). |
 | `lead` | melody | Chord-tone melody with contour and rests. |
@@ -103,6 +103,8 @@ A complete example lives at [`examples/rock-script.json`](../examples/rock-scrip
 - **Meter & `6/8` math:** `6/8` uses `3 * TICKS_PER_QUARTER` (2880 ticks/bar), so ~44 bars at 128 BPM reaches >60 s (`61.875 s`). Because `power`/`comp` hit twice per bar (`[0, 1.5]`) in `6/8`, keep `density` and casts balanced to stay within the 200–600 pitched-note gate.
 - **Register & pan:** Scale roots anchor at `C2–B2` (MIDI 36–47). Place `upright_bass` / `double_bass` at `octave: -2` or `-1`, keep `tenor_sax` (`[44, 79]`) at `octave: -1` or `0`, and spread `pan` (`-0.65…0.65`) across harmonic instruments so `audit.clash` stays `≤ 0.45`.
 - **Voice pairing:** Keep sampled acoustic/orchestral/jazz/rock/world voices (49 instruments) cohesive, or spotlight the 7 procedural DSP instruments (`titan_808`, `tr808_cowbell`, `acid_303`, `supersaw`, `fm_pluck`, `atmos_pad`, `trap_drums`) for phonk/electronic mixes.
+- **Melody coverage:** Give the lead or counter part `"role": "melody"`. Other roles (for example `brass` for a tenor sax) are not counted toward the 0.70 melody-coverage gate.
+- **Gate loop and improve:** Keep a 200–600 note budget. Dense `arp`/`eighths` lines and full-cast sections add up quickly; lower `density` or thin the cast. `improve` keeps the original song when the repair pass adds gate failures or breaks a passing song (`keptOriginal: true`, rejected audit in `rejected`). Run `audit --audio` on the final saved song after every edit, including `improve` and `mix-doctor --fix`, before `render --midi`.
 
 ## Music Scripter skill and guide
 

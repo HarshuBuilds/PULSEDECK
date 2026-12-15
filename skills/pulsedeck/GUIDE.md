@@ -101,7 +101,9 @@ the chord grid.
 
 Patterns: `kick_snare`, `four_on_floor`, `breakbeat`, `shuffle`, `root`,
 `eighths`, `walking`, `comp`, `pad`, `sustain`, `arp`, `power`, `strum`, `lead`,
-`counter`.
+`counter`. `density` thins the non-essential steps of `arp` and `eighths`
+(the first arp step and strong eighth beats stay). Set `role: "melody"` on the
+lead or counter part when melody coverage must pass.
 
 Roles: `drums`, `bass`, `keys`, `melody`, `strings`, `brass`, `choir`, `pads`,
 `guitars`, `world`, `percussion`, `woodwinds`, `synth`.
@@ -252,8 +254,13 @@ and checks the template gates (`60–120 s`, `200–600` pitched notes, melody
 coverage `≥ 0.70`, energy Δ `≥ 0.20`, `0` silent post-intro bars, `0`
 out-of-range notes). `autoRepairProject` (`--auto-repair` / `improve`)
 respects section `activeTrackIds` casts so intentionally resting parts stay
-silent. Every roadmap milestone 1.0–2.7 gets an explicit PASS line. Listening,
-pixel layout and real pointer gestures cannot be verified headlessly.
+silent. `improve` never saves a regression: when the repair pass adds gate
+failures or breaks a passing song it keeps the loaded song, returns
+`keptOriginal: true` and puts the rejected audit under `rejected`. Always run
+`audit --audio` on the exact song you render; do not trust an earlier audit
+after `improve` or `mix-doctor --fix`. Every roadmap milestone 1.0–2.7 gets an
+explicit PASS line. Listening, pixel layout and real pointer gestures cannot be
+verified headlessly.
 
 ## 13. Troubleshooting
 
@@ -267,6 +274,9 @@ pixel layout and real pointer gestures cannot be verified headlessly.
 | Muddy | lower drive, open filter, choose a smaller space |
 | Stiff | raise swing and humanize |
 | Render refused | the song is silent; add notes before rendering |
+| Improve made gates worse | `improve` now keeps the original (`keptOriginal: true`); lower `arp`/`eighths`/lead density or thin the full-cast section, then recompile with `--auto-repair` and audit |
+| Melody coverage is 0 | Set `role: "melody"` on the lead or counter part; other roles do not count |
+| Too many notes (over 600) | Dense `arp`, `eighths`, 6/8 `power`/`comp`, and full-cast sections add up; lower `density` or remove a doubling part |
 
 ## 14. Honest limitations
 

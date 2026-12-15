@@ -25,7 +25,11 @@ route for open-ended requests.
    `pulsedeck_audit` (`audio: true` measures peak/RMS/clipping in a temp dir
    without leaving stray WAVs in `.pulsedeck/renders/`). Fix real problems
    (wrong bars, missing lead) with `pulsedeck_edit` or `pulsedeck_improve`;
-   never ignore a warning.
+   never ignore a warning. `pulsedeck_improve` returns `pass` and
+   `keptOriginal`: when the repair pass would add gate failures or break a
+   passing song, it keeps the original song instead of saving the regression.
+   Run `pulsedeck_audit` (`audio: true`) on the final song after every edit,
+   including after `pulsedeck_improve` and `mix-doctor --fix`.
 4. **Render** — call `pulsedeck_render` (`midi: true` / CLI `--midi` also writes
    a `.mid` file). It returns an absolute `.wav` path, a `_beats.json` path,
    duration, peak, RMS and a checksum.
@@ -68,6 +72,15 @@ route for open-ended requests.
 
 - Prefer one rich `pulsedeck_compose` call (optionally with `autoRepair: true` /
   `--auto-repair`, which respects section casts) over many small edits.
+- A lead or counter part needs `role: "melody"` when you use a SongScript;
+  other roles do not count toward melody coverage.
+- Check headroom against the note gate (200–600 pitched notes): dense `arp`
+  and `eighths` parts, plus 6/8 `power`/`comp` hitting twice per bar, can push a
+  full-cast chorus over 600 notes. Lower `density` or thin the cast; `arp` and
+  `eighths` both thin with `density` now.
+- Do not assume `improve` replaces your song. Read its `before` and `after`
+  audits and `pass`; if it regressed, keep the compiled auto-repaired version
+  and adjust density or cast by hand.
 - Use `pulsedeck_edit` only for deliberate changes: tempo, meter, key (this
   transposes and re-snaps notes), acoustics, instrument swaps, mute, sections.
 - Never claim the audio was listened to. You can verify file paths, duration,

@@ -105,7 +105,7 @@ export const SCRIPT_GUIDE = {
     { pattern: 'comp', role: 'keys/guitar', feel: 'Chord stabs', useFor: 'jazz, funk, rock organ' },
     { pattern: 'pad', role: 'pads/keys', feel: 'Sustained', useFor: 'ambient, pop, cinematic' },
     { pattern: 'sustain', role: 'strings/brass/choir', feel: 'Long lines', useFor: 'orchestral, opera, pads' },
-    { pattern: 'arp', role: 'keys/harp', feel: 'Rolling', useFor: 'synthwave, cinematic, dream pop' },
+    { pattern: 'arp', role: 'keys/harp', feel: 'Rolling (density thins steps)', useFor: 'synthwave, cinematic, dream pop' },
     { pattern: 'power', role: 'guitar', feel: 'Root + fifth', useFor: 'rock, punk, metal' },
     { pattern: 'strum', role: 'guitar', feel: 'Rolled chords', useFor: 'acoustic, indie, ballad' },
     { pattern: 'lead', role: 'melody', feel: 'Chord-tone line', useFor: 'solos, hooks, countermelodies' },
@@ -222,6 +222,9 @@ export const SCRIPT_GUIDE = {
     'Do not edit compiled notes by hand; change the script and recompile.',
     'Never claim you listened to the render. Report measurable facts only.',
     'Do not overwrite a user song unless they asked; choose a new title or path.',
+    'Lead and counter parts need role "melody"; other roles are excluded from melody coverage.',
+    'density thins arp and eighths steps, but strong beats and chords still add up: a full-cast chorus with arp or 6/8 power/comp can exceed 600 notes. Lower density or cast.',
+    'improve keeps the original song when repair adds gate failures or breaks a passing song. Read pass and keptOriginal, and run audit --audio on the exact song you render.',
   ],
 
   qa: [
@@ -248,6 +251,14 @@ export const SCRIPT_GUIDE = {
     {
       symptom: 'The groove feels stiff',
       fix: 'Raise swing a little (0.08–0.2) and humanize (0.4–0.6). Do not exceed 0.3 swing on straight styles.',
+    },
+    {
+      symptom: 'The note count or clash is too high after improve',
+      fix: 'Read pass and keptOriginal. Lower density on arp/eighths/lead, remove a doubling part from the full-cast section, or spread pan. Recompile with --auto-repair and audit again.',
+    },
+    {
+      symptom: 'Melody coverage is 0 even with a solo line',
+      fix: 'Set role "melody" on the lead or counter part; type-based roles do not count toward melody coverage.',
     },
   ],
 
