@@ -12,6 +12,8 @@
  * parse results without scraping prose.
  */
 
+import process from 'node:process';
+import { loadSongFile } from '../server/songFiles';
 import {
   auditTool,
   mixDoctorTool,
@@ -22,6 +24,7 @@ import {
   inspectTool,
   instrumentsTool,
   listTool,
+  pushProjectToBridge,
   renderTool,
   scriptGuideTool,
   stylesTool,
@@ -37,7 +40,7 @@ interface Parsed {
   flags: Record<string, FlagValue>;
 }
 
-function parseArgs(argv: string[]): Parsed {
+export function parseArgs(argv: string[]): Parsed {
   const positionals: string[] = [];
   const flags: Record<string, FlagValue> = {};
 
@@ -101,7 +104,7 @@ function list(flags: Record<string, FlagValue>, name: string): string[] | undefi
     .filter(Boolean);
 }
 
-const HELP = `
+export const HELP = `
 PulseDeck — compose and render music from a command line.
 
   compose      Build a song from a brief and save it as .pulsedeck/songs/<title>.json
@@ -118,38 +121,44 @@ PulseDeck — compose and render music from a command line.
     --live                  (push the song to the open studio)
     --json
 
-  audit <song.json>     Audit a song and list actionable repairs
-    --audio (render and report peak/RMS/clipping)
-    --json
-
   render <song.json>    Render a WAV + beats.json (+ optional .mid)
     --out <dir>  --name <base>  --seed <n>  --no-beats  --midi  --json
 
-  script <script.json> Compile a SongScript into a through-composed song
-    --out <file.json>  --render  --json
+  script <script.json>  Compile a SongScript into a through-composed song
+    --out <file.json>  --render  --auto-repair  --live  --json
   validate-script <script.json>
                         Validate a SongScript without writing a song
   inspect <song.json>   Show key, tempo, sections, channels and note counts
   audit <song.json>     Quality gates, recommendations and optional audio headroom
-    --audio
+    --audio  --json
   mix-doctor <song.json>  Mix Doctor fault scan on a rendered bounce
     --channel <id>  --fix (apply pin patches and save)  --seed <n>
   improve <song.json>   Audit, repair and save in one pass
-    --style <id>  --seed <n>
+    --style <id>  --seed <n>  --live  --json
   edit <song.json>      Apply structured operations
     --ops '<json array>'  or  --ops-file <file.json>
+  templates [id]        List the 13 genre templates (or inspect one template)
   list                  List .pulsedeck/songs
   styles                Show compose styles, scales, moods, brief schema
   guide                 Show the Music Scripter guide (workflow, patterns, recipes)
   instruments           Search the catalog: --query --category --genre --limit
   help
 
-Environment: PULSEDECK_HOME, PULSEDECK_BRIDGE
+Environment: PULSEDECK_HOME, PULSEDECK_BRIDGE, PULSEDECK_TOKEN
 `;
 
-function printHuman(command: string, result: Record<string, unknown>): void {
+export function printHuman(command: string, result: Record<string, unknown>): void {
   const write = (line = ''): void => {
     process.stdout.write(`${line}\n`);
+  };
+  const printLive = () => {
+    if (!result.live) return;
+    const live = result.live as Record<string, unknown>;
+    write(
+      live.ok === true
+        ? `  live: pushed to ${String(live.bridge)}`
+        : `  live: ${String(live.reason ?? live.error ?? 'skipped')}`,
+    );
   };
 
   if (command === 'compose') {
@@ -170,6 +179,7 @@ function printHuman(command: string, result: Record<string, unknown>): void {
       write(`  wav: ${String(render.wavPath)}`);
       if (render.beatsPath) write(`  beats: ${String(render.beatsPath)}`);
     }
+    printLive();
     return;
   }
 
@@ -218,6 +228,7 @@ function printHuman(command: string, result: Record<string, unknown>): void {
       const render = result.render as Record<string, unknown>;
       write(`  wav: ${String(render.wavPath)}`);
     }
+    printLive();
     return;
   }
 
@@ -332,6 +343,26 @@ function printHuman(command: string, result: Record<string, unknown>): void {
     return;
   }
 
+  if (command === 'improve') {
+    const before = (result.before as Record<string, unknown>) ?? {};
+    const after = (result.after as Record<string, unknown>) ?? {};
+    const afterAudit = (after.audit as Record<string, unknown>) ?? {};
+    const beforeFailures = (before.failures as unknown[]) ?? [];
+    const afterFailures = (after.failures as Array<Record<string, unknown>>) ?? [];
+    const repairs = (result.repairs as string[]) ?? [];
+    write(`PULSEDECK · improved ${String(result.title)}`);
+    write(`  song: ${String(result.path)}`);
+    write(`  repairs (${repairs.length}): ${repairs.length > 0 ? repairs.join('; ') : 'none needed'}`);
+    write(
+      `  gates: ${beforeFailures.length} → ${afterFailures.length} failed · clash ${String(afterAudit.clash ?? '?')} · ${result.pass === true ? 'PASS' : 'NEEDS WORK'}`,
+    );
+    for (const item of (result.recommendations as Array<Record<string, unknown>>) ?? []) {
+      write(`  → ${String(item.action)}: ${String(item.reason)}`);
+    }
+    printLive();
+    return;
+  }
+
   if (command === 'mix-doctor') {
     write(`PULSEDECK · mix-doctor ${String(result.title)}`);
     const master = (result.master as Record<string, unknown>) ?? {};
@@ -343,6 +374,13 @@ function printHuman(command: string, result: Record<string, unknown>): void {
     }
     for (const entry of (result.applied as Array<Record<string, unknown>>) ?? []) {
       write(`  fixed ${String(entry.name)} · pins ${((entry.pins as string[]) ?? []).join(', ')}`);
+    }
+    if (result.after) {
+      const after = result.after as Record<string, unknown>;
+      const afterPins = (after.masterPins as Array<Record<string, unknown>>) ?? [];
+      write(
+        `  after master: ${afterPins.length === 0 ? 'clean' : afterPins.map((pin) => String(pin.label)).join(', ')}`,
+      );
     }
     return;
   }
@@ -357,9 +395,10 @@ function printHuman(command: string, result: Record<string, unknown>): void {
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 }
 
-async function main(): Promise<void> {
-  const { command, positionals, flags } = parseArgs(process.argv.slice(2));
+export async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
+  const { command, positionals, flags } = parseArgs(argv);
   const json = flags.json === true;
+  const live = flags.live === true;
 
   let result: Record<string, unknown>;
 
@@ -383,6 +422,10 @@ async function main(): Promise<void> {
         render: flags.render === true,
         autoRepair: flags['auto-repair'] === true,
       });
+      if (live && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProjectToBridge(loaded.project);
+      }
       break;
 
     case 'audit': {
@@ -412,6 +455,10 @@ async function main(): Promise<void> {
         style: text(flags, 'style'),
         seed: number(flags, 'seed'),
       });
+      if (live && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProjectToBridge(loaded.project);
+      }
       break;
     }
 
@@ -431,6 +478,10 @@ async function main(): Promise<void> {
         render: flags.render === true,
         autoRepair: flags['auto-repair'] === true,
       });
+      if (live && typeof result.path === 'string') {
+        const loaded = await loadSongFile(result.path);
+        result.live = await pushProjectToBridge(loaded.project);
+      }
       break;
     }
 
@@ -525,7 +576,15 @@ async function main(): Promise<void> {
   if (result.ok !== true) process.exitCode = 1;
 }
 
-main().catch((error: unknown) => {
-  process.stderr.write(`PulseDeck error: ${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
-});
+const isCliEntry =
+  typeof process !== 'undefined' &&
+  Array.isArray(process.argv) &&
+  typeof process.argv[1] === 'string' &&
+  /[\\/]main\.(?:js|ts|mjs|cjs)$/.test(process.argv[1]);
+
+if (isCliEntry) {
+  main().catch((error: unknown) => {
+    process.stderr.write(`PulseDeck error: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  });
+}

@@ -42,8 +42,10 @@ import {
   DEFAULT_ACOUSTIC_SPACE,
   DEFAULT_LOOP_TICKS,
   DEFAULT_TIME_SIGNATURE,
+  INSTRUMENT_CATEGORIES,
   PROJECT_SCHEMA_VERSION,
   TICKS_PER_STEP,
+  TRACK_ROLES,
   channelLoopSteps,
   channelStripOf,
   createNoteEvent,
@@ -53,9 +55,11 @@ import {
   type AcousticSpaceId,
   type ChannelBackend,
   type ChannelStrip,
+  type ChannelVoice,
   type InstrumentCategory,
   type InstrumentSettings,
   type NoteEvent,
+  type NoteExpression,
   type PitchClass,
   type TimeSignature,
   type TrackChannel,
@@ -75,8 +79,42 @@ const clamp = (value: number, min: number, max: number): number =>
 
 const clamp01 = (value: number): number => clamp(value, 0, 1);
 
+const finiteOr = (value: unknown, fallback: number): number => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const CHANNEL_VOICES: readonly ChannelVoice[] = ['titan808', 'cowbell', 'fm', 'saw', 'pad', 'drums'];
+const PITCH_CLASSES: readonly PitchClass[] = [
+  'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B',
+];
+
+function parseCategory(value: unknown, fallback: InstrumentCategory): InstrumentCategory {
+  return typeof value === 'string' && (INSTRUMENT_CATEGORIES as readonly string[]).includes(value)
+    ? (value as InstrumentCategory)
+    : fallback;
+}
+
+function parseRole(value: unknown, fallback: TrackRole): TrackRole {
+  return typeof value === 'string' && (TRACK_ROLES as readonly string[]).includes(value)
+    ? (value as TrackRole)
+    : fallback;
+}
+
+function parseVoice(value: unknown, fallback: ChannelVoice): ChannelVoice {
+  return typeof value === 'string' && (CHANNEL_VOICES as readonly string[]).includes(value)
+    ? (value as ChannelVoice)
+    : fallback;
+}
+
+function parsePitchClass(value: unknown, fallback: PitchClass): PitchClass {
+  return typeof value === 'string' && (PITCH_CLASSES as readonly string[]).includes(value)
+    ? (value as PitchClass)
+    : fallback;
+}
 
 /** Every legal key: 12 roots × 8 modes. Must track `SCALES`, not the 1.0 set. */
 const SCALE_IDS: readonly ScaleName[] = Object.keys(SCALES) as ScaleName[];
@@ -296,10 +334,10 @@ function parseSections(value: unknown, channelIds: string[]): UniversalSection[]
         typeof raw.name === 'string' && raw.name.trim() !== ''
           ? raw.name.trim().slice(0, 24).toUpperCase()
           : `SECTION ${index + 1}`,
-      bars: Math.round(clamp(Number(raw.bars ?? 4), 1, MAX_BARS)),
+      bars: Math.round(clamp(finiteOr(raw.bars, 4), 1, MAX_BARS)),
       activeTrackIds: active,
-      filterTargetHz: clamp(Number(raw.filterTargetHz ?? 12000), 60, 18000),
-      driveTarget: clamp01(Number(raw.driveTarget ?? 0.5)),
+      filterTargetHz: clamp(finiteOr(raw.filterTargetHz, 12000), 60, 18000),
+      driveTarget: clamp01(finiteOr(raw.driveTarget, 0.5)),
       ...(Number.isFinite(Number(raw.energy)) ? { energy: clamp01(Number(raw.energy)) } : {}),
     });
   }
@@ -335,6 +373,24 @@ export function stepsUntilNextHit(
   return 4;
 }
 
+function buildStepExpression(event: StepEvent, includeAccent: boolean): NoteExpression | undefined {
+  const expression: NoteExpression = {};
+  if (includeAccent && event.accent) expression.articulation = 'accent';
+  if (typeof event.probability === 'number' && Number.isFinite(event.probability) && event.probability < 1) {
+    expression.probability = clamp01(event.probability);
+  }
+  if (typeof event.ratchet === 'number' && Number.isFinite(event.ratchet) && event.ratchet > 1) {
+    expression.ratchet = Math.min(4, Math.max(2, Math.round(event.ratchet))) as 2 | 3 | 4;
+  }
+  if (event.ratchetSlope === 'up' || event.ratchetSlope === 'down') {
+    expression.ratchetSlope = event.ratchetSlope;
+  }
+  if (typeof event.strumMs === 'number' && Number.isFinite(event.strumMs) && event.strumMs > 0) {
+    expression.strumMs = clamp(event.strumMs, 0, 60);
+  }
+  return Object.keys(expression).length > 0 ? expression : undefined;
+}
+
 /**
  * The polyphonic musical view of a 1.0 step lane. Bass/hook carry one pitch per
  * event; the pad lane carries a triad (or a seventh when accented), and every
@@ -348,15 +404,22 @@ export function stepsToNoteEvents(
 ): NoteEvent[] {
   const events: NoteEvent[] = [];
   const length = Math.max(1, Math.min(STEPS_PER_BAR, Math.round(loopSteps)));
+  const loopTicks = length * TICKS_PER_STEP;
 
   for (let step = 0; step < length; step += 1) {
     const event = steps[step];
     if (!event?.active) continue;
 
-    const tick = step * TICKS_PER_STEP;
+    const microOffset =
+      typeof event.microOffset === 'number' && Number.isFinite(event.microOffset) && event.microOffset !== 0
+        ? clamp(event.microOffset, -0.5, 0.5)
+        : 0;
+    const microTicks = microOffset !== 0 ? Math.round(microOffset * TICKS_PER_STEP) : 0;
+    const tick = step * TICKS_PER_STEP + microTicks;
     const id = `legacy-${trackId}-${step}`;
 
     if (trackId === 'drums') {
+      const expression = buildStepExpression(event, false);
       events.push(
         createNoteEvent(
           {
@@ -365,8 +428,9 @@ export function stepsToNoteEvents(
             pitch: drumMidiForVelocity(event.velocity, event.accent),
             velocity: event.velocity,
             durationTicks: TICKS_PER_STEP,
+            ...(expression ? { expression } : {}),
           },
-          { loopTicks: length * TICKS_PER_STEP },
+          { loopTicks },
         ),
       );
       continue;
@@ -380,6 +444,7 @@ export function stepsToNoteEvents(
         degreeToMidi(scale, root + index * 2),
       );
       const hold = event.length ?? stepsUntilNextHit(steps, step, length);
+      const expression = buildStepExpression(event, false);
       events.push(
         createNoteEvent(
           {
@@ -388,14 +453,16 @@ export function stepsToNoteEvents(
             pitch: pitches,
             velocity: event.velocity,
             durationTicks: hold * TICKS_PER_STEP,
+            ...(expression ? { expression } : {}),
           },
-          { loopTicks: length * TICKS_PER_STEP },
+          { loopTicks },
         ),
       );
       continue;
     }
 
     const gate = Math.max(1, Math.round(event.length ?? 1));
+    const expression = buildStepExpression(event, true);
     const note = createNoteEvent(
       {
         id,
@@ -404,9 +471,9 @@ export function stepsToNoteEvents(
         velocity: event.velocity,
         durationTicks: gate * TICKS_PER_STEP,
         glide: event.glide === true,
-        expression: event.accent ? { articulation: 'accent' } : undefined,
+        ...(expression ? { expression } : {}),
       },
-      { loopTicks: length * TICKS_PER_STEP },
+      { loopTicks },
     );
     events.push(note);
   }
@@ -441,6 +508,7 @@ export function noteEventsToSteps(
 ): StepEvent[] {
   const steps = emptySteps();
   const length = Math.max(1, Math.min(STEPS_PER_BAR, Math.round(loopSteps)));
+  const loopTicks = length * TICKS_PER_STEP;
 
   for (const event of events) {
     const index = Math.round(event.tick / TICKS_PER_STEP) % length;
@@ -461,10 +529,34 @@ export function noteEventsToSteps(
       if (event.pitch.some((pitch) => pitch >= 46)) step.accent = true;
     } else {
       step.degree = midiToDegree(scale, Math.min(...event.pitch));
-      if (event.pitch.length > 1) step.accent = true;
+      if (event.pitch.length > 1 || event.expression?.articulation === 'accent') step.accent = true;
       if (event.glide) step.glide = true;
       const gate = Math.max(1, Math.round(event.durationTicks / TICKS_PER_STEP));
       if (gate > 1) step.length = Math.min(STEPS_PER_BAR, gate);
+    }
+
+    let deltaTicks = event.tick - index * TICKS_PER_STEP;
+    if (deltaTicks > loopTicks / 2) deltaTicks -= loopTicks;
+    if (deltaTicks < -loopTicks / 2) deltaTicks += loopTicks;
+    if (deltaTicks !== 0) {
+      const microOffset = clamp(deltaTicks / TICKS_PER_STEP, -0.5, 0.5);
+      if (microOffset !== 0) step.microOffset = Number(microOffset.toFixed(4));
+    }
+
+    const expr = event.expression;
+    if (expr) {
+      if (typeof expr.probability === 'number' && Number.isFinite(expr.probability) && expr.probability < 1) {
+        step.probability = clamp01(expr.probability);
+      }
+      if (typeof expr.ratchet === 'number' && Number.isFinite(expr.ratchet) && expr.ratchet > 1) {
+        step.ratchet = Math.min(4, Math.max(2, Math.round(expr.ratchet))) as 2 | 3 | 4;
+      }
+      if (expr.ratchetSlope === 'up' || expr.ratchetSlope === 'down') {
+        step.ratchetSlope = expr.ratchetSlope;
+      }
+      if (typeof expr.strumMs === 'number' && Number.isFinite(expr.strumMs) && expr.strumMs > 0) {
+        step.strumMs = clamp(expr.strumMs, 0, 60);
+      }
     }
 
     steps[index] = step;
@@ -660,7 +752,7 @@ function sanitizeUniversalProject(
 
     const loopTicks = Math.max(
       TICKS_PER_STEP,
-      Math.round(Number(entry.loopTicks ?? DEFAULT_LOOP_TICKS)) || DEFAULT_LOOP_TICKS,
+      Math.round(finiteOr(entry.loopTicks, DEFAULT_LOOP_TICKS)) || DEFAULT_LOOP_TICKS,
     );
     // Dynamic channels carry `steps: []` by design (their content is in
     // `notes`). Only normalise to sixteen slots when the channel actually has a
@@ -708,18 +800,12 @@ function sanitizeUniversalProject(
         typeof entry.instrumentId === 'string' && entry.instrumentId.trim() !== ''
           ? entry.instrumentId.trim().slice(0, 48)
           : lane?.instrumentId ?? 'atmos_pad',
-      category:
-        typeof entry.category === 'string'
-          ? (entry.category as InstrumentCategory)
-          : lane?.category ?? 'pads',
-      role:
-        typeof entry.role === 'string'
-          ? (entry.role as TrackRole)
-          : lane?.role ?? 'melody',
-      volume: clamp(Number(entry.volume ?? 1), 0, 1.5),
-      pan: clamp(Number(entry.pan ?? 0), -1, 1),
-      reverbSend: clamp01(Number(entry.reverbSend ?? 0)),
-      sidechainAmount: clamp01(Number(entry.sidechainAmount ?? 1)),
+      category: parseCategory(entry.category, lane?.category ?? 'pads'),
+      role: parseRole(entry.role, lane?.role ?? 'melody'),
+      volume: clamp(finiteOr(entry.volume, 1), 0, 1.5),
+      pan: clamp(finiteOr(entry.pan, 0), -1, 1),
+      reverbSend: clamp01(finiteOr(entry.reverbSend, 0)),
+      sidechainAmount: clamp01(finiteOr(entry.sidechainAmount, 1)),
       mute: entry.mute === true,
       solo: entry.solo === true,
       notes,
@@ -727,10 +813,7 @@ function sanitizeUniversalProject(
       loopTicks,
       instrumentSettings: {
         backend: settingsRaw.backend === 'sampled' ? 'sampled' : 'procedural',
-        voice:
-          typeof settingsRaw.voice === 'string'
-            ? (settingsRaw.voice as InstrumentSettings['voice'])
-            : lane?.settings.voice ?? 'pad',
+        voice: parseVoice(settingsRaw.voice, lane?.settings.voice ?? 'pad'),
         ...(isRecord(settingsRaw.params)
           ? {
               params: Object.fromEntries(
@@ -744,7 +827,7 @@ function sanitizeUniversalProject(
             }
           : {}),
       },
-      order: Math.round(Number(entry.order ?? index)),
+      order: Math.round(finiteOr(entry.order, index)),
       ...(legacyTrackId ? { legacyTrackId } : {}),
       ...(hasStrip ? { strip } : {}),
       ...(backend ? { backend } : {}),
@@ -770,14 +853,11 @@ function sanitizeUniversalProject(
         : `project-${now.toString(36)}`,
     title: normalizeTitle(raw.title),
     musical: {
-      bpm: Math.round(clamp(Number(musicalRaw.bpm ?? raw.bpm), 60, 200)),
+      bpm: Math.round(clamp(finiteOr(musicalRaw.bpm ?? raw.bpm, 120), 60, 200)),
       timeSignature: parseTimeSignature(musicalRaw.timeSignature ?? raw.timeSignature),
-      key:
-        typeof musicalRaw.key === 'string'
-          ? (musicalRaw.key as PitchClass)
-          : SCALE_TONIC[scale],
+      key: parsePitchClass(musicalRaw.key ?? raw.key, SCALE_TONIC[scale]),
       scale,
-      swing: clamp01(Number(musicalRaw.swing ?? raw.swing)),
+      swing: clamp01(finiteOr(musicalRaw.swing ?? raw.swing, 0)),
       // v3.10 — groove pocket and humanise survive a save/load round trip.
       ...(isGrooveTemplateId(musicalRaw.grooveTemplate ?? raw.grooveTemplate)
         ? { grooveTemplate: (musicalRaw.grooveTemplate ?? raw.grooveTemplate) as GrooveTemplateId }
@@ -790,15 +870,15 @@ function sanitizeUniversalProject(
     sections: parseSections(raw.sections, channelIds),
     acoustics: ACOUSTIC_SPACES[acousticsId],
     master: {
-      drive: clamp01(Number(masterRaw.drive ?? raw.drive)),
-      sidechain: clamp01(Number(masterRaw.sidechain ?? raw.sidechain)),
-      filterHz: clamp(Number(masterRaw.filterHz ?? raw.filterHz), 60, 18000),
+      drive: clamp01(finiteOr(masterRaw.drive ?? raw.drive, 0)),
+      sidechain: clamp01(finiteOr(masterRaw.sidechain ?? raw.sidechain, 0)),
+      filterHz: clamp(finiteOr(masterRaw.filterHz ?? raw.filterHz, 18000), 60, 18000),
       ...(masterRaw.transitions === true || raw.transitions === true ? { transitions: true } : {}),
     },
     ...(hasAutomation(automation) ? { automation } : {}),
     metadata: {
-      createdAt: Math.round(Number(metadataRaw.createdAt ?? now)),
-      updatedAt: Math.round(Number(metadataRaw.updatedAt ?? now)),
+      createdAt: Math.round(finiteOr(metadataRaw.createdAt, now)),
+      updatedAt: Math.round(finiteOr(metadataRaw.updatedAt, now)),
       persona: parsePersona(metadataRaw.persona, options.persona ?? 'phonk'),
       ...(typeof metadataRaw.style === 'string' && metadataRaw.style.trim() !== ''
         ? { style: metadataRaw.style.trim().slice(0, 48) }

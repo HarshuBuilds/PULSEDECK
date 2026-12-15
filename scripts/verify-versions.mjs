@@ -66,8 +66,24 @@ const REQUIRED_VERSIONS = [
   '3.3',
   // v3.4 moves the library to IndexedDB, adds disk sync and bridge security facts.
   '3.4',
+  // v3.5 makes delete + undo symmetric on disk.
+  '3.5',
   // v3.6 keeps the library honest across tabs, reloads and disk conflicts.
   '3.6',
+  // v3.7 closes the agent audit/repair/surgical-edit loop.
+  '3.7',
+  // v3.8 hardens cast contracts and arrangement polish.
+  '3.8',
+  // v3.9 improves ranked catalog search and agent ergonomics.
+  '3.9',
+  // v3.10 adds tracker expressions, groove pockets, repair and practice tools.
+  '3.10',
+  // v3.13 adds Mix Doctor fault analysis.
+  '3.13',
+  // v3.14 adds Mix Doctor agent tool, presets, meters and skin variants.
+  '3.14',
+  // v3.15 hardens state sync, bridge security, MCP/CLI parity and composition/audio upgrades.
+  '3.15',
 ];
 
 let passed = 0;
@@ -251,6 +267,18 @@ async function ensureBridge() {
 
 function stopBridge(bridge) {
   if (!bridge.spawned || !bridge.pid) return;
+  if (process.platform === 'win32') {
+    try {
+      execFileSync('taskkill', ['/PID', String(bridge.pid), '/T', '/F'], { stdio: 'ignore' });
+    } catch {
+      try {
+        process.kill(bridge.pid);
+      } catch {
+        // Already gone.
+      }
+    }
+    return;
+  }
   try {
     process.kill(-bridge.pid, 'SIGTERM');
   } catch {

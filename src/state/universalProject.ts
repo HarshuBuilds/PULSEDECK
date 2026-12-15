@@ -37,6 +37,7 @@ import {
 } from '../types/universal';
 import {
   LEGACY_CHANNEL_IDS,
+  LEGACY_LANE_DEFINITIONS,
   SCALE_TONIC,
   migrateProject,
   normalizeLegacySteps,
@@ -342,6 +343,8 @@ export function updateTrackChannel(
   channelId: string,
   patch: TrackChannelPatch,
 ): UniversalProject {
+  if (!project.tracks.some((channel) => channel.id === channelId)) return project;
+
   return {
     ...project,
     tracks: project.tracks.map((channel) => {
@@ -350,6 +353,14 @@ export function updateTrackChannel(
         patch.loopTicks !== undefined
           ? Math.max(TICKS_PER_STEP, Math.round(patch.loopTicks))
           : channel.loopTicks;
+
+      const notes =
+        patch.notes !== undefined
+          ? normalizeNoteEvents(patch.notes, { loopTicks, idPrefix: channel.role })
+          : patch.loopTicks !== undefined &&
+              channel.notes.some((note) => note.tick < 0 || note.tick >= loopTicks)
+            ? normalizeNoteEvents(channel.notes, { loopTicks, idPrefix: channel.role })
+            : channel.notes;
 
       return {
         ...channel,
@@ -367,10 +378,7 @@ export function updateTrackChannel(
         sidechainAmount: clamp01(patch.sidechainAmount ?? channel.sidechainAmount),
         mute: patch.mute ?? channel.mute,
         solo: patch.solo ?? channel.solo,
-        notes:
-          patch.notes !== undefined
-            ? normalizeNoteEvents(patch.notes, { loopTicks, idPrefix: channel.role })
-            : channel.notes,
+        notes,
         loopTicks,
         instrumentSettings: patch.instrumentSettings
           ? { ...channel.instrumentSettings, ...patch.instrumentSettings }
@@ -379,6 +387,7 @@ export function updateTrackChannel(
         ...(patch.strip !== undefined ? { strip: patch.strip } : {}),
       };
     }),
+    metadata: { ...project.metadata, updatedAt: Date.now() },
   };
 }
 
@@ -478,6 +487,7 @@ export function syncUniversalFromLegacy(
   const laneChannels = new Map<TrackId, TrackChannel>();
   for (const trackId of TRACK_IDS) {
     const existing = legacyChannel(base, trackId);
+    const lane = LEGACY_LANE_DEFINITIONS[trackId];
     const steps = normalizeLegacySteps(legacy.tracks[trackId]);
     const loopSteps = Math.min(
       16,
@@ -487,10 +497,10 @@ export function syncUniversalFromLegacy(
 
     laneChannels.set(trackId, {
       id: existing?.id ?? LEGACY_CHANNEL_IDS[trackId],
-      name: existing?.name ?? trackId.toUpperCase(),
-      instrumentId: existing?.instrumentId ?? 'trap_drums',
-      category: existing?.category ?? 'drums',
-      role: existing?.role ?? 'drums',
+      name: existing?.name ?? lane.name,
+      instrumentId: existing?.instrumentId ?? lane.instrumentId,
+      category: existing?.category ?? lane.category,
+      role: existing?.role ?? lane.role,
       volume: clamp(mix?.volume ?? existing?.volume ?? 1, 0, 1.5),
       pan: clamp(mix?.pan ?? existing?.pan ?? 0, -1, 1),
       reverbSend: existing?.reverbSend ?? 0,
@@ -500,11 +510,8 @@ export function syncUniversalFromLegacy(
       notes: stepsToNoteEvents(trackId, steps, musicalScale, loopSteps),
       steps,
       loopTicks: loopSteps * TICKS_PER_STEP,
-      instrumentSettings: existing?.instrumentSettings ?? {
-        backend: 'procedural',
-        voice: trackId === 'drums' ? 'drums' : trackId === 'bass808' ? 'titan808' : trackId === 'pad' ? 'pad' : 'cowbell',
-      },
-      order: existing?.order ?? TRACK_IDS.indexOf(trackId),
+      instrumentSettings: existing?.instrumentSettings ?? { ...lane.settings },
+      order: existing?.order ?? lane.order,
       legacyTrackId: trackId,
       // v3.2 — a lane keeps its mix strip and backend badge across a sync.
       ...(existing?.strip ? { strip: existing.strip } : {}),

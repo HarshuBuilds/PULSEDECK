@@ -13,6 +13,7 @@
  *   { "mcpServers": { "pulsedeck": { "command": "npm", "args": ["run", "-s", "mcp"] } } }
  */
 
+import process from 'node:process';
 import { createInterface } from 'node:readline';
 import {
   auditTool,
@@ -25,6 +26,7 @@ import {
   instrumentsTool,
   listTool,
   loadTool,
+  pushProjectToBridge,
   renderTool,
   scriptGuideTool,
   stylesTool,
@@ -35,39 +37,12 @@ import { genreTemplate } from '../src/music/recipes';
 import { loadSongFile } from './songFiles';
 import type { UniversalProject } from '../src/types/universal';
 
-/** v3.7 — the local studio bridge MCP can push a finished song into. */
-const BRIDGE_ORIGIN = process.env.PULSEDECK_BRIDGE ?? 'http://localhost:4400';
-
-interface FetchLike {
-  (url: string, init?: {
-    method?: string;
-    headers?: Record<string, string>;
-    body?: string;
-  }): Promise<{ ok: boolean; status?: number; json(): Promise<unknown> }>;
-}
-
 /**
  * Send a project to the open browser studio. A headless run has no studio, so
  * the push is best-effort and always says whether it landed.
  */
-async function pushProject(project: UniversalProject): Promise<Record<string, unknown>> {
-  const fetchImpl = (globalThis as unknown as { fetch?: FetchLike }).fetch;
-  if (!fetchImpl) return { ok: false, reason: 'This runtime has no fetch — studio push skipped.' };
-  try {
-    const response = await fetchImpl(`${BRIDGE_ORIGIN}/agent/load`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ project, live: true }),
-    });
-    const body = (await response.json()) as Record<string, unknown>;
-    return { ok: response.ok && body.ok === true, ...body, bridge: BRIDGE_ORIGIN };
-  } catch {
-    return {
-      ok: false,
-      reason: `No open studio at ${BRIDGE_ORIGIN} — the song was still saved to disk.`,
-      bridge: BRIDGE_ORIGIN,
-    };
-  }
+export async function pushProject(project: UniversalProject): Promise<Record<string, unknown>> {
+  return pushProjectToBridge(project);
 }
 
 interface JsonRpcRequest {
@@ -83,7 +58,7 @@ interface ToolDefinition {
   inputSchema: Record<string, unknown>;
 }
 
-const BRIEF_PROPERTIES = {
+export const BRIEF_PROPERTIES = {
   title: { type: 'string', description: 'Song title.' },
   style: {
     type: 'string',
@@ -91,6 +66,11 @@ const BRIEF_PROPERTIES = {
       'Ensemble id or plain language: jazz, orchestral, classical, opera, ballad, lofi, phonk, trap, rock, world, indian.',
   },
   mood: { type: 'string', enum: ['dark', 'warm', 'bright', 'energetic', 'calm'] },
+  persona: {
+    type: 'string',
+    enum: ['phonk', 'lofi', 'synthwave', 'jazz', 'orchestral', 'world'],
+    description: 'Studio persona aesthetic and sound character.',
+  },
   bpm: { type: 'number', minimum: 60, maximum: 200 },
   timeSignature: { type: 'string', enum: ['4/4', '3/4', '6/8'] },
   key: { type: 'string', description: 'Any of the 96 root_mode keys (12 roots × 8 modes) or an alias like "A minor".' },
@@ -121,7 +101,7 @@ const SONG_ARG = {
   song: { type: 'string', description: 'Song file path (or library title).' },
 };
 
-const TOOLS: ToolDefinition[] = [
+export const TOOLS: ToolDefinition[] = [
   {
     name: 'pulsedeck_styles',
     description: 'List compose styles, scales, moods, meters and the song-brief schema.',
@@ -163,7 +143,7 @@ const TOOLS: ToolDefinition[] = [
   {
     name: 'pulsedeck_edit',
     description:
-      'Edit a saved song: set_bpm, set_meter, set_key, set_title, set_space, add_instrument, swap_instrument, mute_track, remove_track, add_section, set_section_bars.',
+      'Edit a saved song: set_bpm, set_meter, set_key, set_title, set_space, add_instrument, swap_instrument, mute_track, remove_track, add_section, set_section_bars, transpose_section, set_section_energy, regenerate_part, humanize_track, set_track_mix, edit_notes, thin_notes.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -173,10 +153,34 @@ const TOOLS: ToolDefinition[] = [
           items: {
             type: 'object',
             properties: {
-              op: { type: 'string' },
+              op: {
+                type: 'string',
+                enum: [
+                  'set_bpm',
+                  'set_meter',
+                  'set_key',
+                  'set_title',
+                  'set_space',
+                  'add_instrument',
+                  'swap_instrument',
+                  'mute_track',
+                  'remove_track',
+                  'add_section',
+                  'set_section_bars',
+                  'transpose_section',
+                  'set_section_energy',
+                  'regenerate_part',
+                  'humanize_track',
+                  'set_track_mix',
+                  'edit_notes',
+                  'thin_notes',
+                ],
+              },
               bpm: { type: 'number' },
               timeSignature: { type: 'string' },
+              meter: { type: 'string' },
               key: { type: 'string' },
+              scale: { type: 'string' },
               title: { type: 'string' },
               space: { type: 'string' },
               instrumentId: { type: 'string' },
@@ -185,6 +189,28 @@ const TOOLS: ToolDefinition[] = [
               bars: { type: 'number' },
               sectionId: { type: 'string' },
               mute: { type: 'boolean' },
+              semitones: { type: 'number', description: 'Semitone delta (-24..24) for transpose_section.' },
+              delta: { type: 'number', description: 'Alias for semitones in transpose_section.' },
+              energy: { type: 'number', minimum: 0, maximum: 1, description: 'Target energy (0..1) for set_section_energy.' },
+              seed: { type: 'number', description: 'Seed for regenerate_part, humanize_track, or thin_notes.' },
+              amount: { type: 'number', minimum: 0, maximum: 1, description: 'Humanize amount (0..1) for humanize_track.' },
+              volume: { type: 'number', minimum: 0, maximum: 1.5, description: 'Channel fader gain for set_track_mix.' },
+              pan: { type: 'number', minimum: -1, maximum: 1, description: 'Stereo pan (-1..1) for set_track_mix.' },
+              reverbSend: { type: 'number', minimum: 0, maximum: 1, description: 'Reverb send (0..1) for set_track_mix.' },
+              sidechainAmount: { type: 'number', minimum: 0, maximum: 1, description: 'Sidechain duck depth (0..1) for set_track_mix.' },
+              eqLowDb: { type: 'number', minimum: -18, maximum: 18, description: 'Low shelf EQ (-18..18 dB) for set_track_mix.' },
+              eqMidDb: { type: 'number', minimum: -18, maximum: 18, description: 'Mid peak EQ (-18..18 dB) for set_track_mix.' },
+              eqHighDb: { type: 'number', minimum: -18, maximum: 18, description: 'High shelf EQ (-18..18 dB) for set_track_mix.' },
+              hpfHz: { type: 'number', minimum: 0, maximum: 1200, description: 'High-pass filter cutoff (Hz) for set_track_mix.' },
+              lpfHz: { type: 'number', minimum: 0, maximum: 20000, description: 'Low-pass filter cutoff (Hz) for set_track_mix.' },
+              delaySend: { type: 'number', minimum: 0, maximum: 1, description: 'Delay bus send (0..1) for set_track_mix.' },
+              drive: { type: 'number', minimum: 0, maximum: 1, description: 'Channel saturation drive (0..1) for set_track_mix.' },
+              mode: { type: 'string', enum: ['add', 'remove', 'shift'], description: 'Edit mode for edit_notes.' },
+              bar: { type: 'number', minimum: 0, description: 'Zero-based bar index for edit_notes.' },
+              step: { type: 'number', minimum: 0, description: 'Step index within bar for edit_notes.' },
+              pitch: { type: 'number', minimum: 0, maximum: 127, description: 'MIDI pitch for edit_notes.' },
+              deltaSteps: { type: 'number', description: 'Step shift amount for edit_notes mode=shift.' },
+              keepRatio: { type: 'number', minimum: 0, maximum: 1, description: 'Fraction of notes to keep (0..1) for thin_notes.' },
             },
             required: ['op'],
           },
@@ -206,6 +232,7 @@ const TOOLS: ToolDefinition[] = [
         seed: { type: 'number', description: 'Deterministic noise seed.' },
         beats: { type: 'boolean', description: 'Write beats.json (default true).' },
         midi: { type: 'boolean', description: 'Also write a Format-1 Standard MIDI (.mid) file.' },
+        tailSec: { type: 'number', minimum: 0, maximum: 10, description: 'Extra release tail in seconds.' },
       },
       required: ['song'],
     },
@@ -493,25 +520,33 @@ async function handle(request: JsonRpcRequest): Promise<void> {
   }
 }
 
-const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+const isMcpEntry =
+  typeof process !== 'undefined' &&
+  Array.isArray(process.argv) &&
+  typeof process.argv[1] === 'string' &&
+  /[\\/]mcp\.(?:js|ts|mjs|cjs)$/.test(process.argv[1]);
 
-rl.on('line', (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
+if (isMcpEntry) {
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 
-  let request: JsonRpcRequest;
-  try {
-    request = JSON.parse(trimmed) as JsonRpcRequest;
-  } catch {
-    process.stderr.write('PulseDeck MCP: received a non-JSON line.\n');
-    return;
-  }
+  rl.on('line', (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
 
-  void handle(request).catch((error: unknown) => {
-    fail(request.id, -32603, error instanceof Error ? error.message : 'Internal error');
+    let request: JsonRpcRequest;
+    try {
+      request = JSON.parse(trimmed) as JsonRpcRequest;
+    } catch {
+      process.stderr.write('PulseDeck MCP: received a non-JSON line.\n');
+      return;
+    }
+
+    void handle(request).catch((error: unknown) => {
+      fail(request.id, -32603, error instanceof Error ? error.message : 'Internal error');
+    });
   });
-});
 
-rl.on('close', () => {
-  process.exitCode = 0;
-});
+  rl.on('close', () => {
+    process.exitCode = 0;
+  });
+}

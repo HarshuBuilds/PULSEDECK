@@ -39,11 +39,19 @@ import { SCALES } from '../src/music/scales';
 import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { stepsPerBar } from '../src/types/universal';
 import type { PersonaId } from '../src/types/studio';
-import { resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { readFile, readdir, unlink } from 'node:fs/promises';
-import { describeBridgeSecurity } from './securityInfo';
+import {
+  checkWorkspaceSongPath,
+  corsHeadersFor,
+  describeBridgeSecurity,
+  isAuthorizedRequest,
+  isInsideDir,
+} from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 import { composeTool } from './tools';
+
+export { isInsideDir };
 
 /* ------------------------------------------------------------------ *
  * Minimal structural HTTP types (the project ships no @types/node)
@@ -81,27 +89,15 @@ let studioLocks: { tracks: Record<string, boolean>; arrangement: boolean } | nul
  * HTTP plumbing
  * ------------------------------------------------------------------ */
 
-function cors(res: BridgeResponse): void {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-pulsedeck-token');
-  res.setHeader('Access-Control-Max-Age', '86400');
+function cors(req: BridgeRequest, res: BridgeResponse): void {
+  const headers = corsHeadersFor(req.headers);
+  for (const [name, value] of Object.entries(headers)) {
+    res.setHeader(name, value);
+  }
 }
 
-/**
- * True when `target` is inside `root` (or is `root` itself). Windows drive and
- * path casing is ignored, because `resolve()` keeps whatever case it was given.
- */
-export function isInsideDir(target: string, root: string): boolean {
-  const normalizeCase = (value: string): string =>
-    process.platform === 'win32' ? value.toLowerCase() : value;
-  const dir = normalizeCase(resolve(root));
-  const file = normalizeCase(resolve(target));
-  return file === dir || file.startsWith(dir + sep);
-}
-
-function sendJson(res: BridgeResponse, status: number, body: unknown): void {
-  cors(res);
+function sendJson(req: BridgeRequest, res: BridgeResponse, status: number, body: unknown): void {
+  cors(req, res);
   res.statusCode = status;
   if (body === null) {
     res.end();
@@ -112,32 +108,50 @@ function sendJson(res: BridgeResponse, status: number, body: unknown): void {
   res.end(`${JSON.stringify(body, null, 2)}\n`);
 }
 
-function readJson(req: BridgeRequest, res: BridgeResponse, onBody: (body: unknown) => void): void {
-  let raw = '';
+function readJson(
+  req: BridgeRequest,
+  res: BridgeResponse,
+  onBody: (body: unknown) => void,
+  maxBytes = MAX_BODY_BYTES,
+): void {
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
   let settled = false;
 
-  const fail = (message: string) => {
+  const fail = (status: number, message: string) => {
     if (settled) return;
     settled = true;
-    sendJson(res, 400, { ok: false, error: message });
+    sendJson(req, res, status, { ok: false, error: message });
   };
 
   req.on('data', (...args: unknown[]) => {
-    raw += String(args[0] ?? '');
-    if (raw.length > MAX_BODY_BYTES) {
-      fail(`Request body is larger than ${MAX_BODY_BYTES} bytes.`);
+    if (settled) return;
+    const chunk = args[0];
+    const buffer = Buffer.isBuffer(chunk)
+      ? chunk
+      : typeof chunk === 'string'
+        ? Buffer.from(chunk, 'utf8')
+        : chunk instanceof Uint8Array
+          ? Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+          : Buffer.from(String(chunk ?? ''), 'utf8');
+    totalBytes += buffer.byteLength;
+    if (totalBytes > maxBytes) {
+      fail(413, `Request body is larger than ${maxBytes} bytes.`);
       req.destroy?.();
+      return;
     }
+    chunks.push(buffer);
   });
 
-  req.on('error', () => fail('Could not read the request body.'));
+  req.on('error', () => fail(400, 'Could not read the request body.'));
 
   req.on('end', () => {
     if (settled) return;
     settled = true;
 
+    const raw = Buffer.concat(chunks).toString('utf8');
     if (raw.trim() === '') {
-      sendJson(res, 400, { ok: false, error: 'Request body was empty — send JSON.' });
+      sendJson(req, res, 400, { ok: false, error: 'Request body was empty — send JSON.' });
       return;
     }
 
@@ -145,7 +159,7 @@ function readJson(req: BridgeRequest, res: BridgeResponse, onBody: (body: unknow
     try {
       parsed = JSON.parse(raw);
     } catch {
-      sendJson(res, 400, { ok: false, error: 'Request body was not valid JSON.' });
+      sendJson(req, res, 400, { ok: false, error: 'Request body was not valid JSON.' });
       return;
     }
 
@@ -165,7 +179,7 @@ function broadcast(event: string, payload: unknown): void {
 }
 
 function openStream(req: BridgeRequest, res: BridgeResponse): void {
-  cors(res);
+  cors(req, res);
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -221,7 +235,7 @@ export function buildHandbook(): Record<string, unknown> {
     bridge: {
       origin: 'http://localhost:4400',
       transport: 'HTTP REST + Server-Sent Events',
-      cors: 'open — local scripts and agent harnesses are always allowed',
+      cors: 'restricted to loopback and same-host origins',
       endpoints: {
         'GET /agent': 'this handbook (live state + DNA + action schema)',
         'GET /agent/instruments': 'curated catalog with genres, ranges and backend',
@@ -316,7 +330,7 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
         broadcast('action', { seq, at: Date.now(), action }),
       );
 
-      sendJson(res, 200, {
+      sendJson(req, res, 200, {
         ok: true,
         applied: result.applied.length === 1 ? result.applied[0] : result.applied,
         count: result.count,
@@ -325,7 +339,7 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
         listeners: clients.size,
       });
     } catch (error) {
-      sendJson(res, 400, {
+      sendJson(req, res, 400, {
         ok: false,
         error: error instanceof Error ? error.message : 'Invalid action payload.',
       });
@@ -359,7 +373,7 @@ async function songFileWithId(dir: string, id: string): Promise<string | null> {
 function handleLocksPost(req: BridgeRequest, res: BridgeResponse): void {
   readJson(req, res, (body) => {
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      sendJson(res, 400, { ok: false, error: 'Expected a JSON object.' });
+      sendJson(req, res, 400, { ok: false, error: 'Expected a JSON object.' });
       return;
     }
     const record = body as { tracks?: unknown; arrangement?: unknown };
@@ -370,14 +384,14 @@ function handleLocksPost(req: BridgeRequest, res: BridgeResponse): void {
       }
     }
     studioLocks = { tracks, arrangement: record.arrangement === true };
-    sendJson(res, 200, { ok: true, locks: studioLocks, listeners: clients.size });
+    sendJson(req, res, 200, { ok: true, locks: studioLocks, listeners: clients.size });
   });
 }
 
 function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
   readJson(req, res, (body) => {
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      sendJson(res, 400, { ok: false, error: 'Expected a JSON object.' });
+      sendJson(req, res, 400, { ok: false, error: 'Expected a JSON object.' });
       return;
     }
 
@@ -391,7 +405,7 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
     if (record.universal !== undefined || record.project !== undefined) {
       const universal = normalizeUniversalProject(record.universal ?? record.project);
       if (!universal) {
-        sendJson(res, 400, { ok: false, error: 'project must include a "tracks" object.' });
+        sendJson(req, res, 400, { ok: false, error: 'project must include a "tracks" object.' });
         return;
       }
       state.universal = universal;
@@ -399,7 +413,7 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
       synced.push('project');
     }
 
-    sendJson(res, 200, {
+    sendJson(req, res, 200, {
       ok: true,
       synced,
       dna: describeSonicDna(state.dna),
@@ -421,6 +435,13 @@ const isRecordLike = (value: unknown): value is Record<string, unknown> =>
 function handleComposePost(req: BridgeRequest, res: BridgeResponse): void {
   readJson(req, res, (body) => {
     const args = isRecordLike(body) ? body : {};
+    if (typeof args.out === 'string' && args.out.trim() !== '') {
+      const check = checkWorkspaceSongPath(args.out, { writeToSongsOnly: true });
+      if (!check.allowed) {
+        sendJson(req, res, 403, { ok: false, error: 'Output path must stay inside the workspace.' });
+        return;
+      }
+    }
     void composeTool(args)
       .then(async (result) => {
         if (typeof result.path === 'string') {
@@ -429,10 +450,10 @@ function handleComposePost(req: BridgeRequest, res: BridgeResponse): void {
           state.project = projectToLegacy(loaded.project);
           broadcast('project', { project: loaded.project, path: loaded.path });
         }
-        sendJson(res, 200, result);
+        sendJson(req, res, 200, result);
       })
       .catch((error: unknown) =>
-        sendJson(res, 400, {
+        sendJson(req, res, 400, {
           ok: false,
           error: error instanceof Error ? error.message : 'Compose failed.',
         }),
@@ -448,7 +469,7 @@ function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
       state.universal = project;
       state.project = projectToLegacy(project);
       broadcast('project', { project, source });
-      sendJson(res, 200, {
+      sendJson(req, res, 200, {
         ok: true,
         source,
         title: state.project.title,
@@ -461,10 +482,15 @@ function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
 
     const song = typeof payload.song === 'string' ? payload.song : undefined;
     if (song) {
-      void loadSongFile(song)
+      const check = checkWorkspaceSongPath(song);
+      if (!check.allowed) {
+        sendJson(req, res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
+        return;
+      }
+      void loadSongFile(check.resolved)
         .then((loaded) => finish(loaded.project, loaded.path))
         .catch((error: unknown) =>
-          sendJson(res, 404, {
+          sendJson(req, res, 404, {
             ok: false,
             error: error instanceof Error ? error.message : 'Song could not be loaded.',
           }),
@@ -474,7 +500,7 @@ function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
 
     const project = normalizeUniversalProject(payload.project ?? payload.universal);
     if (!project) {
-      sendJson(res, 400, {
+      sendJson(req, res, 400, {
         ok: false,
         error: 'load needs a "song" path or a schema-2 "project" with a tracks array.',
       });
@@ -490,17 +516,28 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
   if (method === 'OPTIONS') {
-    sendJson(res, 204, null);
+    sendJson(req, res, 204, null);
+    return;
+  }
+
+  if (method === 'GET' && path === '/security') {
+    sendJson(req, res, 200, { ok: true, ...describeBridgeSecurity('vite', process.env) });
+    return;
+  }
+
+  const token = process.env.PULSEDECK_TOKEN;
+  if (token && !isAuthorizedRequest(req, token)) {
+    sendJson(req, res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
     return;
   }
 
   if (method === 'GET' && path === '/') {
-    sendJson(res, 200, buildHandbook());
+    sendJson(req, res, 200, buildHandbook());
     return;
   }
 
   if (method === 'GET' && path === '/instruments') {
-    sendJson(res, 200, {
+    sendJson(req, res, 200, {
       ok: true,
       version: '2.0.0',
       summary: catalogSummary(),
@@ -520,7 +557,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
   }
 
   if (method === 'GET' && path === '/ensembles') {
-    sendJson(res, 200, {
+    sendJson(req, res, 200, {
       ok: true,
       version: '2.0.0',
       ensembles: ENSEMBLE_IDS.map((id) => {
@@ -548,7 +585,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
   }
 
   if (method === 'GET' && path === '/styles') {
-    sendJson(res, 200, {
+    sendJson(req, res, 200, {
       ok: true,
       toolchain: '2.1.0',
       styles: ENSEMBLE_IDS.map((id) => {
@@ -583,7 +620,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
   }
 
   if (method === 'GET' && path === '/song') {
-    sendJson(res, 200, {
+    sendJson(req, res, 200, {
       ok: true,
       song: state.universal,
       title: state.project.title,
@@ -596,11 +633,6 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
 
   if (method === 'GET' && path === '/stream') {
     openStream(req, res);
-    return;
-  }
-
-  if (method === 'GET' && path === '/security') {
-    sendJson(res, 200, { ok: true, ...describeBridgeSecurity('vite', process.env) });
     return;
   }
 
@@ -629,7 +661,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
-  sendJson(res, 404, {
+  sendJson(req, res, 404, {
     ok: false,
     error: `Unknown bridge route ${method} ${path}`,
     routes: [
@@ -664,7 +696,13 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
   const url = new URL(req.url ?? '/', 'http://localhost:4400');
 
   if (method === 'OPTIONS') {
-    sendJson(res, 204, null);
+    sendJson(req, res, 204, null);
+    return;
+  }
+
+  const token = process.env.PULSEDECK_TOKEN;
+  if (token && !isAuthorizedRequest(req, token, false)) {
+    sendJson(req, res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
     return;
   }
 
@@ -673,7 +711,7 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
     void listSongFiles()
       .then(async (songs) => {
         if (!full) {
-          sendJson(res, 200, { ok: true, home: songsDir(), songs });
+          sendJson(req, res, 200, { ok: true, home: songsDir(), songs });
           return;
         }
         const entries = await Promise.all(
@@ -686,10 +724,10 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
             }
           }),
         );
-        sendJson(res, 200, { ok: true, home: songsDir(), songs: entries });
+        sendJson(req, res, 200, { ok: true, home: songsDir(), songs: entries });
       })
       .catch((error: unknown) =>
-        sendJson(res, 500, {
+        sendJson(req, res, 500, {
           ok: false,
           error: error instanceof Error ? error.message : 'Could not read the disk library.',
         }),
@@ -698,63 +736,72 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
   }
 
   if (method === 'POST') {
-    readJson(req, res, (body) => {
-      const record = (body ?? {}) as { projects?: unknown };
-      if (!Array.isArray(record.projects)) {
-        sendJson(res, 400, { ok: false, error: 'Send {"projects": [...]} to sync the library.' });
-        return;
-      }
-      if (record.projects.length > 200) {
-        sendJson(res, 400, { ok: false, error: 'A library sync is limited to 200 projects.' });
-        return;
-      }
-
-      void (async () => {
-        const written: Array<{ id: string | null; path: string; title: string }> = [];
-        const skipped: Array<{ name: string; reason: string }> = [];
-
-        for (const raw of record.projects as unknown[]) {
-          const entry = (raw ?? {}) as Record<string, unknown>;
-          const name = typeof entry.name === 'string' ? entry.name : 'project';
-          try {
-            const document = entry.universal ?? entry.project;
-            if (!document) throw new Error('No project document.');
-            const project = migrateProject(document, {
-              persona: entry.persona as PersonaId | undefined,
-              source: 'library-sync',
-            }).project;
-            const persona = (entry.persona as PersonaId | undefined) ?? project.metadata.persona;
-            // A row that came from disk writes back to its own file; every
-            // other entry gets the songs directory. Both must stay inside it:
-            // a bridge request must never write elsewhere on the filesystem.
-            const dir = songsDir();
-            const target = resolve(
-              typeof entry.diskPath === 'string' ? entry.diskPath : songPath(name),
-            );
-            if (!isInsideDir(target, dir)) {
-              throw new Error('Project path must stay inside .pulsedeck/songs.');
-            }
-            const saved = await saveSongFile(project, {
-              path: target,
-              id: typeof entry.id === 'string' ? entry.id : undefined,
-              persona,
-            });
-            written.push({
-              id: typeof entry.id === 'string' ? entry.id : null,
-              path: saved.path,
-              title: project.title,
-            });
-          } catch (error) {
-            skipped.push({
-              name,
-              reason: error instanceof Error ? error.message : 'Could not save the project.',
-            });
-          }
+    readJson(
+      req,
+      res,
+      (body) => {
+        const record = (body ?? {}) as { projects?: unknown };
+        if (!Array.isArray(record.projects)) {
+          sendJson(req, res, 400, { ok: false, error: 'Send {"projects": [...]} to sync the library.' });
+          return;
+        }
+        if (record.projects.length > 200) {
+          sendJson(req, res, 400, { ok: false, error: 'A library sync is limited to 200 projects.' });
+          return;
         }
 
-        sendJson(res, 200, { ok: true, home: songsDir(), written, skipped });
-      })();
-    });
+        void (async () => {
+          const written: Array<{ id: string | null; path: string; title: string }> = [];
+          const skipped: Array<{ name: string; reason: string }> = [];
+
+          for (const raw of record.projects as unknown[]) {
+            const entry = (raw ?? {}) as Record<string, unknown>;
+            const name = typeof entry.name === 'string' ? entry.name : 'project';
+            try {
+              const document = entry.universal ?? entry.project;
+              if (!document) throw new Error('No project document.');
+              const project = migrateProject(document, {
+                persona: entry.persona as PersonaId | undefined,
+                source: 'library-sync',
+              }).project;
+              const persona = (entry.persona as PersonaId | undefined) ?? project.metadata.persona;
+              // A row that came from disk writes back to its own file; every
+              // other entry gets the songs directory. Both must stay inside it:
+              // a bridge request must never write elsewhere on the filesystem.
+              const dir = songsDir();
+              const target = resolve(
+                typeof entry.diskPath === 'string' && entry.diskPath.trim() !== ''
+                  ? entry.diskPath
+                  : songPath(name),
+              );
+              if (!isInsideDir(target, dir)) {
+                throw new Error('Project path must stay inside .pulsedeck/songs.');
+              }
+              const entryId =
+                typeof entry.id === 'string' && entry.id.trim() !== '' ? entry.id.trim() : null;
+              const saved = await saveSongFile(project, {
+                path: target,
+                id: entryId ?? undefined,
+                persona,
+              });
+              written.push({
+                id: entryId,
+                path: saved.path,
+                title: project.title,
+              });
+            } catch (error) {
+              skipped.push({
+                name,
+                reason: error instanceof Error ? error.message : 'Could not save the project.',
+              });
+            }
+          }
+
+          sendJson(req, res, 200, { ok: true, home: songsDir(), written, skipped });
+        })();
+      },
+      2_000_000,
+    );
     return;
   }
 
@@ -763,23 +810,23 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
   if (method === 'DELETE') {
     const target = url.searchParams.get('path');
     if (!target) {
-      sendJson(res, 400, { ok: false, error: 'Send ?path=<song file> to remove a song file.' });
+      sendJson(req, res, 400, { ok: false, error: 'Send ?path=<song file> to remove a song file.' });
       return;
     }
     void (async () => {
       const dir = songsDir();
       const file = resolve(target);
       if (!isInsideDir(file, dir)) {
-        sendJson(res, 403, { ok: false, error: 'Project path must stay inside .pulsedeck/songs.' });
+        sendJson(req, res, 403, { ok: false, error: 'Project path must stay inside .pulsedeck/songs.' });
         return;
       }
       try {
         await unlink(file);
-        sendJson(res, 200, { ok: true, removed: file });
+        sendJson(req, res, 200, { ok: true, removed: file });
         return;
       } catch (error) {
         if ((error as { code?: string }).code !== 'ENOENT') {
-          sendJson(res, 500, {
+          sendJson(req, res, 500, {
             ok: false,
             error: error instanceof Error ? error.message : 'Could not remove the song file.',
           });
@@ -791,16 +838,16 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
       const renamed = id ? await songFileWithId(dir, id) : null;
       if (renamed) {
         await unlink(renamed).catch(() => undefined);
-        sendJson(res, 200, { ok: true, removed: renamed });
+        sendJson(req, res, 200, { ok: true, removed: renamed });
         return;
       }
       // Already gone is the result the caller wanted.
-      sendJson(res, 200, { ok: true, removed: file, missing: true });
+      sendJson(req, res, 200, { ok: true, removed: file, missing: true });
     })();
     return;
   }
 
-  sendJson(res, 405, { ok: false, error: `Method ${method} is not allowed on /api/library.` });
+  sendJson(req, res, 405, { ok: false, error: `Method ${method} is not allowed on /api/library.` });
 }
 
 /* ------------------------------------------------------------------ *
@@ -810,10 +857,8 @@ export function handleLibrary(req: BridgeRequest, res: BridgeResponse): void {
 /** Dev/preview parity with `npm run serve`: the Bridge panel reads both. */
 function handleSecurityFacts(req: BridgeRequest, res: BridgeResponse): void {
   const info = describeBridgeSecurity('vite', process.env);
-  const rawHeader = req.headers?.['x-pulsedeck-token'];
-  const presented = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
-  const requestAuthorized = !info.tokenRequired || presented === process.env.PULSEDECK_TOKEN;
-  sendJson(res, 200, {
+  const requestAuthorized = isAuthorizedRequest(req, process.env.PULSEDECK_TOKEN, false);
+  sendJson(req, res, 200, {
     ok: true,
     ...info,
     authDiagnostics: {
@@ -825,14 +870,23 @@ function handleSecurityFacts(req: BridgeRequest, res: BridgeResponse): void {
 }
 
 function handleSongsRoute(req: BridgeRequest, res: BridgeResponse): void {
+  if ((req.method ?? 'GET').toUpperCase() === 'OPTIONS') {
+    sendJson(req, res, 204, null);
+    return;
+  }
+  const token = process.env.PULSEDECK_TOKEN;
+  if (token && !isAuthorizedRequest(req, token, false)) {
+    sendJson(req, res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
+    return;
+  }
   if ((req.method ?? 'GET').toUpperCase() !== 'GET') {
-    sendJson(res, 405, { ok: false, error: 'Use GET /api/songs.' });
+    sendJson(req, res, 405, { ok: false, error: 'Use GET /api/songs.' });
     return;
   }
   void listSongFiles()
-    .then((songs) => sendJson(res, 200, { ok: true, songs }))
+    .then((songs) => sendJson(req, res, 200, { ok: true, songs }))
     .catch((error: unknown) =>
-      sendJson(res, 500, {
+      sendJson(req, res, 500, {
         ok: false,
         error: error instanceof Error ? error.message : 'Could not list songs.',
       }),

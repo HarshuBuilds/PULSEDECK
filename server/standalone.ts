@@ -18,10 +18,16 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
-import { handleBridge, handleLibrary, isInsideDir } from './agentBridge';
-import { describeBridgeSecurity } from './securityInfo';
+import { handleBridge, handleLibrary } from './agentBridge';
+import {
+  checkWorkspaceSongPath,
+  corsHeadersFor,
+  describeBridgeSecurity,
+  isAuthorizedRequest,
+  isInsideDir,
+} from './securityInfo';
 import { renderProjectToFiles } from './render';
-import { listSongFiles, loadSongFile, songPath } from './songFiles';
+import { listSongFiles, loadSongFile } from './songFiles';
 import {
   compileScriptTool,
   composeTool,
@@ -65,14 +71,21 @@ const MIME: Record<string, string> = {
   '.map': 'application/json; charset=utf-8',
 };
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
+function sendJson(req: IncomingMessage, res: ServerResponse, status: number, body: unknown): void {
+  const corsHeaders = corsHeadersFor(req.headers);
+  const normalizedCors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(corsHeaders)) {
+    normalizedCors[k.toLowerCase()] = v;
+  }
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
-    'access-control-allow-origin': '*',
-    'access-control-allow-headers': 'content-type, x-pulsedeck-token',
-    'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+    ...normalizedCors,
   });
+  if (body === null) {
+    res.end();
+    return;
+  }
   res.end(`${JSON.stringify(body, null, 2)}\n`);
 }
 
@@ -91,13 +104,7 @@ async function readBody(req: IncomingMessage, maxBytes = 2_000_000): Promise<unk
 }
 
 function authorized(req: IncomingMessage): boolean {
-  if (!TOKEN) return true;
-  const header = req.headers['x-pulsedeck-token'];
-  if (header === TOKEN) return true;
-  // EventSource cannot send headers, so only the SSE stream may take a query
-  // token. Every other route stays header-only, keeping tokens out of logs.
-  const url = new URL(req.url ?? '/', 'http://localhost');
-  return url.pathname === '/agent/stream' && url.searchParams.get('token') === TOKEN;
+  return isAuthorizedRequest(req, TOKEN);
 }
 
 async function serveStatic(res: ServerResponse, pathname: string): Promise<void> {
@@ -142,15 +149,15 @@ const server = createServer(async (req, res) => {
   const pathname = decodeURIComponent(url.pathname);
 
   if (method === 'OPTIONS') {
-    sendJson(res, 204, null);
+    sendJson(req, res, 204, null);
     return;
   }
 
   try {
     // ---- live agent bridge (same handler Vite mounts) ----
     if (pathname === '/agent' || pathname.startsWith('/agent/')) {
-      if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
+      if (pathname !== '/agent/security' && !authorized(req)) {
+        sendJson(req, res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
         return;
       }
 
@@ -161,26 +168,27 @@ const server = createServer(async (req, res) => {
           project = migrateProject(body.project, { source: 'standalone-render' }).project;
         } else if (typeof body.song === 'string') {
           // An HTTP caller reads and writes inside the workspace only.
-          const requested = songPath(body.song);
-          if (!isInsideDir(requested, WORKSPACE_ROOT)) {
-            sendJson(res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
+          const check = checkWorkspaceSongPath(body.song);
+          if (!check.allowed) {
+            sendJson(req, res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
             return;
           }
-          project = (await loadSongFile(requested)).project;
+          project = (await loadSongFile(check.resolved)).project;
         } else {
-          sendJson(res, 400, { ok: false, error: 'Send {"song": "<path>"} or {"project": {...}}.' });
+          sendJson(req, res, 400, { ok: false, error: 'Send {"song": "<path>"} or {"project": {...}}.' });
           return;
         }
         if (typeof body.out === 'string' && !isInsideDir(resolve(body.out), WORKSPACE_ROOT)) {
-          sendJson(res, 403, { ok: false, error: 'Output directory must stay inside the workspace.' });
+          sendJson(req, res, 403, { ok: false, error: 'Output directory must stay inside the workspace.' });
           return;
         }
         const result = await renderProjectToFiles(project, {
           outDir: typeof body.out === 'string' ? body.out : undefined,
           name: typeof body.name === 'string' ? body.name : undefined,
           seed: typeof body.seed === 'number' ? body.seed : undefined,
+          tailSec: typeof body.tailSec === 'number' ? body.tailSec : undefined,
         });
-        sendJson(res, 200, { ok: true, ...result });
+        sendJson(req, res, 200, { ok: true, ...result });
         return;
       }
 
@@ -196,7 +204,7 @@ const server = createServer(async (req, res) => {
     // Public by design: it reports whether a token is required, never its value.
     if (pathname === '/api/security' && method === 'GET') {
       const info = describeBridgeSecurity('standalone', process.env);
-      sendJson(res, 200, {
+      sendJson(req, res, 200, {
         ok: true,
         ...info,
         authDiagnostics: {
@@ -212,7 +220,7 @@ const server = createServer(async (req, res) => {
     // ---- disk library sync for the browser (v3.4) ----
     if (pathname === '/api/library') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
+        sendJson(req, res, 401, { ok: false, error: 'A valid x-pulsedeck-token header is required.' });
         return;
       }
       handleLibrary(
@@ -225,32 +233,32 @@ const server = createServer(async (req, res) => {
     // ---- song library / compose API ----
     if (pathname === '/api/songs' && method === 'GET') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, { ok: true, songs: await listSongFiles() });
+      sendJson(req, res, 200, { ok: true, songs: await listSongFiles() });
       return;
     }
 
     if (pathname === '/api/song' && method === 'GET') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
       const path = url.searchParams.get('path');
       if (!path) {
-        sendJson(res, 400, { ok: false, error: '?path=<song file> is required.' });
+        sendJson(req, res, 400, { ok: false, error: '?path=<song file> is required.' });
         return;
       }
       // Contain HTTP reads to the workspace: the local CLI may open any file it
       // is pointed at, but a bridge request must not walk the filesystem.
-      const requested = songPath(path);
-      if (!isInsideDir(requested, WORKSPACE_ROOT)) {
-        sendJson(res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
+      const check = checkWorkspaceSongPath(path);
+      if (!check.allowed) {
+        sendJson(req, res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
         return;
       }
-      const loaded = await loadSongFile(requested);
-      sendJson(res, 200, {
+      const loaded = await loadSongFile(check.resolved);
+      sendJson(req, res, 200, {
         ok: true,
         path: loaded.path,
         summary: summarizeProject(loaded.project),
@@ -261,20 +269,42 @@ const server = createServer(async (req, res) => {
 
     if (pathname === '/api/inspect' && method === 'POST') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, await inspectTool((await readBody(req)) as Record<string, unknown>));
+      const body = (await readBody(req)) as Record<string, unknown>;
+      const target =
+        typeof body.song === 'string'
+          ? body.song
+          : typeof body.path === 'string'
+            ? body.path
+            : undefined;
+      if (target) {
+        const check = checkWorkspaceSongPath(target);
+        if (!check.allowed) {
+          sendJson(req, res, 403, { ok: false, error: 'Song path must stay inside the workspace.' });
+          return;
+        }
+      }
+      sendJson(req, res, 200, await inspectTool(body));
       return;
     }
 
     if ((pathname === '/api/script/validate' || pathname === '/api/script') && method === 'POST') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
       const body = (await readBody(req)) as Record<string, unknown>;
+      if (pathname === '/api/script' && typeof body.out === 'string' && body.out.trim() !== '') {
+        const check = checkWorkspaceSongPath(body.out, { writeToSongsOnly: true });
+        if (!check.allowed) {
+          sendJson(req, res, 403, { ok: false, error: 'Output path must stay inside the workspace.' });
+          return;
+        }
+      }
       sendJson(
+        req,
         res,
         200,
         pathname === '/api/script'
@@ -286,48 +316,64 @@ const server = createServer(async (req, res) => {
 
     if (pathname === '/api/templates' && method === 'GET') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, templatesTool());
+      sendJson(req, res, 200, templatesTool());
       return;
     }
 
     if (pathname === '/api/script/guide' && method === 'GET') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, scriptGuideTool());
+      sendJson(req, res, 200, scriptGuideTool());
       return;
     }
 
     if (pathname === '/api/script/compile' && method === 'POST') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, await compileScriptTool((await readBody(req)) as Record<string, unknown>));
+      const body = (await readBody(req)) as Record<string, unknown>;
+      if (typeof body.out === 'string' && body.out.trim() !== '') {
+        const check = checkWorkspaceSongPath(body.out, { writeToSongsOnly: true });
+        if (!check.allowed) {
+          sendJson(req, res, 403, { ok: false, error: 'Output path must stay inside the workspace.' });
+          return;
+        }
+      }
+      sendJson(req, res, 200, await compileScriptTool(body));
       return;
     }
 
     if (pathname === '/api/compose' && method === 'POST') {
       if (!authorized(req)) {
-        sendJson(res, 401, { ok: false, error: 'Token required.' });
+        sendJson(req, res, 401, { ok: false, error: 'Token required.' });
         return;
       }
-      sendJson(res, 200, await composeTool((await readBody(req)) as Record<string, unknown>));
+      const body = (await readBody(req)) as Record<string, unknown>;
+      if (typeof body.out === 'string' && body.out.trim() !== '') {
+        const check = checkWorkspaceSongPath(body.out, { writeToSongsOnly: true });
+        if (!check.allowed) {
+          sendJson(req, res, 403, { ok: false, error: 'Output path must stay inside the workspace.' });
+          return;
+        }
+      }
+      sendJson(req, res, 200, await composeTool(body));
       return;
     }
 
     if (pathname === '/api/health') {
-      sendJson(res, 200, { ok: true, studio: 'PulseDeck', toolchain: '2.1.0', bridge: '/agent' });
+      sendJson(req, res, 200, { ok: true, studio: 'PulseDeck', toolchain: '2.1.0', bridge: '/agent' });
       return;
     }
 
     await serveStatic(res, pathname);
   } catch (error) {
-    sendJson(res, 500, { ok: false, error: error instanceof Error ? error.message : 'Server error' });
+    sendJson(req, res, 500, { ok: false, error: error instanceof Error ? error.message : 'Server error' });
   }
 });
 

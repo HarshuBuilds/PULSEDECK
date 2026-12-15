@@ -123,6 +123,42 @@ export function savedProjectFromDiskSong(meta: DiskSong, now = Date.now()): Save
  *
  * Returns the merged list and how many disk songs were not already present.
  */
+/** Deterministic JSON with sorted object keys so key insertion order never triggers rewrites. */
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    const encoded = JSON.stringify(value);
+    return encoded === undefined ? 'null' : encoded;
+  }
+  if (Array.isArray(value)) {
+    return `[${value
+      .map((item) =>
+        item === undefined || typeof item === 'function' || typeof item === 'symbol'
+          ? 'null'
+          : canonicalJson(item),
+      )
+      .join(',')}]`;
+  }
+  const maybeToJson = value as { toJSON?: unknown };
+  if (typeof maybeToJson.toJSON === 'function') {
+    return canonicalJson((maybeToJson.toJSON as () => unknown)());
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(
+      ([, v]) => v !== undefined && typeof v !== 'function' && typeof v !== 'symbol',
+    )
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`);
+  return `{${entries.join(',')}}`;
+}
+
+function buildIdByPath(browser: SavedProject[]): Map<string, string> {
+  return new Map(
+    browser
+      .filter((entry) => Boolean(entry.diskPath))
+      .map((entry) => [entry.diskPath as string, entry.id] as const),
+  );
+}
+
 /** A stable signature of a song document, to tell "same song" from "changed song". */
 function documentKey(project: UniversalProject | undefined, fallback: SavedProject): string {
   if (project) {
@@ -130,12 +166,12 @@ function documentKey(project: UniversalProject | undefined, fallback: SavedProje
       // Compare the whole document, not just the four 1.0 lanes, so dynamic
       // tracks, meter, strips and automation reach disk. `updatedAt` is
       // volatile; a save that changes nothing else must look unchanged.
-      return JSON.stringify({ ...project, metadata: { ...project.metadata, updatedAt: 0 } });
+      return canonicalJson({ ...project, metadata: { ...project.metadata, updatedAt: 0 } });
     } catch {
       // A document that cannot be serialised is compared by its row instead.
     }
   }
-  return JSON.stringify(fallback.project);
+  return canonicalJson(fallback.project);
 }
 
 /**
@@ -145,12 +181,13 @@ function documentKey(project: UniversalProject | undefined, fallback: SavedProje
 function findDiskConflicts(
   browser: SavedProject[],
   songs: DiskSong[],
+  idByPath: Map<string, string> = buildIdByPath(browser),
 ): DiskConflict[] {
   const byId = new Map(browser.map((entry) => [entry.id, entry] as const));
   const conflicts: DiskConflict[] = [];
   for (const song of songs) {
     if (!song.project) continue;
-    const id = diskProjectId(song);
+    const id = idByPath.get(song.path) ?? diskProjectId(song);
     const row = byId.get(id);
     if (!row) continue;
     if (documentKey(song.project, row) === documentKey(row.universal, row)) continue;
@@ -205,11 +242,7 @@ export function mergeDiskLibrary(
   const known = new Set(browser.map((entry) => entry.id));
   // A row that already points at a file keeps its id even if the file's own id
   // drifted, so a re-sync can never add a second row for the same song.
-  const idByPath = new Map(
-    browser
-      .filter((entry) => Boolean(entry.diskPath))
-      .map((entry) => [entry.diskPath as string, entry.id] as const),
-  );
+  const idByPath = buildIdByPath(browser);
   const fromDisk = songs
     .map((song) => {
       const row = savedProjectFromDiskSong(song, now);
@@ -222,7 +255,7 @@ export function mergeDiskLibrary(
   return {
     projects: mergeSavedProjects(browser, fromDisk),
     imported,
-    conflicts: findDiskConflicts(browser, songs),
+    conflicts: findDiskConflicts(browser, songs, idByPath),
   };
 }
 
@@ -281,10 +314,15 @@ export async function fetchDiskLibrary(token?: string): Promise<DiskLibraryListi
   }
 }
 
+export interface WrittenDiskProject {
+  id: string | null;
+  path: string;
+}
+
 export async function pushLibraryToDisk(
   projects: SavedProject[],
   token?: string,
-): Promise<{ ok: boolean; written: string[]; error?: string; unauthorized?: boolean }> {
+): Promise<{ ok: boolean; written: WrittenDiskProject[]; error?: string; unauthorized?: boolean }> {
   try {
     const response = await fetch('/api/library', {
       method: 'POST',
@@ -292,7 +330,7 @@ export async function pushLibraryToDisk(
       body: buildDiskPayload(projects),
     });
     const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; written?: Array<{ path: string }>; error?: string }
+      | { ok?: boolean; written?: Array<{ id?: unknown; path?: unknown }>; error?: string }
       | null;
     if (!response.ok || !payload || payload.ok === false) {
       return {
@@ -302,13 +340,26 @@ export async function pushLibraryToDisk(
         error: payload?.error ?? `Disk library answered ${response.status}.`,
       };
     }
+    const written: WrittenDiskProject[] = (Array.isArray(payload.written) ? payload.written : [])
+      .filter((entry): entry is { id?: unknown; path: string } =>
+        Boolean(entry && typeof entry.path === 'string' && entry.path.trim() !== ''),
+      )
+      .map((entry) => ({
+        id: typeof entry.id === 'string' && entry.id.trim() !== '' ? entry.id : null,
+        path: entry.path,
+      }));
     return {
       ok: true,
-      written: (payload.written ?? []).map((entry) => entry.path),
+      written,
     };
   } catch (error) {
     return { ok: false, written: [], error: bridgeError(error) };
   }
+}
+
+function fileSlugOf(filePath: string): string {
+  const base = filePath.split(/[/\\]/).pop() ?? '';
+  return base.replace(/\.json$/i, '').toLowerCase();
 }
 
 /** Pull disk songs, merge them, then push the browser-only entries back. */
@@ -336,9 +387,10 @@ export async function syncLibraryWithDisk(
 
   const { projects: merged, imported, conflicts } = mergeDiskLibrary(projects, listing.songs);
   const changed = selectChangedProjects(merged, listing.songs);
-  const written: string[] = [];
-  // The server writes one file per pushed row, in order, so the row can learn
-  // its path without a second listing.
+  const written: WrittenDiskProject[] = [];
+  // Map written paths by entry id (with path/title slug fallback when a
+  // legacy bridge omits id) — never by positional batch index, because a
+  // partially skipped batch shifts later indices.
   const pathById = new Map<string, string>();
   let pushError: string | undefined;
   let unauthorized = false;
@@ -349,10 +401,28 @@ export async function syncLibraryWithDisk(
       unauthorized = Boolean(pushed.unauthorized);
       break;
     }
-    batch.forEach((entry, index) => {
-      const path = pushed.written[index];
-      if (path) pathById.set(entry.id, path);
-    });
+    for (const item of pushed.written) {
+      if (item.id) {
+        pathById.set(item.id, item.path);
+        continue;
+      }
+      const byExistingPath = batch.find(
+        (entry) => entry.diskPath === item.path && !pathById.has(entry.id),
+      );
+      if (byExistingPath) {
+        pathById.set(byExistingPath.id, item.path);
+        continue;
+      }
+      const targetSlug = fileSlugOf(item.path);
+      const bySlug = batch.find((entry) => {
+        if (pathById.has(entry.id)) return false;
+        const title = entry.universal?.title ?? entry.project.title;
+        return slug(entry.name) === targetSlug || slug(title) === targetSlug;
+      });
+      if (bySlug) {
+        pathById.set(bySlug.id, item.path);
+      }
+    }
     written.push(...pushed.written);
   }
   const withPaths = merged.map((entry) => {
@@ -361,7 +431,7 @@ export async function syncLibraryWithDisk(
   });
   // Count after the write: a written file may be new or overwritten in place.
   const onDisk = new Set(listing.songs.map((song) => song.path));
-  for (const path of written) onDisk.add(path);
+  for (const item of written) onDisk.add(item.path);
   const diskCount = onDisk.size;
   const conflictNote = conflicts.length
     ? ` · ${conflicts.length} changed on both sides (newest kept: ${conflicts

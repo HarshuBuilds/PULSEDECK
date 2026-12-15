@@ -1109,6 +1109,7 @@ export async function renderTool(args: Record<string, unknown> = {}): Promise<Re
     seed: asNumber(args.seed) ?? loaded.meta.seed,
     beats: args.beats !== false,
     midi: args.midi === true,
+    tailSec: asNumber(args.tailSec),
   });
 
   return {
@@ -1116,6 +1117,50 @@ export async function renderTool(args: Record<string, unknown> = {}): Promise<Re
     song: loaded.path,
     ...result,
   };
+}
+
+interface BridgeFetchLike {
+  (
+    url: string,
+    init?: {
+      method?: string;
+      headers?: Record<string, string>;
+      body?: string;
+    },
+  ): Promise<{ ok: boolean; status?: number; json(): Promise<unknown> }>;
+}
+
+/**
+ * Push a compiled or improved project into the open browser studio at
+ * `PULSEDECK_BRIDGE`, forwarding `PULSEDECK_TOKEN` when configured.
+ */
+export async function pushProjectToBridge(
+  project: UniversalProject,
+  options: { bridgeOrigin?: string; token?: string } = {},
+): Promise<Record<string, unknown>> {
+  const bridgeOrigin = options.bridgeOrigin ?? process.env.PULSEDECK_BRIDGE ?? 'http://localhost:4400';
+  const fetchImpl = (globalThis as unknown as { fetch?: BridgeFetchLike }).fetch;
+  if (!fetchImpl) return { ok: false, reason: 'This runtime has no fetch — studio push skipped.' };
+
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  const token = (options.token ?? process.env.PULSEDECK_TOKEN)?.trim();
+  if (token) headers['x-pulsedeck-token'] = token;
+
+  try {
+    const response = await fetchImpl(`${bridgeOrigin}/agent/load`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ project, live: true }),
+    });
+    const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    return { ok: response.ok && body.ok === true, ...body, bridge: bridgeOrigin };
+  } catch {
+    return {
+      ok: false,
+      reason: `No open studio at ${bridgeOrigin} — the song was still saved to disk.`,
+      bridge: bridgeOrigin,
+    };
+  }
 }
 
 
