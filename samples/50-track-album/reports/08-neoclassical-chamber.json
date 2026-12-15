@@ -10226,9 +10226,9 @@
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/08-neoclassical-chamber.json",
-      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/08-neoclassical-chamber.wav",
-      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/08-neoclassical-chamber_beats.json",
-      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/08-neoclassical-chamber.mid",
+      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/08-neoclassical-chamber.wav",
+      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/08-neoclassical-chamber_beats.json",
+      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/08-neoclassical-chamber.mid",
       "baseName": "08-neoclassical-chamber",
       "durationSec": 85.714,
       "renderMs": 9105,

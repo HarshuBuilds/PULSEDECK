@@ -12307,9 +12307,9 @@
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/26-pop-sunrise.json",
-      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/26-pop-sunrise.wav",
-      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/26-pop-sunrise_beats.json",
-      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/26-pop-sunrise.mid",
+      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/26-pop-sunrise.wav",
+      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/26-pop-sunrise_beats.json",
+      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/26-pop-sunrise.mid",
       "baseName": "26-pop-sunrise",
       "durationSec": 81.356,
       "renderMs": 8578,

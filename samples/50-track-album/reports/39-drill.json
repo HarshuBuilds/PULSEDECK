@@ -16556,9 +16556,9 @@
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/39-drill.json",
-      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/39-drill.wav",
-      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/39-drill_beats.json",
-      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/39-drill.mid",
+      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/39-drill.wav",
+      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/39-drill_beats.json",
+      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/39-drill.mid",
       "baseName": "39-drill",
       "durationSec": 69.296,
       "renderMs": 7630,

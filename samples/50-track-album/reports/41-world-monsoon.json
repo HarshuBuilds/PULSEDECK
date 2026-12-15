@@ -15999,9 +15999,9 @@
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/41-world-monsoon.json",
-      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/41-world-monsoon.wav",
-      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/41-world-monsoon_beats.json",
-      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/41-world-monsoon.mid",
+      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/41-world-monsoon.wav",
+      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/41-world-monsoon_beats.json",
+      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/41-world-monsoon.mid",
       "baseName": "41-world-monsoon",
       "durationSec": 65.66,
       "renderMs": 13090,

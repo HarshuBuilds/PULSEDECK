@@ -7447,9 +7447,9 @@
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/50-ambient-drone.json",
-      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/50-ambient-drone.wav",
-      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/50-ambient-drone_beats.json",
-      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/50-ambient-drone.mid",
+      "wavPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/50-ambient-drone.wav",
+      "beatsPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/50-ambient-drone_beats.json",
+      "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/50-ambient-drone.mid",
       "baseName": "50-ambient-drone",
       "durationSec": 93.75,
       "renderMs": 13093,

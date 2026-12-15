@@ -1,7 +1,7 @@
 # PulseDeck — 50-Track Album (Sample Tracks)
 
 Fifty original instrumental sample tracks, one niche each, built with the PulseDeck toolchain.
-These are sample music tracks kept under `samples/`; renders stay local and can be rebuilt with the commands below.
+These are sample music tracks kept under `samples/`; the WAV, beats and MIDI renders are tracked in `renders/`.
 
 - `scripts/` — 50 SongScripts (source of truth)
 - `songs/` — 50 compiled songs after `--auto-repair` and `improve`
@@ -9,9 +9,11 @@ These are sample music tracks kept under `samples/`; renders stay local and can 
 - `briefs/` — 13 ensemble briefs composed through the `compose` path and edited with `edit`
 - `coverage.json` — instrument, pattern, mode, meter and space coverage
 - `final-gates.json` — measured gate values, peak and file checks for all 50 tracks
-- Renders (WAV, beats.json, MIDI) live in `.pulsedeck/renders/50/` (git-ignored)
+- `renders/` — 50 WAV renders, 50 `_beats.json` sync files and 50 `.mid` MIDI files (tracked, not git-ignored)
 
-Rebuild one track: `npm run deck -- script samples/50-track-album/scripts/NN-slug.json --out samples/50-track-album/songs/NN-slug.json --auto-repair && npm run deck -- render samples/50-track-album/songs/NN-slug.json --out .pulsedeck/renders/50 --name NN-slug --midi`.
+Rebuild one track: `npm run deck -- script samples/50-track-album/scripts/NN-slug.json --out samples/50-track-album/songs/NN-slug.json --auto-repair && npm run deck -- render samples/50-track-album/songs/NN-slug.json --out samples/50-track-album/renders --name NN-slug --midi`.
+
+Rebuild everything: `node samples/50-track-album/build-album.mjs build --from 1 --to 50 --force`.
 
 | # | Title | Niche | Key | Meter | BPM | Bars | Sec | Notes | Clash | Peak | RMS | Final gate |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

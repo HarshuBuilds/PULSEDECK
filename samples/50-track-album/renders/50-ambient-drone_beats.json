@@ -1,0 +1,36 @@
+{
+  "title": "SLOW COMET",
+  "bpm": 64,
+  "fps": 60,
+  "durationSec": 93.75,
+  "bars": 25,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 11.28,
+      "frame60": 677
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 33.78,
+      "frame60": 2027
+    },
+    {
+      "section": "RETURN",
+      "timeSec": 56.28,
+      "frame60": 3377
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 82.53,
+      "frame60": 4952
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "title": "ORBIT SLEEP",
+  "bpm": 68,
+  "fps": 60,
+  "durationSec": 91.765,
+  "bars": 26,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 10.618,
+      "frame60": 637
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 35.324,
+      "frame60": 2119
+    },
+    {
+      "section": "RETURN",
+      "timeSec": 60.03,
+      "frame60": 3602
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 81.206,
+      "frame60": 4872
+    }
+  ]
+}

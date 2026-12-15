@@ -1,0 +1,36 @@
+{
+  "title": "LA LUNA CADUTA",
+  "bpm": 76,
+  "fps": 60,
+  "durationSec": 85.263,
+  "bars": 27,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 9.504,
+      "frame60": 570
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 31.609,
+      "frame60": 1897
+    },
+    {
+      "section": "RETURN",
+      "timeSec": 53.714,
+      "frame60": 3223
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 75.819,
+      "frame60": 4549
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "title": "SNOW WALTZ",
+  "bpm": 88,
+  "fps": 60,
+  "durationSec": 83.864,
+  "bars": 41,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 10.257,
+      "frame60": 615
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 24.575,
+      "frame60": 1475
+    },
+    {
+      "section": "BRIDGE",
+      "timeSec": 38.894,
+      "frame60": 2334
+    },
+    {
+      "section": "FINALE",
+      "timeSec": 53.212,
+      "frame60": 3193
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 73.666,
+      "frame60": 4420
+    }
+  ]
+}

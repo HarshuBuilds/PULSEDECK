@@ -3,6 +3,12 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.16.3] — 50-Track Sample Album Renders Tracked in Repo
+
+### Changed
+- **Renders committed with the sample album** — the 150 rendered files (50 WAV, 50 `_beats.json`, 50 `.mid`, about 701 MB) moved from the git-ignored `.pulsedeck/renders/50/` to `samples/50-track-album/renders/` so all sample music tracks and their audio live together in the repo.
+- **Builder writes renders into the sample folder** — `RENDERS` in `samples/50-track-album/build-album.mjs` now points at `samples/50-track-album/renders`; `samples/50-track-album/README.md`, `samples/README.md` and report paths were updated to match.
+
 ## [3.16.2] — E2E Fixes: Clamped Menus, Stable Bridge Stream & Pin Persistence
 
 ### Fixed

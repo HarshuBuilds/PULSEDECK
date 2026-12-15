@@ -27,7 +27,7 @@ const SCRIPTS = join(ALBUM, 'scripts');
 const SONGS = join(ALBUM, 'songs');
 const REPORTS = join(ALBUM, 'reports');
 const BRIEFS = join(ALBUM, 'briefs');
-const RENDERS = join(ROOT, '.pulsedeck', 'renders', '50');
+const RENDERS = join(ALBUM, 'renders');
 
 const ROLE = {
   timpani: 'drums', jazz_kit: 'drums', acoustic_kit: 'drums', rock_kit: 'drums',
@@ -1092,7 +1092,7 @@ function cmdReport() {
   lines.push('# PulseDeck — 50-Track Album (Sample Tracks)');
   lines.push('');
   lines.push('Fifty original instrumental sample tracks, one niche each, built with the PulseDeck toolchain.');
-  lines.push('These are sample music tracks kept under `samples/`; renders stay local and can be rebuilt with the commands below.');
+  lines.push('These are sample music tracks kept under `samples/`; the WAV, beats and MIDI renders are tracked in `renders/`.');
   lines.push('');
   lines.push('- `scripts/` — 50 SongScripts (source of truth)');
   lines.push('- `songs/` — 50 compiled songs after `--auto-repair` and `improve`');
@@ -1100,9 +1100,11 @@ function cmdReport() {
   lines.push('- `briefs/` — 13 ensemble briefs composed through the `compose` path and edited with `edit`');
   lines.push('- `coverage.json` — instrument, pattern, mode, meter and space coverage');
   lines.push('- `final-gates.json` — measured gate values, peak and file checks for all 50 tracks');
-  lines.push('- Renders (WAV, beats.json, MIDI) live in `.pulsedeck/renders/50/` (git-ignored)');
+  lines.push('- `renders/` — 50 WAV renders, 50 `_beats.json` sync files and 50 `.mid` MIDI files (tracked, not git-ignored)');
   lines.push('');
-  lines.push('Rebuild one track: `npm run deck -- script samples/50-track-album/scripts/NN-slug.json --out samples/50-track-album/songs/NN-slug.json --auto-repair && npm run deck -- render samples/50-track-album/songs/NN-slug.json --out .pulsedeck/renders/50 --name NN-slug --midi`.');
+  lines.push('Rebuild one track: `npm run deck -- script samples/50-track-album/scripts/NN-slug.json --out samples/50-track-album/songs/NN-slug.json --auto-repair && npm run deck -- render samples/50-track-album/songs/NN-slug.json --out samples/50-track-album/renders --name NN-slug --midi`.');
+  lines.push('');
+  lines.push('Rebuild everything: `node samples/50-track-album/build-album.mjs build --from 1 --to 50 --force`.');
   lines.push('');
   lines.push('| # | Title | Niche | Key | Meter | BPM | Bars | Sec | Notes | Clash | Peak | RMS | Final gate |');
   lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');

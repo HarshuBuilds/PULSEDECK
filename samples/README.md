@@ -5,10 +5,11 @@ SongScript compiler (`npm run deck -- script ... --auto-repair`) and exported
 with `npm run deck -- render ... --midi`.
 
 [`50-track-album/`](50-track-album/README.md) holds a larger sample pack: fifty
-original sample tracks (one niche each, all 96 keys/56 instruments/15 patterns
-covered in the pack) with SongScripts, compiled songs, briefs, reports and
-measured gate results. Its renders stay local (`.pulsedeck/renders/50/`) and
-can be rebuilt with the builder (`samples/50-track-album/build-album.mjs`).
+original sample tracks (one niche each, all 56 instruments, 15 patterns, 8 modes,
+3 meters and 6 spaces covered in the pack) with SongScripts, compiled songs,
+briefs, reports, measured gate results and committed renders (WAV, `_beats.json`
+and `.mid`) under `samples/50-track-album/renders/`. Rebuild them with the builder
+(`samples/50-track-album/build-album.mjs`).
 
 > **Note:** These are committed sample tracks showcasing five contrasting genres,
 > keys, meters, and instrument families—separate from the minimal starters in

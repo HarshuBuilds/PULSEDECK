@@ -1,0 +1,41 @@
+{
+  "title": "GLASS MINUET",
+  "bpm": 84,
+  "fps": 60,
+  "durationSec": 85.714,
+  "bars": 40,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "VERSE",
+      "timeSec": 8.601,
+      "frame60": 516
+    },
+    {
+      "section": "CHORUS",
+      "timeSec": 25.744,
+      "frame60": 1545
+    },
+    {
+      "section": "BRIDGE",
+      "timeSec": 42.887,
+      "frame60": 2573
+    },
+    {
+      "section": "FINALE",
+      "timeSec": 60.03,
+      "frame60": 3602
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 77.173,
+      "frame60": 4630
+    }
+  ]
+}
