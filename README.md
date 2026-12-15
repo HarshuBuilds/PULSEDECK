@@ -50,8 +50,9 @@ npm run mcp
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
-`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_push_to_studio`, `pulsedeck_render`,
-`pulsedeck_list_songs`, `pulsedeck_load_song`.
+`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_mix_doctor`,
+`pulsedeck_push_to_studio`, `pulsedeck_render`, `pulsedeck_list_songs`,
+`pulsedeck_load_song`.
 Resources: `pulsedeck://guide` and `pulsedeck://templates`.
 
 The one authoritative scripter skill lives in
@@ -70,8 +71,9 @@ npm run deck -- inspect songs/film.json
 npm run deck -- guide
 npm run deck -- edit songs/film.json --ops '[{"op":"set_bpm","bpm":96}]'
 npm run deck -- audit songs/film.json --audio
+npm run deck -- mix-doctor songs/film.json --fix
 npm run deck -- improve songs/film.json --style jazz
-npm run deck -- compose --style lofi --bars 16 --auto-repair --out songs/low.json
+npm run deck -- compose --style lofi --bars 16 --auto-repair --live --out songs/low.json
 npm run deck -- validate-script examples/rock-script.json
 npm run deck -- script examples/rock-script.json --out songs/signal.json --render
 npm run deck -- compile examples/rock-script.json     # alias of script
@@ -150,17 +152,22 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 | `GET /agent/instruments` | 56-instrument catalog |
 | `GET /agent/ensembles` | 13 curated ensembles |
 | `GET /agent/song` | current schema-2 document |
+| `GET /agent/security` | bridge host/auth/CORS posture |
 | `GET /agent/stream` | SSE stream of applied actions |
+| `POST /agent/compose` | compose from brief and optionally load live |
+| `POST /agent/load` | load a saved song JSON into the live session |
 | `POST /agent/action` | validated `AgentAction` (one, array, or `{actions}`) |
 | `POST /agent/dna` | browser → bridge sync |
 | `POST /agent/locks` | browser → bridge write-lock state |
 | `POST /agent/render` | `{song}` or `{project}` → WAV + beats.json |
+| `GET /api/health` | standalone server liveness and toolchain version |
 | `GET /api/security` | bridge auth/host/scope diagnostics |
 | `GET /api/library`, `POST`, `DELETE` | two-way `.pulsedeck/songs/` ↔ IndexedDB sync |
 | `GET /api/songs`, `GET /api/song?path=` | song library |
+| `GET /api/templates` | 13 curated genre SongScript templates |
 | `POST /api/compose`, `POST /api/inspect` | composer + analysis |
 | `GET /api/script/guide` | Music Scripter workflow, patterns and recipes |
-| `POST /api/script/validate`, `POST /api/script/compile` | SongScript validation + compilation |
+| `POST /api/script`, `POST /api/script/validate`, `POST /api/script/compile` | SongScript validation + compilation |
 
 ## How it works
 
@@ -185,10 +192,11 @@ npm run verify:tool      # CLI + MCP + self-hosted server end to end
 npm run templates:audit  # the 13 templates against the quality gates
 npm run e2e:visual       # headless Chromium visual-regulation & stage/library suite
 npm run e2e:followups    # real MIDI/reference uploads, fake-mic take, Opus decode
-npm test                 # unit/integration suites + e2e-studio + e2e-visual
+npm test                 # unit/integration suites + e2e-studio + e2e-followups + e2e-worklets-and-tracker + e2e-visual
+node scripts/run-tests.mjs --unit-only   # fast parallel unit/integration suites only
 ```
 
-`npm run verify` prints an explicit PASS/FAIL line for every milestone 1.0–3.6
+`npm run verify` prints an explicit PASS/FAIL line for tracked roadmap milestones (`1.0–3.15`)
 and the 2.1 toolchain. The toolchain gate asserts a real non-silent WAV, a
 byte-stable second render, the MCP handshake and every tool, and the
 self-hosted server's API.
