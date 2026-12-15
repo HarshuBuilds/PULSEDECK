@@ -648,7 +648,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:09:31.362Z",
+        "savedAt": "2026-12-15T21:48:21.791Z",
         "title": "ONE-WAY STREET",
         "persona": "jazz",
         "brief": {
@@ -9861,8 +9861,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365371225,
-            "updatedAt": 1797365371225,
+            "createdAt": 1797371301737,
+            "updatedAt": 1797371301737,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -10437,39 +10437,6 @@
           }
         ],
         "notes": 625
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-9y7pFr/one-way-street.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "one-way-street",
-        "durationSec": 83.478,
-        "renderMs": 11243,
-        "bytes": 15120748,
-        "sha256": "724d6511e48fe4c5",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3780176,
-          "durationSec": 85.718,
-          "peak": 0.8912,
-          "rms": 0.1624,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 46,
-          "snares": 59,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1624,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -10480,6 +10447,11 @@
         "ran the phrase, energy, humanize and masking refinement pass",
         "filled 1 silent post-intro bar(s) from neighbouring bars"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass",
+        "filled 1 silent post-intro bar(s) from neighbouring bars"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 32,
@@ -10867,6 +10839,215 @@
         "notes": 622
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/12-film-noir-mystery.json",
+      "title": "ONE-WAY STREET",
+      "bars": 32,
+      "audit": {
+        "bars": 32,
+        "seconds": 83.5,
+        "notes": 312,
+        "drumHits": 310,
+        "notesPerBar": 9.75,
+        "melodyCoverage": 0.75,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.16,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "ONE-WAY STREET",
+        "bpm": 92,
+        "timeSignature": "4/4",
+        "scale": "C_minor",
+        "key": "C2",
+        "bars": 32,
+        "durationSec": 83.478,
+        "acoustics": "studio",
+        "persona": "jazz",
+        "sectionCount": 5,
+        "notesPerBar": 19.44,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 28,
+            "notesPerBar": 7,
+            "parts": [
+              "WURLITZER",
+              "DOUBLE BASS",
+              "SLOW STRINGS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 4,
+            "notes": 196,
+            "notesPerBar": 24.5,
+            "parts": [
+              "WURLITZER",
+              "DOUBLE BASS",
+              "JAZZ KIT",
+              "TRUMPET",
+              "SLOW STRINGS"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 12,
+            "notes": 184,
+            "notesPerBar": 23,
+            "parts": [
+              "WURLITZER",
+              "DOUBLE BASS",
+              "JAZZ KIT",
+              "TRUMPET",
+              "SLOW STRINGS"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 8,
+            "startBar": 20,
+            "notes": 186,
+            "notesPerBar": 23.25,
+            "parts": [
+              "WURLITZER",
+              "DOUBLE BASS",
+              "JAZZ KIT",
+              "TRUMPET",
+              "SLOW STRINGS"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 28,
+            "notes": 28,
+            "notesPerBar": 7,
+            "parts": [
+              "WURLITZER",
+              "DOUBLE BASS",
+              "SLOW STRINGS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "WURLITZER",
+            "instrumentId": "wurlitzer",
+            "role": "keys",
+            "notes": 64
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "DOUBLE BASS",
+            "instrumentId": "double_bass",
+            "role": "bass",
+            "notes": 128
+          },
+          {
+            "id": "channel-drums-7",
+            "name": "JAZZ KIT",
+            "instrumentId": "jazz_kit",
+            "role": "drums",
+            "notes": 310
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "TRUMPET",
+            "instrumentId": "trumpet",
+            "role": "melody",
+            "notes": 88
+          },
+          {
+            "id": "channel-strings-9",
+            "name": "SLOW STRINGS",
+            "instrumentId": "slow_strings",
+            "role": "strings",
+            "notes": 32
+          }
+        ],
+        "notes": 622
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-q4EV5j/one-way-street.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "one-way-street",
+        "durationSec": 83.478,
+        "renderMs": 7089,
+        "bytes": 15120748,
+        "sha256": "3e8a3f808ebdbb9b",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3780176,
+          "durationSec": 85.718,
+          "peak": 0.8912,
+          "rms": 0.1419,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 46,
+          "snares": 59,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1419,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/12-film-noir-mystery.json",
@@ -10875,7 +11056,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/12-film-noir-mystery.mid",
       "baseName": "12-film-noir-mystery",
       "durationSec": 83.478,
-      "renderMs": 10070,
+      "renderMs": 6739,
       "bytes": 15120748,
       "sha256": "3e8a3f808ebdbb9b",
       "analysis": {
@@ -10895,6 +11076,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 83.5,
+    "notes": 312,
+    "melodyCoverage": 0.75,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.16,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1419,
+    "clipping": false
   },
   "ok": true
 }

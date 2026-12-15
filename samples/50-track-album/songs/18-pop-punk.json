@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:31:14.563Z",
+  "savedAt": "2026-12-15T21:43:27.371Z",
   "title": "SKATE PARK RADIO",
   "persona": "phonk",
   "brief": {
@@ -10358,8 +10358,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797366673193,
-      "updatedAt": 1797366673193,
+      "createdAt": 1797371006183,
+      "updatedAt": 1797371006183,
       "persona": "phonk",
       "style": "rock_band",
       "migratedFrom": 1,

@@ -729,7 +729,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:15:27.115Z",
+        "savedAt": "2026-12-15T21:46:45.424Z",
         "title": "SUNDAY GOLD",
         "persona": "jazz",
         "brief": {
@@ -11016,8 +11016,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365726952,
-            "updatedAt": 1797365726952,
+            "createdAt": 1797371205366,
+            "updatedAt": 1797371205366,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -11668,39 +11668,6 @@
           }
         ],
         "notes": 689
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-WGew08/sunday-gold.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "sunday-gold",
-        "durationSec": 83.721,
-        "renderMs": 12263,
-        "bytes": 15163556,
-        "sha256": "893165a226033b71",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3790878,
-          "durationSec": 85.961,
-          "peak": 0.8912,
-          "rms": 0.2282,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 46,
-          "snares": 66,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2282,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -11710,6 +11677,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 30,
@@ -12151,6 +12122,236 @@
         "notes": 689
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/47-gospel-soul.json",
+      "title": "SUNDAY GOLD",
+      "bars": 30,
+      "audit": {
+        "bars": 30,
+        "seconds": 83.7,
+        "notes": 360,
+        "drumHits": 329,
+        "notesPerBar": 12,
+        "melodyCoverage": 0.8,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 7,
+        "outOfRange": 0,
+        "clash": 0.341,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "SUNDAY GOLD",
+        "bpm": 86,
+        "timeSignature": "4/4",
+        "scale": "G_major",
+        "key": "G2",
+        "bars": 30,
+        "durationSec": 83.721,
+        "acoustics": "hall",
+        "persona": "jazz",
+        "sectionCount": 5,
+        "notesPerBar": 22.97,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 3,
+            "startBar": 0,
+            "notes": 24,
+            "notesPerBar": 8,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "CHOIR OOH",
+              "FINGER BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 3,
+            "notes": 204,
+            "notesPerBar": 25.5,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "SOPRANO"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 11,
+            "notes": 223,
+            "notesPerBar": 27.88,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "SOPRANO",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 8,
+            "startBar": 19,
+            "notes": 214,
+            "notesPerBar": 26.75,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "SOPRANO",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 3,
+            "startBar": 27,
+            "notes": 24,
+            "notesPerBar": 8,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "CHOIR OOH",
+              "FINGER BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "PIPE ORGAN",
+            "instrumentId": "pipe_organ",
+            "role": "keys",
+            "notes": 60
+          },
+          {
+            "id": "channel-choir-6",
+            "name": "CHOIR AAH",
+            "instrumentId": "choir_aah",
+            "role": "choir",
+            "notes": 30
+          },
+          {
+            "id": "channel-choir-7",
+            "name": "CHOIR OOH",
+            "instrumentId": "choir_ooh",
+            "role": "choir",
+            "notes": 30
+          },
+          {
+            "id": "channel-bass-8",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 120
+          },
+          {
+            "id": "channel-drums-9",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 329
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "SOPRANO",
+            "instrumentId": "soprano_lead",
+            "role": "melody",
+            "notes": 89
+          },
+          {
+            "id": "channel-melody-11",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "melody",
+            "notes": 31
+          }
+        ],
+        "notes": 689
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-QDstMd/sunday-gold.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "sunday-gold",
+        "durationSec": 83.721,
+        "renderMs": 9400,
+        "bytes": 15163556,
+        "sha256": "2ac5e2e9f73fa75a",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3790878,
+          "durationSec": 85.961,
+          "peak": 0.8912,
+          "rms": 0.2545,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 46,
+          "snares": 66,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2545,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/47-gospel-soul.json",
@@ -12159,7 +12360,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/47-gospel-soul.mid",
       "baseName": "47-gospel-soul",
       "durationSec": 83.721,
-      "renderMs": 10221,
+      "renderMs": 9540,
       "bytes": 15163556,
       "sha256": "2ac5e2e9f73fa75a",
       "analysis": {
@@ -12179,6 +12380,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 83.7,
+    "notes": 360,
+    "melodyCoverage": 0.8,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.341,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2545,
+    "clipping": false
   },
   "ok": true
 }

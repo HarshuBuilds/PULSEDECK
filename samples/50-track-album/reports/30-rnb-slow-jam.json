@@ -647,7 +647,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:18:31.123Z",
+        "savedAt": "2026-12-15T21:43:01.800Z",
         "title": "HONEY STATIC",
         "persona": "jazz",
         "brief": {
@@ -12077,8 +12077,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365911043,
-            "updatedAt": 1797365911043,
+            "createdAt": 1797370981709,
+            "updatedAt": 1797370981709,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -12651,39 +12651,6 @@
           }
         ],
         "notes": 819
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-WEMddy/honey-static.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "honey-static",
-        "durationSec": 84.545,
-        "renderMs": 9813,
-        "bytes": 15309000,
-        "sha256": "c2429ef989337867",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3827239,
-          "durationSec": 86.785,
-          "peak": 0.8912,
-          "rms": 0.1793,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 73,
-          "snares": 74,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1793,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -12693,6 +12660,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 31,
@@ -13080,6 +13051,215 @@
         "notes": 819
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/30-rnb-slow-jam.json",
+      "title": "HONEY STATIC",
+      "bars": 31,
+      "audit": {
+        "bars": 31,
+        "seconds": 84.5,
+        "notes": 348,
+        "drumHits": 471,
+        "notesPerBar": 11.23,
+        "melodyCoverage": 0.81,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.274,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "HONEY STATIC",
+        "bpm": 88,
+        "timeSignature": "4/4",
+        "scale": "E_minor",
+        "key": "E2",
+        "bars": 31,
+        "durationSec": 84.545,
+        "acoustics": "room",
+        "persona": "jazz",
+        "sectionCount": 5,
+        "notesPerBar": 26.42,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 3,
+            "startBar": 0,
+            "notes": 24,
+            "notesPerBar": 8,
+            "parts": [
+              "RHODES",
+              "CHOIR OOH",
+              "FINGER BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 9,
+            "startBar": 3,
+            "notes": 276,
+            "notesPerBar": 30.67,
+            "parts": [
+              "RHODES",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 12,
+            "notes": 246,
+            "notesPerBar": 30.75,
+            "parts": [
+              "RHODES",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 8,
+            "startBar": 20,
+            "notes": 249,
+            "notesPerBar": 31.13,
+            "parts": [
+              "RHODES",
+              "CHOIR OOH",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 3,
+            "startBar": 28,
+            "notes": 24,
+            "notesPerBar": 8,
+            "parts": [
+              "RHODES",
+              "CHOIR OOH",
+              "FINGER BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "RHODES",
+            "instrumentId": "rhodes",
+            "role": "keys",
+            "notes": 62
+          },
+          {
+            "id": "channel-choir-6",
+            "name": "CHOIR OOH",
+            "instrumentId": "choir_ooh",
+            "role": "choir",
+            "notes": 62
+          },
+          {
+            "id": "channel-bass-7",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 124
+          },
+          {
+            "id": "channel-drums-8",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 471
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 100
+          }
+        ],
+        "notes": 819
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-cwwO2Z/honey-static.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "honey-static",
+        "durationSec": 84.545,
+        "renderMs": 7339,
+        "bytes": 15309000,
+        "sha256": "cafca85efed6987e",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3827239,
+          "durationSec": 86.785,
+          "peak": 0.8912,
+          "rms": 0.1542,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 73,
+          "snares": 74,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1542,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/30-rnb-slow-jam.json",
@@ -13088,7 +13268,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/30-rnb-slow-jam.mid",
       "baseName": "30-rnb-slow-jam",
       "durationSec": 84.545,
-      "renderMs": 7661,
+      "renderMs": 6765,
       "bytes": 15309000,
       "sha256": "cafca85efed6987e",
       "analysis": {
@@ -13108,6 +13288,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 84.5,
+    "notes": 348,
+    "melodyCoverage": 0.81,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.274,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1542,
+    "clipping": false
   },
   "ok": true
 }

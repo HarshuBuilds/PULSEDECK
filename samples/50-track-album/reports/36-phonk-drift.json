@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:14:28.944Z",
+        "savedAt": "2026-12-15T21:48:34.405Z",
         "title": "NEON DRIFT",
         "persona": "phonk",
         "brief": {
@@ -15354,8 +15354,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365668832,
-            "updatedAt": 1797365668832,
+            "createdAt": 1797371314341,
+            "updatedAt": 1797371314341,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -16010,39 +16010,6 @@
           }
         ],
         "notes": 1026
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-5SMpqA/neon-drift.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "neon-drift",
-        "durationSec": 67.606,
-        "renderMs": 13126,
-        "bytes": 12320816,
-        "sha256": "1ac40768f32338f9",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3080193,
-          "durationSec": 69.846,
-          "peak": 0.8912,
-          "rms": 0.2002,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 70,
-          "snares": 74,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2002,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -16052,6 +16019,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 40,
@@ -16491,6 +16462,238 @@
         "notes": 1026
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/36-phonk-drift.json",
+      "title": "NEON DRIFT",
+      "bars": 40,
+      "audit": {
+        "bars": 40,
+        "seconds": 67.6,
+        "notes": 557,
+        "drumHits": 469,
+        "notesPerBar": 13.93,
+        "melodyCoverage": 0.8,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.266,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "NEON DRIFT",
+        "bpm": 142,
+        "timeSignature": "4/4",
+        "scale": "D_phrygian",
+        "key": "D2",
+        "bars": 40,
+        "durationSec": 67.606,
+        "acoustics": "studio",
+        "persona": "phonk",
+        "sectionCount": 6,
+        "notesPerBar": 25.65,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 37,
+            "notesPerBar": 9.25,
+            "parts": [
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 4,
+            "notes": 271,
+            "notesPerBar": 33.88,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD",
+              "COWBELL"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 12,
+            "notes": 290,
+            "notesPerBar": 36.25,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD",
+              "COWBELL",
+              "SUPERSAW"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 20,
+            "notes": 113,
+            "notesPerBar": 14.13,
+            "parts": [
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD",
+              "COWBELL"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 8,
+            "startBar": 28,
+            "notes": 273,
+            "notesPerBar": 34.13,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD",
+              "COWBELL",
+              "SUPERSAW"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 36,
+            "notes": 42,
+            "notesPerBar": 10.5,
+            "parts": [
+              "TITAN 808",
+              "ACID 303",
+              "ATMOS PAD"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "TRAP DRUMS",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 469
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 80
+          },
+          {
+            "id": "channel-bass-7",
+            "name": "ACID 303",
+            "instrumentId": "acid_303",
+            "role": "bass",
+            "notes": 241
+          },
+          {
+            "id": "channel-pads-8",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 80
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "COWBELL",
+            "instrumentId": "tr808_cowbell",
+            "role": "melody",
+            "notes": 125
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "SUPERSAW",
+            "instrumentId": "supersaw",
+            "role": "melody",
+            "notes": 31
+          }
+        ],
+        "notes": 1026
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-w1uTKO/neon-drift.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "neon-drift",
+        "durationSec": 67.606,
+        "renderMs": 9963,
+        "bytes": 12320816,
+        "sha256": "422c90ceaf922a39",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3080193,
+          "durationSec": 69.846,
+          "peak": 0.8912,
+          "rms": 0.2003,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 70,
+          "snares": 74,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2003,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/36-phonk-drift.json",
@@ -16499,7 +16702,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/36-phonk-drift.mid",
       "baseName": "36-phonk-drift",
       "durationSec": 67.606,
-      "renderMs": 12927,
+      "renderMs": 9870,
       "bytes": 12320816,
       "sha256": "422c90ceaf922a39",
       "analysis": {
@@ -16519,6 +16722,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 67.6,
+    "notes": 557,
+    "melodyCoverage": 0.8,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.266,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2003,
+    "clipping": false
   },
   "ok": true
 }

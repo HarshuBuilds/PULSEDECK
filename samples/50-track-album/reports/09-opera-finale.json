@@ -733,7 +733,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:16:19.459Z",
+        "savedAt": "2026-12-15T21:45:28.364Z",
         "title": "LA LUNA CADUTA",
         "persona": "orchestral",
         "brief": {
@@ -5492,8 +5492,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365779417,
-            "updatedAt": 1797365779417,
+            "createdAt": 1797371128320,
+            "updatedAt": 1797371128320,
             "persona": "orchestral",
             "migratedFrom": 1,
             "source": "script",
@@ -6138,39 +6138,6 @@
           }
         ],
         "notes": 246
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-FwWX15/la-luna-caduta.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "la-luna-caduta",
-        "durationSec": 85.263,
-        "renderMs": 11627,
-        "bytes": 15435604,
-        "sha256": "d2547258d1cadca5",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3858890,
-          "durationSec": 87.503,
-          "peak": 0.8912,
-          "rms": 0.223,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 0,
-          "snares": 0,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.223,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -6180,6 +6147,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 27,
@@ -6621,6 +6592,236 @@
         "notes": 245
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/09-opera-finale.json",
+      "title": "LA LUNA CADUTA",
+      "bars": 27,
+      "audit": {
+        "bars": 27,
+        "seconds": 85.3,
+        "notes": 224,
+        "drumHits": 21,
+        "notesPerBar": 8.3,
+        "melodyCoverage": 0.78,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 7,
+        "outOfRange": 0,
+        "clash": 0.428,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "LA LUNA CADUTA",
+        "bpm": 76,
+        "timeSignature": "4/4",
+        "scale": "D_harmonic_minor",
+        "key": "D2",
+        "bars": 27,
+        "durationSec": 85.263,
+        "acoustics": "cathedral",
+        "persona": "orchestral",
+        "sectionCount": 5,
+        "notesPerBar": 9.07,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 3,
+            "startBar": 0,
+            "notes": 12,
+            "notesPerBar": 4,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "STRINGS",
+              "TUBA"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 7,
+            "startBar": 3,
+            "notes": 63,
+            "notesPerBar": 9,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "STRINGS",
+              "TUBA",
+              "SOPRANO",
+              "TIMPANI"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 7,
+            "startBar": 10,
+            "notes": 81,
+            "notesPerBar": 11.57,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "STRINGS",
+              "TUBA",
+              "SOPRANO",
+              "BRASS SECTION",
+              "TIMPANI"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 7,
+            "startBar": 17,
+            "notes": 77,
+            "notesPerBar": 11,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "STRINGS",
+              "TUBA",
+              "SOPRANO",
+              "BRASS SECTION",
+              "TIMPANI"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 3,
+            "startBar": 24,
+            "notes": 12,
+            "notesPerBar": 4,
+            "parts": [
+              "PIPE ORGAN",
+              "CHOIR AAH",
+              "STRINGS",
+              "TUBA"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "PIPE ORGAN",
+            "instrumentId": "pipe_organ",
+            "role": "keys",
+            "notes": 27
+          },
+          {
+            "id": "channel-choir-6",
+            "name": "CHOIR AAH",
+            "instrumentId": "choir_aah",
+            "role": "choir",
+            "notes": 27
+          },
+          {
+            "id": "channel-strings-7",
+            "name": "STRINGS",
+            "instrumentId": "string_ensemble",
+            "role": "strings",
+            "notes": 27
+          },
+          {
+            "id": "channel-brass-8",
+            "name": "TUBA",
+            "instrumentId": "tuba",
+            "role": "brass",
+            "notes": 27
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "SOPRANO",
+            "instrumentId": "soprano_lead",
+            "role": "melody",
+            "notes": 88
+          },
+          {
+            "id": "channel-brass-10",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "brass",
+            "notes": 28
+          },
+          {
+            "id": "channel-drums-11",
+            "name": "TIMPANI",
+            "instrumentId": "timpani",
+            "role": "drums",
+            "notes": 21
+          }
+        ],
+        "notes": 245
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-jHEudk/la-luna-caduta.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "la-luna-caduta",
+        "durationSec": 85.263,
+        "renderMs": 8997,
+        "bytes": 15435604,
+        "sha256": "26983c5df764474e",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3858890,
+          "durationSec": 87.503,
+          "peak": 0.8912,
+          "rms": 0.2295,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 0,
+          "snares": 0,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2295,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/09-opera-finale.json",
@@ -6629,7 +6830,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/09-opera-finale.mid",
       "baseName": "09-opera-finale",
       "durationSec": 85.263,
-      "renderMs": 11890,
+      "renderMs": 8963,
       "bytes": 15435604,
       "sha256": "26983c5df764474e",
       "analysis": {
@@ -6649,6 +6850,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 85.3,
+    "notes": 224,
+    "melodyCoverage": 0.78,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.428,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2295,
+    "clipping": false
   },
   "ok": true
 }

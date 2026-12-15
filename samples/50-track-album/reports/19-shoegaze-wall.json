@@ -733,7 +733,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:17:56.358Z",
+        "savedAt": "2026-12-15T21:44:11.617Z",
         "title": "SOFT STATIC",
         "persona": "phonk",
         "brief": {
@@ -9698,8 +9698,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365876238,
-            "updatedAt": 1797365876238,
+            "createdAt": 1797371051566,
+            "updatedAt": 1797371051566,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -10358,39 +10358,6 @@
           }
         ],
         "notes": 589
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-fnB1vJ/soft-static.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "soft-static",
-        "durationSec": 84.444,
-        "renderMs": 9900,
-        "bytes": 15291180,
-        "sha256": "10f0d4370f1fbf16",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3822784,
-          "durationSec": 86.684,
-          "peak": 0.8912,
-          "rms": 0.1846,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 45,
-          "snares": 69,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1846,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -10400,6 +10367,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 38,
@@ -10847,6 +10818,242 @@
         "notes": 589
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/19-shoegaze-wall.json",
+      "title": "SOFT STATIC",
+      "bars": 38,
+      "audit": {
+        "bars": 38,
+        "seconds": 84.4,
+        "notes": 293,
+        "drumHits": 296,
+        "notesPerBar": 7.71,
+        "melodyCoverage": 0.79,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.208,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "SOFT STATIC",
+        "bpm": 108,
+        "timeSignature": "4/4",
+        "scale": "C_major",
+        "key": "C2",
+        "bars": 38,
+        "durationSec": 84.444,
+        "acoustics": "cathedral",
+        "persona": "phonk",
+        "sectionCount": 6,
+        "notesPerBar": 15.5,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 20,
+            "notesPerBar": 5,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 7,
+            "startBar": 4,
+            "notes": 150,
+            "notesPerBar": 21.43,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS",
+              "ROCK KIT",
+              "MELLOTRON"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 7,
+            "startBar": 11,
+            "notes": 147,
+            "notesPerBar": 21,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS",
+              "ROCK KIT",
+              "MELLOTRON"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 7,
+            "startBar": 18,
+            "notes": 62,
+            "notesPerBar": 8.86,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS",
+              "MELLOTRON"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 9,
+            "startBar": 25,
+            "notes": 190,
+            "notesPerBar": 21.11,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS",
+              "ROCK KIT",
+              "MELLOTRON"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 34,
+            "notes": 20,
+            "notesPerBar": 5,
+            "parts": [
+              "OVERDRIVE",
+              "SLOW STRINGS",
+              "WARM PAD",
+              "FINGER BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-guitars-5",
+            "name": "OVERDRIVE",
+            "instrumentId": "overdrive_guitar",
+            "role": "guitars",
+            "notes": 76
+          },
+          {
+            "id": "channel-strings-6",
+            "name": "SLOW STRINGS",
+            "instrumentId": "slow_strings",
+            "role": "strings",
+            "notes": 38
+          },
+          {
+            "id": "channel-pads-7",
+            "name": "WARM PAD",
+            "instrumentId": "warm_pad",
+            "role": "pads",
+            "notes": 38
+          },
+          {
+            "id": "channel-bass-8",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 38
+          },
+          {
+            "id": "channel-drums-9",
+            "name": "ROCK KIT",
+            "instrumentId": "rock_kit",
+            "role": "drums",
+            "notes": 296
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "MELLOTRON",
+            "instrumentId": "mellotron_choir",
+            "role": "melody",
+            "notes": 103
+          }
+        ],
+        "notes": 589
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-I4qeJk/soft-static.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "soft-static",
+        "durationSec": 84.444,
+        "renderMs": 7997,
+        "bytes": 15291180,
+        "sha256": "6fd43a98c669a0f1",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3822784,
+          "durationSec": 86.684,
+          "peak": 0.8912,
+          "rms": 0.1384,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 45,
+          "snares": 69,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1384,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/19-shoegaze-wall.json",
@@ -10855,7 +11062,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/19-shoegaze-wall.mid",
       "baseName": "19-shoegaze-wall",
       "durationSec": 84.444,
-      "renderMs": 7889,
+      "renderMs": 7911,
       "bytes": 15291180,
       "sha256": "6fd43a98c669a0f1",
       "analysis": {
@@ -10875,6 +11082,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 84.4,
+    "notes": 293,
+    "melodyCoverage": 0.79,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.208,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1384,
+    "clipping": false
   },
   "ok": true
 }

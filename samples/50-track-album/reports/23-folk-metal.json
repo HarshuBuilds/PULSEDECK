@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:29:11.784Z",
+        "savedAt": "2026-12-15T21:47:43.411Z",
         "title": "HORN AND HAMMER",
         "persona": "phonk",
         "brief": {
@@ -11493,8 +11493,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366551725,
-            "updatedAt": 1797366551725,
+            "createdAt": 1797371263335,
+            "updatedAt": 1797371263335,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -12178,6 +12178,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 50,
@@ -12816,12 +12820,12 @@
         "notes": 699
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-tT4M8Q/horn-and-hammer.wav",
+        "wavPath": "/tmp/pulsedeck-audit-Z8YQqz/horn-and-hammer.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "horn-and-hammer",
         "durationSec": 66.176,
-        "renderMs": 5809,
+        "renderMs": 6340,
         "bytes": 12068712,
         "sha256": "5645c2c3f9362d42",
         "analysis": {
@@ -12857,7 +12861,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/23-folk-metal.mid",
       "baseName": "23-folk-metal",
       "durationSec": 66.176,
-      "renderMs": 6062,
+      "renderMs": 6656,
       "bytes": 12068712,
       "sha256": "5645c2c3f9362d42",
       "analysis": {

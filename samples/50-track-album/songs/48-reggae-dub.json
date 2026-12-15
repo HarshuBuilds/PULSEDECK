@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:16:54.523Z",
+  "savedAt": "2026-12-15T21:47:48.423Z",
   "title": "BASS CHOIR",
   "persona": "world",
   "brief": {
@@ -8919,8 +8919,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365803038,
-      "updatedAt": 1797365803038,
+      "createdAt": 1797371266929,
+      "updatedAt": 1797371266929,
       "persona": "world",
       "style": "world_ensemble",
       "migratedFrom": 1,

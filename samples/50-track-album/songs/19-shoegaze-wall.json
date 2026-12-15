@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:18:08.765Z",
+  "savedAt": "2026-12-15T21:44:12.933Z",
   "title": "SOFT STATIC",
   "persona": "phonk",
   "brief": {
@@ -9049,8 +9049,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365876238,
-      "updatedAt": 1797365876238,
+      "createdAt": 1797371051566,
+      "updatedAt": 1797371051566,
       "persona": "phonk",
       "style": "rock_band",
       "migratedFrom": 1,

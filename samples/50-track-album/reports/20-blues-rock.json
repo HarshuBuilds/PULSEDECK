@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:18:57.465Z",
+        "savedAt": "2026-12-15T21:45:03.692Z",
         "title": "DUST AND WHISKEY",
         "persona": "jazz",
         "brief": {
@@ -12857,8 +12857,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365937389,
-            "updatedAt": 1797365937389,
+            "createdAt": 1797371103610,
+            "updatedAt": 1797371103610,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -13511,39 +13511,6 @@
           }
         ],
         "notes": 806
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-xFYDuS/dust-and-whiskey.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "dust-and-whiskey",
-        "durationSec": 80.69,
-        "renderMs": 7597,
-        "bytes": 14628836,
-        "sha256": "dd6e94124d5dfe5e",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3657198,
-          "durationSec": 82.93,
-          "peak": 0.8912,
-          "rms": 0.1539,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 46,
-          "snares": 68,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1539,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -13554,6 +13521,11 @@
         "ran the phrase, energy, humanize and masking refinement pass",
         "filled 1 silent post-intro bar(s) from neighbouring bars"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass",
+        "filled 1 silent post-intro bar(s) from neighbouring bars"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 39,
@@ -13993,6 +13965,238 @@
         "notes": 810
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/20-blues-rock.json",
+      "title": "DUST AND WHISKEY",
+      "bars": 39,
+      "audit": {
+        "bars": 39,
+        "seconds": 80.7,
+        "notes": 476,
+        "drumHits": 334,
+        "notesPerBar": 12.21,
+        "melodyCoverage": 0.79,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.22,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "DUST AND WHISKEY",
+        "bpm": 116,
+        "timeSignature": "4/4",
+        "scale": "E_minor",
+        "key": "E2",
+        "bars": 39,
+        "durationSec": 80.69,
+        "acoustics": "room",
+        "persona": "jazz",
+        "sectionCount": 6,
+        "notesPerBar": 20.77,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 32,
+            "notesPerBar": 8,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 7,
+            "startBar": 4,
+            "notes": 183,
+            "notesPerBar": 26.14,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS",
+              "ROCK KIT",
+              "DISTORTION"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 7,
+            "startBar": 11,
+            "notes": 195,
+            "notesPerBar": 27.86,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS",
+              "ROCK KIT",
+              "DISTORTION",
+              "ROCK ORGAN"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 7,
+            "startBar": 18,
+            "notes": 85,
+            "notesPerBar": 12.14,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS",
+              "DISTORTION"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 10,
+            "startBar": 25,
+            "notes": 283,
+            "notesPerBar": 28.3,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS",
+              "ROCK KIT",
+              "DISTORTION",
+              "ROCK ORGAN"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 35,
+            "notes": 32,
+            "notesPerBar": 8,
+            "parts": [
+              "WURLITZER",
+              "OVERDRIVE",
+              "PICK BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "WURLITZER",
+            "instrumentId": "wurlitzer",
+            "role": "keys",
+            "notes": 78
+          },
+          {
+            "id": "channel-guitars-6",
+            "name": "OVERDRIVE",
+            "instrumentId": "overdrive_guitar",
+            "role": "guitars",
+            "notes": 78
+          },
+          {
+            "id": "channel-bass-7",
+            "name": "PICK BASS",
+            "instrumentId": "pick_bass",
+            "role": "bass",
+            "notes": 156
+          },
+          {
+            "id": "channel-drums-8",
+            "name": "ROCK KIT",
+            "instrumentId": "rock_kit",
+            "role": "drums",
+            "notes": 334
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "DISTORTION",
+            "instrumentId": "distortion_guitar",
+            "role": "melody",
+            "notes": 131
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "ROCK ORGAN",
+            "instrumentId": "rock_organ",
+            "role": "melody",
+            "notes": 33
+          }
+        ],
+        "notes": 810
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-QyAQYL/dust-and-whiskey.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "dust-and-whiskey",
+        "durationSec": 80.69,
+        "renderMs": 7170,
+        "bytes": 14628836,
+        "sha256": "4b6989c298a82afd",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3657198,
+          "durationSec": 82.93,
+          "peak": 0.8912,
+          "rms": 0.1599,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 46,
+          "snares": 68,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1599,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/20-blues-rock.json",
@@ -14001,7 +14205,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/20-blues-rock.mid",
       "baseName": "20-blues-rock",
       "durationSec": 80.69,
-      "renderMs": 6581,
+      "renderMs": 7634,
       "bytes": 14628836,
       "sha256": "4b6989c298a82afd",
       "analysis": {
@@ -14021,6 +14225,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 80.7,
+    "notes": 476,
+    "melodyCoverage": 0.79,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.22,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1599,
+    "clipping": false
   },
   "ok": true
 }

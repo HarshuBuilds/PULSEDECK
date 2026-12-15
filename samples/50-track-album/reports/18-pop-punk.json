@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:31:13.247Z",
+        "savedAt": "2026-12-15T21:43:26.234Z",
         "title": "SKATE PARK RADIO",
         "persona": "phonk",
         "brief": {
@@ -11015,8 +11015,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366673193,
-            "updatedAt": 1797366673193,
+            "createdAt": 1797371006183,
+            "updatedAt": 1797371006183,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -11684,6 +11684,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 42,
@@ -12322,12 +12326,12 @@
         "notes": 681
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-To1Bsc/skate-park-radio.wav",
+        "wavPath": "/tmp/pulsedeck-audit-7z6SRh/skate-park-radio.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "skate-park-radio",
         "durationSec": 61.463,
-        "renderMs": 6380,
+        "renderMs": 6347,
         "bytes": 11237328,
         "sha256": "943268130a7a949d",
         "analysis": {
@@ -12363,7 +12367,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/18-pop-punk.mid",
       "baseName": "18-pop-punk",
       "durationSec": 61.463,
-      "renderMs": 6390,
+      "renderMs": 6313,
       "bytes": 11237328,
       "sha256": "943268130a7a949d",
       "analysis": {

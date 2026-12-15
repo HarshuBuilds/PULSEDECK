@@ -712,7 +712,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:31:56.178Z",
+        "savedAt": "2026-12-15T21:43:10.488Z",
         "title": "ACCRA SUNRISE",
         "persona": "world",
         "brief": {
@@ -16498,8 +16498,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366716095,
-            "updatedAt": 1797366716095,
+            "createdAt": 1797370990393,
+            "updatedAt": 1797370990393,
             "persona": "world",
             "migratedFrom": 1,
             "source": "script",
@@ -17155,6 +17155,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 39,
@@ -17784,12 +17788,12 @@
         "notes": 1194
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-I1moBF/accra-sunrise.wav",
+        "wavPath": "/tmp/pulsedeck-audit-zSuqrZ/accra-sunrise.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "accra-sunrise",
         "durationSec": 82.105,
-        "renderMs": 7618,
+        "renderMs": 6898,
         "bytes": 14878552,
         "sha256": "3e493f1338898e90",
         "analysis": {
@@ -17825,7 +17829,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/43-afrobeat-highlife.mid",
       "baseName": "43-afrobeat-highlife",
       "durationSec": 82.105,
-      "renderMs": 7175,
+      "renderMs": 7735,
       "bytes": 14878552,
       "sha256": "3e493f1338898e90",
       "analysis": {

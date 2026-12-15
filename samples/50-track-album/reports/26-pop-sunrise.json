@@ -734,7 +734,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:30:00.490Z",
+        "savedAt": "2026-12-15T21:39:33.496Z",
         "title": "GOLDEN HOUR",
         "persona": "synthwave",
         "brief": {
@@ -10947,8 +10947,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366600429,
-            "updatedAt": 1797366600429,
+            "createdAt": 1797370773413,
+            "updatedAt": 1797370773413,
             "persona": "synthwave",
             "migratedFrom": 1,
             "source": "script",
@@ -11621,6 +11621,11 @@
         "ran the phrase, energy, humanize and masking refinement pass",
         "filled 1 silent post-intro bar(s) from neighbouring bars"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass",
+        "filled 1 silent post-intro bar(s) from neighbouring bars"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 40,
@@ -12271,12 +12276,12 @@
         "notes": 668
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-YH3iKW/golden-hour.wav",
+        "wavPath": "/tmp/pulsedeck-audit-TzJoJr/golden-hour.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "golden-hour",
         "durationSec": 81.356,
-        "renderMs": 8103,
+        "renderMs": 8150,
         "bytes": 14746368,
         "sha256": "f7266f03f6f07960",
         "analysis": {
@@ -12312,7 +12317,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/26-pop-sunrise.mid",
       "baseName": "26-pop-sunrise",
       "durationSec": 81.356,
-      "renderMs": 8578,
+      "renderMs": 8890,
       "bytes": 14746368,
       "sha256": "f7266f03f6f07960",
       "analysis": {

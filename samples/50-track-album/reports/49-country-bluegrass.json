@@ -647,7 +647,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:32:51.660Z",
+        "savedAt": "2026-12-15T21:48:36.107Z",
         "title": "RED ROAD",
         "persona": "lofi",
         "brief": {
@@ -11842,8 +11842,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366771609,
-            "updatedAt": 1797366771609,
+            "createdAt": 1797371316031,
+            "updatedAt": 1797371316031,
             "persona": "lofi",
             "migratedFrom": 1,
             "source": "script",
@@ -12435,6 +12435,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 36,
@@ -12998,12 +13002,12 @@
         "notes": 771
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-IwOBE0/red-road.wav",
+        "wavPath": "/tmp/pulsedeck-audit-363GCD/red-road.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "red-road",
         "durationSec": 67.5,
-        "renderMs": 7224,
+        "renderMs": 7291,
         "bytes": 12302180,
         "sha256": "f11bb4819ff4001c",
         "analysis": {
@@ -13039,7 +13043,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/49-country-bluegrass.mid",
       "baseName": "49-country-bluegrass",
       "durationSec": 67.5,
-      "renderMs": 7332,
+      "renderMs": 7381,
       "bytes": 12302180,
       "sha256": "f11bb4819ff4001c",
       "analysis": {

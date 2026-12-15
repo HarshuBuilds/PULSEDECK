@@ -3,6 +3,12 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.16.4] — 50-Track Sample Album Renders Rebuilt by the Builder
+
+### Changed
+- **Renders genuinely regenerated** — deleted `samples/50-track-album/renders/` and ran `samples/50-track-album/build-album.mjs build --from 1 --to 50 --force` (4 parallel ranges). It wrote all 150 files (50 WAV, 50 `_beats.json`, 50 `.mid`) fresh into `samples/50-track-album/renders/` with no writes to `.pulsedeck/renders/50/`; all 50 tracks passed the final `audit --audio` gate.
+- **Album data refreshed from the rebuild** — regenerated songs, reports, `final-gates.json` and `README.md` from the new build (the ARP density fix changed the 18 arp-based sample tracks); the builder report command and tracked-renders wording stay in sync.
+
 ## [3.16.3] — 50-Track Sample Album Renders Tracked in Repo
 
 ### Changed

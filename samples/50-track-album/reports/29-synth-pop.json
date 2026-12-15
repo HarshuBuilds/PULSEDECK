@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:31:47.978Z",
+        "savedAt": "2026-12-15T21:42:07.467Z",
         "title": "NEON BUBBLEGUM",
         "persona": "synthwave",
         "brief": {
@@ -12436,8 +12436,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366707894,
-            "updatedAt": 1797366707894,
+            "createdAt": 1797370927384,
+            "updatedAt": 1797370927384,
             "persona": "synthwave",
             "migratedFrom": 1,
             "source": "script",
@@ -13101,6 +13101,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 40,
@@ -13739,12 +13743,12 @@
         "notes": 798
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-AnX7V2/neon-bubblegum.wav",
+        "wavPath": "/tmp/pulsedeck-audit-AS8J8A/neon-bubblegum.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "neon-bubblegum",
         "durationSec": 80,
-        "renderMs": 6927,
+        "renderMs": 6853,
         "bytes": 14507180,
         "sha256": "03addc845c238958",
         "analysis": {
@@ -13780,7 +13784,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/29-synth-pop.mid",
       "baseName": "29-synth-pop",
       "durationSec": 80,
-      "renderMs": 6600,
+      "renderMs": 6853,
       "bytes": 14507180,
       "sha256": "03addc845c238958",
       "analysis": {

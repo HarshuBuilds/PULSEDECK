@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:14:20.225Z",
+        "savedAt": "2026-12-15T21:45:50.876Z",
         "title": "MIRROR BALL",
         "persona": "synthwave",
         "brief": {
@@ -13089,8 +13089,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365660111,
-            "updatedAt": 1797365660111,
+            "createdAt": 1797371150783,
+            "updatedAt": 1797371150783,
             "persona": "synthwave",
             "migratedFrom": 1,
             "source": "script",
@@ -13745,39 +13745,6 @@
           }
         ],
         "notes": 847
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-E7XLE9/mirror-ball.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "mirror-ball",
-        "durationSec": 81.356,
-        "renderMs": 11327,
-        "bytes": 14746368,
-        "sha256": "687bdba801ab8ed0",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3686581,
-          "durationSec": 83.596,
-          "peak": 0.8912,
-          "rms": 0.2292,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 80,
-          "snares": 71,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2292,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -13787,6 +13754,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 40,
@@ -14226,6 +14197,238 @@
         "notes": 847
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/46-funk-disco.json",
+      "title": "MIRROR BALL",
+      "bars": 40,
+      "audit": {
+        "bars": 40,
+        "seconds": 81.4,
+        "notes": 504,
+        "drumHits": 343,
+        "notesPerBar": 12.6,
+        "melodyCoverage": 0.8,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.158,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "MIRROR BALL",
+        "bpm": 118,
+        "timeSignature": "4/4",
+        "scale": "D_mixolydian",
+        "key": "D2",
+        "bars": 40,
+        "durationSec": 81.356,
+        "acoustics": "studio",
+        "persona": "synthwave",
+        "sectionCount": 6,
+        "notesPerBar": 21.18,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 32,
+            "notesPerBar": 8,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 4,
+            "notes": 212,
+            "notesPerBar": 26.5,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 12,
+            "notes": 227,
+            "notesPerBar": 28.38,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "ALTO SAX",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 20,
+            "notes": 103,
+            "notesPerBar": 12.88,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 8,
+            "startBar": 28,
+            "notes": 241,
+            "notesPerBar": 30.13,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "ALTO SAX",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 36,
+            "notes": 32,
+            "notesPerBar": 8,
+            "parts": [
+              "STEEL GUITAR",
+              "ROCK ORGAN",
+              "FINGER BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-guitars-5",
+            "name": "STEEL GUITAR",
+            "instrumentId": "steel_guitar",
+            "role": "guitars",
+            "notes": 80
+          },
+          {
+            "id": "channel-keys-6",
+            "name": "ROCK ORGAN",
+            "instrumentId": "rock_organ",
+            "role": "keys",
+            "notes": 80
+          },
+          {
+            "id": "channel-bass-7",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 160
+          },
+          {
+            "id": "channel-drums-8",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 343
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "ALTO SAX",
+            "instrumentId": "alto_sax",
+            "role": "melody",
+            "notes": 152
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "melody",
+            "notes": 32
+          }
+        ],
+        "notes": 847
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-JbzKLy/mirror-ball.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "mirror-ball",
+        "durationSec": 81.356,
+        "renderMs": 8290,
+        "bytes": 14746368,
+        "sha256": "64bf413bc271428f",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3686581,
+          "durationSec": 83.596,
+          "peak": 0.8912,
+          "rms": 0.2191,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 80,
+          "snares": 71,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2191,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/46-funk-disco.json",
@@ -14234,7 +14437,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/46-funk-disco.mid",
       "baseName": "46-funk-disco",
       "durationSec": 81.356,
-      "renderMs": 8347,
+      "renderMs": 7302,
       "bytes": 14746368,
       "sha256": "64bf413bc271428f",
       "analysis": {
@@ -14254,6 +14457,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 81.4,
+    "notes": 504,
+    "melodyCoverage": 0.8,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.158,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2191,
+    "clipping": false
   },
   "ok": true
 }

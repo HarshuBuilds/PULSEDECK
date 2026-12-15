@@ -674,7 +674,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:15:42.230Z",
+        "savedAt": "2026-12-15T21:49:32.910Z",
         "title": "LATE NIGHT MOTION",
         "persona": "phonk",
         "brief": {
@@ -13289,8 +13289,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365742123,
-            "updatedAt": 1797365742123,
+            "createdAt": 1797371372815,
+            "updatedAt": 1797371372815,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -13908,39 +13908,6 @@
           }
         ],
         "notes": 884
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-CuXOTu/late-night-motion.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "late-night-motion",
-        "durationSec": 75.429,
-        "renderMs": 13902,
-        "bytes": 13700780,
-        "sha256": "ed1db36fc0818de6",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3425184,
-          "durationSec": 77.669,
-          "peak": 0.8912,
-          "rms": 0.1934,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 72,
-          "snares": 81,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1934,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -13950,6 +13917,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 44,
@@ -14357,6 +14328,225 @@
         "notes": 882
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/37-trap-night.json",
+      "title": "LATE NIGHT MOTION",
+      "bars": 44,
+      "audit": {
+        "bars": 44,
+        "seconds": 75.4,
+        "notes": 345,
+        "drumHits": 537,
+        "notesPerBar": 7.84,
+        "melodyCoverage": 0.77,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.188,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "LATE NIGHT MOTION",
+        "bpm": 140,
+        "timeSignature": "4/4",
+        "scale": "G_minor",
+        "key": "G2",
+        "bars": 44,
+        "durationSec": 75.429,
+        "acoustics": "studio",
+        "persona": "phonk",
+        "sectionCount": 6,
+        "notesPerBar": 20.05,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 5,
+            "startBar": 0,
+            "notes": 20,
+            "notesPerBar": 4,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 5,
+            "notes": 227,
+            "notesPerBar": 28.38,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 13,
+            "notes": 251,
+            "notesPerBar": 31.38,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "COWBELL"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 21,
+            "notes": 60,
+            "notesPerBar": 7.5,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 10,
+            "startBar": 29,
+            "notes": 304,
+            "notesPerBar": 30.4,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "COWBELL"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 5,
+            "startBar": 39,
+            "notes": 20,
+            "notesPerBar": 4,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "TRAP DRUMS",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 537
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 88
+          },
+          {
+            "id": "channel-pads-7",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 88
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 134
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "COWBELL",
+            "instrumentId": "tr808_cowbell",
+            "role": "melody",
+            "notes": 35
+          }
+        ],
+        "notes": 882
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-y0ktVm/late-night-motion.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "late-night-motion",
+        "durationSec": 75.429,
+        "renderMs": 8756,
+        "bytes": 13700780,
+        "sha256": "88a4746ddd65a2b3",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3425184,
+          "durationSec": 77.669,
+          "peak": 0.8912,
+          "rms": 0.1947,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 72,
+          "snares": 81,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1947,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/37-trap-night.json",
@@ -14365,7 +14555,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/37-trap-night.mid",
       "baseName": "37-trap-night",
       "durationSec": 75.429,
-      "renderMs": 12820,
+      "renderMs": 9106,
       "bytes": 13700780,
       "sha256": "88a4746ddd65a2b3",
       "analysis": {
@@ -14385,6 +14575,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 75.4,
+    "notes": 345,
+    "melodyCoverage": 0.77,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.188,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1947,
+    "clipping": false
   },
   "ok": true
 }

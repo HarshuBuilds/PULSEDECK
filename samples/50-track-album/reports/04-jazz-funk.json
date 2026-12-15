@@ -673,7 +673,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:11:17.162Z",
+        "savedAt": "2026-12-15T21:41:23.611Z",
         "title": "GREASE CIRCUIT",
         "persona": "jazz",
         "brief": {
@@ -14998,8 +14998,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365477049,
-            "updatedAt": 1797365477049,
+            "createdAt": 1797370883538,
+            "updatedAt": 1797370883538,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -15613,39 +15613,6 @@
           }
         ],
         "notes": 1033
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-WuqQRy/grease-circuit.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "grease-circuit",
-        "durationSec": 81.29,
-        "renderMs": 9340,
-        "bytes": 14734796,
-        "sha256": "ed32b6dc67eb50ea",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3683688,
-          "durationSec": 83.53,
-          "peak": 0.8912,
-          "rms": 0.1897,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 66,
-          "snares": 79,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1897,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -15655,6 +15622,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 42,
@@ -16062,6 +16033,225 @@
         "notes": 1032
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/04-jazz-funk.json",
+      "title": "GREASE CIRCUIT",
+      "bars": 42,
+      "audit": {
+        "bars": 42,
+        "seconds": 81.3,
+        "notes": 550,
+        "drumHits": 482,
+        "notesPerBar": 13.1,
+        "melodyCoverage": 0.76,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.186,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "GREASE CIRCUIT",
+        "bpm": 124,
+        "timeSignature": "4/4",
+        "scale": "G_dorian",
+        "key": "G2",
+        "bars": 42,
+        "durationSec": 81.29,
+        "acoustics": "studio",
+        "persona": "jazz",
+        "sectionCount": 6,
+        "notesPerBar": 24.57,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 5,
+            "startBar": 0,
+            "notes": 44,
+            "notesPerBar": 8.8,
+            "parts": [
+              "FINGER BASS",
+              "WURLITZER"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 5,
+            "notes": 264,
+            "notesPerBar": 33,
+            "parts": [
+              "ACOUSTIC KIT",
+              "FINGER BASS",
+              "WURLITZER",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 13,
+            "notes": 282,
+            "notesPerBar": 35.25,
+            "parts": [
+              "ACOUSTIC KIT",
+              "FINGER BASS",
+              "WURLITZER",
+              "ALTO SAX",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 21,
+            "notes": 107,
+            "notesPerBar": 13.38,
+            "parts": [
+              "FINGER BASS",
+              "WURLITZER",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 8,
+            "startBar": 29,
+            "notes": 288,
+            "notesPerBar": 36,
+            "parts": [
+              "ACOUSTIC KIT",
+              "FINGER BASS",
+              "WURLITZER",
+              "ALTO SAX",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 5,
+            "startBar": 37,
+            "notes": 47,
+            "notesPerBar": 9.4,
+            "parts": [
+              "FINGER BASS",
+              "WURLITZER"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 482
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 311
+          },
+          {
+            "id": "channel-keys-7",
+            "name": "WURLITZER",
+            "instrumentId": "wurlitzer",
+            "role": "keys",
+            "notes": 84
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "ALTO SAX",
+            "instrumentId": "alto_sax",
+            "role": "melody",
+            "notes": 123
+          },
+          {
+            "id": "channel-brass-9",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "brass",
+            "notes": 32
+          }
+        ],
+        "notes": 1032
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-Tb2FRn/grease-circuit.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "grease-circuit",
+        "durationSec": 81.29,
+        "renderMs": 7356,
+        "bytes": 14734796,
+        "sha256": "abf0432b1a8178ac",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3683688,
+          "durationSec": 83.53,
+          "peak": 0.8912,
+          "rms": 0.212,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 66,
+          "snares": 79,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.212,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/04-jazz-funk.json",
@@ -16070,7 +16260,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/04-jazz-funk.mid",
       "baseName": "04-jazz-funk",
       "durationSec": 81.29,
-      "renderMs": 10445,
+      "renderMs": 8207,
       "bytes": 14734796,
       "sha256": "abf0432b1a8178ac",
       "analysis": {
@@ -16090,6 +16280,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 81.3,
+    "notes": 550,
+    "melodyCoverage": 0.76,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.186,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.212,
+    "clipping": false
   },
   "ok": true
 }

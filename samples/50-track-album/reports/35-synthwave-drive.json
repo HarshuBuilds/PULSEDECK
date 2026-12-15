@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:30:59.307Z",
+        "savedAt": "2026-12-15T21:47:39.635Z",
         "title": "NIGHT RIDER 84",
         "persona": "synthwave",
         "brief": {
@@ -12444,8 +12444,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366659233,
-            "updatedAt": 1797366659233,
+            "createdAt": 1797371259585,
+            "updatedAt": 1797371259585,
             "persona": "synthwave",
             "migratedFrom": 1,
             "source": "script",
@@ -13107,6 +13107,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 39,
@@ -13745,12 +13749,12 @@
         "notes": 800
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-M31rQt/night-rider-84.wav",
+        "wavPath": "/tmp/pulsedeck-audit-lGuPKw/night-rider-84.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "night-rider-84",
         "durationSec": 83.571,
-        "renderMs": 8602,
+        "renderMs": 8328,
         "bytes": 15137180,
         "sha256": "a8ecadaf1930af4f",
         "analysis": {
@@ -13786,7 +13790,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/35-synthwave-drive.mid",
       "baseName": "35-synthwave-drive",
       "durationSec": 83.571,
-      "renderMs": 8963,
+      "renderMs": 8024,
       "bytes": 15137180,
       "sha256": "a8ecadaf1930af4f",
       "analysis": {

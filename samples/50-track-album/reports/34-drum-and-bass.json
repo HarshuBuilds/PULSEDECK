@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:12:02.059Z",
+        "savedAt": "2026-12-15T21:46:41.834Z",
         "title": "PAPER PLANES",
         "persona": "phonk",
         "brief": {
@@ -15862,8 +15862,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365521972,
-            "updatedAt": 1797365521972,
+            "createdAt": 1797371201764,
+            "updatedAt": 1797371201764,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -16528,39 +16528,6 @@
           }
         ],
         "notes": 1039
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-hH2tOF/paper-planes.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "paper-planes",
-        "durationSec": 62.069,
-        "renderMs": 13126,
-        "bytes": 11344148,
-        "sha256": "2c4cea2b1ab194fb",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 2836026,
-          "durationSec": 64.309,
-          "peak": 0.8912,
-          "rms": 0.2265,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 76,
-          "snares": 71,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2265,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -16570,6 +16537,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 45,
@@ -17009,6 +16980,238 @@
         "notes": 1038
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/34-drum-and-bass.json",
+      "title": "PAPER PLANES",
+      "bars": 45,
+      "audit": {
+        "bars": 45,
+        "seconds": 62.1,
+        "notes": 566,
+        "drumHits": 472,
+        "notesPerBar": 12.58,
+        "melodyCoverage": 1,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.201,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "PAPER PLANES",
+        "bpm": 174,
+        "timeSignature": "4/4",
+        "scale": "E_minor",
+        "key": "E2",
+        "bars": 45,
+        "durationSec": 62.069,
+        "acoustics": "studio",
+        "persona": "phonk",
+        "sectionCount": 6,
+        "notesPerBar": 23.07,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 5,
+            "startBar": 0,
+            "notes": 46,
+            "notesPerBar": 9.2,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 5,
+            "notes": 246,
+            "notesPerBar": 30.75,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 13,
+            "notes": 250,
+            "notesPerBar": 31.25,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "FM PLUCK",
+              "ACID 303"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 21,
+            "notes": 97,
+            "notesPerBar": 12.13,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 11,
+            "startBar": 29,
+            "notes": 349,
+            "notesPerBar": 31.73,
+            "parts": [
+              "TRAP DRUMS",
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK",
+              "FM PLUCK",
+              "ACID 303"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 5,
+            "startBar": 40,
+            "notes": 50,
+            "notesPerBar": 10,
+            "parts": [
+              "TITAN 808",
+              "ATMOS PAD",
+              "FM PLUCK"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "TRAP DRUMS",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 472
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 256
+          },
+          {
+            "id": "channel-pads-7",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 90
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 88
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 95
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "ACID 303",
+            "instrumentId": "acid_303",
+            "role": "melody",
+            "notes": 37
+          }
+        ],
+        "notes": 1038
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-4Z7kDN/paper-planes.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "paper-planes",
+        "durationSec": 62.069,
+        "renderMs": 8912,
+        "bytes": 11344148,
+        "sha256": "06fa1486046b44cb",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 2836026,
+          "durationSec": 64.309,
+          "peak": 0.8912,
+          "rms": 0.2265,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 76,
+          "snares": 71,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2265,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/34-drum-and-bass.json",
@@ -17017,7 +17220,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/34-drum-and-bass.mid",
       "baseName": "34-drum-and-bass",
       "durationSec": 62.069,
-      "renderMs": 13371,
+      "renderMs": 9946,
       "bytes": 11344148,
       "sha256": "06fa1486046b44cb",
       "analysis": {
@@ -17037,6 +17240,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 62.1,
+    "notes": 566,
+    "melodyCoverage": 1,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.201,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2265,
+    "clipping": false
   },
   "ok": true
 }

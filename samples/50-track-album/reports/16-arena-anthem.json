@@ -781,7 +781,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:29:11.837Z",
+        "savedAt": "2026-12-15T21:41:18.858Z",
         "title": "IRON HORIZON",
         "persona": "phonk",
         "brief": {
@@ -12646,8 +12646,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366551753,
-            "updatedAt": 1797366551753,
+            "createdAt": 1797370878725,
+            "updatedAt": 1797370878725,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -13376,6 +13376,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 46,
@@ -14071,12 +14075,12 @@
         "notes": 740
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-7fApGY/iron-horizon.wav",
+        "wavPath": "/tmp/pulsedeck-audit-LggBXz/iron-horizon.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "iron-horizon",
         "durationSec": 64.688,
-        "renderMs": 7993,
+        "renderMs": 8753,
         "bytes": 11806056,
         "sha256": "0f823677792f0bc8",
         "analysis": {
@@ -14112,7 +14116,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/16-arena-anthem.mid",
       "baseName": "16-arena-anthem",
       "durationSec": 64.688,
-      "renderMs": 7580,
+      "renderMs": 9671,
       "bytes": 11806056,
       "sha256": "0f823677792f0bc8",
       "analysis": {

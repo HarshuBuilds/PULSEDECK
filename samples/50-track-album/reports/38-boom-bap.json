@@ -639,7 +639,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:16:53.714Z",
+        "savedAt": "2026-12-15T21:50:28.491Z",
         "title": "DUSTY CRATE",
         "persona": "lofi",
         "brief": {
@@ -11126,8 +11126,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365813623,
-            "updatedAt": 1797365813623,
+            "createdAt": 1797371428442,
+            "updatedAt": 1797371428442,
             "persona": "lofi",
             "migratedFrom": 1,
             "source": "script",
@@ -11696,39 +11696,6 @@
           }
         ],
         "notes": 771
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-4T14hj/dusty-crate.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "dusty-crate",
-        "durationSec": 85.333,
-        "renderMs": 9774,
-        "bytes": 15447980,
-        "sha256": "0fe484d4d0423434",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3861984,
-          "durationSec": 87.573,
-          "peak": 0.8912,
-          "rms": 0.1354,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 66,
-          "snares": 71,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1354,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -11739,6 +11706,11 @@
         "ran the phrase, energy, humanize and masking refinement pass",
         "filled 2 silent post-intro bar(s) from neighbouring bars"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass",
+        "filled 2 silent post-intro bar(s) from neighbouring bars"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 32,
@@ -12120,6 +12092,212 @@
         "notes": 775
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/38-boom-bap.json",
+      "title": "DUSTY CRATE",
+      "bars": 32,
+      "audit": {
+        "bars": 32,
+        "seconds": 85.3,
+        "notes": 312,
+        "drumHits": 463,
+        "notesPerBar": 9.75,
+        "melodyCoverage": 0.75,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.191,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "DUSTY CRATE",
+        "bpm": 90,
+        "timeSignature": "4/4",
+        "scale": "F_minor",
+        "key": "F2",
+        "bars": 32,
+        "durationSec": 85.333,
+        "acoustics": "room",
+        "persona": "lofi",
+        "sectionCount": 5,
+        "notesPerBar": 24.22,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 24,
+            "notesPerBar": 6,
+            "parts": [
+              "UPRIGHT BASS",
+              "WURLITZER"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 4,
+            "notes": 234,
+            "notesPerBar": 29.25,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "WURLITZER",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 12,
+            "notes": 249,
+            "notesPerBar": 31.13,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "WURLITZER",
+              "FM PLUCK",
+              "TENOR SAX"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 8,
+            "startBar": 20,
+            "notes": 244,
+            "notesPerBar": 30.5,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "WURLITZER",
+              "FM PLUCK",
+              "TENOR SAX"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 28,
+            "notes": 24,
+            "notesPerBar": 6,
+            "parts": [
+              "UPRIGHT BASS",
+              "WURLITZER"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "JAZZ KIT",
+            "instrumentId": "jazz_kit",
+            "role": "drums",
+            "notes": 463
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "UPRIGHT BASS",
+            "instrumentId": "upright_bass",
+            "role": "bass",
+            "notes": 128
+          },
+          {
+            "id": "channel-keys-7",
+            "name": "WURLITZER",
+            "instrumentId": "wurlitzer",
+            "role": "keys",
+            "notes": 64
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 89
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "TENOR SAX",
+            "instrumentId": "tenor_sax",
+            "role": "melody",
+            "notes": 31
+          }
+        ],
+        "notes": 775
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-9zV0P0/dusty-crate.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "dusty-crate",
+        "durationSec": 85.333,
+        "renderMs": 5857,
+        "bytes": 15447980,
+        "sha256": "885f41254c611bd5",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3861984,
+          "durationSec": 87.573,
+          "peak": 0.8912,
+          "rms": 0.1385,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 66,
+          "snares": 71,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1385,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/38-boom-bap.json",
@@ -12128,7 +12306,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/38-boom-bap.mid",
       "baseName": "38-boom-bap",
       "durationSec": 85.333,
-      "renderMs": 9314,
+      "renderMs": 5764,
       "bytes": 15447980,
       "sha256": "885f41254c611bd5",
       "analysis": {
@@ -12148,6 +12326,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 85.3,
+    "notes": 312,
+    "melodyCoverage": 0.75,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.191,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1385,
+    "clipping": false
   },
   "ok": true
 }

@@ -639,7 +639,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:16:43.128Z",
+        "savedAt": "2026-12-15T21:47:46.994Z",
         "title": "BASS CHOIR",
         "persona": "world",
         "brief": {
@@ -9492,8 +9492,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365803038,
-            "updatedAt": 1797365803038,
+            "createdAt": 1797371266929,
+            "updatedAt": 1797371266929,
             "persona": "world",
             "migratedFrom": 1,
             "source": "script",
@@ -10056,39 +10056,6 @@
           }
         ],
         "notes": 610
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-0J2r42/bass-choir.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "bass-choir",
-        "durationSec": 89.231,
-        "renderMs": 9092,
-        "bytes": 16135488,
-        "sha256": "91af0bec7f7e378a",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 4033861,
-          "durationSec": 91.471,
-          "peak": 0.8912,
-          "rms": 0.2001,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 44,
-          "snares": 69,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2001,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -10098,6 +10065,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 29,
@@ -10479,6 +10450,212 @@
         "notes": 610
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/48-reggae-dub.json",
+      "title": "BASS CHOIR",
+      "bars": 29,
+      "audit": {
+        "bars": 29,
+        "seconds": 89.2,
+        "notes": 298,
+        "drumHits": 312,
+        "notesPerBar": 10.28,
+        "melodyCoverage": 0.79,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.165,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "BASS CHOIR",
+        "bpm": 78,
+        "timeSignature": "4/4",
+        "scale": "A_minor",
+        "key": "A2",
+        "bars": 29,
+        "durationSec": 89.231,
+        "acoustics": "room",
+        "persona": "world",
+        "sectionCount": 5,
+        "notesPerBar": 21.03,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 3,
+            "startBar": 0,
+            "notes": 18,
+            "notesPerBar": 6,
+            "parts": [
+              "ROCK ORGAN",
+              "FINGER BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 3,
+            "notes": 188,
+            "notesPerBar": 23.5,
+            "parts": [
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "VIBRAPHONE"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 11,
+            "notes": 206,
+            "notesPerBar": 25.75,
+            "parts": [
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "VIBRAPHONE",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 7,
+            "startBar": 19,
+            "notes": 180,
+            "notesPerBar": 25.71,
+            "parts": [
+              "ROCK ORGAN",
+              "FINGER BASS",
+              "ACOUSTIC KIT",
+              "VIBRAPHONE",
+              "BRASS SECTION"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 3,
+            "startBar": 26,
+            "notes": 18,
+            "notesPerBar": 6,
+            "parts": [
+              "ROCK ORGAN",
+              "FINGER BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "ROCK ORGAN",
+            "instrumentId": "rock_organ",
+            "role": "keys",
+            "notes": 58
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "FINGER BASS",
+            "instrumentId": "finger_bass",
+            "role": "bass",
+            "notes": 116
+          },
+          {
+            "id": "channel-drums-7",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 312
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "VIBRAPHONE",
+            "instrumentId": "vibraphone",
+            "role": "melody",
+            "notes": 94
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "melody",
+            "notes": 30
+          }
+        ],
+        "notes": 610
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-oy3k9b/bass-choir.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "bass-choir",
+        "durationSec": 89.231,
+        "renderMs": 6662,
+        "bytes": 16135488,
+        "sha256": "bbbabd2285902d0c",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 4033861,
+          "durationSec": 91.471,
+          "peak": 0.8912,
+          "rms": 0.2089,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 44,
+          "snares": 69,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2089,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/48-reggae-dub.json",
@@ -10487,7 +10664,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/48-reggae-dub.mid",
       "baseName": "48-reggae-dub",
       "durationSec": 89.231,
-      "renderMs": 7980,
+      "renderMs": 6570,
       "bytes": 16135488,
       "sha256": "bbbabd2285902d0c",
       "analysis": {
@@ -10507,6 +10684,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 89.2,
+    "notes": 298,
+    "melodyCoverage": 0.79,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.165,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2089,
+    "clipping": false
   },
   "ok": true
 }

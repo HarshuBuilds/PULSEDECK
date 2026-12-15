@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:09:10.112Z",
+  "savedAt": "2026-12-15T21:39:48.403Z",
   "title": "BLUE GLASS",
   "persona": "jazz",
   "brief": {
@@ -10494,8 +10494,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365336248,
-      "updatedAt": 1797365336248,
+      "createdAt": 1797370786884,
+      "updatedAt": 1797370786884,
       "persona": "jazz",
       "style": "jazz_quartet",
       "migratedFrom": 1,

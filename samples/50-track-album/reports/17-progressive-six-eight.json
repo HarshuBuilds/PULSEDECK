@@ -782,7 +782,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:30:06.751Z",
+        "savedAt": "2026-12-15T21:42:16.694Z",
         "title": "GLASS ODYSSEY",
         "persona": "phonk",
         "brief": {
@@ -13985,8 +13985,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366606650,
-            "updatedAt": 1797366606650,
+            "createdAt": 1797370936597,
+            "updatedAt": 1797370936597,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -14733,6 +14733,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 55,
@@ -15428,12 +15432,12 @@
         "notes": 841
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-jwNRxz/glass-odyssey.wav",
+        "wavPath": "/tmp/pulsedeck-audit-nCJ89r/glass-odyssey.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "glass-odyssey",
         "durationSec": 79.839,
-        "renderMs": 10384,
+        "renderMs": 12103,
         "bytes": 14478732,
         "sha256": "620de73fa9bb2364",
         "analysis": {
@@ -15469,7 +15473,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/17-progressive-six-eight.mid",
       "baseName": "17-progressive-six-eight",
       "durationSec": 79.839,
-      "renderMs": 10474,
+      "renderMs": 10392,
       "bytes": 14478732,
       "sha256": "620de73fa9bb2364",
       "analysis": {

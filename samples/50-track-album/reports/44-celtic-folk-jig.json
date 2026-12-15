@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:11:59.312Z",
+        "savedAt": "2026-12-15T21:44:03.705Z",
         "title": "GREEN HILLS",
         "persona": "world",
         "brief": {
@@ -13490,8 +13490,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365519174,
-            "updatedAt": 1797365519174,
+            "createdAt": 1797371043627,
+            "updatedAt": 1797371043627,
             "persona": "world",
             "migratedFrom": 1,
             "source": "script",
@@ -14176,39 +14176,6 @@
           }
         ],
         "notes": 842
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-HMLpjp/green-hills.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "green-hills",
-        "durationSec": 78.571,
-        "renderMs": 10428,
-        "bytes": 14255180,
-        "sha256": "b5a0bc62d5627f1a",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3563784,
-          "durationSec": 80.811,
-          "peak": 0.8912,
-          "rms": 0.178,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 63,
-          "snares": 62,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.178,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -14218,6 +14185,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 55,
@@ -14657,6 +14628,238 @@
         "notes": 842
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/44-celtic-folk-jig.json",
+      "title": "GREEN HILLS",
+      "bars": 55,
+      "audit": {
+        "bars": 55,
+        "seconds": 78.6,
+        "notes": 521,
+        "drumHits": 321,
+        "notesPerBar": 9.47,
+        "melodyCoverage": 0.78,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.183,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "GREEN HILLS",
+        "bpm": 126,
+        "timeSignature": "6/8",
+        "scale": "D_major",
+        "key": "D2",
+        "bars": 55,
+        "durationSec": 78.571,
+        "acoustics": "room",
+        "persona": "world",
+        "sectionCount": 6,
+        "notesPerBar": 15.31,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 6,
+            "startBar": 0,
+            "notes": 36,
+            "notesPerBar": 6,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 10,
+            "startBar": 6,
+            "notes": 193,
+            "notesPerBar": 19.3,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS",
+              "ACOUSTIC KIT",
+              "VIOLIN"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 10,
+            "startBar": 16,
+            "notes": 209,
+            "notesPerBar": 20.9,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS",
+              "ACOUSTIC KIT",
+              "VIOLIN",
+              "FLUTE"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 10,
+            "startBar": 26,
+            "notes": 93,
+            "notesPerBar": 9.3,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS",
+              "VIOLIN"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 13,
+            "startBar": 36,
+            "notes": 275,
+            "notesPerBar": 21.15,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS",
+              "ACOUSTIC KIT",
+              "VIOLIN",
+              "FLUTE"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 6,
+            "startBar": 49,
+            "notes": 36,
+            "notesPerBar": 6,
+            "parts": [
+              "STEEL GUITAR",
+              "SLOW STRINGS",
+              "UPRIGHT BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-guitars-5",
+            "name": "STEEL GUITAR",
+            "instrumentId": "steel_guitar",
+            "role": "guitars",
+            "notes": 110
+          },
+          {
+            "id": "channel-strings-6",
+            "name": "SLOW STRINGS",
+            "instrumentId": "slow_strings",
+            "role": "strings",
+            "notes": 110
+          },
+          {
+            "id": "channel-bass-7",
+            "name": "UPRIGHT BASS",
+            "instrumentId": "upright_bass",
+            "role": "bass",
+            "notes": 110
+          },
+          {
+            "id": "channel-drums-8",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 321
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "VIOLIN",
+            "instrumentId": "violin",
+            "role": "melody",
+            "notes": 146
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "FLUTE",
+            "instrumentId": "flute",
+            "role": "melody",
+            "notes": 45
+          }
+        ],
+        "notes": 842
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-YgJtOu/green-hills.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "green-hills",
+        "durationSec": 78.571,
+        "renderMs": 7510,
+        "bytes": 14255180,
+        "sha256": "cbd488618b00cd32",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3563784,
+          "durationSec": 80.811,
+          "peak": 0.8912,
+          "rms": 0.181,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 63,
+          "snares": 62,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.181,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/44-celtic-folk-jig.json",
@@ -14665,7 +14868,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/44-celtic-folk-jig.mid",
       "baseName": "44-celtic-folk-jig",
       "durationSec": 78.571,
-      "renderMs": 7523,
+      "renderMs": 8254,
       "bytes": 14255180,
       "sha256": "cbd488618b00cd32",
       "analysis": {
@@ -14685,6 +14888,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 78.6,
+    "notes": 521,
+    "melodyCoverage": 0.78,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.183,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.181,
+    "clipping": false
   },
   "ok": true
 }

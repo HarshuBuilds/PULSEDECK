@@ -638,7 +638,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:18:50.671Z",
+        "savedAt": "2026-12-15T21:40:23.005Z",
         "title": "RAIN ON THE TAPE",
         "persona": "lofi",
         "brief": {
@@ -9422,8 +9422,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365930625,
-            "updatedAt": 1797365930625,
+            "createdAt": 1797370822961,
+            "updatedAt": 1797370822961,
             "persona": "lofi",
             "migratedFrom": 1,
             "source": "script",
@@ -9986,39 +9986,6 @@
           }
         ],
         "notes": 599
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-c5vnkX/rain-on-the-tape.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "rain-on-the-tape",
-        "durationSec": 84.878,
-        "renderMs": 7294,
-        "bytes": 15367668,
-        "sha256": "7162952ff4ee6208",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3841906,
-          "durationSec": 87.118,
-          "peak": 0.8912,
-          "rms": 0.1353,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 44,
-          "snares": 70,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1353,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -10028,6 +9995,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 29,
@@ -10409,6 +10380,212 @@
         "notes": 599
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/40-lofi-rain.json",
+      "title": "RAIN ON THE TAPE",
+      "bars": 29,
+      "audit": {
+        "bars": 29,
+        "seconds": 84.9,
+        "notes": 284,
+        "drumHits": 315,
+        "notesPerBar": 9.79,
+        "melodyCoverage": 0.79,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.197,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "RAIN ON THE TAPE",
+        "bpm": 82,
+        "timeSignature": "4/4",
+        "scale": "F_minor",
+        "key": "F2",
+        "bars": 29,
+        "durationSec": 84.878,
+        "acoustics": "room",
+        "persona": "lofi",
+        "sectionCount": 5,
+        "notesPerBar": 20.66,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 3,
+            "startBar": 0,
+            "notes": 18,
+            "notesPerBar": 6,
+            "parts": [
+              "RHODES",
+              "UPRIGHT BASS"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 3,
+            "notes": 177,
+            "notesPerBar": 22.13,
+            "parts": [
+              "RHODES",
+              "UPRIGHT BASS",
+              "JAZZ KIT",
+              "VIBRAPHONE"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 11,
+            "notes": 206,
+            "notesPerBar": 25.75,
+            "parts": [
+              "RHODES",
+              "UPRIGHT BASS",
+              "JAZZ KIT",
+              "VIBRAPHONE",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 7,
+            "startBar": 19,
+            "notes": 180,
+            "notesPerBar": 25.71,
+            "parts": [
+              "RHODES",
+              "UPRIGHT BASS",
+              "JAZZ KIT",
+              "VIBRAPHONE",
+              "FM PLUCK"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 3,
+            "startBar": 26,
+            "notes": 18,
+            "notesPerBar": 6,
+            "parts": [
+              "RHODES",
+              "UPRIGHT BASS"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-keys-5",
+            "name": "RHODES",
+            "instrumentId": "rhodes",
+            "role": "keys",
+            "notes": 58
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "UPRIGHT BASS",
+            "instrumentId": "upright_bass",
+            "role": "bass",
+            "notes": 116
+          },
+          {
+            "id": "channel-drums-7",
+            "name": "JAZZ KIT",
+            "instrumentId": "jazz_kit",
+            "role": "drums",
+            "notes": 315
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "VIBRAPHONE",
+            "instrumentId": "vibraphone",
+            "role": "melody",
+            "notes": 80
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "FM PLUCK",
+            "instrumentId": "fm_pluck",
+            "role": "melody",
+            "notes": 30
+          }
+        ],
+        "notes": 599
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-hbsxso/rain-on-the-tape.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "rain-on-the-tape",
+        "durationSec": 84.878,
+        "renderMs": 6175,
+        "bytes": 15367668,
+        "sha256": "2bdca8ced62581d5",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3841906,
+          "durationSec": 87.118,
+          "peak": 0.8912,
+          "rms": 0.1341,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 44,
+          "snares": 70,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1341,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/40-lofi-rain.json",
@@ -10417,7 +10594,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/40-lofi-rain.mid",
       "baseName": "40-lofi-rain",
       "durationSec": 84.878,
-      "renderMs": 6278,
+      "renderMs": 6425,
       "bytes": 15367668,
       "sha256": "2bdca8ced62581d5",
       "analysis": {
@@ -10437,6 +10614,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 84.9,
+    "notes": 284,
+    "melodyCoverage": 0.79,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.197,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1341,
+    "clipping": false
   },
   "ok": true
 }

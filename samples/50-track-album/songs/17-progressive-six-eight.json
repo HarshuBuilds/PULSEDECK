@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:30:08.482Z",
+  "savedAt": "2026-12-15T21:42:18.339Z",
   "title": "GLASS ODYSSEY",
   "persona": "phonk",
   "brief": {
@@ -13293,8 +13293,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797366606650,
-      "updatedAt": 1797366606650,
+      "createdAt": 1797370936597,
+      "updatedAt": 1797370936597,
       "persona": "phonk",
       "style": "rock_band",
       "migratedFrom": 1,

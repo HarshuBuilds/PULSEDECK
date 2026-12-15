@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:18:43.136Z",
+  "savedAt": "2026-12-15T21:43:03.998Z",
   "title": "HONEY STATIC",
   "persona": "jazz",
   "brief": {
@@ -11500,8 +11500,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365911043,
-      "updatedAt": 1797365911043,
+      "createdAt": 1797370981709,
+      "updatedAt": 1797370981709,
       "persona": "jazz",
       "style": "blues_hall",
       "migratedFrom": 1,

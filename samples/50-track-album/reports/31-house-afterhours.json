@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:29:11.849Z",
+        "savedAt": "2026-12-15T21:43:56.113Z",
         "title": "AFTERHOURS",
         "persona": "synthwave",
         "brief": {
@@ -13055,8 +13055,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366551771,
-            "updatedAt": 1797366551771,
+            "createdAt": 1797371036061,
+            "updatedAt": 1797371036061,
             "persona": "synthwave",
             "migratedFrom": 1,
             "source": "script",
@@ -13724,6 +13724,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 42,
@@ -14362,12 +14366,12 @@
         "notes": 847
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-qb1hyT/afterhours.wav",
+        "wavPath": "/tmp/pulsedeck-audit-JO9GX6/afterhours.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "afterhours",
         "durationSec": 81.29,
-        "renderMs": 7779,
+        "renderMs": 7482,
         "bytes": 14734796,
         "sha256": "7d1a574e4a8666bf",
         "analysis": {
@@ -14403,7 +14407,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/31-house-afterhours.mid",
       "baseName": "31-house-afterhours",
       "durationSec": 81.29,
-      "renderMs": 7211,
+      "renderMs": 7433,
       "bytes": 14734796,
       "sha256": "7d1a574e4a8666bf",
       "analysis": {

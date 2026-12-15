@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:10:57.026Z",
+  "savedAt": "2026-12-15T21:49:12.388Z",
   "title": "ORBIT SLEEP",
   "persona": "orchestral",
   "brief": {
@@ -622,13 +622,13 @@
               64
             ],
             "velocity": [
-              0.3217709179687499,
+              0.332150625,
               0.31139121093749994,
               0.290631796875
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.067
+              "microOffset": 0.019
             }
           },
           {
@@ -642,11 +642,11 @@
             "velocity": [
               0.35291003906249996,
               0.31139121093749994,
-              0.30101150390625
+              0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.026
+              "microOffset": -0.037
             }
           },
           {
@@ -658,13 +658,13 @@
               65
             ],
             "velocity": [
+              0.31139121093749994,
               0.3217709179687499,
-              0.290631796875,
-              0.290631796875
+              0.28025208984374994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.006
+              "microOffset": -0.007
             }
           },
           {
@@ -676,13 +676,13 @@
               64
             ],
             "velocity": [
-              0.38404916015624996,
-              0.3632897460937499,
-              0.3632897460937499
+              0.3944288671875,
+              0.35291003906249996,
+              0.35291003906249996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.037
+              "microOffset": 0.066
             }
           },
           {
@@ -694,13 +694,13 @@
               64
             ],
             "velocity": [
-              0.3632897460937499,
-              0.3632897460937499,
-              0.34253033203125
+              0.38404916015624996,
+              0.37366945312499994,
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.045
+              "microOffset": 0.057
             }
           },
           {
@@ -713,12 +713,12 @@
             ],
             "velocity": [
               0.40480857421874994,
-              0.3944288671875,
-              0.37366945312499994
+              0.40480857421874994,
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.031
+              "microOffset": 0.011
             }
           },
           {
@@ -730,13 +730,13 @@
               65
             ],
             "velocity": [
-              0.3944288671875,
-              0.38404916015624996,
-              0.35291003906249996
+              0.41518828124999996,
+              0.37366945312499994,
+              0.3944288671875
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.039
+              "microOffset": -0.016
             }
           },
           {
@@ -748,13 +748,13 @@
               64
             ],
             "velocity": [
-              0.38404916015624996,
               0.3944288671875,
-              0.35291003906249996
+              0.38404916015624996,
+              0.37366945312499994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.052
+              "microOffset": 0.068
             }
           },
           {
@@ -768,12 +768,9 @@
             "velocity": [
               0.3944288671875,
               0.38404916015624996,
-              0.3632897460937499
+              0.37366945312499994
             ],
-            "durationTicks": 3763,
-            "expression": {
-              "microOffset": -0.019
-            }
+            "durationTicks": 3763
           },
           {
             "id": "script-pad-1-6-9",
@@ -784,13 +781,13 @@
               64
             ],
             "velocity": [
+              0.42556798828125,
               0.41518828124999996,
-              0.40480857421874994,
-              0.37366945312499994
+              0.3944288671875
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.052
+              "microOffset": 0.016
             }
           },
           {
@@ -802,13 +799,13 @@
               65
             ],
             "velocity": [
+              0.46708681640625,
               0.4463274023437499,
-              0.43594769531249994,
               0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.018
+              "microOffset": -0.055
             }
           },
           {
@@ -820,13 +817,13 @@
               64
             ],
             "velocity": [
-              0.48784623046874986,
-              0.46708681640625,
-              0.4567071093749999
+              0.43594769531249994,
+              0.43594769531249994,
+              0.40480857421874994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.021
+              "microOffset": 0.016
             }
           },
           {
@@ -838,13 +835,13 @@
               64
             ],
             "velocity": [
+              0.48784623046874986,
               0.47746652343749996,
-              0.4463274023437499,
-              0.41518828124999996
+              0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.054
+              "microOffset": 0.068
             }
           },
           {
@@ -857,12 +854,12 @@
             ],
             "velocity": [
               0.4567071093749999,
-              0.41518828124999996,
-              0.41518828124999996
+              0.43594769531249994,
+              0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.005
+              "microOffset": -0.027
             }
           },
           {
@@ -874,13 +871,13 @@
               65
             ],
             "velocity": [
-              0.42556798828125,
-              0.42556798828125,
-              0.40480857421874994
+              0.4567071093749999,
+              0.41518828124999996,
+              0.42556798828125
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.035
+              "microOffset": 0.026
             }
           },
           {
@@ -892,13 +889,13 @@
               64
             ],
             "velocity": [
-              0.46708681640625,
-              0.4463274023437499,
-              0.41518828124999996
+              0.4567071093749999,
+              0.43594769531249994,
+              0.42556798828125
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.065
+              "microOffset": 0.062
             }
           },
           {
@@ -910,13 +907,13 @@
               64
             ],
             "velocity": [
+              0.47746652343749996,
               0.48784623046874986,
-              0.46708681640625,
-              0.4463274023437499
+              0.4567071093749999
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.031
+              "microOffset": 0.013
             }
           },
           {
@@ -929,12 +926,12 @@
             ],
             "velocity": [
               0.42556798828125,
-              0.40480857421874994,
-              0.3944288671875
+              0.42556798828125,
+              0.40480857421874994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.008
+              "microOffset": -0.017
             }
           },
           {
@@ -946,13 +943,13 @@
               65
             ],
             "velocity": [
-              0.43594769531249994,
+              0.41518828124999996,
               0.40480857421874994,
-              0.40480857421874994
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.005
+              "microOffset": -0.019
             }
           },
           {
@@ -964,13 +961,13 @@
               64
             ],
             "velocity": [
-              0.46708681640625,
               0.42556798828125,
-              0.41518828124999996
+              0.3944288671875,
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.053
+              "microOffset": -0.079
             }
           },
           {
@@ -983,12 +980,12 @@
             ],
             "velocity": [
               0.40480857421874994,
-              0.40480857421874994,
-              0.3632897460937499
+              0.37366945312499994,
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.044
+              "microOffset": 0.007
             }
           },
           {
@@ -1000,13 +997,13 @@
               64
             ],
             "velocity": [
-              0.42556798828125,
-              0.42556798828125,
-              0.42556798828125
+              0.41518828124999996,
+              0.40480857421874994,
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.046
+              "microOffset": -0.057
             }
           },
           {
@@ -1018,13 +1015,13 @@
               65
             ],
             "velocity": [
-              0.40480857421874994,
-              0.3944288671875,
-              0.35291003906249996
+              0.41518828124999996,
+              0.42556798828125,
+              0.3944288671875
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.06
+              "microOffset": -0.055
             }
           },
           {
@@ -1036,13 +1033,13 @@
               64
             ],
             "velocity": [
-              0.3632897460937499,
-              0.332150625,
-              0.3217709179687499
+              0.35291003906249996,
+              0.34253033203125,
+              0.332150625
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.005
+              "microOffset": 0.036
             }
           },
           {
@@ -1054,13 +1051,13 @@
               64
             ],
             "velocity": [
-              0.37366945312499994,
+              0.35291003906249996,
               0.34253033203125,
-              0.34253033203125
+              0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.033
+              "microOffset": 0.052
             }
           },
           {
@@ -1072,13 +1069,13 @@
               64
             ],
             "velocity": [
-              0.3217709179687499,
               0.332150625,
-              0.28025208984374994
+              0.332150625,
+              0.31139121093749994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.062
+              "microOffset": 0.05
             }
           }
         ],
@@ -1121,13 +1118,13 @@
               88
             ],
             "velocity": [
-              0.3632897460937499,
+              0.34253033203125,
               0.3217709179687499,
               0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.019
+              "microOffset": 0.015
             }
           },
           {
@@ -1139,13 +1136,13 @@
               88
             ],
             "velocity": [
-              0.35291003906249996,
               0.34253033203125,
+              0.35291003906249996,
               0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.006
+              "microOffset": -0.021
             }
           },
           {
@@ -1157,13 +1154,13 @@
               89
             ],
             "velocity": [
-              0.34253033203125,
               0.332150625,
-              0.3217709179687499
+              0.332150625,
+              0.28025208984374994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.026
+              "microOffset": -0.007
             }
           },
           {
@@ -1175,13 +1172,13 @@
               88
             ],
             "velocity": [
+              0.41518828124999996,
               0.3944288671875,
-              0.3944288671875,
-              0.38404916015624996
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.059
+              "microOffset": 0.057
             }
           },
           {
@@ -1193,13 +1190,13 @@
               88
             ],
             "velocity": [
-              0.40480857421874994,
-              0.3632897460937499,
-              0.37366945312499994
+              0.3944288671875,
+              0.35291003906249996,
+              0.34253033203125
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.068
+              "microOffset": 0.07
             }
           },
           {
@@ -1211,9 +1208,9 @@
               88
             ],
             "velocity": [
-              0.42556798828125,
-              0.38404916015624996,
-              0.37366945312499994
+              0.3944288671875,
+              0.37366945312499994,
+              0.34253033203125
             ],
             "durationTicks": 3763,
             "expression": {
@@ -1229,13 +1226,13 @@
               89
             ],
             "velocity": [
-              0.40480857421874994,
-              0.41518828124999996,
-              0.38404916015624996
+              0.38404916015624996,
+              0.3944288671875,
+              0.37366945312499994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.02
+              "microOffset": 0.058
             }
           },
           {
@@ -1247,13 +1244,13 @@
               88
             ],
             "velocity": [
-              0.41518828124999996,
-              0.40480857421874994,
-              0.3632897460937499
+              0.42556798828125,
+              0.3944288671875,
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.077
+              "microOffset": 0.045
             }
           },
           {
@@ -1265,14 +1262,11 @@
               88
             ],
             "velocity": [
+              0.43594769531249994,
               0.40480857421874994,
-              0.3632897460937499,
-              0.35291003906249996
+              0.3944288671875
             ],
-            "durationTicks": 3763,
-            "expression": {
-              "microOffset": 0.006
-            }
+            "durationTicks": 3763
           },
           {
             "id": "script-pad-2-1-6-9",
@@ -1283,13 +1277,13 @@
               88
             ],
             "velocity": [
+              0.40480857421874994,
               0.3944288671875,
-              0.35291003906249996,
-              0.3632897460937499
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.074
+              "microOffset": 0.019
             }
           },
           {
@@ -1302,12 +1296,12 @@
             ],
             "velocity": [
               0.4567071093749999,
-              0.42556798828125,
-              0.42556798828125
+              0.43594769531249994,
+              0.41518828124999996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.048
+              "microOffset": 0.015
             }
           },
           {
@@ -1319,9 +1313,9 @@
               88
             ],
             "velocity": [
+              0.48784623046874986,
               0.4567071093749999,
-              0.4567071093749999,
-              0.4567071093749999
+              0.4463274023437499
             ],
             "durationTicks": 3763
           },
@@ -1334,13 +1328,13 @@
               88
             ],
             "velocity": [
-              0.42556798828125,
-              0.43594769531249994,
-              0.41518828124999996
+              0.48784623046874986,
+              0.46708681640625,
+              0.46708681640625
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.065
+              "microOffset": 0.061
             }
           },
           {
@@ -1352,13 +1346,13 @@
               88
             ],
             "velocity": [
-              0.46708681640625,
               0.4463274023437499,
-              0.41518828124999996
+              0.43594769531249994,
+              0.42556798828125
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.035
+              "microOffset": 0.008
             }
           },
           {
@@ -1370,13 +1364,13 @@
               89
             ],
             "velocity": [
-              0.46708681640625,
-              0.4463274023437499,
-              0.43594769531249994
+              0.4567071093749999,
+              0.43594769531249994,
+              0.41518828124999996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.035
+              "microOffset": 0.038
             }
           },
           {
@@ -1388,13 +1382,13 @@
               88
             ],
             "velocity": [
-              0.43594769531249994,
-              0.42556798828125,
+              0.4567071093749999,
+              0.46708681640625,
               0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.054
+              "microOffset": -0.016
             }
           },
           {
@@ -1408,11 +1402,11 @@
             "velocity": [
               0.48784623046874986,
               0.4463274023437499,
-              0.43594769531249994
+              0.4567071093749999
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.034
+              "microOffset": -0.032
             }
           },
           {
@@ -1424,13 +1418,13 @@
               88
             ],
             "velocity": [
-              0.42556798828125,
+              0.41518828124999996,
               0.40480857421874994,
-              0.3944288671875
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.025
+              "microOffset": -0.028
             }
           },
           {
@@ -1442,14 +1436,11 @@
               89
             ],
             "velocity": [
-              0.4463274023437499,
               0.42556798828125,
-              0.43594769531249994
+              0.42556798828125,
+              0.41518828124999996
             ],
-            "durationTicks": 3763,
-            "expression": {
-              "microOffset": -0.014
-            }
+            "durationTicks": 3763
           },
           {
             "id": "script-pad-2-3-2-19",
@@ -1460,13 +1451,13 @@
               88
             ],
             "velocity": [
-              0.42556798828125,
-              0.38404916015624996,
-              0.37366945312499994
+              0.3944288671875,
+              0.37366945312499994,
+              0.38404916015624996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.049
+              "microOffset": -0.077
             }
           },
           {
@@ -1478,13 +1469,13 @@
               88
             ],
             "velocity": [
-              0.41518828124999996,
-              0.38404916015624996,
-              0.3944288671875
+              0.3944288671875,
+              0.37366945312499994,
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.027
+              "microOffset": -0.033
             }
           },
           {
@@ -1497,12 +1488,12 @@
             ],
             "velocity": [
               0.43594769531249994,
-              0.43594769531249994,
-              0.42556798828125
+              0.42556798828125,
+              0.41518828124999996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.057
+              "microOffset": 0.018
             }
           },
           {
@@ -1514,13 +1505,13 @@
               89
             ],
             "velocity": [
-              0.43594769531249994,
-              0.41518828124999996,
-              0.3944288671875
+              0.38404916015624996,
+              0.38404916015624996,
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.068
+              "microOffset": -0.055
             }
           },
           {
@@ -1532,13 +1523,13 @@
               88
             ],
             "velocity": [
-              0.38404916015624996,
-              0.3632897460937499,
+              0.35291003906249996,
+              0.34253033203125,
               0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.009
+              "microOffset": 0.018
             }
           },
           {
@@ -1551,12 +1542,12 @@
             ],
             "velocity": [
               0.34253033203125,
-              0.34253033203125,
-              0.31139121093749994
+              0.35291003906249996,
+              0.3217709179687499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.014
+              "microOffset": -0.007
             }
           },
           {
@@ -1568,13 +1559,13 @@
               88
             ],
             "velocity": [
+              0.3632897460937499,
               0.35291003906249996,
-              0.31139121093749994,
-              0.3217709179687499
+              0.332150625
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.016
+              "microOffset": 0.063
             }
           }
         ],
@@ -1615,121 +1606,99 @@
               83
             ],
             "velocity": [
-              0.65984625
+              0.6945750000000002
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.017
+              "microOffset": -0.061
             }
           },
           {
             "id": "script-lead-1-0-1",
-            "tick": 12000,
-            "pitch": [
-              79
-            ],
-            "velocity": [
-              0.509355
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.01
-            }
-          },
-          {
-            "id": "script-lead-1-0-2",
             "tick": 12480,
             "pitch": [
               76
             ],
             "velocity": [
-              0.48620250000000004
+              0.5325075000000001
             ],
-            "durationTicks": 288
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.021
+            }
           },
           {
-            "id": "script-lead-1-0-3",
+            "id": "script-lead-1-0-2",
             "tick": 12960,
             "pitch": [
               76
             ],
             "velocity": [
-              0.5209312500000001
+              0.5325075000000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.067
+              "microOffset": -0.007
             }
           },
           {
-            "id": "script-lead-1-0-4",
+            "id": "script-lead-1-0-3",
             "tick": 13440,
             "pitch": [
               83
             ],
             "velocity": [
-              0.6945750000000002
+              0.65984625
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.066
+              "microOffset": 0.04
             }
           },
           {
-            "id": "script-lead-1-0-5",
+            "id": "script-lead-1-0-4",
             "tick": 13920,
             "pitch": [
               79
             ],
             "velocity": [
-              0.5209312500000001
+              0.4630500000000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.04
+              "microOffset": 0.072
             }
           },
           {
-            "id": "script-lead-1-0-6",
+            "id": "script-lead-1-0-5",
             "tick": 14400,
             "pitch": [
               76
             ],
             "velocity": [
-              0.47462625
+              0.4630500000000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.033
+              "microOffset": 0.006
             }
           },
           {
-            "id": "script-lead-1-0-7",
-            "tick": 14880,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.509355
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.067
-            }
-          },
-          {
-            "id": "script-lead-1-1-8",
+            "id": "script-lead-1-1-6",
             "tick": 15360,
             "pitch": [
               72
             ],
             "velocity": [
-              0.5916433007812498
+              0.6227824218749999
             ],
-            "durationTicks": 288
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.049
+            }
           },
           {
-            "id": "script-lead-1-1-9",
+            "id": "script-lead-1-1-7",
             "tick": 15840,
             "pitch": [
               76
@@ -1739,238 +1708,17 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.049
+              "microOffset": 0.066
             }
           },
           {
-            "id": "script-lead-1-1-10",
-            "tick": 16320,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.048
-            }
-          },
-          {
-            "id": "script-lead-1-1-11",
-            "tick": 16800,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.013
-            }
-          },
-          {
-            "id": "script-lead-1-1-12",
-            "tick": 17280,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.6020230078125
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.067
-            }
-          },
-          {
-            "id": "script-lead-1-1-13",
+            "id": "script-lead-1-1-8",
             "tick": 17760,
             "pitch": [
               76
             ],
             "velocity": [
-              0.42556798828125
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.03
-            }
-          },
-          {
-            "id": "script-lead-1-1-14",
-            "tick": 18240,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.43594769531249994
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.018
-            }
-          },
-          {
-            "id": "script-lead-1-1-15",
-            "tick": 18720,
-            "pitch": [
-              81
-            ],
-            "velocity": [
               0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.069
-            }
-          },
-          {
-            "id": "script-lead-1-2-16",
-            "tick": 19200,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.49041630859375007
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.039
-            }
-          },
-          {
-            "id": "script-lead-1-2-17",
-            "tick": 19680,
-            "pitch": [
-              74
-            ],
-            "velocity": [
-              0.392333046875
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.02
-            }
-          },
-          {
-            "id": "script-lead-1-2-18",
-            "tick": 20160,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.3744997265625
-            ],
-            "durationTicks": 288
-          },
-          {
-            "id": "script-lead-1-2-19",
-            "tick": 20640,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.38341638671875006
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.048
-            }
-          },
-          {
-            "id": "script-lead-1-2-20",
-            "tick": 21120,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.50824962890625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.005
-            }
-          },
-          {
-            "id": "script-lead-1-2-21",
-            "tick": 21600,
-            "pitch": [
-              74
-            ],
-            "velocity": [
-              0.35666640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.069
-            }
-          },
-          {
-            "id": "script-lead-1-2-22",
-            "tick": 22080,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.35666640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.055
-            }
-          },
-          {
-            "id": "script-lead-1-2-23",
-            "tick": 22560,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.392333046875
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.005
-            }
-          },
-          {
-            "id": "script-lead-1-3-24",
-            "tick": 23040,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.58126359375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.049
-            }
-          },
-          {
-            "id": "script-lead-1-3-25",
-            "tick": 23520,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.41518828124999996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.036
-            }
-          },
-          {
-            "id": "script-lead-1-3-26",
-            "tick": 24000,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.43594769531249994
             ],
             "durationTicks": 288,
             "expression": {
@@ -1978,52 +1726,41 @@
             }
           },
           {
-            "id": "script-lead-1-3-27",
-            "tick": 24480,
+            "id": "script-lead-1-1-9",
+            "tick": 18240,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.06
+            }
+          },
+          {
+            "id": "script-lead-1-1-10",
+            "tick": 18720,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.43594769531249994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "script-lead-1-2-11",
+            "tick": 19200,
             "pitch": [
               77
             ],
             "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.036
-            }
-          },
-          {
-            "id": "script-lead-1-3-28",
-            "tick": 24960,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.6331621289062499
-            ],
-            "durationTicks": 288
-          },
-          {
-            "id": "script-lead-1-3-29",
-            "tick": 25440,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.063
-            }
-          },
-          {
-            "id": "script-lead-1-3-30",
-            "tick": 25920,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.40480857421874994
+              0.5260829492187501
             ],
             "durationTicks": 288,
             "expression": {
@@ -2031,49 +1768,130 @@
             }
           },
           {
-            "id": "script-lead-1-3-31",
-            "tick": 26400,
+            "id": "script-lead-1-2-12",
+            "tick": 20160,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.34774974609375003
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "script-lead-1-2-13",
+            "tick": 20640,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.41016636718750005
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-lead-1-2-14",
+            "tick": 22080,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.3744997265625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "script-lead-1-2-15",
+            "tick": 22560,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.3744997265625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.073
+            }
+          },
+          {
+            "id": "script-lead-1-3-16",
+            "tick": 23040,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.6020230078125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "script-lead-1-3-17",
+            "tick": 24960,
             "pitch": [
               96
             ],
             "velocity": [
-              0.4463274023437499
+              0.6227824218749999
+            ],
+            "durationTicks": 288
+          },
+          {
+            "id": "script-lead-1-3-18",
+            "tick": 25440,
+            "pitch": [
+              93
+            ],
+            "velocity": [
+              0.43594769531249994
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.007
+              "microOffset": -0.027
             }
           },
           {
-            "id": "script-lead-1-4-32",
+            "id": "script-lead-1-3-19",
+            "tick": 25920,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.41518828124999996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.072
+            }
+          },
+          {
+            "id": "script-lead-1-4-20",
             "tick": 26880,
             "pitch": [
               91
             ],
             "velocity": [
-              0.68299875
+              0.7061512500000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.054
+              "microOffset": -0.027
             }
           },
           {
-            "id": "script-lead-1-4-33",
-            "tick": 27360,
-            "pitch": [
-              88
-            ],
-            "velocity": [
-              0.48620250000000004
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.024
-            }
-          },
-          {
-            "id": "script-lead-1-4-34",
+            "id": "script-lead-1-4-21",
             "tick": 27840,
             "pitch": [
               83
@@ -2083,123 +1901,67 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.036
+              "microOffset": -0.049
             }
           },
           {
-            "id": "script-lead-1-4-35",
+            "id": "script-lead-1-4-22",
             "tick": 28320,
             "pitch": [
               91
             ],
             "velocity": [
-              0.5325075000000001
+              0.4630500000000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.081
+              "microOffset": -0.055
             }
           },
           {
-            "id": "script-lead-1-4-36",
+            "id": "script-lead-1-4-23",
             "tick": 28800,
             "pitch": [
               91
             ],
             "velocity": [
-              0.7177275000000002
+              0.6714225
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.021
+              "microOffset": -0.007
             }
           },
           {
-            "id": "script-lead-1-4-37",
-            "tick": 29280,
-            "pitch": [
-              88
-            ],
-            "velocity": [
-              0.509355
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.044
-            }
-          },
-          {
-            "id": "script-lead-1-4-38",
-            "tick": 29760,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.45147375000000006
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.062
-            }
-          },
-          {
-            "id": "script-lead-1-4-39",
-            "tick": 30240,
-            "pitch": [
-              91
-            ],
-            "velocity": [
-              0.5209312500000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.027
-            }
-          },
-          {
-            "id": "script-lead-1-5-40",
+            "id": "script-lead-1-5-24",
             "tick": 30720,
             "pitch": [
               69
             ],
             "velocity": [
-              0.58126359375
+              0.5916433007812498
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.02
+              "microOffset": 0.017
             }
           },
           {
-            "id": "script-lead-1-5-41",
+            "id": "script-lead-1-5-25",
             "tick": 31200,
             "pitch": [
               72
             ],
             "velocity": [
-              0.4463274023437499
+              0.42556798828125
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.017
+              "microOffset": 0.057
             }
           },
           {
-            "id": "script-lead-1-5-42",
-            "tick": 31680,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.044
-            }
-          },
-          {
-            "id": "script-lead-1-5-43",
+            "id": "script-lead-1-5-26",
             "tick": 32160,
             "pitch": [
               81
@@ -2209,81 +1971,95 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.005
+              "microOffset": -0.006
             }
           },
           {
-            "id": "script-lead-1-5-44",
+            "id": "script-lead-1-5-27",
             "tick": 32640,
             "pitch": [
               76
             ],
             "velocity": [
-              0.6331621289062499
+              0.5708838867187499
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.013
+              "microOffset": -0.036
             }
           },
           {
-            "id": "script-lead-1-5-45",
+            "id": "script-lead-1-5-28",
             "tick": 33120,
             "pitch": [
               72
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "script-lead-1-5-29",
+            "tick": 33600,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.078
+            }
+          },
+          {
+            "id": "script-lead-1-5-30",
+            "tick": 34080,
+            "pitch": [
+              76
             ],
             "velocity": [
               0.46708681640625
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.019
+              "microOffset": -0.034
             }
           },
           {
-            "id": "script-lead-1-5-46",
-            "tick": 33600,
-            "pitch": [
-              69
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.021
-            }
-          },
-          {
-            "id": "script-lead-1-5-47",
-            "tick": 34080,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.013
-            }
-          },
-          {
-            "id": "script-lead-1-6-48",
+            "id": "script-lead-1-6-31",
             "tick": 34560,
             "pitch": [
               74
             ],
             "velocity": [
-              0.34391000000000016
+              0.3500512500000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.024
+              "microOffset": -0.011
             }
           },
           {
-            "id": "script-lead-2-0-56",
+            "id": "script-lead-1-6-32",
+            "tick": 35040,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.27635625000000014
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "script-lead-2-0-36",
             "tick": 38400,
             "pitch": [
               84
@@ -2293,11 +2069,11 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.011
+              "microOffset": -0.016
             }
           },
           {
-            "id": "script-lead-2-0-57",
+            "id": "script-lead-2-0-37",
             "tick": 38880,
             "pitch": [
               89
@@ -2307,14 +2083,364 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.034
+              "microOffset": -0.027
             }
           },
           {
-            "id": "script-lead-2-0-58",
-            "tick": 39360,
+            "id": "script-lead-2-0-38",
+            "tick": 40800,
             "pitch": [
-              93
+              89
+            ],
+            "velocity": [
+              0.5086056445312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "script-lead-2-1-39",
+            "tick": 42240,
+            "pitch": [
+              83
+            ],
+            "velocity": [
+              0.7871850000000001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "script-lead-2-1-40",
+            "tick": 43200,
+            "pitch": [
+              83
+            ],
+            "velocity": [
+              0.55566
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "script-lead-2-1-41",
+            "tick": 44640,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.55566
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "script-lead-2-1-42",
+            "tick": 45120,
+            "pitch": [
+              83
+            ],
+            "velocity": [
+              0.55566
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "script-lead-2-2-43",
+            "tick": 46080,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "script-lead-2-2-44",
+            "tick": 46560,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "script-lead-2-2-45",
+            "tick": 47040,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-lead-2-2-46",
+            "tick": 47520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "script-lead-2-2-47",
+            "tick": 48480,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "script-lead-2-2-48",
+            "tick": 48960,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "script-lead-2-3-49",
+            "tick": 49920,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.56174958984375
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "script-lead-2-3-50",
+            "tick": 51840,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.57066625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-lead-2-3-51",
+            "tick": 52320,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.44583300781250007
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "script-lead-2-3-52",
+            "tick": 52800,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.4636663281250001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "script-lead-2-4-53",
+            "tick": 53760,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.69544037109375
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "script-lead-2-4-54",
+            "tick": 55200,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.48784623046874986
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.044
+            }
+          },
+          {
+            "id": "script-lead-2-4-55",
+            "tick": 57120,
+            "pitch": [
+              96
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-lead-2-5-56",
+            "tick": 57600,
+            "pitch": [
+              83
+            ],
+            "velocity": [
+              0.7524562500000003
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "script-lead-2-5-57",
+            "tick": 59040,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5440837500000001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "script-lead-2-5-58",
+            "tick": 60000,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.55566
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.033
+            }
+          },
+          {
+            "id": "script-lead-2-5-59",
+            "tick": 60960,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.56723625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "script-lead-2-6-60",
+            "tick": 61440,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.044
+            }
+          },
+          {
+            "id": "script-lead-2-6-61",
+            "tick": 61920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5086056445312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "script-lead-2-6-62",
+            "tick": 62400,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-lead-2-6-63",
+            "tick": 63840,
+            "pitch": [
+              72
             ],
             "velocity": [
               0.5189853515624999
@@ -2325,234 +2451,24 @@
             }
           },
           {
-            "id": "script-lead-2-0-59",
-            "tick": 39840,
+            "id": "script-lead-2-6-64",
+            "tick": 64320,
             "pitch": [
-              96
+              69
             ],
             "velocity": [
               0.48784623046874986
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.065
+              "microOffset": 0.035
             }
           },
           {
-            "id": "script-lead-2-0-60",
-            "tick": 40320,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.6435418359374998
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.024
-            }
-          },
-          {
-            "id": "script-lead-2-0-61",
-            "tick": 40800,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.043
-            }
-          },
-          {
-            "id": "script-lead-2-0-62",
-            "tick": 41280,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.02
-            }
-          },
-          {
-            "id": "script-lead-2-0-63",
-            "tick": 41760,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.49822593749999994
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.013
-            }
-          },
-          {
-            "id": "script-lead-2-1-64",
-            "tick": 42240,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.7524562500000003
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.049
-            }
-          },
-          {
-            "id": "script-lead-2-1-65",
-            "tick": 42720,
-            "pitch": [
-              79
-            ],
-            "velocity": [
-              0.5788125000000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.032
-            }
-          },
-          {
-            "id": "script-lead-2-1-66",
-            "tick": 43200,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.5788125000000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.012
-            }
-          },
-          {
-            "id": "script-lead-2-1-67",
-            "tick": 43680,
+            "id": "script-lead-2-6-65",
+            "tick": 64800,
             "pitch": [
               76
-            ],
-            "velocity": [
-              0.56723625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.027
-            }
-          },
-          {
-            "id": "script-lead-2-1-68",
-            "tick": 44160,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.7177275000000002
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.024
-            }
-          },
-          {
-            "id": "script-lead-2-1-69",
-            "tick": 44640,
-            "pitch": [
-              79
-            ],
-            "velocity": [
-              0.56723625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.007
-            }
-          },
-          {
-            "id": "script-lead-2-1-70",
-            "tick": 45120,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.55566
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.019
-            }
-          },
-          {
-            "id": "script-lead-2-1-71",
-            "tick": 45600,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.5209312500000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.016
-            }
-          },
-          {
-            "id": "script-lead-2-2-72",
-            "tick": 46080,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.6539215429687499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.011
-            }
-          },
-          {
-            "id": "script-lead-2-2-73",
-            "tick": 46560,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.52936505859375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.025
-            }
-          },
-          {
-            "id": "script-lead-2-2-74",
-            "tick": 47040,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.032
-            }
-          },
-          {
-            "id": "script-lead-2-2-75",
-            "tick": 47520,
-            "pitch": [
-              84
             ],
             "velocity": [
               0.48784623046874986
@@ -2563,335 +2479,27 @@
             }
           },
           {
-            "id": "script-lead-2-2-76",
-            "tick": 48000,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.69544037109375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.025
-            }
-          },
-          {
-            "id": "script-lead-2-2-77",
-            "tick": 48480,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.49822593749999994
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.018
-            }
-          },
-          {
-            "id": "script-lead-2-2-78",
-            "tick": 48960,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.059
-            }
-          },
-          {
-            "id": "script-lead-2-2-79",
-            "tick": 49440,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.019
-            }
-          },
-          {
-            "id": "script-lead-2-3-80",
-            "tick": 49920,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.56174958984375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.04
-            }
-          },
-          {
-            "id": "script-lead-2-3-81",
-            "tick": 50400,
+            "id": "script-lead-3-0-66",
+            "tick": 65280,
             "pitch": [
               74
             ],
             "velocity": [
-              0.4279996875
+              0.5260829492187501
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.009
+              "microOffset": -0.031
             }
           },
           {
-            "id": "script-lead-2-3-82",
-            "tick": 50880,
+            "id": "script-lead-3-0-67",
+            "tick": 66240,
             "pitch": [
-              81
+              77
             ],
             "velocity": [
               0.40124970703125
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.007
-            }
-          },
-          {
-            "id": "script-lead-2-3-83",
-            "tick": 51360,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.43691634765625004
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.017
-            }
-          },
-          {
-            "id": "script-lead-2-3-84",
-            "tick": 51840,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.5974162304687501
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.026
-            }
-          },
-          {
-            "id": "script-lead-2-3-85",
-            "tick": 52320,
-            "pitch": [
-              74
-            ],
-            "velocity": [
-              0.41016636718750005
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.011
-            }
-          },
-          {
-            "id": "script-lead-2-3-86",
-            "tick": 52800,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.44583300781250007
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.024
-            }
-          },
-          {
-            "id": "script-lead-2-3-87",
-            "tick": 53280,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.44583300781250007
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.01
-            }
-          },
-          {
-            "id": "script-lead-2-4-88",
-            "tick": 53760,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.6746809570312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.009
-            }
-          },
-          {
-            "id": "script-lead-2-4-89",
-            "tick": 54240,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.02
-            }
-          },
-          {
-            "id": "script-lead-2-4-90",
-            "tick": 54720,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.017
-            }
-          },
-          {
-            "id": "script-lead-2-4-91",
-            "tick": 55200,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.52936505859375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.037
-            }
-          },
-          {
-            "id": "script-lead-2-4-92",
-            "tick": 55680,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.6539215429687499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.032
-            }
-          },
-          {
-            "id": "script-lead-2-4-93",
-            "tick": 56160,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.008
-            }
-          },
-          {
-            "id": "script-lead-2-4-94",
-            "tick": 56640,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.52936505859375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.031
-            }
-          },
-          {
-            "id": "script-lead-2-4-95",
-            "tick": 57120,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.48784623046874986
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.051
-            }
-          },
-          {
-            "id": "script-lead-2-5-96",
-            "tick": 57600,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.7408800000000002
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.014
-            }
-          },
-          {
-            "id": "script-lead-2-5-97",
-            "tick": 58080,
-            "pitch": [
-              79
-            ],
-            "velocity": [
-              0.56723625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.019
-            }
-          },
-          {
-            "id": "script-lead-2-5-98",
-            "tick": 58560,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.55566
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.063
-            }
-          },
-          {
-            "id": "script-lead-2-5-99",
-            "tick": 59040,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.5440837500000001
             ],
             "durationTicks": 288,
             "expression": {
@@ -2899,245 +2507,35 @@
             }
           },
           {
-            "id": "script-lead-2-5-100",
-            "tick": 59520,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.7524562500000003
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.047
-            }
-          },
-          {
-            "id": "script-lead-2-5-101",
-            "tick": 60000,
-            "pitch": [
-              79
-            ],
-            "velocity": [
-              0.5903887500000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.012
-            }
-          },
-          {
-            "id": "script-lead-2-5-102",
-            "tick": 60480,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.56723625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.021
-            }
-          },
-          {
-            "id": "script-lead-2-5-103",
-            "tick": 60960,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.55566
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.025
-            }
-          },
-          {
-            "id": "script-lead-2-6-104",
-            "tick": 61440,
-            "pitch": [
-              69
-            ],
-            "velocity": [
-              0.6539215429687499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.013
-            }
-          },
-          {
-            "id": "script-lead-2-6-105",
-            "tick": 61920,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.48784623046874986
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.03
-            }
-          },
-          {
-            "id": "script-lead-2-6-106",
-            "tick": 62400,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.018
-            }
-          },
-          {
-            "id": "script-lead-2-6-107",
-            "tick": 62880,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.49822593749999994
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.009
-            }
-          },
-          {
-            "id": "script-lead-2-6-108",
-            "tick": 63360,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.6746809570312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.033
-            }
-          },
-          {
-            "id": "script-lead-2-6-109",
-            "tick": 63840,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.016
-            }
-          },
-          {
-            "id": "script-lead-2-6-110",
-            "tick": 64320,
-            "pitch": [
-              69
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.033
-            }
-          },
-          {
-            "id": "script-lead-2-6-111",
-            "tick": 64800,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.033
-            }
-          },
-          {
-            "id": "script-lead-3-0-112",
-            "tick": 65280,
-            "pitch": [
-              74
-            ],
-            "velocity": [
-              0.5528329296875
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.051
-            }
-          },
-          {
-            "id": "script-lead-3-0-113",
-            "tick": 65760,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.4279996875
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.024
-            }
-          },
-          {
-            "id": "script-lead-3-0-114",
-            "tick": 66240,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.392333046875
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.034
-            }
-          },
-          {
-            "id": "script-lead-3-0-115",
+            "id": "script-lead-3-0-68",
             "tick": 66720,
             "pitch": [
               74
             ],
             "velocity": [
-              0.392333046875
+              0.38341638671875006
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.054
+              "microOffset": 0.005
             }
           },
           {
-            "id": "script-lead-3-0-116",
+            "id": "script-lead-3-0-69",
             "tick": 67200,
             "pitch": [
               77
             ],
             "velocity": [
-              0.5528329296875
+              0.5171662890625001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.008
+              "microOffset": -0.024
             }
           },
           {
-            "id": "script-lead-3-0-117",
+            "id": "script-lead-3-0-70",
             "tick": 67680,
             "pitch": [
               81
@@ -3147,138 +2545,54 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.015
+              "microOffset": 0.005
             }
           },
           {
-            "id": "script-lead-3-0-118",
+            "id": "script-lead-3-0-71",
             "tick": 68160,
             "pitch": [
               74
             ],
             "velocity": [
-              0.3744997265625
+              0.36558306640625005
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.022
+              "microOffset": -0.015
             }
           },
           {
-            "id": "script-lead-3-0-119",
-            "tick": 68640,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.41908302734374997
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.005
-            }
-          },
-          {
-            "id": "script-lead-3-1-120",
+            "id": "script-lead-3-1-72",
             "tick": 69120,
             "pitch": [
               84
-            ],
-            "velocity": [
-              0.6539215429687499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.011
-            }
-          },
-          {
-            "id": "script-lead-3-1-121",
-            "tick": 69600,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.4567071093749999
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.021
-            }
-          },
-          {
-            "id": "script-lead-3-1-122",
-            "tick": 70080,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.01
-            }
-          },
-          {
-            "id": "script-lead-3-1-123",
-            "tick": 70560,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.011
-            }
-          },
-          {
-            "id": "script-lead-3-1-124",
-            "tick": 71040,
-            "pitch": [
-              93
             ],
             "velocity": [
               0.6227824218749999
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.011
+              "microOffset": -0.015
             }
           },
           {
-            "id": "script-lead-3-1-125",
-            "tick": 71520,
+            "id": "script-lead-3-1-73",
+            "tick": 69600,
             "pitch": [
               89
             ],
             "velocity": [
-              0.47746652343749996
+              0.49822593749999994
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.009
+              "microOffset": 0.015
             }
           },
           {
-            "id": "script-lead-3-1-126",
-            "tick": 72000,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.025
-            }
-          },
-          {
-            "id": "script-lead-3-1-127",
-            "tick": 72480,
+            "id": "script-lead-3-1-74",
+            "tick": 70080,
             "pitch": [
               93
             ],
@@ -3287,283 +2601,115 @@
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.023
+              "microOffset": 0.019
             }
           },
           {
-            "id": "script-lead-3-2-128",
+            "id": "script-lead-3-1-75",
+            "tick": 71040,
+            "pitch": [
+              93
+            ],
+            "velocity": [
+              0.6331621289062499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.037
+            }
+          },
+          {
+            "id": "script-lead-3-2-76",
             "tick": 72960,
             "pitch": [
               91
             ],
             "velocity": [
-              0.7177275000000002
+              0.7293037500000003
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.008
+              "microOffset": 0.047
             }
           },
           {
-            "id": "script-lead-3-2-129",
+            "id": "script-lead-3-2-77",
             "tick": 73440,
             "pitch": [
               88
             ],
             "velocity": [
-              0.5440837500000001
+              0.48620250000000004
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.019
+              "microOffset": 0.029
             }
           },
           {
-            "id": "script-lead-3-2-130",
+            "id": "script-lead-3-2-78",
             "tick": 73920,
             "pitch": [
               83
             ],
             "velocity": [
-              0.55566
+              0.4630500000000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.019
+              "microOffset": 0.015
             }
           },
           {
-            "id": "script-lead-3-2-131",
-            "tick": 74400,
-            "pitch": [
-              91
-            ],
-            "velocity": [
-              0.48620250000000004
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.011
-            }
-          },
-          {
-            "id": "script-lead-3-2-132",
+            "id": "script-lead-3-2-79",
             "tick": 74880,
             "pitch": [
               91
             ],
             "velocity": [
-              0.6714225
+              0.6945750000000002
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.02
+              "microOffset": 0.034
             }
           },
           {
-            "id": "script-lead-3-2-133",
+            "id": "script-lead-3-2-80",
             "tick": 75360,
             "pitch": [
               88
             ],
             "velocity": [
-              0.48620250000000004
+              0.509355
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.017
+              "microOffset": -0.03
             }
           },
           {
-            "id": "script-lead-3-2-134",
-            "tick": 75840,
-            "pitch": [
-              83
-            ],
-            "velocity": [
-              0.5325075000000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.034
-            }
-          },
-          {
-            "id": "script-lead-3-2-135",
+            "id": "script-lead-3-2-81",
             "tick": 76320,
             "pitch": [
               91
             ],
             "velocity": [
-              0.5325075000000001
+              0.5209312500000001
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.011
+              "microOffset": 0.032
             }
           },
           {
-            "id": "script-lead-3-3-136",
+            "id": "script-lead-3-3-82",
             "tick": 76800,
             "pitch": [
               72
             ],
             "velocity": [
-              0.6331621289062499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.031
-            }
-          },
-          {
-            "id": "script-lead-3-3-137",
-            "tick": 77280,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.022
-            }
-          },
-          {
-            "id": "script-lead-3-3-138",
-            "tick": 77760,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.017
-            }
-          },
-          {
-            "id": "script-lead-3-3-139",
-            "tick": 78240,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.48784623046874986
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.009
-            }
-          },
-          {
-            "id": "script-lead-3-3-140",
-            "tick": 78720,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.6331621289062499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.006
-            }
-          },
-          {
-            "id": "script-lead-3-3-141",
-            "tick": 79200,
-            "pitch": [
-              76
-            ],
-            "velocity": [
-              0.43594769531249994
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.007
-            }
-          },
-          {
-            "id": "script-lead-3-3-142",
-            "tick": 79680,
-            "pitch": [
-              72
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.008
-            }
-          },
-          {
-            "id": "script-lead-3-3-143",
-            "tick": 80160,
-            "pitch": [
-              81
-            ],
-            "velocity": [
-              0.4463274023437499
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.014
-            }
-          },
-          {
-            "id": "script-lead-3-4-144",
-            "tick": 80640,
-            "pitch": [
-              77
-            ],
-            "velocity": [
-              0.3746162500000001
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.014
-            }
-          },
-          {
-            "id": "script-lead-3-5-152",
-            "tick": 84480,
-            "pitch": [
-              89
-            ],
-            "velocity": [
               0.61240271484375
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.034
-            }
-          },
-          {
-            "id": "script-lead-3-5-153",
-            "tick": 84960,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.025
-            }
-          },
-          {
-            "id": "script-lead-3-5-154",
-            "tick": 85440,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.4567071093749999
             ],
             "durationTicks": 288,
             "expression": {
@@ -3571,27 +2717,27 @@
             }
           },
           {
-            "id": "script-lead-3-5-155",
-            "tick": 85920,
+            "id": "script-lead-3-3-83",
+            "tick": 77280,
             "pitch": [
-              77
+              76
             ],
             "velocity": [
-              0.4567071093749999
+              0.47746652343749996
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": -0.02
+              "microOffset": -0.054
             }
           },
           {
-            "id": "script-lead-3-5-156",
-            "tick": 86400,
+            "id": "script-lead-3-3-84",
+            "tick": 80160,
             "pitch": [
-              96
+              81
             ],
             "velocity": [
-              0.61240271484375
+              0.48784623046874986
             ],
             "durationTicks": 288,
             "expression": {
@@ -3599,45 +2745,59 @@
             }
           },
           {
-            "id": "script-lead-3-5-157",
+            "id": "script-lead-3-4-85",
+            "tick": 80640,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.3684750000000001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "script-lead-3-4-90",
+            "tick": 83040,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.2824975000000001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "script-lead-3-5-93",
+            "tick": 84480,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "script-lead-3-5-94",
             "tick": 86880,
             "pitch": [
               93
             ],
             "velocity": [
-              0.43594769531249994
+              0.4463274023437499
             ],
             "durationTicks": 288,
             "expression": {
-              "microOffset": 0.02
-            }
-          },
-          {
-            "id": "script-lead-3-5-158",
-            "tick": 87360,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": 0.028
-            }
-          },
-          {
-            "id": "script-lead-3-5-159",
-            "tick": 87840,
-            "pitch": [
-              96
-            ],
-            "velocity": [
-              0.46708681640625
-            ],
-            "durationTicks": 288,
-            "expression": {
-              "microOffset": -0.014
+              "microOffset": 0.008
             }
           }
         ],
@@ -3680,13 +2840,13 @@
               65
             ],
             "velocity": [
-              0.4567071093749999,
               0.43594769531249994,
-              0.43594769531249994
+              0.4463274023437499,
+              0.40480857421874994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.041
+              "microOffset": -0.063
             }
           },
           {
@@ -3698,13 +2858,13 @@
               64
             ],
             "velocity": [
-              0.47746652343749996,
               0.48784623046874986,
+              0.46708681640625,
               0.4567071093749999
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.005
+              "microOffset": -0.021
             }
           },
           {
@@ -3716,13 +2876,13 @@
               64
             ],
             "velocity": [
+              0.47746652343749996,
               0.4463274023437499,
-              0.41518828124999996,
-              0.41518828124999996
+              0.42556798828125
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.026
+              "microOffset": 0.031
             }
           },
           {
@@ -3734,13 +2894,13 @@
               64
             ],
             "velocity": [
-              0.46708681640625,
+              0.4567071093749999,
               0.43594769531249994,
-              0.4463274023437499
+              0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.048
+              "microOffset": 0.054
             }
           },
           {
@@ -3752,13 +2912,13 @@
               65
             ],
             "velocity": [
-              0.43594769531249994,
-              0.43594769531249994,
-              0.3944288671875
+              0.4463274023437499,
+              0.4567071093749999,
+              0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.057
+              "microOffset": 0.043
             }
           },
           {
@@ -3770,13 +2930,13 @@
               64
             ],
             "velocity": [
+              0.48784623046874986,
               0.4567071093749999,
-              0.41518828124999996,
-              0.40480857421874994
+              0.43594769531249994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.028
+              "microOffset": -0.021
             }
           },
           {
@@ -3788,13 +2948,13 @@
               64
             ],
             "velocity": [
-              0.4567071093749999,
-              0.47746652343749996,
-              0.43594769531249994
+              0.43594769531249994,
+              0.43594769531249994,
+              0.40480857421874994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.039
+              "microOffset": -0.009
             }
           },
           {
@@ -3808,11 +2968,11 @@
             "velocity": [
               0.41518828124999996,
               0.3944288671875,
-              0.37366945312499994
+              0.3944288671875
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.051
+              "microOffset": 0.074
             }
           },
           {
@@ -3824,11 +2984,14 @@
               65
             ],
             "velocity": [
-              0.43594769531249994,
-              0.41518828124999996,
-              0.40480857421874994
+              0.40480857421874994,
+              0.40480857421874994,
+              0.3944288671875
             ],
-            "durationTicks": 3763
+            "durationTicks": 3763,
+            "expression": {
+              "microOffset": -0.016
+            }
           },
           {
             "id": "script-extra-3-2-9",
@@ -3839,13 +3002,13 @@
               64
             ],
             "velocity": [
-              0.40480857421874994,
               0.3944288671875,
-              0.3944288671875
+              0.38404916015624996,
+              0.35291003906249996
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.06
+              "microOffset": -0.076
             }
           },
           {
@@ -3857,13 +3020,13 @@
               64
             ],
             "velocity": [
-              0.42556798828125,
-              0.40480857421874994,
-              0.38404916015624996
+              0.3944288671875,
+              0.3632897460937499,
+              0.3632897460937499
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": -0.048
+              "microOffset": -0.037
             }
           },
           {
@@ -3875,11 +3038,14 @@
               64
             ],
             "velocity": [
-              0.40480857421874994,
+              0.3944288671875,
               0.38404916015624996,
-              0.35291003906249996
+              0.37366945312499994
             ],
-            "durationTicks": 3763
+            "durationTicks": 3763,
+            "expression": {
+              "microOffset": 0.014
+            }
           },
           {
             "id": "script-extra-3-5-12",
@@ -3890,13 +3056,13 @@
               65
             ],
             "velocity": [
-              0.43594769531249994,
               0.40480857421874994,
-              0.3944288671875
+              0.38404916015624996,
+              0.37366945312499994
             ],
             "durationTicks": 3763,
             "expression": {
-              "microOffset": 0.065
+              "microOffset": 0.048
             }
           }
         ],
@@ -3937,11 +3103,11 @@
               45
             ],
             "velocity": [
-              0.69544037109375
+              0.7161997851562499
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.062
+              "microOffset": 0.016
             }
           },
           {
@@ -3951,11 +3117,11 @@
               50
             ],
             "velocity": [
-              0.7058200781249999
+              0.69544037109375
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.011
+              "microOffset": -0.021
             }
           },
           {
@@ -3969,7 +3135,7 @@
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.023
+              "microOffset": 0.024
             }
           },
           {
@@ -3979,11 +3145,11 @@
               52
             ],
             "velocity": [
-              0.7680983203124999
+              0.79923744140625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.016
+              "microOffset": -0.014
             }
           },
           {
@@ -3993,11 +3159,11 @@
               45
             ],
             "velocity": [
-              0.788857734375
+              0.7577186132812498
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.043
+              "microOffset": 0.057
             }
           },
           {
@@ -4007,11 +3173,11 @@
               50
             ],
             "velocity": [
-              0.7577186132812498
+              0.7680983203124999
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.037
+              "microOffset": -0.021
             }
           },
           {
@@ -4021,11 +3187,11 @@
               53
             ],
             "velocity": [
-              0.7680983203124999
+              0.79923744140625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.009
+              "microOffset": 0.039
             }
           },
           {
@@ -4035,11 +3201,11 @@
               52
             ],
             "velocity": [
-              0.788857734375
+              0.7680983203124999
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.067
+              "microOffset": 0.075
             }
           },
           {
@@ -4049,11 +3215,11 @@
               45
             ],
             "velocity": [
-              0.7473389062499999
+              0.7680983203124999
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.026
+              "microOffset": 0.015
             }
           },
           {
@@ -4063,11 +3229,11 @@
               50
             ],
             "velocity": [
-              0.7577186132812498
+              0.8096171484374999
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.075
+              "microOffset": -0.06
             }
           },
           {
@@ -4081,7 +3247,7 @@
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.048
+              "microOffset": -0.055
             }
           },
           {
@@ -4091,11 +3257,11 @@
               52
             ],
             "velocity": [
-              0.8303765624999999
+              0.79923744140625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.006
+              "microOffset": 0.014
             }
           },
           {
@@ -4109,7 +3275,7 @@
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.056
+              "microOffset": -0.016
             }
           },
           {
@@ -4119,11 +3285,11 @@
               50
             ],
             "velocity": [
-              0.8407562695312498
+              0.8511359765625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.009
+              "microOffset": -0.038
             }
           },
           {
@@ -4133,11 +3299,11 @@
               53
             ],
             "velocity": [
-              0.8303765624999999
+              0.8511359765625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.005
+              "microOffset": -0.007
             }
           },
           {
@@ -4147,11 +3313,11 @@
               52
             ],
             "velocity": [
-              0.8615156835937499
+              0.8407562695312498
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.019
+              "microOffset": 0.054
             }
           },
           {
@@ -4161,7 +3327,7 @@
               45
             ],
             "velocity": [
-              0.8615156835937499
+              0.8511359765625
             ],
             "durationTicks": 3533,
             "expression": {
@@ -4175,9 +3341,12 @@
               50
             ],
             "velocity": [
-              0.7784780273437498
+              0.8096171484374999
             ],
-            "durationTicks": 3533
+            "durationTicks": 3533,
+            "expression": {
+              "microOffset": 0.009
+            }
           },
           {
             "id": "script-bass-3-1-18",
@@ -4186,11 +3355,11 @@
               53
             ],
             "velocity": [
-              0.8199968554687499
+              0.8096171484374999
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.017
+              "microOffset": 0.011
             }
           },
           {
@@ -4204,7 +3373,7 @@
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.069
+              "microOffset": -0.083
             }
           },
           {
@@ -4214,11 +3383,11 @@
               45
             ],
             "velocity": [
-              0.7784780273437498
+              0.788857734375
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.038
+              "microOffset": -0.027
             }
           },
           {
@@ -4228,11 +3397,11 @@
               50
             ],
             "velocity": [
-              0.7577186132812498
+              0.788857734375
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.016
+              "microOffset": 0.021
             }
           },
           {
@@ -4242,11 +3411,11 @@
               53
             ],
             "velocity": [
-              0.788857734375
+              0.79923744140625
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.054
+              "microOffset": -0.041
             }
           },
           {
@@ -4256,11 +3425,11 @@
               52
             ],
             "velocity": [
-              0.7265794921874998
+              0.7369591992187499
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.031
+              "microOffset": 0.029
             }
           },
           {
@@ -4274,7 +3443,7 @@
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": -0.012
+              "microOffset": -0.01
             }
           },
           {
@@ -4284,11 +3453,11 @@
               50
             ],
             "velocity": [
-              0.6850606640625
+              0.7265794921874998
             ],
             "durationTicks": 3533,
             "expression": {
-              "microOffset": 0.05
+              "microOffset": 0.045
             }
           }
         ],
@@ -4315,6 +3484,46 @@
         "notes": [
           {
             "id": "script-extra-2-2-0-0",
+            "tick": 38400,
+            "pitch": [
+              96
+            ],
+            "velocity": [
+              0.69544037109375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.061
+            }
+          },
+          {
+            "id": "script-extra-2-2-0-1",
+            "tick": 38880,
+            "pitch": [
+              93
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "script-extra-2-2-0-2",
+            "tick": 39360,
+            "pitch": [
+              95
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "script-extra-2-2-0-3",
             "tick": 40320,
             "pitch": [
               93
@@ -4325,155 +3534,152 @@
             "durationTicks": 240,
             "expression": {
               "articulation": "accent",
-              "microOffset": 0.017
+              "microOffset": 0.067
             }
           },
           {
-            "id": "script-extra-2-2-0-1",
-            "tick": 40800,
+            "id": "script-extra-2-2-0-4",
+            "tick": 41760,
             "pitch": [
-              96
+              95
             ],
             "velocity": [
               0.55012447265625
             ],
             "durationTicks": 240,
             "expression": {
-              "microOffset": -0.03
+              "microOffset": 0.057
             }
           },
           {
-            "id": "script-extra-2-2-1-2",
+            "id": "script-extra-2-2-1-5",
+            "tick": 42240,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.7756087500000002
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "script-extra-2-2-1-6",
+            "tick": 42720,
+            "pitch": [
+              95
+            ],
+            "velocity": [
+              0.5903887500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "script-extra-2-2-1-7",
+            "tick": 43200,
+            "pitch": [
+              96
+            ],
+            "velocity": [
+              0.6019650000000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "script-extra-2-2-1-8",
             "tick": 44640,
             "pitch": [
               95
             ],
             "velocity": [
-              0.6251175000000001
+              0.6019650000000001
             ],
             "durationTicks": 240,
             "expression": {
-              "articulation": "staccato",
-              "microOffset": 0.019
+              "microOffset": 0.014
             }
           },
           {
-            "id": "script-extra-2-2-1-3",
-            "tick": 45600,
+            "id": "script-extra-2-2-1-9",
+            "tick": 45120,
             "pitch": [
-              93
+              96
             ],
             "velocity": [
-              0.5903887500000001
+              0.6135412500000001
             ],
-            "durationTicks": 960,
+            "durationTicks": 480,
             "expression": {
-              "vibratoDepth": 0.28,
-              "microOffset": 0.065
+              "microOffset": -0.069
             }
           },
           {
-            "id": "script-extra-2-2-2-4",
+            "id": "script-extra-2-2-2-10",
             "tick": 46560,
             "pitch": [
               91
-            ],
-            "velocity": [
-              0.5708838867187499
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": 0.077
-            }
-          },
-          {
-            "id": "script-extra-2-2-2-5",
-            "tick": 47520,
-            "pitch": [
-              91
-            ],
-            "velocity": [
-              0.539744765625
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": -0.021
-            }
-          },
-          {
-            "id": "script-extra-2-2-2-6",
-            "tick": 48480,
-            "pitch": [
-              95
             ],
             "velocity": [
               0.52936505859375
             ],
             "durationTicks": 240,
             "expression": {
-              "microOffset": 0.039
+              "microOffset": -0.048
             }
           },
           {
-            "id": "script-extra-2-2-2-7",
-            "tick": 48960,
+            "id": "script-extra-2-2-2-11",
+            "tick": 47520,
             "pitch": [
               91
             ],
             "velocity": [
-              0.58126359375
+              0.5605041796874999
             ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": 0.051
-            }
+            "durationTicks": 240
           },
           {
-            "id": "script-extra-2-2-2-8",
-            "tick": 49440,
-            "pitch": [
-              93
-            ],
-            "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": -0.024
-            }
-          },
-          {
-            "id": "script-extra-2-2-3-9",
-            "tick": 51600,
-            "pitch": [
-              86
-            ],
-            "velocity": [
-              0.5884995703125001
-            ],
-            "durationTicks": 480,
-            "expression": {
-              "articulation": "accent",
-              "microOffset": -0.08
-            }
-          },
-          {
-            "id": "script-extra-2-2-3-10",
-            "tick": 52320,
+            "id": "script-extra-2-2-2-12",
+            "tick": 48480,
             "pitch": [
               95
             ],
             "velocity": [
-              0.43691634765625004
+              0.539744765625
             ],
-            "durationTicks": 480,
+            "durationTicks": 240,
             "expression": {
-              "microOffset": -0.063
+              "microOffset": -0.014
             }
           },
           {
-            "id": "script-extra-2-2-3-11",
-            "tick": 52800,
+            "id": "script-extra-2-2-3-13",
+            "tick": 49920,
+            "pitch": [
+              93
+            ],
+            "velocity": [
+              0.61524955078125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "script-extra-2-2-3-14",
+            "tick": 50400,
             "pitch": [
               86
             ],
@@ -4482,17 +3688,17 @@
             ],
             "durationTicks": 480,
             "expression": {
-              "microOffset": 0.005
+              "microOffset": -0.01
             }
           },
           {
-            "id": "script-extra-2-2-3-12",
-            "tick": 53280,
+            "id": "script-extra-2-2-3-15",
+            "tick": 52800,
             "pitch": [
-              96
+              86
             ],
             "velocity": [
-              0.4636663281250001
+              0.43691634765625004
             ],
             "durationTicks": 480,
             "expression": {
@@ -4500,67 +3706,23 @@
             }
           },
           {
-            "id": "script-extra-2-2-4-13",
+            "id": "script-extra-2-2-4-16",
             "tick": 54720,
             "pitch": [
               96
             ],
             "velocity": [
-              0.5189853515624999
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": -0.036
-            }
-          },
-          {
-            "id": "script-extra-2-2-4-14",
-            "tick": 56160,
-            "pitch": [
-              86
-            ],
-            "velocity": [
-              0.5189853515624999
+              0.55012447265625
             ],
             "durationTicks": 240,
             "expression": {
               "articulation": "staccato",
-              "microOffset": -0.009
-            }
-          },
-          {
-            "id": "script-extra-2-2-5-15",
-            "tick": 57600,
-            "pitch": [
-              95
-            ],
-            "velocity": [
-              0.7640325000000001
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "accent",
-              "microOffset": 0.062
-            }
-          },
-          {
-            "id": "script-extra-2-2-5-16",
-            "tick": 59280,
-            "pitch": [
-              95
-            ],
-            "velocity": [
-              0.7408800000000002
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "accent",
-              "microOffset": -0.058
+              "microOffset": -0.018
             }
           },
           {
             "id": "script-extra-2-2-5-17",
-            "tick": 60480,
+            "tick": 58560,
             "pitch": [
               93
             ],
@@ -4569,56 +3731,272 @@
             ],
             "durationTicks": 720,
             "expression": {
-              "microOffset": 0.007
+              "microOffset": 0.005
             }
           },
           {
-            "id": "script-extra-2-2-6-18",
-            "tick": 61920,
+            "id": "script-extra-2-2-5-18",
+            "tick": 59040,
+            "pitch": [
+              93
+            ],
+            "velocity": [
+              0.56723625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-extra-2-2-6-19",
+            "tick": 62880,
             "pitch": [
               89
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "script-extra-2-2-6-20",
+            "tick": 63360,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "script-extra-2-2-6-21",
+            "tick": 63840,
+            "pitch": [
+              93
             ],
             "velocity": [
               0.5708838867187499
             ],
             "durationTicks": 240,
             "expression": {
-              "articulation": "staccato",
-              "microOffset": -0.017
+              "microOffset": -0.064
             }
           },
           {
-            "id": "script-extra-2-3-0-19",
+            "id": "script-extra-2-2-6-22",
+            "tick": 64800,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "script-extra-2-3-0-23",
+            "tick": 65280,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.57066625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-extra-2-3-0-24",
+            "tick": 66240,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.44583300781250007
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "script-extra-2-3-0-25",
             "tick": 67200,
             "pitch": [
               77
             ],
             "velocity": [
-              0.5349996093750001
+              0.5439162695312499
             ],
             "durationTicks": 480,
             "expression": {
               "articulation": "accent",
-              "microOffset": -0.068
+              "microOffset": 0.055
             }
           },
           {
-            "id": "script-extra-2-3-0-20",
+            "id": "script-extra-2-3-0-26",
             "tick": 67680,
             "pitch": [
               81
             ],
             "velocity": [
-              0.45474966796875
+              0.43691634765625004
             ],
             "durationTicks": 480,
             "expression": {
-              "microOffset": 0.007
+              "microOffset": -0.021
             }
           },
           {
-            "id": "script-extra-2-3-1-21",
+            "id": "script-extra-2-3-1-27",
             "tick": 69120,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.056
+            }
+          },
+          {
+            "id": "script-extra-2-3-1-28",
+            "tick": 70800,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.6331621289062499
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "script-extra-2-3-1-29",
+            "tick": 71520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "script-extra-2-3-2-30",
+            "tick": 72960,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.7640325000000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "script-extra-2-3-2-31",
+            "tick": 74400,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.55566
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "script-extra-2-3-2-32",
+            "tick": 75360,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.5440837500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.07
+            }
+          },
+          {
+            "id": "script-extra-2-3-2-33",
+            "tick": 76320,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.5440837500000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-extra-2-3-3-34",
+            "tick": 76800,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.61240271484375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "script-extra-2-3-3-35",
+            "tick": 77280,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.078
+            }
+          },
+          {
+            "id": "script-extra-2-3-3-36",
+            "tick": 78480,
             "pitch": [
               84
             ],
@@ -4628,14 +4006,14 @@
             "durationTicks": 240,
             "expression": {
               "articulation": "accent",
-              "microOffset": -0.077
+              "microOffset": 0.005
             }
           },
           {
-            "id": "script-extra-2-3-1-22",
-            "tick": 69600,
+            "id": "script-extra-2-3-3-37",
+            "tick": 79680,
             "pitch": [
-              88
+              86
             ],
             "velocity": [
               0.5189853515624999
@@ -4643,181 +4021,51 @@
             "durationTicks": 240,
             "expression": {
               "articulation": "staccato",
-              "microOffset": -0.064
-            }
-          },
-          {
-            "id": "script-extra-2-3-1-23",
-            "tick": 72480,
-            "pitch": [
-              86
-            ],
-            "velocity": [
-              0.539744765625
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "staccato",
-              "microOffset": -0.006
-            }
-          },
-          {
-            "id": "script-extra-2-3-2-24",
-            "tick": 74640,
-            "pitch": [
-              88
-            ],
-            "velocity": [
-              0.7408800000000002
-            ],
-            "durationTicks": 480,
-            "expression": {
-              "articulation": "accent",
-              "microOffset": 0.054
-            }
-          },
-          {
-            "id": "script-extra-2-3-2-25",
-            "tick": 75360,
-            "pitch": [
-              86
-            ],
-            "velocity": [
-              0.5903887500000001
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": -0.012
-            }
-          },
-          {
-            "id": "script-extra-2-3-2-26",
-            "tick": 75840,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.56723625
-            ],
-            "durationTicks": 480,
-            "expression": {
-              "microOffset": -0.02
-            }
-          },
-          {
-            "id": "script-extra-2-3-3-27",
-            "tick": 76800,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.6746809570312499
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "accent",
               "microOffset": -0.045
             }
           },
           {
-            "id": "script-extra-2-3-3-28",
-            "tick": 77280,
-            "pitch": [
-              86
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "staccato"
-            }
-          },
-          {
-            "id": "script-extra-2-3-3-29",
-            "tick": 80160,
-            "pitch": [
-              84
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": 0.075
-            }
-          },
-          {
-            "id": "script-extra-2-3-4-30",
+            "id": "script-extra-2-3-4-38",
             "tick": 80640,
             "pitch": [
               81
             ],
             "velocity": [
-              0.40532250000000014
+              0.3868987500000001
             ],
             "durationTicks": 480,
             "expression": {
               "articulation": "accent",
-              "microOffset": -0.027
+              "microOffset": 0.052
             }
           },
           {
-            "id": "script-extra-2-3-5-34",
+            "id": "script-extra-2-3-5-40",
             "tick": 84960,
             "pitch": [
               89
-            ],
-            "velocity": [
-              0.5086056445312499
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": 0.016
-            }
-          },
-          {
-            "id": "script-extra-2-3-5-35",
-            "tick": 85440,
-            "pitch": [
-              88
-            ],
-            "velocity": [
-              0.47746652343749996
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "microOffset": -0.033
-            }
-          },
-          {
-            "id": "script-extra-2-3-5-36",
-            "tick": 86400,
-            "pitch": [
-              89
-            ],
-            "velocity": [
-              0.6435418359374998
-            ],
-            "durationTicks": 240,
-            "expression": {
-              "articulation": "accent",
-              "microOffset": 0.011
-            }
-          },
-          {
-            "id": "script-extra-2-3-5-37",
-            "tick": 86880,
-            "pitch": [
-              86
             ],
             "velocity": [
               0.49822593749999994
             ],
             "durationTicks": 240,
             "expression": {
-              "articulation": "staccato",
-              "microOffset": -0.031
+              "microOffset": -0.068
+            }
+          },
+          {
+            "id": "script-extra-2-3-5-41",
+            "tick": 86160,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.071
             }
           }
         ],
@@ -4987,8 +4235,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365439616,
-      "updatedAt": 1797365439616,
+      "createdAt": 1797371350354,
+      "updatedAt": 1797371350354,
       "persona": "orchestral",
       "style": "romantic_orchestra",
       "migratedFrom": 1,

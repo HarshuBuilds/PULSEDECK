@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:19:07.058Z",
+  "savedAt": "2026-12-15T21:45:04.985Z",
   "title": "DUST AND WHISKEY",
   "persona": "jazz",
   "brief": {
@@ -12281,8 +12281,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365937389,
-      "updatedAt": 1797365937389,
+      "createdAt": 1797371103610,
+      "updatedAt": 1797371103610,
       "persona": "jazz",
       "style": "blues_hall",
       "migratedFrom": 1,

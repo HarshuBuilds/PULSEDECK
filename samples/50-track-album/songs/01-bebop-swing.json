@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:08:01.030Z",
+  "savedAt": "2026-12-15T21:39:03.265Z",
   "title": "BIRD AT NOON",
   "persona": "jazz",
   "brief": {
@@ -13991,8 +13991,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365266612,
-      "updatedAt": 1797365266612,
+      "createdAt": 1797370741952,
+      "updatedAt": 1797370741952,
       "persona": "jazz",
       "style": "jazz_quartet",
       "migratedFrom": 1,

@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:11:39.743Z",
+        "savedAt": "2026-12-15T21:48:32.798Z",
         "title": "STEEL LUNG",
         "persona": "phonk",
         "brief": {
@@ -17234,8 +17234,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365499637,
-            "updatedAt": 1797365499637,
+            "createdAt": 1797371312708,
+            "updatedAt": 1797371312708,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -17894,39 +17894,6 @@
           }
         ],
         "notes": 1186
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-dDZdcW/steel-lung.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "steel-lung",
-        "durationSec": 76.364,
-        "renderMs": 10842,
-        "bytes": 13865728,
-        "sha256": "eeb7a66a04186005",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3466421,
-          "durationSec": 78.604,
-          "peak": 0.8912,
-          "rms": 0.1507,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 101,
-          "snares": 122,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1507,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -17936,6 +17903,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 42,
@@ -18375,6 +18346,238 @@
         "notes": 1186
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/24-industrial-metal.json",
+      "title": "STEEL LUNG",
+      "bars": 42,
+      "audit": {
+        "bars": 42,
+        "seconds": 76.4,
+        "notes": 588,
+        "drumHits": 598,
+        "notesPerBar": 14,
+        "melodyCoverage": 0.76,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.214,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "STEEL LUNG",
+        "bpm": 132,
+        "timeSignature": "4/4",
+        "scale": "E_phrygian",
+        "key": "E2",
+        "bars": 42,
+        "durationSec": 76.364,
+        "acoustics": "studio",
+        "persona": "phonk",
+        "sectionCount": 6,
+        "notesPerBar": 28.24,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 5,
+            "startBar": 0,
+            "notes": 57,
+            "notesPerBar": 11.4,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ATMOS PAD"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 8,
+            "startBar": 5,
+            "notes": 218,
+            "notesPerBar": 27.25,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ROCK KIT",
+              "ATMOS PAD",
+              "SUPERSAW"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 8,
+            "startBar": 13,
+            "notes": 366,
+            "notesPerBar": 45.75,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ROCK KIT",
+              "ATMOS PAD",
+              "SUPERSAW",
+              "TRAP DRUMS"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 8,
+            "startBar": 21,
+            "notes": 116,
+            "notesPerBar": 14.5,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ATMOS PAD",
+              "SUPERSAW"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 8,
+            "startBar": 29,
+            "notes": 374,
+            "notesPerBar": 46.75,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ROCK KIT",
+              "ATMOS PAD",
+              "SUPERSAW",
+              "TRAP DRUMS"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 5,
+            "startBar": 37,
+            "notes": 55,
+            "notesPerBar": 11,
+            "parts": [
+              "DISTORTION",
+              "ACID 303",
+              "ATMOS PAD"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-guitars-5",
+            "name": "DISTORTION",
+            "instrumentId": "distortion_guitar",
+            "role": "guitars",
+            "notes": 84
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "ACID 303",
+            "instrumentId": "acid_303",
+            "role": "bass",
+            "notes": 298
+          },
+          {
+            "id": "channel-drums-7",
+            "name": "ROCK KIT",
+            "instrumentId": "rock_kit",
+            "role": "drums",
+            "notes": 319
+          },
+          {
+            "id": "channel-pads-8",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 84
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "SUPERSAW",
+            "instrumentId": "supersaw",
+            "role": "melody",
+            "notes": 122
+          },
+          {
+            "id": "channel-drums-10",
+            "name": "TRAP DRUMS",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 279
+          }
+        ],
+        "notes": 1186
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-caJarC/steel-lung.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "steel-lung",
+        "durationSec": 76.364,
+        "renderMs": 10691,
+        "bytes": 13865728,
+        "sha256": "79191ae963a00eab",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3466421,
+          "durationSec": 78.604,
+          "peak": 0.8912,
+          "rms": 0.1482,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 101,
+          "snares": 122,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1482,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/24-industrial-metal.json",
@@ -18383,7 +18586,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/24-industrial-metal.mid",
       "baseName": "24-industrial-metal",
       "durationSec": 76.364,
-      "renderMs": 11736,
+      "renderMs": 9960,
       "bytes": 13865728,
       "sha256": "79191ae963a00eab",
       "analysis": {
@@ -18403,6 +18606,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 76.4,
+    "notes": 588,
+    "melodyCoverage": 0.76,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.214,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1482,
+    "clipping": false
   },
   "ok": true
 }

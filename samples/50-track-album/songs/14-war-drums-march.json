@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:24:03.623Z",
+  "savedAt": "2026-12-15T21:39:33.863Z",
   "title": "IRON BOOTS",
   "persona": "orchestral",
   "brief": {
@@ -5632,6 +5632,11 @@
         ],
         "steps": [],
         "loopTicks": 142080,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6,
         "strip": {
           "lowDb": 0,
           "midDb": 0,
@@ -5640,12 +5645,7 @@
           "lpfHz": 0,
           "delaySend": 0,
           "drive": 0
-        },
-        "instrumentSettings": {
-          "backend": "sampled",
-          "voice": "pad"
-        },
-        "order": 6
+        }
       },
       {
         "id": "channel-brass-8",
@@ -6986,6 +6986,11 @@
         ],
         "steps": [],
         "loopTicks": 142080,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7,
         "strip": {
           "lowDb": 0,
           "midDb": 0,
@@ -6994,12 +6999,7 @@
           "lpfHz": 0,
           "delaySend": 0,
           "drive": 0
-        },
-        "instrumentSettings": {
-          "backend": "sampled",
-          "voice": "pad"
-        },
-        "order": 7
+        }
       },
       {
         "id": "channel-brass-9",
@@ -7677,6 +7677,11 @@
         ],
         "steps": [],
         "loopTicks": 142080,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8,
         "strip": {
           "lowDb": 0,
           "midDb": 0,
@@ -7685,12 +7690,7 @@
           "lpfHz": 0,
           "delaySend": 0,
           "drive": 0
-        },
-        "instrumentSettings": {
-          "backend": "sampled",
-          "voice": "pad"
-        },
-        "order": 8
+        }
       },
       {
         "id": "channel-melody-10",
@@ -9749,6 +9749,11 @@
         ],
         "steps": [],
         "loopTicks": 142080,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 9,
         "strip": {
           "lowDb": 0,
           "midDb": 0,
@@ -9757,12 +9762,7 @@
           "lpfHz": 0,
           "delaySend": 0,
           "drive": 0
-        },
-        "instrumentSettings": {
-          "backend": "sampled",
-          "voice": "pad"
-        },
-        "order": 9
+        }
       },
       {
         "id": "channel-strings-11",
@@ -10119,6 +10119,11 @@
         ],
         "steps": [],
         "loopTicks": 142080,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 10,
         "strip": {
           "lowDb": 0,
           "midDb": 0,
@@ -10127,12 +10132,7 @@
           "lpfHz": 0,
           "delaySend": 0,
           "drive": 0
-        },
-        "instrumentSettings": {
-          "backend": "sampled",
-          "voice": "pad"
-        },
-        "order": 10
+        }
       }
     ],
     "sections": [
@@ -10227,14 +10227,6 @@
       "filterHz": 13000,
       "transitions": true
     },
-    "metadata": {
-      "createdAt": 1797366243546,
-      "updatedAt": 1797366243546,
-      "persona": "orchestral",
-      "migratedFrom": 1,
-      "source": "script",
-      "style": "romantic_orchestra"
-    },
     "automation": {
       "filterHz": [
         0.862,
@@ -10315,6 +10307,14 @@
         0.4
       ],
       "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797370772223,
+      "updatedAt": 1797370772223,
+      "persona": "orchestral",
+      "style": "romantic_orchestra",
+      "migratedFrom": 1,
+      "source": "script"
     }
   }
 }

@@ -673,7 +673,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:08:56.402Z",
+        "savedAt": "2026-12-15T21:39:46.938Z",
         "title": "BLUE GLASS",
         "persona": "jazz",
         "brief": {
@@ -11097,8 +11097,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365336248,
-            "updatedAt": 1797365336248,
+            "createdAt": 1797370786884,
+            "updatedAt": 1797370786884,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -11706,39 +11706,6 @@
           }
         ],
         "notes": 709
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-mYxjXw/blue-glass.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "blue-glass",
-        "durationSec": 86.667,
-        "renderMs": 10593,
-        "bytes": 15683180,
-        "sha256": "5f440f7ada2e1809",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3920784,
-          "durationSec": 88.907,
-          "peak": 0.8912,
-          "rms": 0.1432,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 45,
-          "snares": 68,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1432,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -11748,6 +11715,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 39,
@@ -12155,6 +12126,225 @@
         "notes": 708
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/02-cool-jazz.json",
+      "title": "BLUE GLASS",
+      "bars": 39,
+      "audit": {
+        "bars": 39,
+        "seconds": 86.7,
+        "notes": 382,
+        "drumHits": 326,
+        "notesPerBar": 9.79,
+        "melodyCoverage": 0.79,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.173,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "BLUE GLASS",
+        "bpm": 108,
+        "timeSignature": "4/4",
+        "scale": "E_dorian",
+        "key": "E2",
+        "bars": 39,
+        "durationSec": 86.667,
+        "acoustics": "studio",
+        "persona": "jazz",
+        "sectionCount": 6,
+        "notesPerBar": 18.15,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 24,
+            "notesPerBar": 6,
+            "parts": [
+              "DOUBLE BASS",
+              "RHODES"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 7,
+            "startBar": 4,
+            "notes": 157,
+            "notesPerBar": 22.43,
+            "parts": [
+              "JAZZ KIT",
+              "DOUBLE BASS",
+              "RHODES",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 7,
+            "startBar": 11,
+            "notes": 180,
+            "notesPerBar": 25.71,
+            "parts": [
+              "JAZZ KIT",
+              "DOUBLE BASS",
+              "RHODES",
+              "ALTO SAX",
+              "VIBRAPHONE"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 7,
+            "startBar": 18,
+            "notes": 65,
+            "notesPerBar": 9.29,
+            "parts": [
+              "DOUBLE BASS",
+              "RHODES",
+              "ALTO SAX"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 10,
+            "startBar": 25,
+            "notes": 258,
+            "notesPerBar": 25.8,
+            "parts": [
+              "JAZZ KIT",
+              "DOUBLE BASS",
+              "RHODES",
+              "ALTO SAX",
+              "VIBRAPHONE"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 35,
+            "notes": 24,
+            "notesPerBar": 6,
+            "parts": [
+              "DOUBLE BASS",
+              "RHODES"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "JAZZ KIT",
+            "instrumentId": "jazz_kit",
+            "role": "drums",
+            "notes": 326
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "DOUBLE BASS",
+            "instrumentId": "double_bass",
+            "role": "bass",
+            "notes": 156
+          },
+          {
+            "id": "channel-keys-7",
+            "name": "RHODES",
+            "instrumentId": "rhodes",
+            "role": "keys",
+            "notes": 78
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "ALTO SAX",
+            "instrumentId": "alto_sax",
+            "role": "melody",
+            "notes": 115
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "VIBRAPHONE",
+            "instrumentId": "vibraphone",
+            "role": "melody",
+            "notes": 33
+          }
+        ],
+        "notes": 708
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-kgZU0J/blue-glass.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "blue-glass",
+        "durationSec": 86.667,
+        "renderMs": 6624,
+        "bytes": 15683180,
+        "sha256": "e39f8444a0a346d3",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3920784,
+          "durationSec": 88.907,
+          "peak": 0.8912,
+          "rms": 0.1477,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 45,
+          "snares": 68,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1477,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/02-cool-jazz.json",
@@ -12163,7 +12353,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/02-cool-jazz.mid",
       "baseName": "02-cool-jazz",
       "durationSec": 86.667,
-      "renderMs": 12089,
+      "renderMs": 6908,
       "bytes": 15683180,
       "sha256": "e39f8444a0a346d3",
       "analysis": {
@@ -12183,6 +12373,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 86.7,
+    "notes": 382,
+    "melodyCoverage": 0.79,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.173,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1477,
+    "clipping": false
   },
   "ok": true
 }

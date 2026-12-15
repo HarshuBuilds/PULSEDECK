@@ -721,7 +721,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:32:01.537Z",
+        "savedAt": "2026-12-15T21:45:54.504Z",
         "title": "ANVIL HEART",
         "persona": "phonk",
         "brief": {
@@ -10625,8 +10625,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797366721427,
-            "updatedAt": 1797366721427,
+            "createdAt": 1797371154413,
+            "updatedAt": 1797371154413,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -11296,6 +11296,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 43,
@@ -11934,12 +11938,12 @@
         "notes": 672
       },
       "render": {
-        "wavPath": "/tmp/pulsedeck-audit-ULgfCB/anvil-heart.wav",
+        "wavPath": "/tmp/pulsedeck-audit-ibVGju/anvil-heart.wav",
         "beatsPath": null,
         "midiPath": null,
         "baseName": "anvil-heart",
         "durationSec": 69.73,
-        "renderMs": 6818,
+        "renderMs": 7519,
         "bytes": 12695508,
         "sha256": "c9cb577f30d13065",
         "analysis": {
@@ -11975,7 +11979,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/21-heavy-metal-forge.mid",
       "baseName": "21-heavy-metal-forge",
       "durationSec": 69.73,
-      "renderMs": 6582,
+      "renderMs": 7085,
       "bytes": 12695508,
       "sha256": "c9cb577f30d13065",
       "analysis": {

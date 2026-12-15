@@ -683,7 +683,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:09:07.523Z",
+        "savedAt": "2026-12-15T21:46:44.063Z",
         "title": "ASH CATHEDRAL",
         "persona": "phonk",
         "brief": {
@@ -9987,8 +9987,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365347424,
-            "updatedAt": 1797365347424,
+            "createdAt": 1797371203980,
+            "updatedAt": 1797371203980,
             "persona": "phonk",
             "migratedFrom": 1,
             "source": "script",
@@ -10610,39 +10610,6 @@
           }
         ],
         "notes": 646
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-RXBRL0/ash-cathedral.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "ash-cathedral",
-        "durationSec": 116.842,
-        "renderMs": 15144,
-        "bytes": 21006128,
-        "sha256": "b63146d08fca5620",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 5251521,
-          "durationSec": 119.082,
-          "peak": 0.8912,
-          "rms": 0.1727,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 60,
-          "snares": 84,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1727,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -10652,6 +10619,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 37,
@@ -11063,6 +11034,224 @@
         "notes": 646
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/22-doom-slow-riff.json",
+      "title": "ASH CATHEDRAL",
+      "bars": 37,
+      "audit": {
+        "bars": 37,
+        "seconds": 116.8,
+        "notes": 273,
+        "drumHits": 373,
+        "notesPerBar": 7.38,
+        "melodyCoverage": 0.78,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 6,
+        "outOfRange": 0,
+        "clash": 0.138,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "ASH CATHEDRAL",
+        "bpm": 76,
+        "timeSignature": "4/4",
+        "scale": "A_phrygian",
+        "key": "A2",
+        "bars": 37,
+        "durationSec": 116.842,
+        "acoustics": "cathedral",
+        "persona": "phonk",
+        "sectionCount": 5,
+        "notesPerBar": 17.46,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "DISTORTION",
+              "PICK BASS",
+              "PIPE ORGAN"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 10,
+            "startBar": 4,
+            "notes": 212,
+            "notesPerBar": 21.2,
+            "parts": [
+              "DISTORTION",
+              "PICK BASS",
+              "ROCK KIT",
+              "PIPE ORGAN",
+              "DISTORTION"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 10,
+            "startBar": 14,
+            "notes": 216,
+            "notesPerBar": 21.6,
+            "parts": [
+              "DISTORTION",
+              "PICK BASS",
+              "ROCK KIT",
+              "PIPE ORGAN",
+              "DISTORTION",
+              "CHOIR OOH"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 9,
+            "startBar": 24,
+            "notes": 186,
+            "notesPerBar": 20.67,
+            "parts": [
+              "DISTORTION",
+              "PICK BASS",
+              "ROCK KIT",
+              "PIPE ORGAN",
+              "DISTORTION",
+              "CHOIR OOH"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 33,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "DISTORTION",
+              "PICK BASS",
+              "PIPE ORGAN"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-guitars-5",
+            "name": "DISTORTION",
+            "instrumentId": "distortion_guitar",
+            "role": "guitars",
+            "notes": 74
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "PICK BASS",
+            "instrumentId": "pick_bass",
+            "role": "bass",
+            "notes": 37
+          },
+          {
+            "id": "channel-drums-7",
+            "name": "ROCK KIT",
+            "instrumentId": "rock_kit",
+            "role": "drums",
+            "notes": 373
+          },
+          {
+            "id": "channel-keys-8",
+            "name": "PIPE ORGAN",
+            "instrumentId": "pipe_organ",
+            "role": "keys",
+            "notes": 37
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "DISTORTION",
+            "instrumentId": "distortion_guitar",
+            "role": "melody",
+            "notes": 106
+          },
+          {
+            "id": "channel-choir-10",
+            "name": "CHOIR OOH",
+            "instrumentId": "choir_ooh",
+            "role": "choir",
+            "notes": 19
+          }
+        ],
+        "notes": 646
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-9P7fR3/ash-cathedral.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "ash-cathedral",
+        "durationSec": 116.842,
+        "renderMs": 8840,
+        "bytes": 21006128,
+        "sha256": "cbb89c325deb88b3",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 5251521,
+          "durationSec": 119.082,
+          "peak": 0.8912,
+          "rms": 0.1655,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 60,
+          "snares": 84,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1655,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/22-doom-slow-riff.json",
@@ -11071,7 +11260,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/22-doom-slow-riff.mid",
       "baseName": "22-doom-slow-riff",
       "durationSec": 116.842,
-      "renderMs": 10002,
+      "renderMs": 8777,
       "bytes": 21006128,
       "sha256": "cbb89c325deb88b3",
       "analysis": {
@@ -11091,6 +11280,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 116.8,
+    "notes": 273,
+    "melodyCoverage": 0.78,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.138,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1655,
+    "clipping": false
   },
   "ok": true
 }

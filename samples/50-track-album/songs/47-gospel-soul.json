@@ -1,7 +1,7 @@
 {
   "kind": "pulsedeck/song",
   "version": 2,
-  "savedAt": "2026-12-15T20:15:42.149Z",
+  "savedAt": "2026-12-15T21:46:47.258Z",
   "title": "SUNDAY GOLD",
   "persona": "jazz",
   "brief": {
@@ -10355,8 +10355,8 @@
       "volume": {}
     },
     "metadata": {
-      "createdAt": 1797365726952,
-      "updatedAt": 1797365726952,
+      "createdAt": 1797371205366,
+      "updatedAt": 1797371205366,
       "persona": "jazz",
       "style": "blues_hall",
       "migratedFrom": 1,

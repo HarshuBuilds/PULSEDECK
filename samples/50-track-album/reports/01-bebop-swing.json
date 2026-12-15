@@ -673,7 +673,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:07:46.742Z",
+        "savedAt": "2026-12-15T21:39:02.027Z",
         "title": "BIRD AT NOON",
         "persona": "jazz",
         "brief": {
@@ -14558,8 +14558,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365266612,
-            "updatedAt": 1797365266612,
+            "createdAt": 1797370741952,
+            "updatedAt": 1797370741952,
             "persona": "jazz",
             "migratedFrom": 1,
             "source": "script",
@@ -15187,39 +15187,6 @@
           }
         ],
         "notes": 963
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-t4J3me/bird-at-noon.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "bird-at-noon",
-        "durationSec": 70,
-        "renderMs": 11171,
-        "bytes": 12743180,
-        "sha256": "822ed7c91cab847a",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3185784,
-          "durationSec": 72.24,
-          "peak": 0.8912,
-          "rms": 0.1541,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 56,
-          "snares": 94,
-          "drops": 6,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.1541,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -15229,6 +15196,10 @@
       "repairs": [
         "ran the phrase, energy, humanize and masking refinement pass"
       ],
+      "attemptedRepairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "keptOriginal": false,
       "before": {
         "audit": {
           "bars": 49,
@@ -15636,6 +15607,225 @@
         "notes": 963
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/01-bebop-swing.json",
+      "title": "BIRD AT NOON",
+      "bars": 49,
+      "audit": {
+        "bars": 49,
+        "seconds": 70,
+        "notes": 531,
+        "drumHits": 432,
+        "notesPerBar": 10.84,
+        "melodyCoverage": 0.8,
+        "energyDelta": 0.54,
+        "silentBars": 0,
+        "parts": 5,
+        "outOfRange": 0,
+        "clash": 0.257,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.56,
+          0.94,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "BIRD AT NOON",
+        "bpm": 168,
+        "timeSignature": "4/4",
+        "scale": "A#_major",
+        "key": "A#2",
+        "bars": 49,
+        "durationSec": 70,
+        "acoustics": "room",
+        "persona": "jazz",
+        "sectionCount": 6,
+        "notesPerBar": 19.65,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 5,
+            "startBar": 0,
+            "notes": 30,
+            "notesPerBar": 6,
+            "parts": [
+              "UPRIGHT BASS",
+              "JAZZ GUITAR"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 9,
+            "startBar": 5,
+            "notes": 224,
+            "notesPerBar": 24.89,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "JAZZ GUITAR",
+              "TENOR SAX"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 9,
+            "startBar": 14,
+            "notes": 245,
+            "notesPerBar": 27.22,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "JAZZ GUITAR",
+              "TENOR SAX",
+              "TRUMPET"
+            ]
+          },
+          {
+            "name": "BRIDGE",
+            "bars": 9,
+            "startBar": 23,
+            "notes": 99,
+            "notesPerBar": 11,
+            "parts": [
+              "UPRIGHT BASS",
+              "JAZZ GUITAR",
+              "TENOR SAX"
+            ]
+          },
+          {
+            "name": "FINALE",
+            "bars": 12,
+            "startBar": 32,
+            "notes": 335,
+            "notesPerBar": 27.92,
+            "parts": [
+              "JAZZ KIT",
+              "UPRIGHT BASS",
+              "JAZZ GUITAR",
+              "TENOR SAX",
+              "TRUMPET"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 5,
+            "startBar": 44,
+            "notes": 30,
+            "notesPerBar": 6,
+            "parts": [
+              "UPRIGHT BASS",
+              "JAZZ GUITAR"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "JAZZ KIT",
+            "instrumentId": "jazz_kit",
+            "role": "drums",
+            "notes": 432
+          },
+          {
+            "id": "channel-bass-6",
+            "name": "UPRIGHT BASS",
+            "instrumentId": "upright_bass",
+            "role": "bass",
+            "notes": 196
+          },
+          {
+            "id": "channel-guitars-7",
+            "name": "JAZZ GUITAR",
+            "instrumentId": "jazz_guitar",
+            "role": "guitars",
+            "notes": 98
+          },
+          {
+            "id": "channel-melody-8",
+            "name": "TENOR SAX",
+            "instrumentId": "tenor_sax",
+            "role": "melody",
+            "notes": 196
+          },
+          {
+            "id": "channel-melody-9",
+            "name": "TRUMPET",
+            "instrumentId": "trumpet",
+            "role": "melody",
+            "notes": 41
+          }
+        ],
+        "notes": 963
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-XZeXmH/bird-at-noon.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "bird-at-noon",
+        "durationSec": 70,
+        "renderMs": 5625,
+        "bytes": 12743180,
+        "sha256": "d224d4c220db3199",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3185784,
+          "durationSec": 72.24,
+          "peak": 0.8912,
+          "rms": 0.1578,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 56,
+          "snares": 94,
+          "drops": 6,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.1578,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/songs/01-bebop-swing.json",
@@ -15644,7 +15834,7 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/samples/50-track-album/renders/01-bebop-swing.mid",
       "baseName": "01-bebop-swing",
       "durationSec": 70,
-      "renderMs": 9207,
+      "renderMs": 5810,
       "bytes": 12743180,
       "sha256": "d224d4c220db3199",
       "analysis": {
@@ -15664,6 +15854,21 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": true,
+  "finalGate": {
+    "pass": true,
+    "seconds": 70,
+    "notes": 531,
+    "melodyCoverage": 0.8,
+    "energyDelta": 0.54,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.257,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.1578,
+    "clipping": false
   },
   "ok": true
 }
