@@ -722,7 +722,7 @@
       "file": {
         "kind": "pulsedeck/song",
         "version": 2,
-        "savedAt": "2026-12-15T20:12:05.770Z",
+        "savedAt": "2026-12-15T20:24:01.621Z",
         "title": "IRON BOOTS",
         "persona": "orchestral",
         "brief": {
@@ -10949,8 +10949,8 @@
             "transitions": true
           },
           "metadata": {
-            "createdAt": 1797365525673,
-            "updatedAt": 1797365525673,
+            "createdAt": 1797366241539,
+            "updatedAt": 1797366241539,
             "persona": "orchestral",
             "migratedFrom": 1,
             "source": "script",
@@ -11611,39 +11611,6 @@
           }
         ],
         "notes": 714
-      },
-      "render": {
-        "wavPath": "/tmp/pulsedeck-audit-UlD8XX/iron-boots.wav",
-        "beatsPath": null,
-        "midiPath": null,
-        "baseName": "iron-boots",
-        "durationSec": 76.552,
-        "renderMs": 11311,
-        "bytes": 13898908,
-        "sha256": "7e29982790778030",
-        "analysis": {
-          "channels": 2,
-          "sampleRate": 44100,
-          "bitsPerSample": 16,
-          "frames": 3474716,
-          "durationSec": 78.792,
-          "peak": 0.8912,
-          "rms": 0.2106,
-          "silent": false
-        },
-        "beats": {
-          "kicks": 55,
-          "snares": 88,
-          "drops": 5,
-          "fps": 60
-        }
-      },
-      "audio": {
-        "peak": 0.8912,
-        "rms": 0.2106,
-        "clipping": false,
-        "quiet": false,
-        "headroomDb": -19.27
       }
     },
     "improve": {
@@ -11886,6 +11853,372 @@
         "notes": 714
       }
     },
+    "recompile": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/album/50/songs/14-war-drums-march.json",
+      "seed": 5481,
+      "summary": {
+        "title": "IRON BOOTS",
+        "style": "romantic_orchestra",
+        "persona": "orchestral",
+        "bpm": 116,
+        "timeSignature": "4/4",
+        "scale": "C_minor",
+        "key": "C2",
+        "bars": 37,
+        "durationSec": 76.552,
+        "notes": 714,
+        "notesPerBar": 19.3,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 10,
+            "startBar": 4,
+            "notes": 230,
+            "notesPerBar": 23,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 10,
+            "startBar": 14,
+            "notes": 238,
+            "notesPerBar": 23.8,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN",
+              "STRINGS"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 9,
+            "startBar": 24,
+            "notes": 214,
+            "notesPerBar": 23.78,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN",
+              "STRINGS"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 33,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE"
+            ]
+          }
+        ],
+        "tracks": [
+          {
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 375
+          },
+          {
+            "name": "TIMPANI",
+            "instrumentId": "timpani",
+            "role": "drums",
+            "notes": 29
+          },
+          {
+            "name": "TUBA",
+            "instrumentId": "tuba",
+            "role": "brass",
+            "notes": 37
+          },
+          {
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "brass",
+            "notes": 74
+          },
+          {
+            "name": "TROMBONE",
+            "instrumentId": "trombone",
+            "role": "brass",
+            "notes": 37
+          },
+          {
+            "name": "FRENCH HORN",
+            "instrumentId": "french_horn",
+            "role": "melody",
+            "notes": 143
+          },
+          {
+            "name": "STRINGS",
+            "instrumentId": "string_ensemble",
+            "role": "strings",
+            "notes": 19
+          }
+        ]
+      },
+      "warnings": [],
+      "script": {
+        "id": "14-war-drums-march",
+        "title": "IRON BOOTS",
+        "style": "romantic_orchestra",
+        "bpm": 116,
+        "meter": "4/4",
+        "key": "C_minor",
+        "seed": 5481,
+        "form": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "energy": 0.4,
+            "parts": [
+              "bass",
+              "comp",
+              "pad"
+            ],
+            "why": "Rhythm bed and harmony set the mood without the lead."
+          },
+          {
+            "name": "VERSE",
+            "bars": 10,
+            "energy": 0.62,
+            "parts": [
+              "drums",
+              "drums-2",
+              "bass",
+              "comp",
+              "pad",
+              "lead"
+            ],
+            "why": "Lead states the theme over the core band."
+          },
+          {
+            "name": "CHORUS",
+            "bars": 10,
+            "energy": 0.9,
+            "parts": [
+              "drums",
+              "drums-2",
+              "bass",
+              "comp",
+              "pad",
+              "lead",
+              "extra"
+            ],
+            "why": "Full cast: extra colours and peak energy."
+          },
+          {
+            "name": "RETURN",
+            "bars": 9,
+            "energy": 0.72,
+            "parts": [
+              "drums",
+              "drums-2",
+              "bass",
+              "comp",
+              "pad",
+              "lead",
+              "extra"
+            ],
+            "why": "Theme returns with the extra colour."
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "energy": 0.42,
+            "parts": [
+              "bass",
+              "comp",
+              "pad"
+            ],
+            "why": "Band thins out; harmony resolves."
+          }
+        ],
+        "harmony": {
+          "progression": [
+            0,
+            4,
+            3,
+            0
+          ],
+          "chordsPerBar": 1,
+          "seventh": false
+        },
+        "parts": [
+          {
+            "id": "drums",
+            "name": "ACOUSTIC KIT",
+            "role": "drums",
+            "instrumentId": "acoustic_kit",
+            "pattern": "kick_snare",
+            "octave": 0,
+            "density": 0.82,
+            "volume": 0.82,
+            "pan": 0,
+            "reverbSend": 0.1
+          },
+          {
+            "id": "drums-2",
+            "name": "TIMPANI",
+            "role": "drums",
+            "instrumentId": "timpani",
+            "pattern": "root",
+            "octave": 0,
+            "density": 0.56,
+            "volume": 0.66,
+            "pan": -0.14,
+            "reverbSend": 0.15600000000000003
+          },
+          {
+            "id": "bass",
+            "name": "TUBA",
+            "role": "brass",
+            "instrumentId": "tuba",
+            "pattern": "root",
+            "octave": -1,
+            "density": 0.7,
+            "volume": 0.82,
+            "pan": 0,
+            "reverbSend": 0.1
+          },
+          {
+            "id": "comp",
+            "name": "BRASS SECTION",
+            "role": "brass",
+            "instrumentId": "brass_section",
+            "pattern": "comp",
+            "octave": 0,
+            "density": 0.64,
+            "volume": 0.72,
+            "pan": 0.24,
+            "reverbSend": 0.196
+          },
+          {
+            "id": "pad",
+            "name": "TROMBONE",
+            "role": "brass",
+            "instrumentId": "trombone",
+            "pattern": "sustain",
+            "octave": 0,
+            "density": 0.56,
+            "volume": 0.62,
+            "pan": -0.36,
+            "reverbSend": 0.444
+          },
+          {
+            "id": "lead",
+            "name": "FRENCH HORN",
+            "role": "melody",
+            "instrumentId": "french_horn",
+            "pattern": "lead",
+            "octave": 0,
+            "density": 0.64,
+            "volume": 0.78,
+            "pan": 0.12,
+            "reverbSend": 0.14800000000000002
+          },
+          {
+            "id": "extra",
+            "name": "STRINGS",
+            "role": "strings",
+            "instrumentId": "string_ensemble",
+            "pattern": "sustain",
+            "octave": 0,
+            "density": 0.48,
+            "volume": 0.56,
+            "pan": 0.44,
+            "reverbSend": 0.276
+          }
+        ],
+        "mix": {
+          "space": "hall",
+          "filterHz": 13000,
+          "drive": 0.24,
+          "sidechain": 0.04,
+          "swing": 0,
+          "transitions": true
+        },
+        "humanize": 0.4,
+        "notes": "War drums march: IRON BOOTS — SongScript authored for the PulseDeck 50-track album."
+      },
+      "repairs": [
+        "ran the phrase, energy, humanize and masking refinement pass"
+      ],
+      "audit": {
+        "bars": 37,
+        "seconds": 76.6,
+        "notes": 310,
+        "drumHits": 404,
+        "notesPerBar": 8.38,
+        "melodyCoverage": 0.78,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 7,
+        "outOfRange": 0,
+        "clash": 0.329,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      }
+    },
     "mixDoctor": {
       "ok": true,
       "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/album/50/songs/14-war-drums-march.json",
@@ -12108,6 +12441,234 @@
         "notes": 714
       }
     },
+    "finalAudit": {
+      "ok": true,
+      "path": "/workspace/chats/aa3f11bfcb496f59d6f95093/album/50/songs/14-war-drums-march.json",
+      "title": "IRON BOOTS",
+      "bars": 37,
+      "audit": {
+        "bars": 37,
+        "seconds": 76.6,
+        "notes": 310,
+        "drumHits": 404,
+        "notesPerBar": 8.38,
+        "melodyCoverage": 0.78,
+        "energyDelta": 0.5,
+        "silentBars": 0,
+        "parts": 7,
+        "outOfRange": 0,
+        "clash": 0.329,
+        "energy": [
+          0.4,
+          0.62,
+          0.9,
+          0.72,
+          0.42
+        ]
+      },
+      "failures": [],
+      "pass": true,
+      "recommendations": [],
+      "summary": {
+        "title": "IRON BOOTS",
+        "bpm": 116,
+        "timeSignature": "4/4",
+        "scale": "C_minor",
+        "key": "C2",
+        "bars": 37,
+        "durationSec": 76.552,
+        "acoustics": "hall",
+        "persona": "orchestral",
+        "sectionCount": 5,
+        "notesPerBar": 19.3,
+        "sections": [
+          {
+            "name": "INTRO",
+            "bars": 4,
+            "startBar": 0,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE"
+            ]
+          },
+          {
+            "name": "VERSE",
+            "bars": 10,
+            "startBar": 4,
+            "notes": 230,
+            "notesPerBar": 23,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN"
+            ]
+          },
+          {
+            "name": "CHORUS",
+            "bars": 10,
+            "startBar": 14,
+            "notes": 238,
+            "notesPerBar": 23.8,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN",
+              "STRINGS"
+            ]
+          },
+          {
+            "name": "RETURN",
+            "bars": 9,
+            "startBar": 24,
+            "notes": 214,
+            "notesPerBar": 23.78,
+            "parts": [
+              "ACOUSTIC KIT",
+              "TIMPANI",
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE",
+              "FRENCH HORN",
+              "STRINGS"
+            ]
+          },
+          {
+            "name": "OUTRO",
+            "bars": 4,
+            "startBar": 33,
+            "notes": 16,
+            "notesPerBar": 4,
+            "parts": [
+              "TUBA",
+              "BRASS SECTION",
+              "TROMBONE"
+            ]
+          }
+        ],
+        "channels": [
+          {
+            "id": "channel-drums",
+            "name": "KICK & PERC",
+            "instrumentId": "trap_drums",
+            "role": "drums",
+            "notes": 0
+          },
+          {
+            "id": "channel-bass808",
+            "name": "TITAN 808",
+            "instrumentId": "titan_808",
+            "role": "bass",
+            "notes": 0
+          },
+          {
+            "id": "channel-hook",
+            "name": "LEAD HOOK",
+            "instrumentId": "metallic_hook",
+            "role": "melody",
+            "notes": 0
+          },
+          {
+            "id": "channel-pad",
+            "name": "ATMOS PAD",
+            "instrumentId": "atmos_pad",
+            "role": "pads",
+            "notes": 0
+          },
+          {
+            "id": "channel-drums-5",
+            "name": "ACOUSTIC KIT",
+            "instrumentId": "acoustic_kit",
+            "role": "drums",
+            "notes": 375
+          },
+          {
+            "id": "channel-drums-6",
+            "name": "TIMPANI",
+            "instrumentId": "timpani",
+            "role": "drums",
+            "notes": 29
+          },
+          {
+            "id": "channel-brass-7",
+            "name": "TUBA",
+            "instrumentId": "tuba",
+            "role": "brass",
+            "notes": 37
+          },
+          {
+            "id": "channel-brass-8",
+            "name": "BRASS SECTION",
+            "instrumentId": "brass_section",
+            "role": "brass",
+            "notes": 74
+          },
+          {
+            "id": "channel-brass-9",
+            "name": "TROMBONE",
+            "instrumentId": "trombone",
+            "role": "brass",
+            "notes": 37
+          },
+          {
+            "id": "channel-melody-10",
+            "name": "FRENCH HORN",
+            "instrumentId": "french_horn",
+            "role": "melody",
+            "notes": 143
+          },
+          {
+            "id": "channel-strings-11",
+            "name": "STRINGS",
+            "instrumentId": "string_ensemble",
+            "role": "strings",
+            "notes": 19
+          }
+        ],
+        "notes": 714
+      },
+      "render": {
+        "wavPath": "/tmp/pulsedeck-audit-tbiCUo/iron-boots.wav",
+        "beatsPath": null,
+        "midiPath": null,
+        "baseName": "iron-boots",
+        "durationSec": 76.552,
+        "renderMs": 7880,
+        "bytes": 13898908,
+        "sha256": "7e29982790778030",
+        "analysis": {
+          "channels": 2,
+          "sampleRate": 44100,
+          "bitsPerSample": 16,
+          "frames": 3474716,
+          "durationSec": 78.792,
+          "peak": 0.8912,
+          "rms": 0.2106,
+          "silent": false
+        },
+        "beats": {
+          "kicks": 55,
+          "snares": 88,
+          "drops": 5,
+          "fps": 60
+        }
+      },
+      "audio": {
+        "peak": 0.8912,
+        "rms": 0.2106,
+        "clipping": false,
+        "quiet": false,
+        "headroomDb": -19.27
+      }
+    },
     "render": {
       "ok": true,
       "song": "/workspace/chats/aa3f11bfcb496f59d6f95093/album/50/songs/14-war-drums-march.json",
@@ -12116,9 +12677,9 @@
       "midiPath": "/workspace/chats/aa3f11bfcb496f59d6f95093/.pulsedeck/renders/50/14-war-drums-march.mid",
       "baseName": "14-war-drums-march",
       "durationSec": 76.552,
-      "renderMs": 11517,
+      "renderMs": 7635,
       "bytes": 13898908,
-      "sha256": "511c5e8cb4beef40",
+      "sha256": "7e29982790778030",
       "analysis": {
         "channels": 2,
         "sampleRate": 44100,
@@ -12126,7 +12687,7 @@
         "frames": 3474716,
         "durationSec": 78.792,
         "peak": 0.8912,
-        "rms": 0.2053,
+        "rms": 0.2106,
         "silent": false
       },
       "beats": {
@@ -12136,6 +12697,22 @@
         "fps": 60
       }
     }
+  },
+  "improveKeep": false,
+  "improveFallbackReason": "clash:0.574",
+  "finalGate": {
+    "pass": true,
+    "seconds": 76.6,
+    "notes": 310,
+    "melodyCoverage": 0.78,
+    "energyDelta": 0.5,
+    "silentBars": 0,
+    "outOfRange": 0,
+    "clash": 0.329,
+    "failures": [],
+    "peak": 0.8912,
+    "rms": 0.2106,
+    "clipping": false
   },
   "ok": true
 }

@@ -112,7 +112,7 @@
       "name": "PICK BASS",
       "role": "bass",
       "instrumentId": "pick_bass",
-      "pattern": "eighths",
+      "pattern": "root",
       "octave": -1,
       "density": 0.84,
       "volume": 0.88,

@@ -280,7 +280,7 @@ const TRACKS = [
     parts: [
       P('comp', 'overdrive_guitar', 'strum', 0, 0.68, 0.4, 0.7),
       P('comp', 'distortion_guitar', 'power', 0, 0.66, -0.44, 0.76),
-      P('bass', 'pick_bass', 'eighths', -1, 0.62, 0.0, 0.86),
+      P('bass', 'pick_bass', 'root', -1, 0.62, 0.0, 0.86),
       P('pad', 'rock_organ', 'comp', 0, 0.62, -0.24, 0.66),
       P('pad', 'mellotron_choir', 'sustain', 0, 0.56, 0.26, 0.58),
       P('drums', 'rock_kit', 'kick_snare', 0, 0.82, 0.0, 0.86),
@@ -292,7 +292,7 @@ const TRACKS = [
     bpm: 124, meter: '6/8', key: 'D_minor', space: 'studio', prog: [0, 3, 5, 4], cpb: 1, seventh: false,
     swing: 0, drive: 0.46, sidechain: 0.2, filterHz: 14000, humanize: 0.44, targetSec: 80,
     parts: [
-      P('comp', 'overdrive_guitar', 'arp', 0, 0.66, -0.44, 0.68),
+      P('comp', 'overdrive_guitar', 'strum', 0, 0.66, -0.44, 0.68),
       P('comp', 'distortion_guitar', 'power', 0, 0.72, 0.44, 0.72),
       P('bass', 'pick_bass', 'root', -1, 0.72, 0.0, 0.84),
       P('pad', 'rock_organ', 'sustain', 0, 0.62, 0.2, 0.64),
@@ -308,7 +308,7 @@ const TRACKS = [
     parts: [
       P('comp', 'overdrive_guitar', 'strum', 0, 0.68, -0.4, 0.7),
       P('comp', 'bright_piano', 'comp', 0, 0.5, 0.34, 0.66),
-      P('bass', 'pick_bass', 'eighths', -1, 0.78, 0.0, 0.86),
+      P('bass', 'pick_bass', 'root', -1, 0.78, 0.0, 0.86),
       P('drums', 'rock_kit', 'kick_snare', 0, 0.84, 0.0, 0.86),
       P('lead', 'distortion_guitar', 'lead', 0, 0.6, 0.2, 0.8),
       P('extra', 'rock_organ', 'counter', 0, 0.46, 0.44, 0.58),
@@ -346,7 +346,7 @@ const TRACKS = [
     swing: 0, drive: 0.7, sidechain: 0.24, filterHz: 14000, humanize: 0.36, targetSec: 70,
     parts: [
       P('comp', 'distortion_guitar', 'power', 0, 0.86, -0.46, 0.82),
-      P('bass', 'pick_bass', 'eighths', -1, 0.84, 0.0, 0.88),
+      P('bass', 'pick_bass', 'root', -1, 0.84, 0.0, 0.88),
       P('drums', 'rock_kit', 'kick_snare', 0, 0.9, 0.0, 0.88),
       P('pad', 'rock_organ', 'sustain', 0, 0.5, 0.36, 0.58),
       P('lead', 'distortion_guitar', 'lead', 0, 0.66, 0.16, 0.84),
@@ -373,7 +373,7 @@ const TRACKS = [
     parts: [
       P('comp', 'steel_guitar', 'strum', 0, 0.58, -0.42, 0.72),
       P('comp', 'overdrive_guitar', 'power', 0, 0.68, 0.42, 0.7),
-      P('bass', 'pick_bass', 'eighths', -1, 0.76, 0.0, 0.84),
+      P('bass', 'pick_bass', 'root', -1, 0.76, 0.0, 0.84),
       P('drums', 'rock_kit', 'kick_snare', 0, 0.82, 0.0, 0.84),
       P('lead', 'violin', 'lead', 0, 0.66, 0.16, 0.78),
       P('extra', 'flute', 'counter', 0, 0.5, 0.4, 0.62),
@@ -413,7 +413,7 @@ const TRACKS = [
     parts: [
       P('comp', 'bright_piano', 'comp', 0, 0.68, -0.32, 0.72),
       P('comp', 'steel_guitar', 'strum', 0, 0.62, 0.38, 0.66),
-      P('bass', 'finger_bass', 'eighths', -1, 0.76, 0.0, 0.86),
+      P('bass', 'finger_bass', 'root', -1, 0.76, 0.0, 0.86),
       P('drums', 'acoustic_kit', 'kick_snare', 0, 0.82, 0.0, 0.84),
       P('lead', 'supersaw', 'lead', 0, 0.62, 0.15, 0.76),
       P('pad', 'warm_pad', 'pad', 0, 0.5, 0.42, 0.56),
@@ -437,7 +437,7 @@ const TRACKS = [
     swing: 0.04, drive: 0.28, sidechain: 0.2, filterHz: 14000, humanize: 0.4, targetSec: 74,
     parts: [
       P('comp', 'bright_piano', 'comp', 0, 0.58, -0.32, 0.72),
-      P('bass', 'finger_bass', 'eighths', -1, 0.78, 0.0, 0.86),
+      P('bass', 'finger_bass', 'root', -1, 0.78, 0.0, 0.86),
       P('drums', 'acoustic_kit', 'four_on_floor', 0, 0.78, 0.0, 0.82),
       P('lead', 'alto_sax', 'lead', 0, 0.62, 0.2, 0.78),
       P('extra', 'fm_pluck', 'arp', 0, 0.54, 0.42, 0.64),
@@ -449,9 +449,9 @@ const TRACKS = [
     bpm: 120, meter: '4/4', key: 'F_major', space: 'studio', prog: [0, 4, 5, 3], cpb: 1, seventh: false,
     swing: 0, drive: 0.32, sidechain: 0.28, filterHz: 15000, humanize: 0.34, targetSec: 80,
     parts: [
-      P('comp', 'supersaw', 'arp', 0, 0.68, -0.34, 0.72),
+      P('comp', 'supersaw', 'comp', 0, 0.68, -0.34, 0.72),
       P('pad', 'warm_pad', 'pad', 0, 0.62, 0.32, 0.62),
-      P('bass', 'finger_bass', 'eighths', -1, 0.76, 0.0, 0.86),
+      P('bass', 'finger_bass', 'root', -1, 0.76, 0.0, 0.86),
       P('drums', 'trap_drums', 'four_on_floor', 0, 0.78, 0.0, 0.82),
       P('lead', 'fm_pluck', 'lead', 0, 0.6, 0.18, 0.72),
       P('extra', 'tr808_cowbell', 'counter', 0, 0.46, 0.44, 0.6),
@@ -475,9 +475,9 @@ const TRACKS = [
     bpm: 124, meter: '4/4', key: 'A_minor', space: 'studio', prog: [0, 3, 5, 4], cpb: 1, seventh: false,
     swing: 0.06, drive: 0.34, sidechain: 0.42, filterHz: 15000, humanize: 0.3, targetSec: 82,
     parts: [
-      P('comp', 'supersaw', 'arp', 0, 0.66, -0.34, 0.7),
+      P('comp', 'supersaw', 'comp', 0, 0.66, -0.34, 0.7),
       P('pad', 'warm_pad', 'pad', 0, 0.62, 0.34, 0.62),
-      P('bass', 'acid_303', 'eighths', -1, 0.78, 0.0, 0.86),
+      P('bass', 'acid_303', 'root', -1, 0.78, 0.0, 0.86),
       P('drums', 'trap_drums', 'four_on_floor', 0, 0.82, 0.0, 0.84),
       P('lead', 'tr808_cowbell', 'lead', 0, 0.56, 0.18, 0.66),
       P('extra', 'fm_pluck', 'counter', 0, 0.46, 0.44, 0.6),
@@ -500,9 +500,9 @@ const TRACKS = [
     bpm: 138, meter: '4/4', key: 'B_minor', space: 'plate', prog: [0, 5, 3, 4], cpb: 1, seventh: false,
     swing: 0, drive: 0.34, sidechain: 0.36, filterHz: 15500, humanize: 0.28, targetSec: 76,
     parts: [
-      P('comp', 'fm_pluck', 'arp', 0, 0.7, -0.34, 0.7),
+      P('comp', 'fm_pluck', 'comp', 0, 0.7, -0.34, 0.7),
       P('pad', 'atmos_pad', 'pad', 0, 0.62, 0.32, 0.62),
-      P('bass', 'acid_303', 'eighths', -1, 0.78, 0.0, 0.84),
+      P('bass', 'acid_303', 'root', -1, 0.78, 0.0, 0.84),
       P('drums', 'trap_drums', 'four_on_floor', 0, 0.84, 0.0, 0.84),
       P('lead', 'supersaw', 'lead', 0, 0.64, 0.18, 0.78),
     ],
@@ -525,9 +525,9 @@ const TRACKS = [
     bpm: 112, meter: '4/4', key: 'F#_minor', space: 'plate', prog: [0, 5, 3, 4], cpb: 1, seventh: false,
     swing: 0, drive: 0.4, sidechain: 0.3, filterHz: 14000, humanize: 0.34, targetSec: 84,
     parts: [
-      P('comp', 'supersaw', 'arp', 0, 0.68, -0.36, 0.72),
+      P('comp', 'supersaw', 'comp', 0, 0.68, -0.36, 0.72),
       P('pad', 'warm_pad', 'pad', 0, 0.64, 0.34, 0.62),
-      P('bass', 'finger_bass', 'eighths', -1, 0.78, 0.0, 0.86),
+      P('bass', 'finger_bass', 'root', -1, 0.78, 0.0, 0.86),
       P('drums', 'trap_drums', 'four_on_floor', 0, 0.76, 0.0, 0.82),
       P('lead', 'supersaw', 'lead', 0, 0.62, 0.16, 0.76),
       P('extra', 'fm_pluck', 'counter', 0, 0.46, 0.44, 0.6),
@@ -629,7 +629,7 @@ const TRACKS = [
     bpm: 114, meter: '4/4', key: 'G_major', space: 'studio', prog: [0, 4, 5, 3], cpb: 2, seventh: false,
     swing: 0.1, drive: 0.28, sidechain: 0.16, filterHz: 13000, humanize: 0.44, targetSec: 82,
     parts: [
-      P('comp', 'steel_drums', 'arp', 0, 0.66, -0.34, 0.68),
+      P('comp', 'steel_drums', 'comp', 0, 0.66, -0.34, 0.68),
       P('bass', 'finger_bass', 'walking', -1, 0.76, 0.0, 0.86),
       P('drums', 'acoustic_kit', 'breakbeat', 0, 0.72, 0.0, 0.8),
       P('drums', 'world_percussion', 'shuffle', 0, 0.62, 0.3, 0.74),
@@ -709,7 +709,7 @@ const TRACKS = [
     swing: 0.08, drive: 0.2, sidechain: 0.08, filterHz: 12000, humanize: 0.42, targetSec: 68,
     parts: [
       P('comp', 'steel_guitar', 'strum', 0, 0.6, -0.34, 0.72),
-      P('comp', 'bright_piano', 'arp', 0, 0.46, 0.36, 0.64),
+      P('comp', 'bright_piano', 'comp', 0, 0.46, 0.36, 0.64),
       P('bass', 'upright_bass', 'walking', -1, 0.74, 0.0, 0.84),
       P('drums', 'acoustic_kit', 'kick_snare', 0, 0.68, 0.0, 0.78),
       P('lead', 'violin', 'lead', 0, 0.66, 0.18, 0.78),
@@ -979,15 +979,48 @@ function cmdBuild() {
       report.steps.validate = deck(['validate-script', scriptFile]);
       report.steps.compile = deck(['script', scriptFile, '--out', songFile, '--auto-repair']);
       report.steps.inspect = deck(['inspect', songFile]);
-      report.steps.audit = deck(['audit', songFile, '--audio']);
+      report.steps.audit = deck(['audit', songFile]);
       report.steps.improve = deck(['improve', songFile, '--style', spec.style]);
+      // Gate the improve result: the rendered song must pass every audit gate.
+      // If the improve phrase pass regresses a gate (for example note count > 600
+      // or clash > 0.45), fall back to the compiled, auto-repaired version that
+      // passed the gate above. Only the exact rendered song is gated.
+      if (report.steps.improve.pass !== true) {
+        report.improveKeep = false;
+        report.improveFallbackReason = (report.steps.improve.after?.failures ?? []).length
+          ? report.steps.improve.after.failures.map((f) => `${f.gate}:${f.actual}`).join(',')
+          : `clash:${report.steps.improve.after?.audit?.clash}`;
+        report.steps.recompile = deck(['script', scriptFile, '--out', songFile, '--auto-repair']);
+      } else {
+        report.improveKeep = true;
+      }
       report.steps.mixDoctor = deck(['mix-doctor', songFile, '--fix']);
+      report.steps.finalAudit = deck(['audit', songFile, '--audio']);
+      const finalGatePass =
+        report.steps.finalAudit.pass === true && (report.steps.finalAudit.failures ?? []).length === 0;
+      report.finalGate = {
+        pass: finalGatePass,
+        seconds: report.steps.finalAudit.audit.seconds,
+        notes: report.steps.finalAudit.audit.notes,
+        melodyCoverage: report.steps.finalAudit.audit.melodyCoverage,
+        energyDelta: report.steps.finalAudit.audit.energyDelta,
+        silentBars: report.steps.finalAudit.audit.silentBars,
+        outOfRange: report.steps.finalAudit.audit.outOfRange,
+        clash: report.steps.finalAudit.audit.clash,
+        failures: report.steps.finalAudit.failures ?? [],
+        peak: report.steps.finalAudit.audio?.peak,
+        rms: report.steps.finalAudit.audio?.rms,
+        clipping: report.steps.finalAudit.audio?.clipping,
+      };
+      if (!finalGatePass) {
+        throw new Error(`Final audit failed: ${JSON.stringify(report.finalGate)}`);
+      }
       report.steps.render = deck(['render', songFile, '--out', RENDERS, '--name', base, '--midi']);
       report.ok = true;
       console.log(
-        `${base} OK sec=${report.steps.render.durationSec ?? report.steps.audit.audit.seconds} ` +
-        `peak=${report.steps.audit.audio?.peak} rms=${report.steps.audit.audio?.rms} ` +
-        `clash=${report.steps.improve.after?.audit?.clash} pass=${report.steps.improve.pass}`,
+        `${base} OK sec=${report.steps.finalAudit.audit.seconds} notes=${report.steps.finalAudit.audit.notes} ` +
+        `peak=${report.steps.finalAudit.audio?.peak} rms=${report.steps.finalAudit.audio?.rms} ` +
+        `clash=${report.steps.finalAudit.audit.clash} improveKept=${report.improveKeep}`,
       );
     } catch (error) {
       report.ok = false;
@@ -1028,23 +1061,29 @@ function cmdBriefs() {
 }
 
 function cmdReport() {
+  const finalGateFile = join(ALBUM, 'final-gates.json');
+  const finalGates = existsSync(finalGateFile) ? JSON.parse(readFileSync(finalGateFile, 'utf8')) : {};
   const rows = [];
   for (let n = 1; n <= TRACKS.length; n += 1) {
     const spec = TRACKS[n - 1];
     const nn = String(n).padStart(2, '0');
     const base = `${nn}-${spec.slug}`;
     const reportFile = join(REPORTS, `${base}.json`);
-    if (!existsSync(reportFile)) continue;
-    const report = JSON.parse(readFileSync(reportFile, 'utf8'));
+    if (!existsSync(reportFile) && !finalGates[base]) continue;
+    const report = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
     const render = report.steps?.render ?? {};
-    const audit = report.steps?.audit?.audit ?? {};
+    const verified = finalGates[base] ?? null;
+    const finalAudit = report.steps?.finalAudit;
+    const audit = verified ?? finalAudit?.audit ?? report.steps?.audit?.audit ?? {};
     rows.push({
       n, base, title: spec.title, niche: spec.niche, style: spec.style, key: spec.key,
       meter: spec.meter, bpm: spec.bpm, space: spec.space,
       bars: audit.bars, seconds: audit.seconds ?? render.durationSec,
       notes: audit.notes, clash: audit.clash,
-      peak: report.steps?.audit?.audio?.peak, rms: report.steps?.audit?.audio?.rms,
-      improvePass: report.steps?.improve?.pass,
+      peak: verified?.peak ?? finalAudit?.audio?.peak ?? report.steps?.audit?.audio?.peak,
+      rms: finalAudit?.audio?.rms ?? report.steps?.audit?.audio?.rms,
+      improveKept: report.improveKeep,
+      gatePass: verified ? verified.pass === true : finalAudit ? finalAudit.pass === true && (finalAudit.failures ?? []).length === 0 : null,
       wav: render.wav, beats: render.beats, midi: render.midi,
       ok: report.ok,
     });
@@ -1061,10 +1100,11 @@ function cmdReport() {
   lines.push('- `coverage.json` — instrument, pattern, mode, meter and space coverage');
   lines.push('- Renders (WAV, beats.json, MIDI) live in `.pulsedeck/renders/50/`');
   lines.push('');
-  lines.push('| # | Title | Niche | Key | Meter | BPM | Bars | Sec | Notes | Clash | Peak | RMS |');
-  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  lines.push('| # | Title | Niche | Key | Meter | BPM | Bars | Sec | Notes | Clash | Peak | RMS | Final gate |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of rows) {
-    lines.push(`| ${r.n} | ${r.title} | ${r.niche} | ${r.key} | ${r.meter} | ${r.bpm} | ${r.bars ?? '-'} | ${r.seconds ?? '-'} | ${r.notes ?? '-'} | ${r.clash ?? '-'} | ${r.peak ?? '-'} | ${r.rms ?? '-'} |`);
+    const gate = r.gatePass === true ? 'PASS' : r.gatePass === false ? 'FAIL' : '-';
+    lines.push(`| ${r.n} | ${r.title} | ${r.niche} | ${r.key} | ${r.meter} | ${r.bpm} | ${r.bars ?? '-'} | ${r.seconds ?? '-'} | ${r.notes ?? '-'} | ${r.clash ?? '-'} | ${r.peak ?? '-'} | ${r.rms ?? '-'} | ${gate} |`);
   }
   lines.push('');
   lines.push('All renders were checked by measurement (duration, peak, RMS, clash, gates). None were checked by ear.');
