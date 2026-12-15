@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import {
   Check,
   ChevronDown,
@@ -1006,7 +1007,10 @@ function ConnectAgentModal({
 }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copiedTimer = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const hosted = bridgeStatus === 'hosted';
+
+  useModalFocusTrap(true, dialogRef);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -1041,6 +1045,7 @@ function ConnectAgentModal({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Connect an agent to PulseDeck"

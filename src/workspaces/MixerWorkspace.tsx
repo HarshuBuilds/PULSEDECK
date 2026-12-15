@@ -86,6 +86,8 @@ export function MixerWorkspace({
   const [userStripPresets, setUserStripPresets] = useState<StripPreset[]>(() =>
     loadUserStripPresets(),
   );
+  const [savingStripFor, setSavingStripFor] = useState<string | null>(null);
+  const [stripNameDraft, setStripNameDraft] = useState('');
   return (
     <section
       aria-label="Mixer"
@@ -175,7 +177,9 @@ export function MixerWorkspace({
                   onChange={(event) =>
                     onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
                   }
+                  onDoubleClick={() => onChannelChange(trackId, { volume: 1 })}
                   aria-label={`${meta.name} volume`}
+                  title="Double-click to reset to 100%"
                   className="mt-1.5 w-full"
                   style={{ accentColor: meta.color }}
                 />
@@ -200,7 +204,9 @@ export function MixerWorkspace({
                   onChange={(event) =>
                     onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
                   }
+                  onDoubleClick={() => onChannelChange(trackId, { pan: 0 })}
                   aria-label={`${meta.name} pan`}
+                  title="Double-click to center pan"
                   className="mt-1.5 w-full"
                   style={{ accentColor: meta.color }}
                 />
@@ -391,9 +397,11 @@ export function MixerWorkspace({
                           volume: Number(event.target.value) / 100,
                         })
                       }
+                      onDoubleClick={() => onDynamicMix?.(channel.id, { volume: 1 })}
                       className="mt-1.5 w-full accent-current"
                       style={{ color: accent }}
                       aria-label={`${channel.name} volume`}
+                      title="Double-click to reset to 100%"
                     />
                   </label>
 
@@ -416,9 +424,11 @@ export function MixerWorkspace({
                             pan: Number(event.target.value) / 100,
                           })
                         }
+                        onDoubleClick={() => onDynamicMix?.(channel.id, { pan: 0 })}
                         className="mt-1 w-full accent-current"
                         style={{ color: accent }}
                         aria-label={`${channel.name} pan`}
+                        title="Double-click to center pan"
                       />
                     </label>
                     <label title={`${channel.name} reverb send`}>
@@ -571,26 +581,65 @@ export function MixerWorkspace({
                           {preset.name}
                         </button>
                       ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const name = window.prompt(
-                            'Name this strip preset',
-                            `${channel.name} strip`,
-                          );
-                          if (!name) return;
-                          const next = [
-                            ...userStripPresets,
-                            makeStripPreset(name, strip, channel.role),
-                          ].slice(-24);
-                          setUserStripPresets(next);
-                          saveUserStripPresets(next);
-                        }}
-                        className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                        aria-label={`Save ${channel.name} strip as a preset`}
-                      >
-                        Save strip
-                      </button>
+                      {savingStripFor === channel.id ? (
+                        <form
+                          className="flex w-full items-center gap-1 pt-1"
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            const name = stripNameDraft.trim();
+                            if (!name) return;
+                            const next = [
+                              ...userStripPresets,
+                              makeStripPreset(name, strip, channel.role),
+                            ].slice(-24);
+                            setUserStripPresets(next);
+                            saveUserStripPresets(next);
+                            setSavingStripFor(null);
+                            setStripNameDraft('');
+                          }}
+                        >
+                          <input
+                            autoFocus
+                            value={stripNameDraft}
+                            maxLength={32}
+                            onChange={(event) => setStripNameDraft(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Escape') {
+                                event.preventDefault();
+                                setSavingStripFor(null);
+                              }
+                            }}
+                            placeholder="Preset name…"
+                            aria-label={`Preset name for ${channel.name}`}
+                            className="min-w-0 flex-1 rounded-md border border-white/15 bg-deck-950 px-2 py-0.5 text-[11px] text-ink outline-none focus:border-white/30"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-ink hover:border-white/30"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSavingStripFor(null)}
+                            className="rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] text-muted hover:text-ink"
+                          >
+                            Cancel
+                          </button>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSavingStripFor(channel.id);
+                            setStripNameDraft(`${channel.name} strip`);
+                          }}
+                          className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
+                          aria-label={`Save ${channel.name} strip as a preset`}
+                        >
+                          Save strip
+                        </button>
+                      )}
                     </div>
                   ) : null}
 
@@ -667,11 +716,36 @@ function MasterStrip({
   accent: string;
 }) {
   const [volume, setVolume] = useState(() => engine.getMasterVolume());
-  const [peak, setPeak] = useState(0);
   const leftRef = useRef<HTMLSpanElement | null>(null);
   const rightRef = useRef<HTMLSpanElement | null>(null);
+  const peakTextRef = useRef<HTMLParagraphElement | null>(null);
+  const clipBadgeRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
+    const apply = (leftDb: number, rightDb: number, peakLinear: number) => {
+      const percent = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
+      if (leftRef.current) leftRef.current.style.width = percent(leftDb);
+      if (rightRef.current) rightRef.current.style.width = percent(rightDb);
+      if (peakTextRef.current) {
+        peakTextRef.current.textContent = `Peak ${
+          peakLinear > 0 ? `${(20 * Math.log10(peakLinear)).toFixed(1)} dB` : '—'
+        } · true stereo`;
+      }
+      if (clipBadgeRef.current) {
+        const isClip = peakLinear >= 0.999;
+        clipBadgeRef.current.textContent = isClip ? 'clip' : 'clean';
+        clipBadgeRef.current.style.borderColor = isClip
+          ? 'rgba(229,176,79,0.65)'
+          : 'rgba(255,255,255,0.14)';
+        clipBadgeRef.current.style.color = isClip ? 'var(--color-warn)' : 'var(--color-muted)';
+      }
+    };
+
+    if (!playing) {
+      apply(-60, -60, 0);
+      return;
+    }
+
     let frame = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -679,11 +753,8 @@ function MasterStrip({
       if (now - last < 55) return;
       last = now;
 
-      const [left, right] = playing ? engine.getMasterLevels() : [-60, -60];
-      const percent = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
-      if (leftRef.current) leftRef.current.style.width = percent(left);
-      if (rightRef.current) rightRef.current.style.width = percent(right);
-      setPeak(playing ? engine.getMasterPeak() : 0);
+      const [left, right] = engine.getMasterLevels();
+      apply(left, right, engine.getMasterPeak());
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -700,13 +771,14 @@ function MasterStrip({
           <h3 className="text-[13px] font-semibold tracking-tight text-ink">MASTER</h3>
         </div>
         <span
+          ref={clipBadgeRef}
           className="rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase"
           style={{
-            borderColor: peak >= 0.999 ? 'rgba(229,176,79,0.65)' : 'rgba(255,255,255,0.14)',
-            color: peak >= 0.999 ? 'var(--color-warn)' : 'var(--color-muted)',
+            borderColor: 'rgba(255,255,255,0.14)',
+            color: 'var(--color-muted)',
           }}
         >
-          {peak >= 0.999 ? 'clip' : 'clean'}
+          clean
         </span>
       </div>
 
@@ -740,14 +812,22 @@ function MasterStrip({
             setVolume(next);
             engine.setMasterVolume(next);
           }}
+          onDoubleClick={() => {
+            setVolume(1);
+            engine.setMasterVolume(1);
+          }}
           aria-label="Master volume"
+          title="Double-click to reset to 100%"
           className="mt-1.5 w-full"
           style={{ accentColor: accent }}
         />
       </label>
 
-      <p className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] text-muted">
-        Peak {peak > 0 ? `${(20 * Math.log10(peak)).toFixed(1)} dB` : '—'} · true stereo
+      <p
+        ref={peakTextRef}
+        className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] text-muted"
+      >
+        Peak — · true stereo
       </p>
     </article>
   );

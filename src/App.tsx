@@ -1,45 +1,41 @@
+import { Suspense, lazy, type CSSProperties } from 'react';
 import { useStudioDeck } from './hooks/useStudioDeck';
-import { type CSSProperties } from 'react';
 import { exportBaseName } from './audio/wavExporter';
 import { AppHeader } from './components/AppHeader';
 import { ArrangementTimeline } from './components/ArrangementTimeline';
 import { Bass808Editor } from './components/Bass808Editor';
-import { ExportDialog } from './components/ExportDialog';
 import { EnsembleBar } from './components/EnsembleBar';
-import { PromptComposerBar } from './components/PromptComposerBar';
-import { SongAuditBadge } from './components/SongAuditBadge';
-import { PracticeTools } from './components/PracticeTools';
-import { InstrumentRack } from './components/InstrumentRack';
-import { InstrumentOverlays } from './components/InstrumentOverlays';
-import { MelodyStrip } from './components/MelodyStrip';
-import { PianoRoll } from './components/PianoRoll';
 import { GhostCursor } from './components/GhostCursor';
-import { GhostProducerPanel } from './components/GhostProducerPanel';
+import { InstrumentRack } from './components/InstrumentRack';
 import { LaneEditor } from './components/LaneEditor';
 import { MacroRack } from './components/MacroRack';
 import { MasterOutput } from './components/MasterOutput';
+import { MelodyStrip } from './components/MelodyStrip';
+import { PracticeTools } from './components/PracticeTools';
+import { PromptComposerBar } from './components/PromptComposerBar';
+import { SongAuditBadge } from './components/SongAuditBadge';
 import { StudioFooter } from './components/StudioFooter';
 import { TopBar } from './components/TopBar';
 import { TrackMixer } from './components/TrackMixer';
 import { VisualStage } from './components/VisualStage';
-import { beatsPerBar, dynamicChannels as selectDynamicChannels, stepsPerBar } from './types/universal';
-import { BridgeWorkspace } from './workspaces/BridgeWorkspace';
-import { DnaWorkspace } from './workspaces/DnaWorkspace';
-import { LibraryWorkspace } from './workspaces/LibraryWorkspace';
-import { MixerWorkspace } from './workspaces/MixerWorkspace';
-import { ProjectsWorkspace } from './workspaces/ProjectsWorkspace';
 import { trackLength } from './types/studio';
+import { beatsPerBar, dynamicChannels as selectDynamicChannels, stepsPerBar } from './types/universal';
 
-/**
- * PulseDeck — workspace shell.
- *
- * v3.0: the deck's state machine lives in `hooks/useStudioDeck.ts`; this file
- * renders it. Everything the JSX touches is destructured here once.
- */
+const ExportDialog = lazy(() => import('./components/ExportDialog').then((m) => ({ default: m.ExportDialog })));
+const GhostProducerPanel = lazy(() => import('./components/GhostProducerPanel').then((m) => ({ default: m.GhostProducerPanel })));
+const InstrumentOverlays = lazy(() => import('./components/InstrumentOverlays').then((m) => ({ default: m.InstrumentOverlays })));
+const PianoRoll = lazy(() => import('./components/PianoRoll').then((m) => ({ default: m.PianoRoll })));
+const BridgeWorkspace = lazy(() => import('./workspaces/BridgeWorkspace').then((m) => ({ default: m.BridgeWorkspace })));
+const DnaWorkspace = lazy(() => import('./workspaces/DnaWorkspace').then((m) => ({ default: m.DnaWorkspace })));
+const LibraryWorkspace = lazy(() => import('./workspaces/LibraryWorkspace').then((m) => ({ default: m.LibraryWorkspace })));
+const MixerWorkspace = lazy(() => import('./workspaces/MixerWorkspace').then((m) => ({ default: m.MixerWorkspace })));
+const ProjectsWorkspace = lazy(() => import('./workspaces/ProjectsWorkspace').then((m) => ({ default: m.ProjectsWorkspace })));
+
+/** PulseDeck — workspace shell powered by `hooks/useStudioDeck.ts`. */
 export default function App() {
   const {
     PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument, agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
-    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip,     changeHookVoice, changeHumanize, changeGroove, changeMeter, changeMix, changeScale, changeTempo,
+    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip, changeHookVoice, changeHumanize, changeGroove, changeMeter, changeMix, changeScale, changeTempo,
     channels, commitProject, commitSections, composePrompt, currentProjectId, cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync, dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant,
     duplicateProject, dynamicChannels, drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack, applyReference, compressing, deleteSongVersion, exportCompressed, exportError, exportMaster, exportMidiOnly, exportOpen,
     exportProjectFile, exportStems, exporting, importMidiFiles, repairs, repairing, repairSong, restoreSongVersion, saveCurrentVersion, versions, favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack, kickNow, knobs,
@@ -47,8 +43,8 @@ export default function App() {
     presetIndex, previewDna, project, projectRef, projects, pushPill, queueAction, recents, redo, removeInstrument, replacePattern, replacedProject, resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent,
     retryChannelSamples, runDemo, saveProject, saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed, togglePinnedProject, saveState, scale, selectPreset, selectedChannel,
     selectedChannelId, selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen, setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId, setSelectedTrack, setStageExpanded,
-    setVault, setWorkspace, shareProject, skin, skinPersona, skinVariant, setSkinVariant, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
-    toggleTrackLock, toggleTransitions, toggleTransport, toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation, vault, palette, setPalette, previewPrompt, previewEnsembleSamples, workspace,
+    setVault, setWorkspace, shareProject, shortcutsHelpOpen, setShortcutsHelpOpen, skin, skinPersona, skinVariant, setSkinVariant, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
+    toggleTrackLock, toggleTransitions, toggleTransport, toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation, vault, palette, paletteCommands, setPalette, previewPrompt, previewEnsembleSamples, workspace,
   } = useStudioDeck();
 
   const editor = selectedTrack ? (
@@ -59,6 +55,7 @@ export default function App() {
         accent={persona.accent}
         playing={snapshot.playing}
         liveStep={snapshot.step}
+        engine={engine}
         loopLength={trackLength(project, 'bass808')}
         params={bassParams}
         automation={bassAutomation}
@@ -89,14 +86,11 @@ export default function App() {
   return (
     <div
       className="deck-skin relative min-h-screen"
-      data-persona={skinPersona} data-skin-variant={skinVariant ?? undefined}
+      data-persona={skinPersona}
+      data-skin-variant={skinVariant ?? undefined}
       style={{ '--accent': skin.accent } as CSSProperties}
     >
-      <GhostCursor
-        target={cursor?.target ?? null}
-        label={cursor?.label ?? null}
-        accent={persona.accent}
-      />
+      <GhostCursor target={cursor?.target ?? null} label={cursor?.label ?? null} accent={persona.accent} />
 
       <AppHeader
         title={project.title}
@@ -117,6 +111,8 @@ export default function App() {
         ghostOpen={ghostOpen}
         onToggleGhost={() => setGhostOpen((value) => !value)}
         agentBusy={agentQueue > 0}
+        shortcutsHelpOpen={shortcutsHelpOpen}
+        onToggleShortcutsHelp={() => setShortcutsHelpOpen((open) => !open)}
       />
 
       <div className="mx-auto max-w-[1680px] px-3 pb-24 pt-3 sm:px-5">
@@ -154,11 +150,13 @@ export default function App() {
             scores: dna.scores,
             keeps: dna.signals.keeps,
             gravityBpm: dna.signals.bpmWeight > 0 ? Math.round(dna.signals.bpmAverage) : null,
-            skin: skinPersona, skinVariant,
+            skin: skinPersona,
+            skinVariant,
             previewing: skinPreview !== null,
           }}
           dnaPulse={dnaPulse}
-          onPreviewDna={previewDna} onSelectSkinVariant={setSkinVariant}
+          onPreviewDna={previewDna}
+          onSelectSkinVariant={setSkinVariant}
           onResetDna={resetDna}
         />
 
@@ -193,6 +191,7 @@ export default function App() {
                   title={project.title}
                   pills={pills}
                   project={project}
+                  trackMix={trackMix}
                   dynamicChannels={selectDynamicChannels(universalRef.current)}
                   timeSignature={universalRef.current.musical.timeSignature}
                   sectionIndex={snapshot.sectionIndex}
@@ -210,6 +209,7 @@ export default function App() {
                   accent={persona.accent}
                   stepMs={stepMs}
                   locked={locks.arrangement}
+                  engine={engine}
                   transitions={project.transitions === true}
                   onToggleTransitions={toggleTransitions}
                   onJump={(index) => {
@@ -265,7 +265,12 @@ export default function App() {
                   <MacroRack
                     knobs={knobs}
                     accent={persona.accent}
-                    groove={{ groove: project.grooveTemplate ?? 'straight', humanize: project.humanize ?? 0, onGroove: changeGroove, onHumanize: changeHumanize }}
+                    groove={{
+                      groove: project.grooveTemplate ?? 'straight',
+                      humanize: project.humanize ?? 0,
+                      onGroove: changeGroove,
+                      onHumanize: changeHumanize,
+                    }}
                   />
                 </div>
 
@@ -286,10 +291,24 @@ export default function App() {
                     onCompose={composePrompt}
                     onPreview={previewPrompt}
                   />
-                  <SongAuditBadge project={universalRef.current} accent={persona.accent} onRepair={repairSong} repairing={repairing} repairs={repairs} />
+                  <SongAuditBadge
+                    project={universalRef.current}
+                    accent={persona.accent}
+                    onRepair={repairSong}
+                    repairing={repairing}
+                    repairs={repairs}
+                  />
                 </div>
 
-                <PracticeTools engine={engine} accent={persona.accent} playing={snapshot.playing} bpm={snapshot.bpm} step={snapshot.step} stepsPerBar={stepsPerBar(universalRef.current.musical.timeSignature)} onToggleTransport={toggleTransport} />
+                <PracticeTools
+                  engine={engine}
+                  accent={persona.accent}
+                  playing={snapshot.playing}
+                  bpm={snapshot.bpm}
+                  step={snapshot.step}
+                  stepsPerBar={stepsPerBar(universalRef.current.musical.timeSignature)}
+                  onToggleTransport={toggleTransport}
+                />
 
                 <InstrumentRack
                   channels={dynamicChannels}
@@ -327,271 +346,205 @@ export default function App() {
               </>
             ) : null}
 
-            {workspace === 'mixer' ? (
-              <MixerWorkspace
-                engine={engine}
-                playing={snapshot.playing}
-                accent={persona.accent}
-                mix={trackMix}
-                channels={channels}
-                locks={locks}
-                drive={snapshot.drive}
-                sidechain={snapshot.sidechain}
-                filterHz={snapshot.filterHz}
-                onMixChange={changeMix}
-                onChannelChange={changeChannel}
-                onToggleTrackLock={toggleTrackLock}
-                onDynamicStrip={changeChannelStrip}
-                onDynamicRetry={retryChannelSamples}
-                onDrive={(value) => {
-                  engine.setDrive(value);
-                  commitProject({ ...projectRef.current, drive: value }, 'Moved drive', 'macro-drive');
-                }}
-                onSidechain={(value) => {
-                  engine.setSidechain(value);
-                  commitProject(
-                    { ...projectRef.current, sidechain: value },
-                    'Moved pump',
-                    'macro-sidechain',
-                  );
-                }}
-                onFilter={(hz) => {
-                  engine.setFilterHz(hz);
-                  commitProject({ ...projectRef.current, filterHz: hz }, 'Moved cut', 'macro-filter');
-                }}
-                dynamicChannels={dynamicChannels}
-                onDynamicMix={mixDynamicChannel}
-                onDynamicRemove={removeInstrument}
-              />
-            ) : null}
+            <Suspense fallback={null}>
+              {workspace === 'mixer' ? (
+                <MixerWorkspace
+                  engine={engine}
+                  playing={snapshot.playing}
+                  accent={persona.accent}
+                  mix={trackMix}
+                  channels={channels}
+                  locks={locks}
+                  drive={snapshot.drive}
+                  sidechain={snapshot.sidechain}
+                  filterHz={snapshot.filterHz}
+                  onMixChange={changeMix}
+                  onChannelChange={changeChannel}
+                  onToggleTrackLock={toggleTrackLock}
+                  onDynamicStrip={changeChannelStrip}
+                  onDynamicRetry={retryChannelSamples}
+                  onDrive={(value) => {
+                    engine.setDrive(value);
+                    commitProject({ ...projectRef.current, drive: value }, 'Moved drive', 'macro-drive');
+                  }}
+                  onSidechain={(value) => {
+                    engine.setSidechain(value);
+                    commitProject(
+                      { ...projectRef.current, sidechain: value },
+                      'Moved pump',
+                      'macro-sidechain',
+                    );
+                  }}
+                  onFilter={(hz) => {
+                    engine.setFilterHz(hz);
+                    commitProject({ ...projectRef.current, filterHz: hz }, 'Moved cut', 'macro-filter');
+                  }}
+                  dynamicChannels={dynamicChannels}
+                  onDynamicMix={mixDynamicChannel}
+                  onDynamicRemove={removeInstrument}
+                />
+              ) : null}
 
-            {workspace === 'library' ? (
-              <LibraryWorkspace
-                dna={dna}
-                accent={persona.accent}
-                currentPreset={presetIndex}
-                titanParams={bassParams}
-                hookVoice={hookVoice}
-                onLoadPreset={selectPreset}
-                onLoadKept={(pattern) => {
-                  const steps = pattern.pattern.map((event) => ({ ...event }));
-                  replacePattern(pattern.trackId, steps, 'Loaded kept motif');
-                  setSelectedTrack(pattern.trackId);
-                  pushPill(`🔥 Loaded kept ${pattern.trackId} motif`, 'success');
-                }}
-                onSelectTrack={(trackId) => {
-                  setSelectedTrack(trackId);
-                  setWorkspace('studio');
-                }}
-                onHookVoice={changeHookVoice}
-              />
-            ) : null}
-
-            {workspace === 'dna' ? (
-              <DnaWorkspace
-                project={project}
-                dna={dna}
-                accent={persona.accent}
-                dominant={dominant}
-                skinPersona={skinPersona}
-                previewing={skinPreview !== null} skinVariant={skinVariant} onSelectSkinVariant={setSkinVariant}
-                currentPreset={presetIndex}
-                onPreview={previewDna}
-                onReset={resetDna}
-                onLoadPreset={(index) => {
-                  selectPreset(index);
-                  setWorkspace('studio');
-                }}
-                preferences={preferences}
-              />
-            ) : null}
-
-            {workspace === 'bridge' ? (
-              <BridgeWorkspace
-                bridgeStatus={bridgeStatus}
-                endpoint={`${typeof window === 'undefined' ? 'http://localhost:4400' : window.location.origin}/agent`}
-                queue={agentQueue}
-                events={events}
-                locks={locks}
-                lastSync={lastSync}
-                engineState={snapshot.contextState}
-                sessionStartedAt={sessionStarted.current}
-                onToggleTrackLock={toggleTrackLock}
-                onToggleArrangementLock={toggleArrangementLock}
-                onOpenWorkspace={setWorkspace}
-                restorePoints={projects.filter((entry) => entry.restorePoint)}
-                onSaveRestorePoint={saveRestorePoint}
-                onOpenRestorePoint={(id) => {
-                  const point = projects.find((entry) => entry.id === id);
-                  if (point) {
-                    openSavedProject(point);
+              {workspace === 'library' ? (
+                <LibraryWorkspace
+                  dna={dna}
+                  accent={persona.accent}
+                  currentPreset={presetIndex}
+                  titanParams={bassParams}
+                  hookVoice={hookVoice}
+                  onLoadPreset={selectPreset}
+                  onLoadKept={(pattern) => {
+                    const steps = pattern.pattern.map((event) => ({ ...event }));
+                    replacePattern(pattern.trackId, steps, 'Loaded kept motif');
+                    setSelectedTrack(pattern.trackId);
+                    pushPill(`🔥 Loaded kept ${pattern.trackId} motif`, 'success');
+                  }}
+                  onSelectTrack={(trackId) => {
+                    setSelectedTrack(trackId);
                     setWorkspace('studio');
-                  }
-                }}
-              />
-            ) : null}
+                  }}
+                  onHookVoice={changeHookVoice}
+                />
+              ) : null}
 
-            {workspace === 'projects' ? (
-              <ProjectsWorkspace
-                projects={projects}
-                currentId={currentProjectId}
-                currentTitle={project.title}
-                currentPersona={deckPersona}
-                session={session}
-                accent={persona.accent}
-                storageMode={libraryMode}
-                diskSync={diskSync}
-                token={bridgeToken}
-                onTokenChange={setBridgeToken}
-                overwritten={replacedProject}
-                onRestoreOverwritten={restoreReplacedProject}
-                onDismissOverwritten={dismissReplacedProject}
-                deleted={deletedProject}
-                onRestoreDeleted={restoreDeletedProject}
-                onDismissDeleted={dismissDeletedProject}
-                trash={trash}
-                replacedReason={replacedReason} conflicts={diskConflicts} onPurgeTrash={purgeTrash}
-                onRestoreTrashed={(id) => void restoreTrashed(id)}
-                onRename={(id, name) => void renameProject(id, name)} onTogglePinned={togglePinnedProject}
-                onOpenWorkspace={setWorkspace}
-                onSave={saveProject}
-                onOpen={openSavedProject}
-                onDelete={deleteProject}
-                onDuplicate={duplicateProject}
-                onNew={newProject}
-                onRestoreSession={restoreSession}
-                onExportProject={exportProjectFile}
-                onImportProjects={importProjectFiles}
-                onImportMidi={(file) => void importMidiFiles(file)}
-                versions={versions}
-                onSaveVersion={saveCurrentVersion}
-                onRestoreVersion={restoreSongVersion}
-                onDeleteVersion={deleteSongVersion}
-                onApplyReference={applyReference}
-                onSyncDisk={() => void syncLibrary()}
-              />
-            ) : null}
+              {workspace === 'dna' ? (
+                <DnaWorkspace
+                  project={project}
+                  dna={dna}
+                  accent={persona.accent}
+                  dominant={dominant}
+                  skinPersona={skinPersona}
+                  previewing={skinPreview !== null}
+                  skinVariant={skinVariant}
+                  onSelectSkinVariant={setSkinVariant}
+                  currentPreset={presetIndex}
+                  onPreview={previewDna}
+                  onReset={resetDna}
+                  onLoadPreset={(index) => {
+                    selectPreset(index);
+                    setWorkspace('studio');
+                  }}
+                  preferences={preferences}
+                />
+              ) : null}
+
+              {workspace === 'bridge' ? (
+                <BridgeWorkspace
+                  bridgeStatus={bridgeStatus}
+                  endpoint={`${typeof window === 'undefined' ? 'http://localhost:4400' : window.location.origin}/agent`}
+                  queue={agentQueue}
+                  events={events}
+                  locks={locks}
+                  lastSync={lastSync}
+                  engineState={snapshot.contextState}
+                  sessionStartedAt={sessionStarted.current}
+                  onToggleTrackLock={toggleTrackLock}
+                  onToggleArrangementLock={toggleArrangementLock}
+                  onOpenWorkspace={setWorkspace}
+                  restorePoints={projects.filter((entry) => entry.restorePoint)}
+                  onSaveRestorePoint={saveRestorePoint}
+                  onOpenRestorePoint={(id) => {
+                    const point = projects.find((entry) => entry.id === id);
+                    if (point) {
+                      openSavedProject(point);
+                      setWorkspace('studio');
+                    }
+                  }}
+                />
+              ) : null}
+
+              {workspace === 'projects' ? (
+                <ProjectsWorkspace
+                  projects={projects} currentId={currentProjectId} currentTitle={project.title} currentPersona={deckPersona}
+                  session={session} accent={persona.accent} storageMode={libraryMode} diskSync={diskSync}
+                  token={bridgeToken} onTokenChange={setBridgeToken}
+                  overwritten={replacedProject} onRestoreOverwritten={restoreReplacedProject} onDismissOverwritten={dismissReplacedProject}
+                  deleted={deletedProject} onRestoreDeleted={restoreDeletedProject} onDismissDeleted={dismissDeletedProject}
+                  trash={trash} replacedReason={replacedReason} conflicts={diskConflicts}
+                  onPurgeTrash={purgeTrash} onRestoreTrashed={(id) => void restoreTrashed(id)}
+                  onRename={(id, name) => void renameProject(id, name)} onTogglePinned={togglePinnedProject}
+                  onOpenWorkspace={setWorkspace} onSave={saveProject} onOpen={openSavedProject}
+                  onDelete={deleteProject} onDuplicate={duplicateProject} onNew={newProject}
+                  onRestoreSession={restoreSession} onExportProject={exportProjectFile} onImportProjects={importProjectFiles}
+                  onImportMidi={(file) => void importMidiFiles(file)} versions={versions} onSaveVersion={saveCurrentVersion}
+                  onRestoreVersion={restoreSongVersion} onDeleteVersion={deleteSongVersion}
+                  onApplyReference={applyReference} onSyncDisk={() => void syncLibrary()}
+                />
+              ) : null}
+            </Suspense>
           </main>
 
           {ghostOpen ? (
-            <>
-              <div
-                aria-hidden
-                onClick={() => setGhostOpen(false)}
-                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] xl:hidden"
-              />
+            <Suspense fallback={null}>
+              <div aria-hidden onClick={() => setGhostOpen(false)} className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] xl:hidden" />
               <GhostProducerPanel
-                events={events}
-                bridgeStatus={bridgeStatus}
-                paused={agentPaused}
-                busy={agentQueue > 0}
-                queue={agentQueue}
-                projectTitle={project.title}
-                accent={persona.accent}
-                locks={locks}
-                activeSource={activeSource}
-                onPause={pauseAgent}
-                onResume={resumeAgent}
-                onStop={stopAgent}
-                onUndo={undo}
+                events={events} bridgeStatus={bridgeStatus} paused={agentPaused} busy={agentQueue > 0}
+                queue={agentQueue} projectTitle={project.title} accent={persona.accent} locks={locks}
+                activeSource={activeSource} onPause={pauseAgent} onResume={resumeAgent} onStop={stopAgent} onUndo={undo}
                 onReplay={(event) => {
                   if (!event.action) return;
                   queueAction(event.action, event.source);
                   pushPill(`↻ Replaying ${event.label}`, 'action');
                 }}
-                onToggleTrackLock={toggleTrackLock}
-                onToggleMacroLock={toggleMacroLock}
-                onToggleArrangementLock={toggleArrangementLock}
-                onClose={() => setGhostOpen(false)}
+                onToggleTrackLock={toggleTrackLock} onToggleMacroLock={toggleMacroLock}
+                onToggleArrangementLock={toggleArrangementLock} onClose={() => setGhostOpen(false)}
               />
-            </>
+            </Suspense>
           ) : null}
         </div>
 
         <MasterOutput
-          engine={engine}
-          playing={snapshot.playing}
-          sectionName={snapshot.sectionName}
-          bar={snapshot.bar}
-          sectionBars={snapshot.sectionBars}
-          accent={persona.accent}
-          bridgeStatus={bridgeStatus}
+          engine={engine} playing={snapshot.playing} sectionName={snapshot.sectionName}
+          bar={snapshot.bar} sectionBars={snapshot.sectionBars} accent={persona.accent} bridgeStatus={bridgeStatus}
         />
 
         <StudioFooter
-          personaName={persona.name}
-          visualizerLabel={skin.visualizerLabel}
-          footerAccent="var(--footer-accent)"
-          playing={snapshot.playing}
-          sectionName={snapshot.sectionName}
-          bar={snapshot.bar}
-          sectionBars={snapshot.sectionBars}
-          keeps={dna.signals.keeps}
-          projects={projects.length}
-          bridgeStatus={bridgeStatus}
+          engine={engine} personaName={persona.name} visualizerLabel={skin.visualizerLabel}
+          footerAccent="var(--footer-accent)" playing={snapshot.playing} sectionName={snapshot.sectionName}
+          bar={snapshot.bar} sectionBars={snapshot.sectionBars} keeps={dna.signals.keeps}
+          projects={projects.length} bridgeStatus={bridgeStatus}
         />
       </div>
 
-      <ExportDialog
-        open={exportOpen}
-        accent={persona.accent}
-        baseName={exportBaseName(project.title)}
-        exporting={exporting}
-        lastResult={lastExport}
-        error={exportError}
-        onClose={() => setExportOpen(false)}
-        onExport={(options) => void exportMaster(options)}
-        onExportMidi={exportMidiOnly}
-        onExportStems={(options) => void exportStems(options)}
-        onExportCompressed={() => void exportCompressed()} compressing={compressing}
-      />
+      <Suspense fallback={null}>
+        {exportOpen ? (
+          <ExportDialog
+            open={exportOpen} accent={persona.accent} baseName={exportBaseName(project.title)}
+            exporting={exporting} lastResult={lastExport} error={exportError}
+            onClose={() => setExportOpen(false)} onExport={(options) => void exportMaster(options)}
+            onExportMidi={exportMidiOnly} onExportStems={(options) => void exportStems(options)}
+            onExportCompressed={() => void exportCompressed()} compressing={compressing}
+          />
+        ) : null}
 
-      <InstrumentOverlays
-        palette={palette}
-        vault={vault}
-        channels={dynamicChannels}
-        accent={persona.accent}
-        favorites={favorites}
-        recents={recents}
-        getStatus={(instrumentId) => engine.getSampleStatus(instrumentId)}
-        onClosePalette={() => setPalette(null)}
-        onCloseVault={() => setVault(null)}
-        onToggleFavorite={toggleFavorite}
-        onAudition={auditionInstrument}
-        onChoosePalette={(instrumentId) => {
-          if (palette?.mode === 'swap' && palette.channelId) {
-            swapInstrument(palette.channelId, instrumentId);
-          } else {
-            addInstrument(instrumentId);
-          }
-          setPalette(null);
-        }}
-        onChooseVault={(instrumentId) => {
-          if (vault?.mode === 'swap' && vault.channelId) {
-            swapInstrument(vault.channelId, instrumentId);
-          } else {
-            addInstrument(instrumentId);
-          }
-        }}
-      />
+        {palette !== null || vault !== null ? (
+          <InstrumentOverlays
+            palette={palette} vault={vault} channels={dynamicChannels} accent={persona.accent}
+            favorites={favorites} recents={recents} getStatus={(instrumentId) => engine.getSampleStatus(instrumentId)}
+            commands={paletteCommands} onClosePalette={() => setPalette(null)} onCloseVault={() => setVault(null)}
+            onToggleFavorite={toggleFavorite} onAudition={auditionInstrument}
+            onChoosePalette={(instrumentId) => {
+              if (palette?.mode === 'swap' && palette.channelId) swapInstrument(palette.channelId, instrumentId);
+              else addInstrument(instrumentId);
+              setPalette(null);
+            }}
+            onChooseVault={(instrumentId) => {
+              if (vault?.mode === 'swap' && vault.channelId) swapInstrument(vault.channelId, instrumentId);
+              else addInstrument(instrumentId);
+            }}
+          />
+        ) : null}
 
-      <PianoRoll
-        open={pianoRollOpen}
-        channel={selectedChannel}
-        scale={project.scale}
-        meterSteps={snapshot.stepsPerBar}
-        accent={persona.accent}
-        onClose={() => setPianoRollOpen(false)}
-        onChange={(notes, label) => {
-          if (selectedChannel) editChannelNotes(selectedChannel.id, notes, label);
-        }}
-        onPreview={(pitch) => {
-          if (selectedChannel) {
-            void engine.previewInstrument(selectedChannel.instrumentId, pitch);
-          }
-        }}
-      />
+        {pianoRollOpen && selectedChannel ? (
+          <PianoRoll
+            open={pianoRollOpen} channel={selectedChannel} scale={project.scale} meterSteps={snapshot.stepsPerBar}
+            accent={persona.accent} engine={engine} playing={snapshot.playing} liveStep={snapshot.step}
+            onClose={() => setPianoRollOpen(false)}
+            onChange={(notes, label) => { if (selectedChannel) editChannelNotes(selectedChannel.id, notes, label); }}
+            onPreview={(pitch) => { if (selectedChannel) void engine.previewInstrument(selectedChannel.instrumentId, pitch); }}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }
-

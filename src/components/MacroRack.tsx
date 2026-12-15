@@ -130,6 +130,8 @@ function Knob({
 }: MacroKnob) {
   const drag = useRef<{ y: number; value: number } | null>(null);
   const dialRef = useRef<HTMLDivElement | null>(null);
+  const liveRef = useRef({ value, onChange });
+  liveRef.current = { value, onChange };
   const angle = -135 + clamp01(value) * 270;
 
   // Native listener so a wheel tick can preventDefault without scrolling.
@@ -139,11 +141,12 @@ function Knob({
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       const step = event.shiftKey ? 0.01 : 0.03;
-      onChange(clamp01(value + (event.deltaY < 0 ? step : -step)));
+      const current = liveRef.current;
+      current.onChange(clamp01(current.value + (event.deltaY < 0 ? step : -step)));
     };
     node.addEventListener('wheel', onWheel, { passive: false });
     return () => node.removeEventListener('wheel', onWheel);
-  }, [value, onChange]);
+  }, []);
 
   const handleDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);

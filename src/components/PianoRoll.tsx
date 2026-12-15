@@ -13,8 +13,11 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import type { AudioEngine } from '../audio/AudioEngine';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import type { NoteEvent, NoteExpression, TrackChannel } from '../types/universal';
-import { TICKS_PER_QUARTER, TICKS_PER_STEP } from '../types/universal';
+import { TICKS_PER_QUARTER, TICKS_PER_STEP, sortNoteEvents } from '../types/universal';
 import type { ScaleName } from '../types/studio';
 import {
   NOTE_GRIDS,
@@ -25,6 +28,7 @@ import {
   pasteSelection,
   quantizeNotes,
   rampVelocity,
+  removePitch,
   removeSelection,
   selectInRect,
   setEventDuration,
@@ -49,12 +53,33 @@ import {
   theoryForLegacyScale,
 } from '../music/theory';
 
+export function nudgeSelectedNotes(
+  notes: NoteEvent[],
+  ids: readonly string[],
+  deltaTicks: number,
+  loopTicks: number,
+): NoteEvent[] {
+  if (ids.length === 0 || deltaTicks === 0) return notes;
+  const loop = Math.max(TICKS_PER_STEP, Math.round(loopTicks));
+  const idSet = new Set(ids);
+  return sortNoteEvents(
+    notes.map((note) =>
+      idSet.has(note.id)
+        ? { ...note, tick: (((note.tick + deltaTicks) % loop) + loop) % loop }
+        : note,
+    ),
+  );
+}
+
 interface PianoRollProps {
   open: boolean;
   channel: TrackChannel | null;
   scale: ScaleName;
   meterSteps: number;
   accent: string;
+  engine?: AudioEngine;
+  playing?: boolean;
+  liveStep?: number;
   onClose: () => void;
   onChange: (notes: NoteEvent[], label: string) => void;
   onPreview?: (pitch: number) => void;
@@ -84,16 +109,26 @@ export function PianoRoll({
   scale,
   meterSteps,
   accent,
+  engine,
+  playing = false,
+  liveStep = -1,
   onClose,
   onChange,
   onPreview,
 }: PianoRollProps) {
+  const playhead = useEnginePlayhead(engine);
+  const isPlaying = playhead ? playhead.playing : playing;
+  const rawStep = playhead ? playhead.step : liveStep;
   const theory = useMemo(() => theoryForLegacyScale(scale), [scale]);
   const rows = useMemo(() => scaleNotes(theory.rootMidi, theory.scale, 2).reverse(), [theory]);
   const steps = useMemo(() => {
     if (!channel) return 16;
     return Math.max(meterSteps, Math.min(128, Math.round(channel.loopTicks / TICKS_PER_STEP)));
   }, [channel, meterSteps]);
+  const activeStep = isPlaying && rawStep >= 0 ? rawStep % steps : -1;
+
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useModalFocusTrap(open && channel !== null, dialogRef);
 
   const [lengthTicks, setLengthTicks] = useState(TICKS_PER_STEP);
   const [velocity, setVelocity] = useState(0.8);
@@ -107,6 +142,16 @@ export function PianoRoll({
   const [clipboard, setClipboard] = useState<NoteClipboard | null>(null);
   const [recording, setRecording] = useState(false);
   const [midiStatus, setMidiStatus] = useState<LiveInputStatus | null>(null);
+  const [resizePreview, setResizePreview] = useState<{ noteId: string; durationTicks: number } | null>(
+    null,
+  );
+  const resizePreviewRef = useRef<{ noteId: string; durationTicks: number } | null>(null);
+  const resizeDrag = useRef<{
+    noteId: string;
+    startX: number;
+    startDuration: number;
+    stepWidth: number;
+  } | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
   const skipClick = useRef(false);
   /** Pointer drag in progress: anchor cell, cell under the pointer, moved flag. */
@@ -146,6 +191,43 @@ export function PianoRoll({
     setMarquee(null);
     drag.current = null;
   }, [channel?.id]);
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      const state = resizeDrag.current;
+      if (!state || !channel) return;
+      const deltaSteps = Math.round((event.clientX - state.startX) / Math.max(8, state.stepWidth));
+      const nextDuration = Math.max(
+        TICKS_PER_STEP,
+        Math.min(channel.loopTicks, state.startDuration + deltaSteps * TICKS_PER_STEP),
+      );
+      const preview = { noteId: state.noteId, durationTicks: nextDuration };
+      resizePreviewRef.current = preview;
+      setResizePreview(preview);
+    };
+    const onUp = () => {
+      const state = resizeDrag.current;
+      const preview = resizePreviewRef.current;
+      resizeDrag.current = null;
+      resizePreviewRef.current = null;
+      setResizePreview(null);
+      if (state && preview && channel && preview.durationTicks !== state.startDuration) {
+        skipClick.current = true;
+        onChange(
+          setEventDuration(channel.notes, preview.noteId, preview.durationTicks, channel.loopTicks),
+          'Resized note',
+        );
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [channel, onChange]);
 
   // A drag released outside the grid must still finish, or the box stays up.
   useEffect(() => {
@@ -188,8 +270,23 @@ export function PianoRoll({
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      const inField = Boolean(
+        target &&
+          (target.isContentEditable ||
+            (typeof target.matches === 'function' && target.matches('input,select,textarea'))),
+      );
       const mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key.toLowerCase() === 'a' && channel && !inField) {
+        event.preventDefault();
+        setSelectedIds(channel.notes.map((note) => note.id));
+        return;
+      }
       if (mod && event.key.toLowerCase() === 'c' && selectedIds.length > 0 && channel) {
         event.preventDefault();
         setClipboard(copySelection(channel.notes, selectedIds));
@@ -200,16 +297,36 @@ export function PianoRoll({
         paste();
         return;
       }
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length > 0 && channel) {
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length > 0 && channel && !inField) {
         event.preventDefault();
         onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
         setSelectedIds([]);
+        return;
+      }
+      if (selectedIds.length > 0 && channel && !inField && !mod) {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          const delta = (event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 12 : 1);
+          onChange(
+            transposeSelection(channel.notes, selectedIds, delta),
+            `Transposed ${delta > 0 ? `+${delta}` : delta}`,
+          );
+          return;
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          const delta = (event.key === 'ArrowRight' ? 1 : -1) * gridTicks;
+          onChange(
+            nudgeSelectedNotes(channel.notes, selectedIds, delta, channel.loopTicks),
+            'Nudged notes',
+          );
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, clipboard, selectedIds, channel, cursor, onChange, onClose]);
+  }, [open, clipboard, selectedIds, channel, cursor, gridTicks, onChange, onClose]);
 
   // Live recording: QWERTY always, Web MIDI when the browser offers it.
   useEffect(() => {
@@ -278,6 +395,19 @@ export function PianoRoll({
       'Drew note',
     );
     onPreview?.(pitch);
+  };
+
+  const deletePitchAt = (step: number, pitch: number) => {
+    const tick = step * TICKS_PER_STEP;
+    const covering = channel.notes.find(
+      (note) =>
+        note.pitch.includes(pitch) &&
+        tick >= note.tick &&
+        tick < note.tick + Math.max(TICKS_PER_STEP, note.durationTicks),
+    );
+    if (!covering) return;
+    onChange(removePitch(channel.notes, covering.id, pitch), 'Deleted note');
+    setSelectedIds((ids) => ids.filter((id) => id !== covering.id));
   };
 
   const inMarquee = (step: number, pitch: number): boolean => {
@@ -365,6 +495,9 @@ export function PianoRoll({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5">
       <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
         aria-label="Piano roll"
         className="deck-skin deck-panel flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-deck-950 shadow-2xl"
       >
@@ -658,7 +791,7 @@ export function PianoRoll({
             </button>
           ) : null}
           <span className="ml-auto hidden border-l border-white/[0.1] pl-3 font-mono text-[10px] text-muted xl:inline">
-            Drag to marquee · click to draw · ⌘C/⌘V
+            Drag to marquee · right/dbl-click delete · ⌘A/⌘C/⌘V · Arrows move
           </span>
         </div>
 
@@ -700,12 +833,16 @@ export function PianoRoll({
                 {Array.from({ length: steps }, (_, step) => (
                   <div
                     key={step}
+                    data-playhead={activeStep === step ? 'true' : undefined}
                     className="min-w-6 border-l border-white/[0.06] text-center font-mono text-[10px] tabular-nums text-muted"
-                    style={
-                      step % meterSteps === 0
+                    style={{
+                      ...(step % meterSteps === 0
                         ? { borderLeftColor: 'rgba(255,255,255,0.28)', color: accent }
-                        : undefined
-                    }
+                        : undefined),
+                      ...(activeStep === step
+                        ? { backgroundColor: `${accent}26`, color: '#ffffff', fontWeight: 700 }
+                        : undefined),
+                    }}
                   >
                     {step % meterSteps === 0 ? step / meterSteps + 1 : ''}
                   </div>
@@ -713,7 +850,9 @@ export function PianoRoll({
               </div>
             </div>
 
-            {rows.map((pitch) => (
+            {rows.map((pitch) => {
+              const rowNotes = channel.notes.filter((note) => note.pitch.includes(pitch));
+              return (
               <div key={pitch} className="flex">
                 <div
                   className="sticky left-0 z-10 flex w-16 shrink-0 items-center gap-1.5 bg-deck-950 pr-2 font-mono text-[10px] tabular-nums"
@@ -723,7 +862,7 @@ export function PianoRoll({
                   {midiNoteName(pitch)}
                 </div>
                 <div
-                  className="grid flex-1"
+                  className="relative grid flex-1"
                   style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.625rem, 1fr))` }}
                 >
                   {Array.from({ length: steps }, (_, step) => {
@@ -739,13 +878,20 @@ export function PianoRoll({
                       );
                     const marqueeCell = inMarquee(step, pitch);
                     const beats = step % meterSteps === 0;
+                    const isPlayhead = activeStep === step;
                     return (
                       <button
                         key={step}
                         type="button"
                         data-step={step}
                         data-pitch={pitch}
+                        data-playhead={isPlayhead ? 'true' : undefined}
                         onClick={() => handleCell(step, pitch)}
+                        onDoubleClick={() => deletePitchAt(step, pitch)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deletePitchAt(step, pitch);
+                        }}
                         onPointerDown={(event) => {
                           if (event.button !== 0) return;
                           skipClick.current = false;
@@ -768,11 +914,13 @@ export function PianoRoll({
                               ? `${accent}a6`
                               : marqueeCell
                                 ? `${accent}26`
-                                : pitch % 12 === 0
-                                  ? 'rgba(255,255,255,0.055)'
-                                  : beats
-                                    ? 'rgba(255,255,255,0.032)'
-                                    : 'transparent',
+                                : isPlayhead
+                                  ? `${accent}1a`
+                                  : pitch % 12 === 0
+                                    ? 'rgba(255,255,255,0.055)'
+                                    : beats
+                                      ? 'rgba(255,255,255,0.032)'
+                                      : 'transparent',
                           outline: marqueeCell
                             ? `1px solid ${accent}`
                             : selectedEvent && isSelected
@@ -784,9 +932,56 @@ export function PianoRoll({
                       />
                     );
                   })}
+
+                  {rowNotes.map((note) => {
+                    const effectiveDuration =
+                      resizePreview?.noteId === note.id
+                        ? resizePreview.durationTicks
+                        : note.durationTicks;
+                    const startStep = note.tick / TICKS_PER_STEP;
+                    const spanSteps = Math.max(
+                      1,
+                      Math.min(steps - startStep, effectiveDuration / TICKS_PER_STEP),
+                    );
+                    const noteSelected = selectedIds.includes(note.id);
+                    return (
+                      <div
+                        key={note.id}
+                        aria-hidden
+                        className="pointer-events-none absolute inset-y-[2px] flex items-center rounded-[3px] border"
+                        style={{
+                          left: `${(startStep / steps) * 100}%`,
+                          width: `calc(${(spanSteps / steps) * 100}% - 1px)`,
+                          borderColor: noteSelected ? '#ffffff' : `${accent}dd`,
+                          background: noteSelected ? `${accent}cc` : `${accent}66`,
+                        }}
+                      >
+                        <span
+                          role="separator"
+                          aria-label={`Resize ${midiNoteName(pitch)} note`}
+                          title="Drag right edge to resize note duration"
+                          onPointerDown={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            const rowEl = event.currentTarget.parentElement?.parentElement;
+                            const rowWidth = rowEl?.getBoundingClientRect().width ?? steps * 26;
+                            setSelectedIds([note.id]);
+                            resizeDrag.current = {
+                              noteId: note.id,
+                              startX: event.clientX,
+                              startDuration: note.durationTicks,
+                              stepWidth: rowWidth / steps,
+                            };
+                          }}
+                          className="pointer-events-auto ml-auto h-full w-2 cursor-ew-resize rounded-r bg-white/25 opacity-70 transition-opacity hover:opacity-100"
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

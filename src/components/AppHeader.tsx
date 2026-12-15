@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AudioLines,
   Check,
   Fingerprint,
   FolderOpen,
+  HelpCircle,
   LayoutGrid,
   Plug,
   Redo2,
@@ -16,6 +18,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import type { WorkspaceId } from '../types/studio';
 
 export interface WorkspaceTab {
@@ -61,6 +64,8 @@ export interface AppHeaderProps {
   ghostOpen: boolean;
   onToggleGhost: () => void;
   agentBusy: boolean;
+  shortcutsHelpOpen?: boolean;
+  onToggleShortcutsHelp?: () => void;
 }
 
 export function AppHeader({
@@ -82,6 +87,8 @@ export function AppHeader({
   ghostOpen,
   onToggleGhost,
   agentBusy,
+  shortcutsHelpOpen = false,
+  onToggleShortcutsHelp,
 }: AppHeaderProps) {
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(title);
@@ -287,6 +294,19 @@ export function AppHeader({
             />
           </button>
 
+          {onToggleShortcutsHelp ? (
+            <button
+              type="button"
+              onClick={onToggleShortcutsHelp}
+              aria-expanded={shortcutsHelpOpen}
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.02] text-muted transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-ink"
+            >
+              <HelpCircle size={14} />
+            </button>
+          ) : null}
+
           <div ref={settingsRef} className="relative">
             <button
               type="button"
@@ -379,6 +399,92 @@ export function AppHeader({
           );
         })}
       </nav>
+      {shortcutsHelpOpen && onToggleShortcutsHelp
+        ? createPortal(
+            <ShortcutsCheatsheetModal accent={accent} onClose={onToggleShortcutsHelp} />,
+            document.body,
+          )
+        : null}
     </header>
+  );
+}
+
+const SHORTCUT_ROWS: ReadonlyArray<{ keys: string; action: string }> = [
+  { keys: 'Space / Shift+Space', action: 'Play or pause / Stop & rewind to section 1' },
+  { keys: '1 – 4 / Shift+1 – 4', action: 'Mute or solo core lanes (Drums, 808, Hook, Pad)' },
+  { keys: 'M / L', action: 'Mutate selected lane / Lock selected lane or arrangement' },
+  { keys: '[ / ]', action: 'Jump to previous or next arrangement section' },
+  { keys: 'Cmd/Ctrl+K / +Shift', action: 'Open command & instrument palette / Swap voice' },
+  { keys: 'Cmd/Ctrl+S / Cmd/Ctrl+E', action: 'Save project / Open export dialog' },
+  { keys: 'Cmd/Ctrl+Z / Shift+Z', action: 'Undo / Redo' },
+  { keys: 'G / ?', action: 'Toggle Play-Along game / Show this shortcut guide' },
+];
+
+function ShortcutsCheatsheetModal({
+  accent,
+  onClose,
+}: {
+  accent: string;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(true, dialogRef);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' || event.key === '?') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="presentation"
+      onClick={onClose}
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Keyboard shortcuts"
+        onClick={(event) => event.stopPropagation()}
+        className="deck-skin deck-panel w-full max-w-lg overflow-hidden rounded-2xl border border-white/[0.14] bg-deck-900 p-5 shadow-2xl"
+      >
+        <div className="flex items-center gap-2.5 border-b border-white/[0.08] pb-3">
+          <HelpCircle size={16} style={{ color: accent }} />
+          <h2 className="text-[15px] font-semibold text-ink">Keyboard shortcuts</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close keyboard shortcuts"
+            className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 text-muted transition-colors hover:border-white/25 hover:text-ink"
+          >
+            <X size={14} />
+          </button>
+        </div>
+
+        <dl className="mt-3 divide-y divide-white/[0.06]">
+          {SHORTCUT_ROWS.map((row) => (
+            <div key={row.keys} className="flex items-center justify-between gap-4 py-2 text-[12px]">
+              <dt className="text-muted">{row.action}</dt>
+              <dd className="shrink-0">
+                <kbd className="rounded-md border border-white/15 bg-deck-950 px-2 py-0.5 font-mono text-[11px] text-ink">
+                  {row.keys}
+                </kbd>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-3 border-t border-white/[0.08] pt-2.5 font-mono text-[10px] text-muted">
+          Single-key shortcuts pause automatically while any modal dialog or text field is active.
+        </p>
+      </div>
+    </div>
   );
 }

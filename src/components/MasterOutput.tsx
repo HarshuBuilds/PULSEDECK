@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Activity, ShieldCheck, TriangleAlert, Volume2 } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
 
 export interface MasterOutputProps {
   engine: AudioEngine;
@@ -30,14 +31,43 @@ export function MasterOutput({
   accent,
   bridgeStatus,
 }: MasterOutputProps) {
-  const [levels, setLevels] = useState<[number, number]>([FLOOR, FLOOR]);
-  const [peak, setPeak] = useState(FLOOR);
+  const playhead = useEnginePlayhead(engine);
+  const livePlaying = playhead.playing || playing;
+  const liveSectionName = playhead.sectionName || sectionName;
+  const liveBar = playhead.bar || bar;
+  const liveSectionBars = playhead.sectionBars || sectionBars;
+
   const [clipped, setClipped] = useState(false);
   const [volume, setVolume] = useState(() => engine.getMasterVolume());
+  const leftBarRef = useRef<HTMLSpanElement | null>(null);
+  const rightBarRef = useRef<HTMLSpanElement | null>(null);
+  const peakTextRef = useRef<HTMLSpanElement | null>(null);
   const hold = useRef({ value: FLOOR, at: 0 });
   const clipHold = useRef(0);
 
   useEffect(() => {
+    const applyBars = (leftDb: number, rightDb: number, peakDb: number) => {
+      if (leftBarRef.current) {
+        leftBarRef.current.style.width = `${toPercent(leftDb)}%`;
+        leftBarRef.current.style.background =
+          leftDb > -1 ? 'var(--color-warn)' : `linear-gradient(90deg, ${accent}, ${accent}cc)`;
+      }
+      if (rightBarRef.current) {
+        rightBarRef.current.style.width = `${toPercent(rightDb)}%`;
+        rightBarRef.current.style.background =
+          rightDb > -1 ? 'var(--color-warn)' : `linear-gradient(90deg, ${accent}, ${accent}cc)`;
+      }
+      if (peakTextRef.current) {
+        peakTextRef.current.textContent = peakDb > FLOOR ? `${peakDb.toFixed(1)} dB` : '—';
+      }
+    };
+
+    if (!livePlaying) {
+      hold.current = { value: FLOOR, at: 0 };
+      applyBars(FLOOR, FLOOR, FLOOR);
+      return;
+    }
+
     let frame = 0;
     let last = 0;
 
@@ -46,15 +76,7 @@ export function MasterOutput({
       if (now - last < 45) return;
       last = now;
 
-      if (!playing) {
-        setLevels([FLOOR, FLOOR]);
-        if (now - clipHold.current > 900) setPeak(FLOOR);
-        return;
-      }
-
       const [left, right] = engine.getMasterLevels();
-      setLevels([left, right]);
-
       const linear = engine.getMasterPeak();
       const db = linear > 0 ? 20 * Math.log10(linear) : FLOOR;
       if (db >= hold.current.value) {
@@ -63,7 +85,8 @@ export function MasterOutput({
       } else if (now - hold.current.at > 1100) {
         hold.current.value = Math.max(FLOOR, hold.current.value - 0.5);
       }
-      setPeak(hold.current.value);
+
+      applyBars(left, right, hold.current.value);
 
       if (linear >= 0.999) {
         setClipped(true);
@@ -73,7 +96,7 @@ export function MasterOutput({
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [engine, playing]);
+  }, [engine, livePlaying, accent]);
 
   return (
     <section
@@ -99,8 +122,12 @@ export function MasterOutput({
               setVolume(next);
               engine.setMasterVolume(next);
             }}
+            onDoubleClick={() => {
+              setVolume(1);
+              engine.setMasterVolume(1);
+            }}
             aria-label="Master volume"
-            title={`Master volume ${Math.round(volume * 100)}%`}
+            title={`Master volume ${Math.round(volume * 100)}% · double-click to reset`}
             className="w-24 sm:w-32"
             style={{ accentColor: accent }}
           />
@@ -110,32 +137,27 @@ export function MasterOutput({
         </div>
 
         <div className="flex items-center gap-2.5">
-          {(['L', 'R'] as const).map((channel, index) => {
-            const db = levels[index] ?? FLOOR;
-            return (
-              <div key={channel} className="flex items-center gap-1.5">
-                <span className="font-mono text-[10px] font-semibold text-muted">{channel}</span>
-                <span className="relative block h-2 w-20 overflow-hidden rounded-full bg-white/[0.08] sm:w-28">
-                  <span
-                    className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
-                    style={{
-                      width: `${toPercent(db)}%`,
-                      background:
-                        db > -1
-                          ? 'var(--color-warn)'
-                          : `linear-gradient(90deg, ${accent}, ${accent}cc)`,
-                    }}
-                  />
-                </span>
-              </div>
-            );
-          })}
+          {(['L', 'R'] as const).map((channel) => (
+            <div key={channel} className="flex items-center gap-1.5">
+              <span className="font-mono text-[10px] font-semibold text-muted">{channel}</span>
+              <span className="relative block h-2 w-20 overflow-hidden rounded-full bg-white/[0.08] sm:w-28">
+                <span
+                  ref={channel === 'L' ? leftBarRef : rightBarRef}
+                  className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
+                  style={{
+                    width: '0%',
+                    background: `linear-gradient(90deg, ${accent}, ${accent}cc)`,
+                  }}
+                />
+              </span>
+            </div>
+          ))}
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-medium text-muted">Peak</span>
-          <span className="w-14 font-mono text-[12px] tabular-nums text-ink">
-            {peak > FLOOR ? `${peak.toFixed(1)} dB` : '—'}
+          <span ref={peakTextRef} className="w-14 font-mono text-[12px] tabular-nums text-ink">
+            —
           </span>
           {clipped ? (
             <button
@@ -166,12 +188,12 @@ export function MasterOutput({
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{
-                background: playing ? accent : 'rgba(255,255,255,0.25)',
-                boxShadow: playing ? `0 0 7px ${accent}` : undefined,
+                background: livePlaying ? accent : 'rgba(255,255,255,0.25)',
+                boxShadow: livePlaying ? `0 0 7px ${accent}` : undefined,
               }}
             />
             <span className="font-mono tabular-nums">
-              {playing ? `${sectionName} · ${bar}/${sectionBars}` : 'Standby'}
+              {livePlaying ? `${liveSectionName} · ${liveBar}/${liveSectionBars}` : 'Standby'}
             </span>
           </span>
           <span className="hidden sm:inline">

@@ -11,7 +11,9 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import type { SongSection, TrackId } from '../types/studio';
+import type { AudioEngine } from '../audio/AudioEngine';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
+import { TRACK_IDS, type SongSection, type TrackId } from '../types/studio';
 import {
   stepsPerBar,
   type ArrangementAutomation,
@@ -33,6 +35,7 @@ export interface ArrangementTimelineProps {
   accent: string;
   stepMs: number;
   locked: boolean;
+  engine?: AudioEngine;
   onJump: (index: number) => void;
   onSelect: (id: string) => void;
   onChange: (sections: SongSection[], label: string, coalesceKey?: string) => void;
@@ -64,40 +67,82 @@ function AutomationLaneRow({
   neutral: number;
   onChange: (lane: AutomationLane) => void;
 }) {
-  const paint = (bar: number, event: { clientY: number; currentTarget: HTMLButtonElement }) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const value = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
-    onChange(setAutomationPoint(lane, bar, value, bars));
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  const laneRef = useRef(lane);
+  laneRef.current = lane;
+  const draggingRef = useRef(false);
+
+  const resolveBarFromPoint = (clientX: number, clientY: number): number | null => {
+    const row = rowRef.current;
+    if (!row) return null;
+    if (typeof document.elementFromPoint === 'function') {
+      const hit = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+      const cell = hit?.closest<HTMLElement>('[data-auto-bar]');
+      if (cell && row.contains(cell)) {
+        const parsed = Number(cell.dataset.autoBar);
+        if (Number.isInteger(parsed) && parsed >= 0 && parsed < bars) return parsed;
+      }
+    }
+    const rect = row.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    const ratio = Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width));
+    return Math.min(Math.max(1, bars) - 1, Math.max(0, Math.floor(ratio * Math.max(1, bars))));
+  };
+
+  const paintAt = (clientX: number, clientY: number) => {
+    const row = rowRef.current;
+    if (!row) return;
+    const bar = resolveBarFromPoint(clientX, clientY);
+    if (bar === null) return;
+    const rect = row.getBoundingClientRect();
+    const value = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / Math.max(1, rect.height)));
+    const next = setAutomationPoint(laneRef.current, bar, value, bars);
+    laneRef.current = next;
+    onChange(next);
   };
 
   return (
     <div className="flex items-center gap-2">
       <span className="w-12 shrink-0 text-[11px] font-medium text-muted">{label}</span>
       <div className="min-w-0 flex-1 overflow-x-auto pb-0.5">
-        <div className="flex gap-[3px]">
+        <div
+          ref={rowRef}
+          onPointerDown={(event) => {
+            event.preventDefault();
+            draggingRef.current = true;
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+            paintAt(event.clientX, event.clientY);
+          }}
+          onPointerMove={(event) => {
+            if (!draggingRef.current && event.buttons !== 1) return;
+            paintAt(event.clientX, event.clientY);
+          }}
+          onPointerUp={(event) => {
+            draggingRef.current = false;
+            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+          }}
+          onPointerCancel={() => {
+            draggingRef.current = false;
+          }}
+          className="flex touch-none select-none gap-[3px]"
+        >
           {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
             const value = automationValueAt(lane, bar, neutral);
             return (
               <button
                 key={bar}
                 type="button"
+                data-auto-bar={bar}
                 aria-label={`${label} bar ${bar + 1}`}
                 title={`${label} · bar ${bar + 1} · ${Math.round(value * 100)}%`}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  event.currentTarget.setPointerCapture?.(event.pointerId);
-                  paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
-                }}
-                onPointerMove={(event) => {
-                  if (event.buttons !== 1) return;
-                  paint(bar, { clientY: event.clientY, currentTarget: event.currentTarget });
-                }}
                 className="relative h-7 flex-1 overflow-hidden rounded-[4px] border border-white/[0.08] bg-white/[0.03] transition-colors hover:border-white/20"
                 style={{ minWidth: `${MIN_AUTOMATION_BAR_PX}px` }}
               >
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 rounded-t-[2px]"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[2px]"
                   style={{ height: `${Math.round(value * 100)}%`, background: color, opacity: 0.58 }}
                 />
               </button>
@@ -124,6 +169,27 @@ function nextSectionId(sections: SongSection[]): string {
   return `sec-${stamp}-${suffix}`;
 }
 
+const TRACK_SHORT_LABEL: Record<TrackId, string> = {
+  drums: 'drum',
+  bass808: '808',
+  hook: 'hook',
+  pad: 'pad',
+};
+
+const TRACK_MUTED_GLYPH: Record<TrackId, string> = {
+  drums: '+D',
+  bass808: '+8',
+  hook: '+H',
+  pad: '+P',
+};
+
+const TRACK_FULL_LABEL: Record<TrackId, string> = {
+  drums: 'Drums',
+  bass808: '808',
+  hook: 'Hook',
+  pad: 'Pad',
+};
+
 export function ArrangementTimeline({
   sections,
   selectedId,
@@ -135,6 +201,7 @@ export function ArrangementTimeline({
   accent,
   stepMs,
   locked,
+  engine,
   onJump,
   onSelect,
   onChange,
@@ -144,15 +211,31 @@ export function ArrangementTimeline({
   onAutomationChange,
   automationChannelId = null,
 }: ArrangementTimelineProps) {
-  const totalBars = sections.reduce((total, section) => total + section.bars, 0);
+  const playhead = useEnginePlayhead(engine);
+  const livePlaying = playhead ? playhead.playing : playing;
+  const liveActiveIndex = playhead ? playhead.sectionIndex : activeIndex;
+  const liveBar = playhead ? playhead.bar : bar;
+  const liveStep = playhead ? playhead.step : step;
+
   const barSteps = stepsPerBar(meter);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [renameDraft, setRenameDraft] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
   const [scrollState, setScrollState] = useState({ left: false, right: false });
+  const [resizePreview, setResizePreview] = useState<{ id: string; bars: number } | null>(null);
+  const resizePreviewRef = useRef<{ id: string; bars: number } | null>(null);
   const resize = useRef<{ id: string; startX: number; bars: number; perBar: number } | null>(
     null,
+  );
+  const sectionsRef = useRef(sections);
+  sectionsRef.current = sections;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const totalBars = sections.reduce(
+    (total, section) => total + (resizePreview?.id === section.id ? resizePreview.bars : section.bars),
+    0,
   );
   const stripRef = useRef<HTMLDivElement | null>(null);
   const prevCountRef = useRef(sections.length);
@@ -210,14 +293,29 @@ export function ArrangementTimeline({
   }, [menu]);
 
   useEffect(() => {
-    const end = () => {
+    const commitResize = () => {
+      const activeResize = resize.current;
+      const preview = resizePreviewRef.current;
       resize.current = null;
+      resizePreviewRef.current = null;
+      setResizePreview(null);
+      if (activeResize && preview && preview.bars !== activeResize.bars) {
+        const next = sectionsRef.current.map((section) =>
+          section.id === preview.id ? { ...section, bars: preview.bars } : section,
+        );
+        onChangeRef.current(next, 'Resized section', `resize-${preview.id}`);
+      }
     };
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
+    const cancelResize = () => {
+      resize.current = null;
+      resizePreviewRef.current = null;
+      setResizePreview(null);
+    };
+    window.addEventListener('pointerup', commitResize);
+    window.addEventListener('pointercancel', cancelResize);
     return () => {
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('pointerup', commitResize);
+      window.removeEventListener('pointercancel', cancelResize);
     };
   }, []);
 
@@ -226,7 +324,7 @@ export function ArrangementTimeline({
   let running = 1;
   for (const section of sections) {
     starts.push(running);
-    running += section.bars;
+    running += resizePreview?.id === section.id ? resizePreview.bars : section.bars;
   }
 
   const reorder = (fromId: string, toId: string) => {
@@ -279,6 +377,18 @@ export function ArrangementTimeline({
     onChange(next, 'Renamed section');
   };
 
+  const toggleSectionTrack = (id: string, trackId: TrackId) => {
+    const next = sections.map((section) => {
+      if (section.id !== id) return section;
+      const has = section.activeTracks.includes(trackId);
+      const activeTracks = has
+        ? section.activeTracks.filter((item) => item !== trackId)
+        : [...section.activeTracks, trackId];
+      return { ...section, activeTracks };
+    });
+    onChange(next, 'Updated section tracks');
+  };
+
   return (
     <section
       aria-label="Arrangement"
@@ -296,7 +406,7 @@ export function ArrangementTimeline({
           </span>
         ) : null}
         <span className="ml-auto hidden text-[11px] text-muted md:inline">
-          {playing ? 'Click to jump · drag to reorder · edge to resize' : 'Drag to reorder · right-click for actions'}
+          {livePlaying ? 'Click to jump · drag to reorder · edge to resize' : 'Drag to reorder · right-click for actions'}
         </span>
         {onToggleTransitions ? (
           <button
@@ -372,23 +482,24 @@ export function ArrangementTimeline({
         className="mt-3 flex flex-col gap-2 pb-1 sm:flex-row sm:overflow-x-auto"
       >
         {sections.map((section, index) => {
-          const active = playing && index === activeIndex;
+          const displayBars = resizePreview?.id === section.id ? resizePreview.bars : section.bars;
+          const active = livePlaying && index === liveActiveIndex;
           const selected = section.id === selectedId;
-          const minCardWidth = computeSectionCardMinWidth(section.bars);
+          const minCardWidth = computeSectionCardMinWidth(displayBars);
           const progress = active
             ? Math.min(
                 1,
                 Math.max(
                   0,
-                  ((bar - 1) * barSteps + Math.max(0, step) + 1) /
-                    Math.max(1, section.bars * barSteps),
+                  ((liveBar - 1) * barSteps + Math.max(0, liveStep) + 1) /
+                    Math.max(1, displayBars * barSteps),
                 ),
               )
             : 0;
 
           const cardStyle: CSSProperties & { '--sec-min': string } = {
             '--sec-min': `${minCardWidth}px`,
-            flexGrow: section.bars,
+            flexGrow: displayBars,
             borderColor: selected
               ? `${accent}aa`
               : active
@@ -461,19 +572,19 @@ export function ArrangementTimeline({
                 type="button"
                 onClick={() => {
                   onSelect(section.id);
-                  if (playing) onJump(index);
+                  if (livePlaying) onJump(index);
                 }}
                 aria-pressed={selected}
                 className="relative block w-full px-3 pb-1.5 pt-2.5 text-left"
-                title={`${section.name} · bars ${starts[index]}–${(starts[index] ?? 1) + section.bars - 1} · ${section.activeTracks.length} tracks`}
+                title={`${section.name} · bars ${starts[index]}–${(starts[index] ?? 1) + displayBars - 1} · ${section.activeTracks.length} tracks`}
               >
                 <span className="flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted">
                   <span className="flex items-center gap-1">
                     <GripVertical size={10} className="shrink-0 opacity-60" />
-                    {String(index + 1).padStart(2, '0')} · {section.bars}{' '}
-                    {section.bars === 1 ? 'bar' : 'bars'}
+                    {String(index + 1).padStart(2, '0')} · {displayBars}{' '}
+                    {displayBars === 1 ? 'bar' : 'bars'}
                   </span>
-                  <span>{active ? `${bar}/${section.bars}` : `Bar ${starts[index]}`}</span>
+                  <span>{active ? `${liveBar}/${displayBars}` : `Bar ${starts[index]}`}</span>
                 </span>
                 <span className="mt-1 flex items-baseline justify-between gap-2">
                   <span
@@ -491,18 +602,29 @@ export function ArrangementTimeline({
 
               <span className="relative flex items-center justify-between gap-1.5 px-3 pb-2">
                 <span className="flex min-w-0 flex-wrap items-center gap-1">
-                  {section.activeTracks.map((trackId) => (
-                    <span
-                      key={trackId}
-                      className="rounded px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase"
-                      style={{
-                        color: active ? accent : 'var(--color-muted)',
-                        background: 'rgba(255,255,255,0.06)',
-                      }}
-                    >
-                      {trackId === 'bass808' ? '808' : trackId.slice(0, 4)}
-                    </span>
-                  ))}
+                  {TRACK_IDS.map((trackId) => {
+                    const enabled = section.activeTracks.includes(trackId);
+                    return (
+                      <button
+                        key={trackId}
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleSectionTrack(section.id, trackId);
+                        }}
+                        aria-pressed={enabled}
+                        aria-label={`${enabled ? 'Mute' : 'Enable'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
+                        title={`${enabled ? 'Mute' : 'Unmute'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
+                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase transition-colors hover:brightness-125"
+                        style={{
+                          color: enabled ? (active ? accent : 'var(--color-ink)') : 'rgba(255,255,255,0.28)',
+                          background: enabled ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)',
+                        }}
+                      >
+                        {enabled ? TRACK_SHORT_LABEL[trackId] : TRACK_MUTED_GLYPH[trackId]}
+                      </button>
+                    );
+                  })}
                 </span>
 
                 <span className="flex shrink-0 items-center gap-0.5">
@@ -547,7 +669,7 @@ export function ArrangementTimeline({
                 onPointerDown={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
-                  event.currentTarget.setPointerCapture(event.pointerId);
+                  event.currentTarget.setPointerCapture?.(event.pointerId);
                   const width =
                     stripRef.current?.scrollWidth ??
                     stripRef.current?.getBoundingClientRect().width ??
@@ -562,7 +684,16 @@ export function ArrangementTimeline({
                 onPointerMove={(event) => {
                   const state = resize.current;
                   if (!state || state.id !== section.id) return;
-                  resizeTo(state.id, state.bars + (event.clientX - state.startX) / state.perBar);
+                  const nextBars = Math.min(
+                    MAX_BARS,
+                    Math.max(MIN_BARS, Math.round(state.bars + (event.clientX - state.startX) / state.perBar)),
+                  );
+                  if (resizePreviewRef.current?.id === state.id && resizePreviewRef.current.bars === nextBars) {
+                    return;
+                  }
+                  const nextPreview = { id: state.id, bars: nextBars };
+                  resizePreviewRef.current = nextPreview;
+                  setResizePreview(nextPreview);
                 }}
                 className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize opacity-70 transition-opacity hover:opacity-100"
                 style={{ background: `linear-gradient(90deg, transparent, ${accent}66)` }}
@@ -674,6 +805,31 @@ export function ArrangementTimeline({
                   Duplicate
                 </button>
                 <div className="my-1.5 h-px bg-white/[0.08]" />
+                <p className="px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  Active tracks
+                </p>
+                <div className="grid grid-cols-2 gap-1 px-2.5 py-1">
+                  {TRACK_IDS.map((trackId) => {
+                    const enabled = section.activeTracks.includes(trackId);
+                    return (
+                      <button
+                        key={trackId}
+                        type="button"
+                        aria-pressed={enabled}
+                        onClick={() => toggleSectionTrack(menu.id, trackId)}
+                        className="rounded-md border px-2 py-1 font-mono text-[10px] font-medium transition-colors"
+                        style={{
+                          borderColor: enabled ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                          background: enabled ? `${accent}1c` : 'transparent',
+                          color: enabled ? accent : 'var(--color-muted)',
+                        }}
+                      >
+                        {TRACK_FULL_LABEL[trackId]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="my-1.5 h-px bg-white/[0.08]" />
                 <div className="flex items-center gap-1.5 px-2.5 py-1">
                   <button
                     type="button"
@@ -728,6 +884,31 @@ export function ArrangementTimeline({
                     Rename
                   </button>
                 )}
+                <div className="my-1.5 h-px bg-white/[0.08]" />
+                <p className="px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  Active tracks
+                </p>
+                <div className="grid grid-cols-2 gap-1 px-2.5 py-1">
+                  {TRACK_IDS.map((trackId) => {
+                    const enabled = section.activeTracks.includes(trackId);
+                    return (
+                      <button
+                        key={trackId}
+                        type="button"
+                        aria-pressed={enabled}
+                        onClick={() => toggleSectionTrack(menu.id, trackId)}
+                        className="rounded-md border px-2 py-1 font-mono text-[10px] font-medium transition-colors"
+                        style={{
+                          borderColor: enabled ? `${accent}88` : 'rgba(255,255,255,0.12)',
+                          background: enabled ? `${accent}1c` : 'transparent',
+                          color: enabled ? accent : 'var(--color-muted)',
+                        }}
+                      >
+                        {TRACK_FULL_LABEL[trackId]}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="my-1.5 h-px bg-white/[0.08]" />
                 <button
                   type="button"

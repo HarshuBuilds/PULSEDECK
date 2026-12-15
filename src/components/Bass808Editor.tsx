@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, MousePointer2, Trash2, X } from 'lucide-react';
+import type { AudioEngine } from '../audio/AudioEngine';
 import type { Titan808Params } from '../audio/voices/titan808';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
+import { isModalDialogOpen } from '../hooks/useStudioShortcuts';
 import { degreeToNoteName, getScale } from '../music/scales';
 import type { ScaleName, StepEvent } from '../types/studio';
 
@@ -10,6 +13,7 @@ export interface Bass808EditorProps {
   accent: string;
   playing: boolean;
   liveStep: number;
+  engine?: AudioEngine;
   /** Played loop length in steps; the playhead reads `liveStep % loopLength`. */
   loopLength: number;
   params: Titan808Params;
@@ -50,6 +54,7 @@ export function Bass808Editor({
   accent,
   playing,
   liveStep,
+  engine,
   loopLength,
   params,
   automation,
@@ -60,8 +65,18 @@ export function Bass808Editor({
   onAutomation,
   onClose,
 }: Bass808EditorProps) {
+  const playhead = useEnginePlayhead(engine);
+  const isPlaying = playhead ? playhead.playing : playing;
+  const currentStep = playhead ? playhead.step : liveStep;
+
   const [selected, setSelected] = useState<number | null>(null);
   const [draft, setDraft] = useState<StepEvent[] | null>(null);
+  const draftRef = useRef<StepEvent[] | null>(null);
+  const updateDraft = (updater: StepEvent[] | null | ((curr: StepEvent[] | null) => StepEvent[] | null)) => {
+    const next = typeof updater === 'function' ? updater(draftRef.current) : updater;
+    draftRef.current = next;
+    setDraft(next);
+  };
   /** 1× or 2× grid scale; 2× widens the cells and scrolls horizontally. */
   const [zoom, setZoom] = useState(1);
   const drag = useRef<DragState | null>(null);
@@ -69,23 +84,38 @@ export function Bass808Editor({
   const paintVelocity = useRef<number | null>(null);
   const paintAutomation = useRef(false);
 
+  const liveRef = useRef({ steps, automation, onSteps, onAutomation, onClose });
+  liveRef.current = { steps, automation, onSteps, onAutomation, onClose };
+
   const view = draft ?? steps;
-  const playedStep = liveStep >= 0 ? liveStep % Math.max(1, loopLength) : -1;
+  const playedStep = currentStep >= 0 ? currentStep % Math.max(1, loopLength) : -1;
   const notes = useMemo(() => view.filter((event) => event.active), [view]);
   const selectedNote = selected !== null ? view[selected] : undefined;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (isModalDialogOpen()) return;
+      event.preventDefault();
+      liveRef.current.onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     const move = (event: PointerEvent) => {
       const state = drag.current;
       const roll = rollRef.current;
+      const { steps: curSteps, automation: curAuto, onAutomation: commitAuto } = liveRef.current;
       if (state && roll) {
         const rect = roll.getBoundingClientRect();
         const colWidth = rect.width / STEPS;
         const deltaSteps = Math.round((event.clientX - state.startX) / Math.max(4, colWidth));
         const deltaRows = Math.round((event.clientY - state.startY) / ROW_HEIGHT);
 
-        setDraft((current) => {
-          const base = current ?? steps;
+        updateDraft((current) => {
+          const base = current ?? curSteps;
           if (state.mode === 'resize') {
             return base.map((entry) =>
               entry.step === state.step
@@ -123,33 +153,33 @@ export function Bass808Editor({
         const element = document.elementFromPoint(event.clientX, event.clientY);
         const index = Number((element as HTMLElement | null)?.dataset?.velocityStep);
         if (Number.isFinite(index) && index >= 0) {
-          setDraft((current) =>
-            (current ?? steps).map((entry) =>
+          updateDraft((current) =>
+            (current ?? curSteps).map((entry) =>
               entry.step === index ? { ...entry, velocity: paintVelocity.current ?? 0.5 } : entry,
             ),
           );
         }
       }
 
-      if (paintAutomation.current && automation) {
+      if (paintAutomation.current && curAuto) {
         const element = document.elementFromPoint(event.clientX, event.clientY);
         const index = Number((element as HTMLElement | null)?.dataset?.automationStep);
         if (Number.isFinite(index) && index >= 0) {
           const rect = (element as HTMLElement).getBoundingClientRect();
           const value = clamp01(1 - (event.clientY - rect.top) / rect.height);
-          onAutomation(automation.map((point, at) => (at === index ? value : point)));
+          commitAuto(curAuto.map((point, at) => (at === index ? value : point)));
         }
       }
     };
 
     const up = () => {
-      if (drag.current && draft) {
-        onSteps(draft, 'Edited 808 notes');
+      if ((drag.current || paintVelocity.current !== null) && draftRef.current) {
+        liveRef.current.onSteps(draftRef.current, 'Edited 808 notes');
       }
       drag.current = null;
       paintVelocity.current = null;
       paintAutomation.current = false;
-      setDraft(null);
+      updateDraft(null);
     };
 
     window.addEventListener('pointermove', move);
@@ -160,7 +190,7 @@ export function Bass808Editor({
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
     };
-  }, [automation, draft, onAutomation, onSteps, steps]);
+  }, []);
 
   const write = (next: StepEvent[], label: string) => {
     onSteps(next, label);
@@ -179,7 +209,7 @@ export function Bass808Editor({
   const deleteNote = (step: number) => {
     write(
       view.map((entry) =>
-        entry.step === step ? { ...entry, active: false, glide: false } : entry,
+        entry.step === step ? { ...entry, active: false, glide: false, length: 1 } : entry,
       ),
       'Removed 808 note',
     );
@@ -238,7 +268,7 @@ export function Bass808Editor({
             </span>
             <span className="flex items-center gap-1.5 font-mono text-[10px]">
               <MousePointer2 size={11} />
-              {playing ? `playhead ${String(Math.max(0, playedStep) + 1).padStart(2, '0')}` : 'stopped'}
+              {isPlaying ? `playhead ${String(Math.max(0, playedStep) + 1).padStart(2, '0')}` : 'stopped'}
             </span>
           </div>
 
@@ -295,7 +325,7 @@ export function Bass808Editor({
                             className="min-w-0 flex-1 border-r border-white/[0.04] transition-colors hover:bg-white/[0.06]"
                             style={{
                               background:
-                                playing && playedStep === step ? `${accent}18` : undefined,
+                                isPlaying && playedStep === step ? `${accent}18` : undefined,
                               borderLeft:
                                 step % 4 === 0 ? '1px solid rgba(255,255,255,0.1)' : undefined,
                             }}
@@ -400,7 +430,7 @@ export function Bass808Editor({
                     const rect = pointerEvent.currentTarget.getBoundingClientRect();
                     const value = clamp01(1 - (pointerEvent.clientY - rect.top) / rect.height);
                     paintVelocity.current = value;
-                    setDraft(
+                    updateDraft(
                       view.map((entry) =>
                         entry.step === event.step ? { ...entry, velocity: value } : entry,
                       ),

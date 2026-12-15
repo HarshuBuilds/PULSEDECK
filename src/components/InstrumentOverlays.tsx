@@ -1,4 +1,4 @@
-import { InstrumentPalette } from './InstrumentPalette';
+import { InstrumentPalette, type PaletteCommand } from './InstrumentPalette';
 import { InstrumentVault, type VaultMode } from './InstrumentVault';
 import type { SampleLoadState } from '../audio/smplrLoader';
 
@@ -10,6 +10,7 @@ interface InstrumentOverlaysProps {
   favorites: string[];
   recents: string[];
   getStatus: (instrumentId: string) => SampleLoadState;
+  commands?: PaletteCommand[];
   onClosePalette: () => void;
   onCloseVault: () => void;
   onToggleFavorite: (instrumentId: string) => void;
@@ -30,6 +31,7 @@ export function InstrumentOverlays({
   favorites,
   recents,
   getStatus,
+  commands,
   onClosePalette,
   onCloseVault,
   onToggleFavorite,
@@ -49,6 +51,7 @@ export function InstrumentOverlays({
         accent={accent}
         favorites={favorites}
         getStatus={getStatus}
+        commands={commands}
         onClose={onClosePalette}
         onAudition={onAudition}
         onChoose={onChoosePalette}

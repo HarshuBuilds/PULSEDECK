@@ -134,6 +134,7 @@ export function PlayAlongGame({
   const releaseRef = useRef<(lane: number) => void>(() => undefined);
   const initialBpmRef = useRef(bpm);
   const loopTargetRef = useRef(sectionIndex);
+  const lastSentHypeRef = useRef(-1);
   const [savedVersion, setSavedVersion] = useState(0);
   const scoreboard = useMemo(() => new RhythmScoreboard(), []);
   const songKey = useMemo(
@@ -195,6 +196,7 @@ export function PlayAlongGame({
     s.hype = 0;
     notesRef.current.clear();
     chartedIdsRef.current.clear();
+    lastSentHypeRef.current = 0;
     onHypeChange?.(0);
     setHudStats({ score: 0, combo: 0, accuracy: '—', hype: 0, tier: 0, judgment: '', banner: '' });
   };
@@ -231,6 +233,7 @@ export function PlayAlongGame({
       notesRef.current.clear();
       chartedIdsRef.current.clear();
       statsRef.current.hype = 0;
+      lastSentHypeRef.current = 0;
       onHypeChange?.(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -409,6 +412,7 @@ export function PlayAlongGame({
   useEffect(() => {
     let raf = 0;
     let lastChartAt = 0;
+    let lastPerf = performance.now();
     let barAnchor = -1;
     let songBarSeq = 0;
     let barStartSec = 0;
@@ -432,6 +436,8 @@ export function PlayAlongGame({
       const state = liveRef.current;
       const now = Math.max(0, engine.getAudioClock() - engine.getOutputLatencySec());
       const perf = performance.now();
+      const fdt = Math.min(0.05, Math.max(0.001, (perf - lastPerf) / 1000));
+      lastPerf = perf;
 
       if (state.playing && perf - lastChartAt > 160) {
         lastChartAt = perf;
@@ -584,7 +590,6 @@ export function PlayAlongGame({
       }
 
       // Sparks & rings
-      const fdt = 1 / 60;
       for (let i = ringsRef.current.length - 1; i >= 0; i -= 1) {
         const r = ringsRef.current[i]!;
         r.r += r.grow * fdt;
@@ -624,7 +629,11 @@ export function PlayAlongGame({
       }
 
       s.hype = Math.max(0, s.hype - 0.04);
-      state.onHypeChange?.(s.hype / 100);
+      const quantizedHype = Math.round(s.hype);
+      if (quantizedHype !== lastSentHypeRef.current) {
+        lastSentHypeRef.current = quantizedHype;
+        state.onHypeChange?.(quantizedHype / 100);
+      }
 
       if (missed) {
         const judged = s.perfect + s.great + s.good + s.miss;
@@ -724,7 +733,13 @@ export function PlayAlongGame({
         <span className="text-zinc-400">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
         <button
           type="button"
-          onClick={() => setLoopSection((value) => !value)}
+          onClick={() =>
+            setLoopSection((value) => {
+              const next = !value;
+              if (next) loopTargetRef.current = sectionIndex;
+              return next;
+            })
+          }
           aria-pressed={loopSection}
           title="Repeat the section the game started in"
           className="h-7 rounded-md border px-2 text-[10px] font-medium uppercase transition-colors"
@@ -787,7 +802,7 @@ export function PlayAlongGame({
               }}
               onPointerUp={() => releaseLane(index)}
               onPointerLeave={() => releaseLane(index)}
-              className="flex h-11 flex-col items-center justify-center rounded-lg border font-mono text-[11px] uppercase transition-colors"
+              className="flex h-11 touch-none select-none flex-col items-center justify-center rounded-lg border font-mono text-[11px] uppercase transition-colors"
               style={{
                 borderColor: isHeld ? col : `${col}66`,
                 background: isHeld ? `${col}38` : 'rgba(255,255,255,0.04)',

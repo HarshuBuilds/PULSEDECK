@@ -582,6 +582,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     backWall.position.set(0, 7, -11);
     scene.add(backWall);
 
+    const cornerTubes: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>[] = [];
     [-11, 11].forEach((x) => {
       const side = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), wallMat);
       side.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -593,6 +594,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       );
       tube.position.set(x * 0.86, 3.5, -8.6);
       scene.add(tube);
+      cornerTubes.push(tube);
     });
 
     // Stage lights
@@ -661,6 +663,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     scene.add(boothBody, boothTop);
 
     const platters: THREE.Mesh[] = [];
+    const platterLabels: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>[] = [];
     const DECK_Y = RISER_Y + 0.62;
     [-0.95, 0.95].forEach((x) => {
       const dish = new THREE.Mesh(
@@ -668,17 +671,19 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         std(0x1b2434, { roughness: 0.35, metalness: 0.85 }),
       );
       dish.position.set(x, DECK_Y + 0.02, BOOTH_Z);
+      const labelMat = new THREE.MeshStandardMaterial({
+        color: 0xc9c4e8,
+        emissive: new THREE.Color(liveRef.current.accent),
+        emissiveIntensity: 0.25,
+      });
       const label = new THREE.Mesh(
         new THREE.CylinderGeometry(0.1, 0.1, 0.045, 20),
-        new THREE.MeshStandardMaterial({
-          color: 0xc9c4e8,
-          emissive: new THREE.Color(liveRef.current.accent),
-          emissiveIntensity: 0.25,
-        }),
+        labelMat,
       );
       label.position.copy(dish.position);
       scene.add(dish, label);
       platters.push(dish, label);
+      platterLabels.push(label);
     });
 
     const vuBars: Array<{ bar: THREE.Mesh; mat: THREE.MeshBasicMaterial; lane: 'drums' | 'bass808' | 'hook' | 'pad' }> = [];
@@ -913,6 +918,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         if (vrmWrapper) {
           djGroup.remove(vrmWrapper);
           mixer?.stopAllAction();
+          if (currentVrm) VRMUtils.deepDispose(currentVrm.scene);
         }
         silhouette.visible = false;
 
@@ -1135,8 +1141,12 @@ export default function ClubStage3D(props: ClubStage3DProps) {
 
     let raf = 0;
     let lastTime = performance.now();
+    let lastRenderAt = 0;
+    let isVisible = true;
     let spin = 0;
     let lastStep = -1;
+    let prevAccent = liveRef.current.accent;
+    let prevAccentAlt = liveRef.current.accentAlt;
     let camShot = SHOTS[0]!;
     let camStage: StageShot | null = null;
     let camTimer = 0;
@@ -1156,14 +1166,44 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     const easeVal = (curVal: number, target: number, dt: number, rate: number) =>
       curVal + (target - curVal) * Math.min(1, dt * rate);
 
-    const frame = () => {
+    const scheduleFrame = () => {
+      if (disposed || raf !== 0) return;
+      if ((typeof document !== 'undefined' && document.hidden) || !isVisible) return;
       raf = window.requestAnimationFrame(frame);
+    };
+
+    const frame = () => {
+      raf = 0;
+      if (disposed) return;
+      if ((typeof document !== 'undefined' && document.hidden) || !isVisible) return;
+
       const now = performance.now();
+      const cur = liveRef.current;
+
+      if (!cur.playing && cur.motion === 'reduced' && now - lastRenderAt < 80) {
+        scheduleFrame();
+        return;
+      }
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+      lastRenderAt = now;
       const t = now / 1000;
 
-      const cur = liveRef.current;
+      if (cur.accent !== prevAccent || cur.accentAlt !== prevAccentAlt) {
+        prevAccent = cur.accent;
+        prevAccentAlt = cur.accentAlt;
+        rimLight.color.set(cur.accent);
+        (wallGlow.material as THREE.MeshBasicMaterial).color.set(cur.accent);
+        for (const tube of cornerTubes) tube.material.color.set(cur.accentAlt);
+        for (const label of platterLabels) label.material.emissive.set(cur.accent);
+        for (const ring of floorRings) ring.mat.color.set(cur.accent);
+        heads.forEach((h, idx) => {
+          const col = idx % 2 === 0 ? cur.accent : cur.accentAlt;
+          h.baseColor.set(col);
+          (h.hazeMat.uniforms.uColor!.value as THREE.Color).set(col);
+        });
+      }
       const bands = cur.playing ? cur.engine.getBands() : null;
       const bassE = bands?.bass ?? (cur.kickNow ? 0.85 : 0.08);
       const midE = bands?.mid ?? (cur.noteNow ? 0.6 : 0.06);
@@ -1400,7 +1440,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           camStage = cur.direction.shot;
           camShot = SHOT_FOR_STAGE[cur.direction.shot] ?? SHOTS[0]!;
           camTimer = 0;
-          camCut = true;
+          camCut = cur.direction.cue === 'drop' || cur.direction.cue === 'impact';
         }
         camTimer += dt;
         const cycle = Math.max(0.01, camShot.bars * barSec);
@@ -1472,16 +1512,57 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       grade.uniforms.uBoost!.value = boost;
       grade.uniforms.uGlitch!.value = boost * 0.4;
       composer.render();
+      scheduleFrame();
     };
 
-    raf = window.requestAnimationFrame(frame);
+    const onVisibility = () => {
+      if (!document.hidden && isVisible) {
+        lastTime = performance.now();
+        scheduleFrame();
+      }
+    };
+    document?.addEventListener('visibilitychange', onVisibility);
+
+    const io =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries) => {
+            const visible = entries[0]?.isIntersecting ?? true;
+            isVisible = visible;
+            if (visible && !document.hidden) {
+              lastTime = performance.now();
+              scheduleFrame();
+            }
+          })
+        : null;
+    io?.observe(canvas);
+
+    scheduleFrame();
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(raf);
+      if (raf) window.cancelAnimationFrame(raf);
+      document?.removeEventListener('visibilitychange', onVisibility);
+      io?.disconnect();
       window.removeEventListener('resize', resize);
       ro?.disconnect();
       mixer?.stopAllAction();
+      if (currentVrm) VRMUtils.deepDispose(currentVrm.scene);
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+        const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+        for (const mat of mats) {
+          const typed = mat as THREE.MeshStandardMaterial;
+          typed.map?.dispose?.();
+          typed.emissiveMap?.dispose?.();
+          typed.normalMap?.dispose?.();
+          typed.roughnessMap?.dispose?.();
+          typed.metalnessMap?.dispose?.();
+          typed.alphaMap?.dispose?.();
+          typed.aoMap?.dispose?.();
+          mat.dispose();
+        }
+      });
       radialTex.dispose();
       ledTex.dispose();
       composer.dispose();
@@ -1520,7 +1601,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         data-vrm-meshes={vrmMeshes}
         data-vrm-height={vrmHeight}
       />
-      <div className="pointer-events-auto absolute left-2.5 top-10 flex flex-wrap items-center gap-1">
+      <div className="pointer-events-auto absolute left-2.5 top-12 flex flex-wrap items-center gap-1">
         {AVATARS.map((av) => (
           <button
             key={av.id}
@@ -1530,7 +1611,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
               triggerAvatarChangeRef.current?.(av.id);
             }}
             aria-pressed={avatarId === av.id}
-            className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
+            className="min-h-6 rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur transition-colors"
             style={{
               borderColor: avatarId === av.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
               background: avatarId === av.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
@@ -1550,7 +1631,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
               }}
               aria-pressed={avatarId === record.id}
               title={`Custom avatar · ${record.label}`}
-              className="rounded border px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur transition-colors"
+              className="min-h-6 rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur transition-colors"
               style={{
                 borderColor: avatarId === record.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
                 background: avatarId === record.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
@@ -1564,14 +1645,14 @@ export default function ClubStage3D(props: ClubStage3DProps) {
               onClick={() => void removeAvatar(record.id)}
               aria-label={`Remove ${record.label}`}
               title="Remove this custom avatar"
-              className="rounded border border-white/10 bg-black/60 px-1 py-0.5 font-mono text-[7px] text-zinc-400 backdrop-blur hover:text-white"
+              className="min-h-6 rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 backdrop-blur hover:text-white"
             >
               ×
             </button>
           </span>
         ))}
         <label
-          className="cursor-pointer rounded border border-dashed px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] backdrop-blur"
+          className="flex min-h-6 cursor-pointer items-center rounded border border-dashed px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur"
           style={{
             borderColor: dragActive ? `${props.accent}aa` : 'rgba(255,255,255,0.18)',
             background: dragActive ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
@@ -1596,18 +1677,18 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           type="button"
           onClick={() => triggerEmoteRef.current?.()}
           title="Trigger a DJ crowd emote"
-          className="flex items-center gap-1 rounded border border-white/15 bg-black/60 px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.1em] text-zinc-200 backdrop-blur transition-colors hover:border-white/35 hover:text-white"
+          className="flex min-h-6 items-center gap-1 rounded border border-white/15 bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-200 backdrop-blur transition-colors hover:border-white/35 hover:text-white"
         >
-          <Sparkles size={8} style={{ color: props.accent }} />
+          <Sparkles size={10} style={{ color: props.accent }} />
           Vibe
         </button>
         <span
           data-vrm-motion={motionBadge}
-          className="rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-300 backdrop-blur"
+          className="flex min-h-6 items-center rounded border border-white/10 bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-300 backdrop-blur"
         >
           {motionBadge}
         </span>
-        <span className="hidden rounded border border-white/10 bg-black/55 px-1.5 py-0.5 font-mono text-[6px] uppercase tracking-[0.08em] text-zinc-400 sm:inline">
+        <span className="hidden min-h-6 items-center rounded border border-white/10 bg-black/55 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-400 sm:inline-flex">
           {avatarNote ?? avatarStatus}
         </span>
       </div>

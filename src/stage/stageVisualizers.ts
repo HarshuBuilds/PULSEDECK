@@ -165,6 +165,37 @@ export interface StageFrame {
 
 export const TAU = Math.PI * 2;
 
+interface VisualizerGradientCache {
+  phonkBgKey: string;
+  phonkBg: CanvasGradient | null;
+  phonkBarKey: string;
+  phonkBar: CanvasGradient | null;
+  synthBgKey: string;
+  synthBg: CanvasGradient | null;
+  synthRidgeKey: string;
+  synthRidge: CanvasGradient | null;
+}
+
+const gradientCache = new WeakMap<CanvasRenderingContext2D, VisualizerGradientCache>();
+
+function getGradientCache(ctx: CanvasRenderingContext2D): VisualizerGradientCache {
+  let entry = gradientCache.get(ctx);
+  if (!entry) {
+    entry = {
+      phonkBgKey: '',
+      phonkBg: null,
+      phonkBarKey: '',
+      phonkBar: null,
+      synthBgKey: '',
+      synthBg: null,
+      synthRidgeKey: '',
+      synthRidge: null,
+    };
+    gradientCache.set(ctx, entry);
+  }
+  return entry;
+}
+
 export function rgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '');
   const full =
@@ -404,10 +435,16 @@ function drawPhonk(f: StageFrame): void {
   const cy = h * 0.52;
 
   // Matte obsidian chassis background (restrained, zero loud flare)
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#0a0b0f');
-  bg.addColorStop(1, '#0d0e13');
-  ctx.fillStyle = bg;
+  const cache = getGradientCache(ctx);
+  const bgKey = `${h}`;
+  if (cache.phonkBgKey !== bgKey || !cache.phonkBg) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0a0b0f');
+    bg.addColorStop(1, '#0d0e13');
+    cache.phonkBgKey = bgKey;
+    cache.phonkBg = bg;
+  }
+  ctx.fillStyle = cache.phonkBg;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle warm hardware ambient lift synced to smoothed breath
@@ -498,6 +535,15 @@ function drawPhonk(f: StageFrame): void {
   const slot = (w - padX * 2) / count;
   const baseline = h * 0.73;
   const maxBarH = h * 0.44;
+  const barKey = `${w}:${h}:${f.accent}`;
+  if (cache.phonkBarKey !== barKey || !cache.phonkBar) {
+    const bodyGrad = ctx.createLinearGradient(0, baseline, 0, baseline - maxBarH);
+    bodyGrad.addColorStop(0, 'rgba(180, 184, 198, 0.16)');
+    bodyGrad.addColorStop(0.65, 'rgba(210, 214, 226, 0.34)');
+    bodyGrad.addColorStop(1, rgba(f.accent, 0.58));
+    cache.phonkBarKey = barKey;
+    cache.phonkBar = bodyGrad;
+  }
 
   for (let i = 0; i < count; i += 1) {
     // Symmetrical center-out index into the smoothed motion buffer
@@ -512,11 +558,7 @@ function drawPhonk(f: StageFrame): void {
     const x = padX + i * slot + (slot - barW) / 2;
 
     // Restrained brushed-steel bar body with subtle accent warmth near the crest
-    const bodyGrad = ctx.createLinearGradient(0, baseline, 0, baseline - maxBarH);
-    bodyGrad.addColorStop(0, 'rgba(180, 184, 198, 0.16)');
-    bodyGrad.addColorStop(0.65, 'rgba(210, 214, 226, 0.34)');
-    bodyGrad.addColorStop(1, rgba(f.accent, 0.58));
-    ctx.fillStyle = bodyGrad;
+    ctx.fillStyle = cache.phonkBar;
     roundedRectPath(ctx, x, baseline - barH, barW, barH, 1.5);
     ctx.fill();
 
@@ -754,11 +796,17 @@ function drawSynthwave(f: StageFrame): void {
   const cx = w / 2;
 
   // Deep Tektronix slate-indigo phosphor glass
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#070a14');
-  bg.addColorStop(0.52, '#0b1022');
-  bg.addColorStop(1, '#060811');
-  ctx.fillStyle = bg;
+  const cache = getGradientCache(ctx);
+  const bgKey = `${h}`;
+  if (cache.synthBgKey !== bgKey || !cache.synthBg) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#070a14');
+    bg.addColorStop(0.52, '#0b1022');
+    bg.addColorStop(1, '#060811');
+    cache.synthBgKey = bgKey;
+    cache.synthBg = bg;
+  }
+  ctx.fillStyle = cache.synthBg;
   ctx.fillRect(0, 0, w, h);
 
   // Subtle CRT scanline calibration weave
@@ -805,10 +853,15 @@ function drawSynthwave(f: StageFrame): void {
       ctx.lineTo(xStart + span, yBase);
       ctx.lineTo(xStart, yBase);
       ctx.closePath();
-      const ridgeFill = ctx.createLinearGradient(0, yBase - amp, 0, yBase);
-      ridgeFill.addColorStop(0, rgba(f.accent, 0.16));
-      ridgeFill.addColorStop(1, rgba(f.accent, 0.02));
-      ctx.fillStyle = ridgeFill;
+      const ridgeKey = `${w}:${h}:${f.accent}`;
+      if (cache.synthRidgeKey !== ridgeKey || !cache.synthRidge) {
+        const ridgeFill = ctx.createLinearGradient(0, yBase - amp, 0, yBase);
+        ridgeFill.addColorStop(0, rgba(f.accent, 0.16));
+        ridgeFill.addColorStop(1, rgba(f.accent, 0.02));
+        cache.synthRidgeKey = ridgeKey;
+        cache.synthRidge = ridgeFill;
+      }
+      ctx.fillStyle = cache.synthRidge;
       ctx.fill();
     }
 

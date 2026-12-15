@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Box, Gamepad2, Maximize2, Minimize2, Square } from 'lucide-react';
-import type { AudioEngine } from '../audio/AudioEngine';
+import type { AudioEngine, TrackMix } from '../audio/AudioEngine';
 import type { StageStyle } from '../dna/sonicDna';
+import { computeLaneActivity, useEnginePlayhead } from '../hooks/useEnginePlayhead';
+import { isModalDialogOpen } from '../hooks/useStudioShortcuts';
 import {
   cueForSectionName,
   directorPaint,
@@ -20,9 +22,11 @@ import {
 } from '../stage/stageVisualizers';
 import type { NarrationTone, PersonaId, SongProject } from '../types/studio';
 import type { TimeSignature, TrackChannel } from '../types/universal';
-import { PlayAlongGame } from './PlayAlongGame';
 
 const ClubStage3D = lazy(() => import('./ClubStage3D'));
+const PlayAlongGame = lazy(() =>
+  import('./PlayAlongGame').then((m) => ({ default: m.PlayAlongGame })),
+);
 
 /** A plain-English agent narration pill floating over the stage. */
 export interface StagePill {
@@ -70,6 +74,7 @@ export interface VisualStageProps {
   pills: StagePill[];
   /** Optional full song context for the Play-Along rhythm game & 3D LED wall. */
   project?: SongProject;
+  trackMix?: TrackMix;
   dynamicChannels?: TrackChannel[];
   timeSignature?: TimeSignature;
   sectionIndex?: number;
@@ -121,7 +126,7 @@ function BandMeters({
   ] as const;
 
   return (
-    <div className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-1.5 rounded-xl border border-white/[0.08] bg-black/50 px-2.5 py-2 backdrop-blur-md">
+    <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 flex-col gap-1.5 rounded-xl border border-white/[0.08] bg-black/50 px-2.5 py-2 backdrop-blur-md sm:flex">
       {rows.map(([label, key]) => {
         const pct = Math.round(levels[key] * 100);
         return (
@@ -181,11 +186,31 @@ export function VisualStage({
   title,
   pills,
   project,
+  trackMix,
   dynamicChannels = [],
   timeSignature = '4/4',
   sectionIndex = 0,
   onPracticeTempo,
 }: VisualStageProps) {
+  const playhead = useEnginePlayhead(engine);
+  const livePlaying = playhead.playing || playing;
+  const liveStep = playhead.step >= 0 ? playhead.step : step;
+  const liveBar = playhead.bar || bar;
+  const liveSectionIndex = playhead.playing ? playhead.sectionIndex : sectionIndex;
+  const liveSectionName = playhead.sectionName || sectionName;
+  const liveSectionBars = playhead.sectionBars || sectionBars;
+  const liveTotalBars = playhead.totalBars || totalBars;
+  const liveBpm = playhead.bpm || bpm;
+  const liveStepsPerBar = playhead.stepsPerBar || stepsPerBar;
+
+  const computedActivity =
+    project && trackMix
+      ? computeLaneActivity(project, trackMix, liveStep, liveSectionIndex, livePlaying)
+      : null;
+  const liveLaneActivity = computedActivity?.laneActivity ?? laneActivity;
+  const liveKickNow = computedActivity?.kickNow ?? kickNow;
+  const liveNoteNow = computedActivity?.noteNow ?? noteNow;
+
   const activePersona = persona ?? FALLBACK_PERSONA[visualizer];
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -201,7 +226,7 @@ export function VisualStage({
   const [recNote, setRecNote] = useState<string | null>(null);
 
   // v3.3 — the section drives the shot, the lights and the dance.
-  const stageSection = project?.sections[sectionIndex] ?? project?.sections[0];
+  const stageSection = project?.sections[liveSectionIndex] ?? project?.sections[0];
   const direction = stageDirector({
     energy: sectionEnergy(
       stageSection
@@ -213,8 +238,8 @@ export function VisualStage({
           }
         : { filterTargetHz: 12_000, driveTarget: 0.5, activeTrackIds: [] },
     ),
-    cue: cueForSectionName(sectionName),
-    playing,
+    cue: cueForSectionName(liveSectionName),
+    playing: livePlaying,
   });
   // The canvas loops outside React, so it reads the latest direction each frame.
   const directorRef = useRef(direction);
@@ -280,8 +305,9 @@ export function VisualStage({
     if (!project) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isModalDialogOpen()) return;
       const target = event.target as HTMLElement | null;
-      if (target && target.matches('input,select,textarea')) return;
+      if (target && (target.isContentEditable || target.matches('input,select,textarea'))) return;
       if (event.key.toLowerCase() === 'g') {
         event.preventDefault();
         setPlayAlongOpen((v) => !v);
@@ -292,12 +318,12 @@ export function VisualStage({
   }, [project]);
 
   const live = useRef({
-    playing,
-    step,
-    steps: stepsPerBar,
+    playing: livePlaying,
+    step: liveStep,
+    steps: liveStepsPerBar,
     beats: beatsPerBar,
-    kickNow,
-    noteNow,
+    kickNow: liveKickNow,
+    noteNow: liveNoteNow,
     accent,
     accentAlt,
     visualizer,
@@ -305,12 +331,12 @@ export function VisualStage({
     motion,
   });
   live.current = {
-    playing,
-    step,
-    steps: stepsPerBar,
+    playing: livePlaying,
+    step: liveStep,
+    steps: liveStepsPerBar,
     beats: beatsPerBar,
-    kickNow,
-    noteNow,
+    kickNow: liveKickNow,
+    noteNow: liveNoteNow,
     accent,
     accentAlt,
     visualizer,
@@ -364,8 +390,19 @@ export function VisualStage({
     let stepPulse = 0;
     let last = performance.now();
     let frame = 0;
+    let disposed = false;
+    let isVisible = true;
+
+    const schedule = () => {
+      if (disposed || frame !== 0) return;
+      if ((typeof document !== 'undefined' && document.hidden) || !isVisible) return;
+      frame = requestAnimationFrame(draw);
+    };
 
     const draw = (now: number) => {
+      frame = 0;
+      if (disposed) return;
+      if ((typeof document !== 'undefined' && document.hidden) || !isVisible) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
 
@@ -492,22 +529,46 @@ export function VisualStage({
         }
       }
 
-      frame = requestAnimationFrame(draw);
+      schedule();
     };
 
-    frame = requestAnimationFrame(draw);
+    const onVisibility = () => {
+      if (!document.hidden && isVisible) {
+        last = performance.now();
+        schedule();
+      }
+    };
+    document?.addEventListener('visibilitychange', onVisibility);
+
+    const io =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries) => {
+            const visible = entries[0]?.isIntersecting ?? true;
+            isVisible = visible;
+            if (visible && !document.hidden) {
+              last = performance.now();
+              schedule();
+            }
+          })
+        : null;
+    io?.observe(wrap);
+
+    schedule();
 
     return () => {
-      cancelAnimationFrame(frame);
+      disposed = true;
+      if (frame) cancelAnimationFrame(frame);
+      document?.removeEventListener('visibilitychange', onVisibility);
+      io?.disconnect();
       observer.disconnect();
     };
   }, [engine, stageMode]);
 
-  const stateLabel = agentBusy ? 'Agent working' : playing ? 'Rolling' : 'Standby';
-  const stepsInBar = Math.max(1, stepsPerBar);
+  const stateLabel = agentBusy ? 'Agent working' : livePlaying ? 'Rolling' : 'Standby';
+  const stepsInBar = Math.max(1, liveStepsPerBar);
   const beatsInBar = Math.max(1, beatsPerBar);
   const stepsPerBeat = Math.max(1, stepsInBar / beatsInBar);
-  const beat = step >= 0 ? Math.min(beatsInBar, Math.floor(step / stepsPerBeat) + 1) : 0;
+  const beat = liveStep >= 0 ? Math.min(beatsInBar, Math.floor(liveStep / stepsPerBeat) + 1) : 0;
   const laneLabel: Record<'drums' | 'bass808' | 'hook' | 'pad', string> = {
     drums: 'DRM',
     bass808: '808',
@@ -520,7 +581,7 @@ export function VisualStage({
       <div
         ref={wrapRef}
         data-agent-target="stage"
-        data-stage-state={agentBusy ? 'agent' : playing ? 'playing' : 'idle'}
+        data-stage-state={agentBusy ? 'agent' : livePlaying ? 'playing' : 'idle'}
         data-stage-mode={stageMode}
         data-stage-skin={visualizer}
         data-stage-persona={activePersona}
@@ -546,15 +607,15 @@ export function VisualStage({
           >
             <ClubStage3D
               engine={engine}
-              playing={playing}
-              bpm={bpm}
-              sectionName={sectionName}
-              step={step}
-              stepsPerBar={stepsPerBar}
-              bar={bar}
-              laneActivity={laneActivity}
-              kickNow={kickNow}
-              noteNow={noteNow}
+              playing={livePlaying}
+              bpm={liveBpm}
+              sectionName={liveSectionName}
+              step={liveStep}
+              stepsPerBar={liveStepsPerBar}
+              bar={liveBar}
+              laneActivity={liveLaneActivity}
+              kickNow={liveKickNow}
+              noteNow={liveNoteNow}
               accent={accent}
               accentAlt={accentAlt}
               hypeBoost={hypeBoost}
@@ -566,7 +627,7 @@ export function VisualStage({
         ) : (
           <>
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
-            <BandMeters engine={engine} playing={playing} accent={accent} />
+            <BandMeters engine={engine} playing={livePlaying} accent={accent} />
           </>
         )}
 
@@ -584,9 +645,9 @@ export function VisualStage({
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{
-                  background: agentBusy ? '#fbbf24' : playing ? accent : 'rgba(255,255,255,0.34)',
+                  background: agentBusy ? '#fbbf24' : livePlaying ? accent : 'rgba(255,255,255,0.34)',
                   boxShadow:
-                    playing || agentBusy
+                    livePlaying || agentBusy
                       ? `0 0 8px ${agentBusy ? '#fbbf24' : accent}`
                       : undefined,
                 }}
@@ -613,9 +674,9 @@ export function VisualStage({
               style={{ boxShadow: `0 0 28px -18px ${accent}` }}
             >
               <p className="truncate font-mono text-[11px] font-medium text-zinc-200">
-                {playing
-                  ? `${sectionName} · ${bpm} BPM · ${scaleLabel}`
-                  : `${title} · ${bpm} BPM · ${scaleLabel}`}
+                {livePlaying
+                  ? `${liveSectionName} · ${liveBpm} BPM · ${scaleLabel}`
+                  : `${title} · ${liveBpm} BPM · ${scaleLabel}`}
               </p>
             </div>
             {agentFeedback ? (
@@ -707,12 +768,12 @@ export function VisualStage({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
           <div className="flex shrink-0 flex-col gap-0.5 rounded-xl border border-white/[0.09] bg-black/65 px-2.5 py-1.5 font-mono text-[10px] leading-snug tabular-nums text-zinc-400 backdrop-blur-md">
             <span className="font-semibold text-zinc-100">
-              {playing ? `${sectionName} · bar ${bar}/${sectionBars}` : 'Position —'}
+              {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : 'Position —'}
             </span>
             <span>
-              {playing
-                ? `beat ${beat}/${beatsInBar} · step ${String(Math.max(0, step) + 1).padStart(2, '0')}/${stepsInBar} · ${totalBars} bars`
-                : `${totalBars} bars · ready`}
+              {livePlaying
+                ? `beat ${beat}/${beatsInBar} · step ${String(Math.max(0, liveStep) + 1).padStart(2, '0')}/${stepsInBar} · ${liveTotalBars} bars`
+                : `${liveTotalBars} bars · ready`}
             </span>
           </div>
 
@@ -745,7 +806,7 @@ export function VisualStage({
 
           <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.09] bg-black/62 p-1 backdrop-blur-md">
             {(Object.keys(laneLabel) as Array<keyof typeof laneLabel>).map((lane) => {
-              const on = playing && laneActivity[lane];
+              const on = livePlaying && liveLaneActivity[lane];
               return (
                 <span
                   key={lane}
@@ -779,22 +840,24 @@ export function VisualStage({
       ) : null}
 
       {playAlongOpen && project ? (
-        <PlayAlongGame
-          engine={engine}
-          project={project}
-          dynamicChannels={dynamicChannels}
-          timeSignature={timeSignature}
-          playing={playing}
-          step={step}
-          bar={bar}
-          sectionIndex={sectionIndex}
-          bpm={bpm}
-          onPracticeTempo={onPracticeTempo}
-          accent={accent}
-          onHypeChange={setHypeBoost}
-          onJudge={(kind, tier) => setReaction({ kind, tier, at: Date.now() })}
-          onClose={() => setPlayAlongOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <PlayAlongGame
+            engine={engine}
+            project={project}
+            dynamicChannels={dynamicChannels}
+            timeSignature={timeSignature}
+            playing={livePlaying}
+            step={liveStep}
+            bar={liveBar}
+            sectionIndex={liveSectionIndex}
+            bpm={liveBpm}
+            onPracticeTempo={onPracticeTempo}
+            accent={accent}
+            onHypeChange={setHypeBoost}
+            onJudge={(kind, tier) => setReaction({ kind, tier, at: Date.now() })}
+            onClose={() => setPlayAlongOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

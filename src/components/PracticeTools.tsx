@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Timer, Volume2 } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
 
 export interface PracticeToolsProps {
   engine: AudioEngine;
@@ -28,21 +29,27 @@ export function PracticeTools({
   stepsPerBar,
   onToggleTransport,
 }: PracticeToolsProps) {
+  const playhead = useEnginePlayhead(engine);
+  const livePlaying = playhead.playing || playing;
+  const liveStep = playhead.step >= 0 ? playhead.step : step;
+  const liveBpm = playhead.bpm || bpm;
+  const liveStepsPerBar = playhead.stepsPerBar || stepsPerBar;
+
   const [metronome, setMetronome] = useState(false);
   const [counting, setCounting] = useState(0);
   const lastBarRef = useRef(-1);
 
   useEffect(() => {
-    if (!playing || !metronome) {
+    if (!livePlaying || !metronome) {
       lastBarRef.current = -1;
       return;
     }
-    if (step % Math.max(1, stepsPerBar) !== 0) return;
-    const bar = Math.floor(step / Math.max(1, stepsPerBar));
+    if (liveStep % Math.max(1, liveStepsPerBar) !== 0) return;
+    const bar = Math.floor(liveStep / Math.max(1, liveStepsPerBar));
     if (bar === lastBarRef.current) return;
     lastBarRef.current = bar;
     engine.playUiClick('pad');
-  }, [engine, metronome, playing, step, stepsPerBar]);
+  }, [engine, metronome, livePlaying, liveStep, liveStepsPerBar]);
 
   useEffect(() => {
     if (counting <= 0) return;
@@ -52,10 +59,10 @@ export function PracticeTools({
       return;
     }
     engine.playUiClick(counting === 1 ? 'pad' : 'toggle');
-    const beatMs = (60 / Math.max(30, bpm)) * 1000;
+    const beatMs = (60 / Math.max(30, liveBpm)) * 1000;
     const timer = window.setTimeout(() => setCounting((value) => value + 1), beatMs);
     return () => window.clearTimeout(timer);
-  }, [bpm, counting, engine, onToggleTransport]);
+  }, [liveBpm, counting, engine, onToggleTransport]);
 
   return (
     <section
@@ -67,7 +74,7 @@ export function PracticeTools({
           <Timer size={15} style={{ color: accent }} />
           <h2 className="text-[13px] font-semibold tracking-tight text-ink">Practice</h2>
           <span className="font-mono text-[11px] tabular-nums text-muted">
-            {bpm} bpm · {stepsPerBar} steps/bar
+            {liveBpm} bpm · {liveStepsPerBar} steps/bar
           </span>
         </div>
 
@@ -91,8 +98,8 @@ export function PracticeTools({
           </button>
           <button
             type="button"
-            onClick={() => setCounting(playing ? 0 : 1)}
-            disabled={playing || counting > 0}
+            onClick={() => setCounting(livePlaying ? 0 : 1)}
+            disabled={livePlaying || counting > 0}
             className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.06] disabled:opacity-40"
           >
             {counting > 0 ? `Count-in ${counting}/4` : 'Count-in 1 bar'}

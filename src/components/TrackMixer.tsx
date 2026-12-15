@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dices, Flame, Headphones, Lock, LockOpen, SlidersHorizontal, Sparkles, VolumeX } from 'lucide-react';
 import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
+import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
 import { generateEuclidean } from '../music/groove';
 import { degreeToNoteName, getScale } from '../music/scales';
 import {
@@ -239,6 +240,9 @@ export function TrackMixer({
   onOpenEditor,
   onClear,
 }: TrackMixerProps) {
+  const playhead = useEnginePlayhead(engine);
+  const isPlaying = playhead.playing || playing;
+  const activeStep = playhead.step >= 0 ? playhead.step : liveStep;
   const drag = useRef<{ trackId: TrackId; paint: boolean; seen: Set<number> } | null>(null);
   const velocity = useRef<{
     trackId: TrackId;
@@ -355,7 +359,7 @@ export function TrackMixer({
           Click or drag pads · Alt-drag velocity · 1–4 mute · M mutate
         </span>
         <span className="ml-auto font-mono text-[11px] text-muted">
-          {playing ? `Live · ${activeSection?.name ?? '—'}` : 'Press Play to audition edits'}
+          {isPlaying ? `Live · ${activeSection?.name ?? '—'}` : 'Press Play to audition edits'}
         </span>
       </div>
 
@@ -366,7 +370,7 @@ export function TrackMixer({
           const laneMix = mix[trackId];
           const channel = channels[trackId];
           const inSection = activeSection?.activeTracks.includes(trackId) ?? true;
-          const liveStepForLane = liveStep % Math.max(1, lengths[trackId]);
+          const liveStepForLane = activeStep % Math.max(1, lengths[trackId]);
           const hits = steps.filter((event) => event.active).length;
           const keptNow = kept === trackId;
           const isSelected = selected === trackId;
@@ -480,7 +484,9 @@ export function TrackMixer({
                     onChange={(event) =>
                       onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
                     }
+                    onDoubleClick={() => onChannelChange(trackId, { volume: 1 })}
                     aria-label={`${meta.name} volume`}
+                    title="Double-click to reset to 100%"
                     className="min-w-0 flex-1"
                     style={{ accentColor: accent }}
                   />
@@ -498,7 +504,9 @@ export function TrackMixer({
                     onChange={(event) =>
                       onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
                     }
+                    onDoubleClick={() => onChannelChange(trackId, { pan: 0 })}
                     aria-label={`${meta.name} pan`}
+                    title="Double-click to center pan"
                     className="min-w-0 flex-1"
                     style={{ accentColor: accent }}
                   />
@@ -511,14 +519,14 @@ export function TrackMixer({
               </div>
 
               <div className="mt-2">
-                <LevelMeter engine={engine} trackId={trackId} playing={playing} accent={accent} />
+                <LevelMeter engine={engine} trackId={trackId} playing={isPlaying} accent={accent} />
               </div>
 
               <div className="mt-2.5 grid grid-cols-8 gap-1 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
                 {steps.map((event) => {
                   const active = event.active;
                   const live =
-                    playing && liveStepForLane === event.step && inSection && !laneMix.muted;
+                    isPlaying && liveStepForLane === event.step && inSection && !laneMix.muted;
                   const flashed = flashSteps?.has(event.step) ?? false;
                   const note =
                     active && event.degree !== undefined ? degreeToNoteName(scale, event.degree) : null;

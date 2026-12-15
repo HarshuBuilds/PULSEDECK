@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Download, FileJson, Layers, Music4, X } from 'lucide-react';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 export interface ExportOptions {
   name: string;
@@ -104,6 +105,8 @@ export function ExportDialog({
   const [bitDepth, setBitDepth] = useState<16 | 24>(16);
   const [normalize, setNormalize] = useState(false);
   const [includeStems, setIncludeStems] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useModalFocusTrap(open, dialogRef);
 
   useEffect(() => {
     if (open) setName(baseName);
@@ -138,6 +141,7 @@ export function ExportDialog({
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Export"

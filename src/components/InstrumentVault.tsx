@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import {
   Check,
   Clock3,
@@ -117,6 +118,8 @@ export function InstrumentVault({
   const [category, setCategory] = useState<InstrumentCategory | 'all'>('all');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const summary = useMemo(() => catalogSummary(), []);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useModalFocusTrap(open, dialogRef);
 
   useEffect(() => {
     if (!open) return;
@@ -146,6 +149,9 @@ export function InstrumentVault({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-5">
       <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
         aria-label="Instrument vault"
         className="deck-skin deck-panel flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-white/[0.12] bg-deck-950 shadow-2xl sm:h-[86vh] sm:rounded-2xl"
       >
