@@ -6,7 +6,7 @@
  * engine calls. `useStudioDeck` destructures the same names as before.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StagePill } from '../components/VisualStage';
 import type { NarrationTone, TrackId } from '../types/studio';
 
@@ -30,7 +30,9 @@ export function useStageNarration() {
   const [agentFlash, setAgentFlash] = useState<AgentFlash | null>(null);
   const flashTimer = useRef<number | null>(null);
 
-  const pushPill = (message: string, tone: NarrationTone = 'info') => {
+  // Stable callbacks: the bridge effect depends on these, so a new identity
+  // every render would close and reopen the SSE stream in a tight loop.
+  const pushPill = useCallback((message: string, tone: NarrationTone = 'info') => {
     pillSeq.current += 1;
     const id = pillSeq.current;
     setPills((current) => [...current.slice(-2), { id, message, tone }]);
@@ -40,32 +42,35 @@ export function useStageNarration() {
       setPills((current) => current.filter((pill) => pill.id !== id));
     }, 4600);
     pillTimers.current.add(timer);
-  };
+  }, []);
 
-  const showFeedback = (message: string | null) => {
+  const showFeedback = useCallback((message: string | null) => {
     setStageFeedback(message);
     if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
     if (message) {
       feedbackTimer.current = window.setTimeout(() => setStageFeedback(null), 6000);
     }
-  };
+  }, []);
 
-  const showCursor = (target: string | null, label: string) => {
+  const showCursor = useCallback((target: string | null, label: string) => {
     if (!target) return;
     setCursor({ target, label });
     if (cursorTimer.current !== null) window.clearTimeout(cursorTimer.current);
     cursorTimer.current = window.setTimeout(() => setCursor(null), 1800);
-  };
+  }, []);
 
-  const flashTrack = (trackId: TrackId, steps: Array<{ active: boolean; step: number }>) => {
-    setAgentFlash({
-      trackId,
-      steps: steps.filter((event) => event.active).map((event) => event.step),
-      at: Date.now(),
-    });
-    if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
-    flashTimer.current = window.setTimeout(() => setAgentFlash(null), 1800);
-  };
+  const flashTrack = useCallback(
+    (trackId: TrackId, steps: Array<{ active: boolean; step: number }>) => {
+      setAgentFlash({
+        trackId,
+        steps: steps.filter((event) => event.active).map((event) => event.step),
+        at: Date.now(),
+      });
+      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setAgentFlash(null), 1800);
+    },
+    [],
+  );
 
   useEffect(
     () => () => {

@@ -19,6 +19,7 @@ import {
 } from '../types/universal';
 import { TRACK_IDS, type ChannelMix, type PersonaId, type SongProject, type SonicDNA, type StudioLocks } from '../types/studio';
 import {
+  currentLibraryRevision,
   hydrateLibrary,
   saveSession,
   subscribeLibrary,
@@ -154,15 +155,31 @@ export function useDeckEffects(input: DeckEffectsInput): void {
    */
   useEffect(() => {
     let cancelled = false;
+    let request = 0;
     const load = () => {
+      const current = ++request;
       void hydrateLibrary().then((record) => {
-        if (cancelled) return;
+        if (cancelled || current !== request) return;
         setProjects(record.projects);
         setTrash(record.trash);
       });
     };
     load();
-    const stop = subscribeLibrary(load);
+    // A local notice carries the merged record from the write that just
+    // finished. Apply it directly when it is the newest write instead of
+    // re-hydrating asynchronously (which raced with the next edit, for example
+    // a pin right after an undo, and could revert it). Older notices are
+    // skipped because a newer write already owns the state.
+    const stop = subscribeLibrary((source, update) => {
+      if (source === 'remote') {
+        load();
+        return;
+      }
+      if (!update || update.revision !== currentLibraryRevision()) return;
+      request += 1;
+      setProjects(update.record.projects);
+      setTrash(update.record.trash);
+    });
     return () => {
       cancelled = true;
       stop();

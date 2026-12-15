@@ -3,6 +3,15 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the version reflects the roadmap milestone, not a package release.
 
+## [3.16.2] — E2E Fixes: Clamped Menus, Stable Bridge Stream & Pin Persistence
+
+### Fixed
+- **Arrangement context menu overflow** — `ArrangementTimeline` (`src/components/ArrangementTimeline.tsx`) now measures the menu with `useLayoutEffect` and clamps its left/top with the real height and width (8 px margin) plus a viewport `maxHeight` and `overflow-y-auto`; the old fixed 260 px height estimate let the 400 px tall menu run past the bottom edge.
+- **Bridge panel stuck at "connecting"** — `useStageNarration` (`src/hooks/stageNarration.ts`) and `useDeckHistory` (`src/hooks/useDeckHistory.ts`) returned fresh callbacks on every render, so the `useAgentBridge` effect closed and reopened `/agent/stream` in a loop and the security panel never loaded. Both hooks now return `useCallback`-stable functions; `tests/stableCallbacks.test.ts` guards the identities.
+- **Stale library re-hydrate reverted edits** — `persistProjects` / `writeMergedLibrary` / purge and restore (`src/state/projectLibrary.ts`) now stamp local writes with a revision and send the merged record to `subscribeLibrary`; `deckEffects` (`src/hooks/deckEffects.ts`) applies the newest local merged record directly and only re-hydrates on remote tab notices, so a pin after undo is no longer overwritten by an older async hydrate.
+- **Pin change lost in merge** — `togglePinnedProject` (`src/hooks/useProjectLibraryState.ts`) bumps `savedAt`, so `mergeSavedProjects` prefers the pinned copy over an older stored copy with the same timestamp.
+- **E2E pin race** — `tests/e2e/stage-and-studio.mjs` now waits for the `Unpin` action before reading the row text instead of sampling between renders.
+
 ## [3.16.1] — Sample Album, Repair Regression Guard & ARP Density Fix
 
 ### Fixed

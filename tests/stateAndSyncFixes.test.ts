@@ -124,8 +124,10 @@ test('[V3.15] localStorage fallback persists trash and notifies subscribers', as
   storage.clear();
   const baseNow = Date.now();
   let notifications = 0;
-  const unsub = subscribeLibrary(() => {
+  let lastSource = '';
+  const unsub = subscribeLibrary((source) => {
     notifications += 1;
+    lastSource = source;
   });
 
   try {
@@ -139,6 +141,7 @@ test('[V3.15] localStorage fallback persists trash and notifies subscribers', as
     equal(hydrated.trash.length, 1, 'trash survives in localStorage-only mode');
     equal(hydrated.trash[0]?.entry.id, 'local-b', 'deleted id stays in trash');
     ok(notifications >= 1, 'localStorage fallback still calls notifyLibrary()');
+    equal(lastSource, 'local', 'local writes are reported with the local source');
 
     // Explicit purge clears trash and prevents resurrection.
     persistProjects([a], []);

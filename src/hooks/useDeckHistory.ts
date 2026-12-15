@@ -7,7 +7,7 @@
  * keeps this hook small and testable.
  */
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { SongProject } from '../types/studio';
 import type { UniversalProject } from '../types/universal';
 
@@ -54,30 +54,35 @@ export function useDeckHistory(coalesceMs = 900): DeckHistory {
   historyRef.current = history;
   const coalesce = useRef({ key: '', at: 0 });
 
-  const record: DeckHistory['record'] = (label, legacy, universal, coalesceKey) => {
-    const now = performance.now();
-    const merge =
-      Boolean(coalesceKey) &&
-      coalesce.current.key === coalesceKey &&
-      now - coalesce.current.at < coalesceMs;
+  // Stable callbacks: consumers pass `record` into useCallback chains that feed
+  // the agent bridge effect, so a fresh identity per render reconnects SSE.
+  const record = useCallback<DeckHistory['record']>(
+    (label, legacy, universal, coalesceKey) => {
+      const now = performance.now();
+      const merge =
+        Boolean(coalesceKey) &&
+        coalesce.current.key === coalesceKey &&
+        now - coalesce.current.at < coalesceMs;
 
-    if (!merge) {
-      setHistory((current) => ({
-        past: [...current.past.slice(-79), { value: cloneProject(legacy), universal, label }],
-        future: [],
-      }));
-    } else {
-      setHistory((current) => ({ ...current, future: [] }));
-    }
-    coalesce.current = { key: coalesceKey ?? '', at: now };
-  };
+      if (!merge) {
+        setHistory((current) => ({
+          past: [...current.past.slice(-79), { value: cloneProject(legacy), universal, label }],
+          future: [],
+        }));
+      } else {
+        setHistory((current) => ({ ...current, future: [] }));
+      }
+      coalesce.current = { key: coalesceKey ?? '', at: now };
+    },
+    [coalesceMs],
+  );
 
-  const clear = () => {
+  const clear = useCallback(() => {
     setHistory({ past: [], future: [] });
     coalesce.current = { key: '', at: 0 };
-  };
+  }, []);
 
-  const takeUndo: DeckHistory['takeUndo'] = (present, presentUniversal) => {
+  const takeUndo = useCallback<DeckHistory['takeUndo']>((present, presentUniversal) => {
     const current = historyRef.current;
     const entry = current.past[current.past.length - 1];
     if (!entry) return null;
@@ -89,9 +94,9 @@ export function useDeckHistory(coalesceMs = 900): DeckHistory {
       ].slice(0, 80),
     });
     return entry;
-  };
+  }, []);
 
-  const takeRedo: DeckHistory['takeRedo'] = (present, presentUniversal) => {
+  const takeRedo = useCallback<DeckHistory['takeRedo']>((present, presentUniversal) => {
     const current = historyRef.current;
     const entry = current.future[0];
     if (!entry) return null;
@@ -103,7 +108,7 @@ export function useDeckHistory(coalesceMs = 900): DeckHistory {
       future: current.future.slice(1),
     });
     return entry;
-  };
+  }, []);
 
   return { history, record, clear, takeUndo, takeRedo };
 }

@@ -598,14 +598,17 @@ try {
 
   // --- 7d. pin, rename, and a delete that outlives the tab -----------
   await page.click(`button[aria-label="Pin ${undoName}"]`);
-  const pinnedRow = await undoRow.first().textContent();
+  const pinApplied = await projectsSection
+    .locator(`button[aria-label="Unpin ${undoName}"]`)
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+  const pinnedRows = await projectsSection.locator('li', { hasText: undoName }).allTextContents();
   check(
-    /★/.test(pinnedRow ?? '') &&
-      (await projectsSection
-        .locator(`button[aria-label="Unpin ${undoName}"]`)
-        .count()) === 1,
+    pinApplied && pinnedRows.length > 0 && /★/.test(pinnedRows[0] ?? ''),
     'a pin lifts the row above the newest-first order',
-    (pinnedRow ?? '').replace(/\s+/g, ' ').slice(0, 80),
+    pinnedRows.map((text) => text.replace(/\s+/g, ' ').slice(0, 60)).join(' | '),
   );
 
   await page.click(`button[aria-label="Rename ${undoName}"]`);

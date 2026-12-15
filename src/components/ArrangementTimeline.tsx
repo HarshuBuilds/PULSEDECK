@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -219,6 +219,7 @@ export function ArrangementTimeline({
 
   const barSteps = stepsPerBar(meter);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const [renameDraft, setRenameDraft] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
@@ -290,6 +291,28 @@ export function ArrangementTimeline({
       window.removeEventListener('pointerdown', close);
       window.removeEventListener('keydown', escape);
     };
+  }, [menu]);
+
+  // Clamp with the menu's real size: the active-tracks grid makes it taller
+  // than a fixed estimate, so a bottom-right click could overflow the viewport.
+  useLayoutEffect(() => {
+    if (!menu) return;
+    const node = menuRef.current;
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const margin = 8;
+    const x = Math.min(
+      Math.max(margin, menu.x),
+      Math.max(margin, window.innerWidth - rect.width - margin),
+    );
+    const y = Math.min(
+      Math.max(margin, menu.y),
+      Math.max(margin, window.innerHeight - rect.height - margin),
+    );
+    if (Math.abs(x - menu.x) > 0.5 || Math.abs(y - menu.y) > 0.5) {
+      setMenu((current) => (current && current.id === menu.id ? { ...current, x, y } : current));
+    }
   }, [menu]);
 
   useEffect(() => {
@@ -763,11 +786,13 @@ export function ArrangementTimeline({
 
       {menu ? (
         <div
+          ref={menuRef}
           role="menu"
-          className="fixed z-50 w-48 overflow-hidden rounded-xl border border-white/12 bg-deck-850 py-1.5 shadow-2xl"
+          className="fixed z-50 w-48 overflow-y-auto rounded-xl border border-white/12 bg-deck-850 py-1.5 shadow-2xl"
           style={{
-            left: Math.max(8, Math.min(menu.x, window.innerWidth - 204)),
-            top: Math.max(8, Math.min(menu.y, window.innerHeight - 260)),
+            left: menu.x,
+            top: menu.y,
+            maxHeight: 'calc(100vh - 16px)',
           }}
           onPointerDown={(event) => event.stopPropagation()}
         >

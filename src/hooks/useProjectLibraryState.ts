@@ -382,8 +382,10 @@ export function useProjectLibraryState(input: ProjectLibraryStateInput) {
   );
 
   const togglePinnedProject = useCallback((id: string) => {
+    // Bump savedAt so the IndexedDB merge prefers the pin change over an older
+    // stored copy with the same savedAt (mergeSavedProjects keeps the first on a tie).
     const next = projectsRef.current.map((item) =>
-      item.id === id ? { ...item, pinned: !item.pinned } : item,
+      item.id === id ? { ...item, pinned: !item.pinned, savedAt: Date.now() } : item,
     );
     projectsRef.current = next;
     setProjects(next);

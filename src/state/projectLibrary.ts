@@ -283,21 +283,48 @@ function libraryChannel(): BroadcastChannel | null {
   return sharedChannel;
 }
 
+export type LibraryChangeSource = 'local' | 'remote';
+export interface LibraryUpdate {
+  record: LibraryRecord;
+  revision: number;
+}
+
 /** Listeners in this page: a channel never delivers a message back to itself. */
-const localListeners = new Set<() => void>();
+const localListeners = new Set<
+  (source: LibraryChangeSource, update?: LibraryUpdate) => void
+>();
+let libraryRevision = 0;
+
+/** The latest local library write revision; a consumer can ignore older notices. */
+export function currentLibraryRevision(): number {
+  return libraryRevision;
+}
+
+function beginLibraryChange(): number {
+  libraryRevision += 1;
+  return libraryRevision;
+}
 
 /** Tell this page and the other tabs that the library moved. */
-function notifyLibrary(): void {
-  for (const listener of localListeners) listener();
+function notifyLibrary(record?: LibraryRecord, revision = libraryRevision): void {
+  const update = record ? { record, revision } : undefined;
+  for (const listener of localListeners) listener('local', update);
   libraryChannel()?.postMessage({ type: 'library' });
 }
 
-/** Ask to be told when the library is written here or in another tab. */
-export function subscribeLibrary(onChange: () => void): () => void {
+/**
+ * Ask to be told when the library is written here or in another tab. A local
+ * notice carries the merged record and its revision, so a page that already
+ * applied a newer local edit can skip an older write instead of re-hydrating
+ * asynchronously and overwriting the newer state.
+ */
+export function subscribeLibrary(
+  onChange: (source: LibraryChangeSource, update?: LibraryUpdate) => void,
+): () => void {
   localListeners.add(onChange);
   const channel = libraryChannel();
   if (!channel) return () => localListeners.delete(onChange);
-  const listener = () => onChange();
+  const listener = () => onChange('remote');
   channel.addEventListener('message', listener);
   return () => {
     localListeners.delete(onChange);
@@ -450,6 +477,7 @@ function recordsDiffer(a: LibraryRecord | null, b: LibraryRecord): boolean {
  */
 /** Save the list. A caller that changed the trash passes it in to own it. */
 export function persistProjects(projects: SavedProject[], trash?: TrashEntry[]): void {
+  const revision = beginLibraryChange();
   if (typeof indexedDB === 'undefined') {
     const now = Date.now();
     const stored = readLocalLibraryRecord();
@@ -458,11 +486,11 @@ export function persistProjects(projects: SavedProject[], trash?: TrashEntry[]):
     rememberTrash(merged.trash);
     writeMirror(merged.projects);
     writeLocalTrashState(merged);
-    notifyLibrary();
+    notifyLibrary(merged, revision);
     return;
   }
   writeMirror(projects);
-  void writeMergedLibrary(projects, trash);
+  void writeMergedLibrary(projects, trash, revision);
 }
 
 /** Read one stored value as a library record; older runs stored a plain array. */
@@ -540,7 +568,11 @@ async function runLibraryTransaction(
  * old list cannot drop rows another tab saved, and a deletion survives
  * because the deleted id is in the trash.
  */
-async function writeMergedLibrary(projects: SavedProject[], trash?: TrashEntry[]): Promise<void> {
+async function writeMergedLibrary(
+  projects: SavedProject[],
+  trash: TrashEntry[] | undefined,
+  revision: number,
+): Promise<void> {
   const merged = await runLibraryTransaction((stored, now) => {
     const base = stored ?? { projects: [], trash: [] };
     const intent = buildNextRecordWithTrashIntent(base, projects, trash, now);
@@ -549,7 +581,7 @@ async function writeMergedLibrary(projects: SavedProject[], trash?: TrashEntry[]
   });
   writeMirror(merged.projects);
   writeLocalTrashState(merged);
-  notifyLibrary();
+  notifyLibrary(merged, revision);
 }
 
 /** Permanently purge all (or selected) entries from the persisted trash. */
@@ -557,6 +589,7 @@ export async function purgeTrashInLibrary(
   ids?: readonly string[],
   nowOverride?: number,
 ): Promise<LibraryRecord> {
+  const revision = beginLibraryChange();
   const idFilter = ids ? new Set(ids) : null;
   const merged = await runLibraryTransaction((stored, clockNow) => {
     const now = nowOverride ?? clockNow;
@@ -579,7 +612,7 @@ export async function purgeTrashInLibrary(
   });
   writeMirror(merged.projects);
   writeLocalTrashState(merged);
-  notifyLibrary();
+  notifyLibrary(merged, revision);
   return merged;
 }
 
@@ -588,6 +621,7 @@ export async function restoreFromTrashInLibrary(
   id: string,
   nowOverride?: number,
 ): Promise<LibraryRecord> {
+  const revision = beginLibraryChange();
   const merged = await runLibraryTransaction((stored, clockNow) => {
     const now = nowOverride ?? clockNow;
     const base = stored ?? { projects: [], trash: [] };
@@ -610,7 +644,7 @@ export async function restoreFromTrashInLibrary(
   });
   writeMirror(merged.projects);
   writeLocalTrashState(merged);
-  notifyLibrary();
+  notifyLibrary(merged, revision);
   return merged;
 }
 
