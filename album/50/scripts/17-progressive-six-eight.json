@@ -1,0 +1,202 @@
+{
+  "id": "17-progressive-six-eight",
+  "title": "GLASS ODYSSEY",
+  "style": "rock_band",
+  "bpm": 124,
+  "meter": "6/8",
+  "key": "D_minor",
+  "seed": 5592,
+  "notes": "Progressive rock 6/8: GLASS ODYSSEY — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 6,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 10,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2",
+        "drums",
+        "lead"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 10,
+      "energy": 0.56,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 13,
+      "energy": 0.94,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2",
+        "drums",
+        "lead"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 6,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.68,
+      "pan": -0.44,
+      "reverbSend": 0.276
+    },
+    {
+      "id": "comp-2",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.72,
+      "volume": 0.72,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "pad",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.64,
+      "pan": 0.2,
+      "reverbSend": 0.38
+    },
+    {
+      "id": "pad-2",
+      "name": "MELLOTRON",
+      "role": "choir",
+      "instrumentId": "mellotron_choir",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.58,
+      "pan": -0.2,
+      "reverbSend": 0.38
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.8,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "DISTORTION",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.8,
+      "pan": 0.1,
+      "reverbSend": 0.14
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.46,
+    "sidechain": 0.2,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.44
+}

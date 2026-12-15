@@ -1,0 +1,7404 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-15T20:08:51.524Z",
+  "title": "TOKYO TAPE BRIEF",
+  "persona": "synthwave",
+  "brief": {
+    "title": "TOKYO TAPE BRIEF",
+    "style": "pop_stage",
+    "mood": "bright",
+    "bpm": 110,
+    "timeSignature": "4/4",
+    "key": "A_major",
+    "bars": 32,
+    "instruments": [],
+    "seed": 7028
+  },
+  "seed": 7028,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-5f8-pop_stage",
+    "title": "TOKYO TAPE BRIEF",
+    "musical": {
+      "bpm": 110,
+      "timeSignature": "4/4",
+      "key": "A",
+      "scale": "A_major",
+      "swing": 0.05,
+      "grooveTemplate": "straight",
+      "humanize": 0.3
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-keys-5",
+        "name": "POP PIANO",
+        "instrumentId": "bright_piano",
+        "category": "keys",
+        "role": "keys",
+        "volume": 0.9,
+        "pan": -0.16,
+        "reverbSend": 0.3,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pop-piano-8f-p0",
+            "tick": 0,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.53308125,
+              0.5740875000000001,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "pop-piano-8h-p0",
+            "tick": 0,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "pop-piano-8i-p0",
+            "tick": 3840,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5228296875,
+              0.5023265625,
+              0.5433328125
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "pop-piano-8g-p0",
+            "tick": 3840,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "pop-piano-8f-p1",
+            "tick": 7680,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.53308125,
+              0.5740875000000001,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "pop-piano-8h-p1",
+            "tick": 7680,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pop-piano-8g-p1",
+            "tick": 11520,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "pop-piano-8i-p1",
+            "tick": 11520,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.492075,
+              0.471571875,
+              0.512578125
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "pop-piano-8f-p2",
+            "tick": 15360,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.512578125,
+              0.5535843749999999,
+              0.53308125
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "pop-piano-8h-p2",
+            "tick": 15360,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-piano-8i-p2",
+            "tick": 19200,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.5740875000000001
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "pop-piano-8g-p2",
+            "tick": 19200,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.5638359374999999,
+              0.6048421875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "pop-piano-8f-p3",
+            "tick": 23040,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.6253453124999999,
+              0.6048421875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pop-piano-8h-p3",
+            "tick": 23040,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5945906249999999,
+              0.5740875000000001,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-piano-8g-p3",
+            "tick": 26880,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.5638359374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "pop-piano-8i-p3",
+            "tick": 26880,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5740875000000001,
+              0.5535843749999999,
+              0.5945906249999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "pop-piano-8f-p4",
+            "tick": 30720,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5740875000000001,
+              0.6150937499999999,
+              0.5945906249999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pop-piano-8h-p4",
+            "tick": 30720,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6150937499999999,
+              0.5945906249999999,
+              0.5740875000000001
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "pop-piano-8i-p4",
+            "tick": 34560,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5843390624999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "pop-piano-8g-p4",
+            "tick": 34560,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5843390624999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "pop-piano-8f-p5",
+            "tick": 38400,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.6253453124999999,
+              0.6048421875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-piano-8h-p5",
+            "tick": 38400,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.5638359374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "pop-piano-8g-p5",
+            "tick": 42240,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.5638359374999999,
+              0.5433328125
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "pop-piano-8i-p5",
+            "tick": 42240,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5843390624999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "pop-piano-8f-p6",
+            "tick": 46080,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.5945906249999999,
+              0.5740875000000001
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pop-piano-8h-p6",
+            "tick": 46080,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.5638359374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.054
+            }
+          },
+          {
+            "id": "pop-piano-8i-p6",
+            "tick": 49920,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5843390624999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "pop-piano-8g-p6",
+            "tick": 49920,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.5638359374999999,
+              0.6048421875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "pop-piano-8f-p7",
+            "tick": 53760,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5843390624999999,
+              0.6253453124999999,
+              0.6048421875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "pop-piano-8h-p7",
+            "tick": 53760,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.5945906249999999,
+              0.5740875000000001,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-piano-8g-p7",
+            "tick": 57600,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.5638359374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.059
+            }
+          },
+          {
+            "id": "pop-piano-8i-p7",
+            "tick": 57600,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.5535843749999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.037
+            }
+          },
+          {
+            "id": "pop-piano-8i-p10",
+            "tick": 80640,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6048421875,
+              0.6458484375
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "pop-piano-8g-p10",
+            "tick": 80640,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.6355968749999998,
+              0.6150937499999999,
+              0.6561
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "pop-piano-8f-p11",
+            "tick": 84480,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6150937499999999,
+              0.6561,
+              0.6355968749999998
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.053
+            }
+          },
+          {
+            "id": "pop-piano-8h-p11",
+            "tick": 84480,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6561,
+              0.6355968749999998,
+              0.6150937499999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "pop-piano-8g-p11",
+            "tick": 88320,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.6663515624999999,
+              0.6458484375,
+              0.6253453124999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.059
+            }
+          },
+          {
+            "id": "pop-piano-8i-p11",
+            "tick": 88320,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6048421875,
+              0.6458484375
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "pop-piano-8f-p12",
+            "tick": 92160,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6663515624999999,
+              0.6458484375
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "pop-piano-8h-p12",
+            "tick": 92160,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6561,
+              0.6355968749999998,
+              0.6150937499999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "pop-piano-8i-p12",
+            "tick": 96000,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.6150937499999999,
+              0.5945906249999999,
+              0.6355968749999998
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "pop-piano-8g-p12",
+            "tick": 96000,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.6253453124999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "pop-piano-8f-p13",
+            "tick": 99840,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6048421875,
+              0.6458484375,
+              0.6253453124999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.032
+            }
+          },
+          {
+            "id": "pop-piano-8h-p13",
+            "tick": 99840,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6355968749999998,
+              0.6150937499999999,
+              0.5945906249999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pop-piano-8g-p13",
+            "tick": 103680,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.6561,
+              0.6355968749999998,
+              0.6150937499999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-piano-8i-p13",
+            "tick": 103680,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.5945906249999999,
+              0.5740875000000001,
+              0.6150937499999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "pop-piano-8f-p14",
+            "tick": 107520,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6355968749999998,
+              0.676603125,
+              0.6561
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "pop-piano-8h-p14",
+            "tick": 107520,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6048421875,
+              0.5843390624999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "pop-piano-8i-p14",
+            "tick": 111360,
+            "pitch": [
+              64,
+              69,
+              74
+            ],
+            "velocity": [
+              0.6048421875,
+              0.5843390624999999,
+              0.6253453124999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "pop-piano-8g-p14",
+            "tick": 111360,
+            "pitch": [
+              66,
+              71,
+              76
+            ],
+            "velocity": [
+              0.6150937499999999,
+              0.5945906249999999,
+              0.6355968749999998
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "pop-piano-8f-p15",
+            "tick": 115200,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6663515624999999,
+              0.6458484375
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pop-piano-8h-p15",
+            "tick": 115200,
+            "pitch": [
+              66,
+              69,
+              73
+            ],
+            "velocity": [
+              0.6355968749999998,
+              0.6150937499999999,
+              0.5945906249999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "pop-piano-8g-p15",
+            "tick": 119040,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.6355968749999998,
+              0.6150937499999999,
+              0.5945906249999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "pop-piano-8i-p15",
+            "tick": 119040,
+            "pitch": [
+              66,
+              69,
+              74
+            ],
+            "velocity": [
+              0.6253453124999999,
+              0.6048421875,
+              0.6458484375
+            ],
+            "durationTicks": 3840
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 4,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-bass-6",
+        "name": "FINGER BASS",
+        "instrumentId": "finger_bass",
+        "category": "bass",
+        "role": "bass",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.04,
+        "sidechainAmount": 0.8,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pop-bass-8j-p0",
+            "tick": 0,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-960",
+            "tick": 960,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.61570884375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "pop-bass-8k-p0",
+            "tick": 1920,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "pop-bass-8l-p0",
+            "tick": 3840,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-4800",
+            "tick": 4800,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.5917201875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pop-bass-8m-p0",
+            "tick": 5760,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-7440",
+            "tick": 7440,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.49310015625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "pop-bass-8j-p1",
+            "tick": 7680,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7483640624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-8640",
+            "tick": 8640,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.5837239687499999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-bass-8k-p1",
+            "tick": 9600,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "pop-bass-8l-p1",
+            "tick": 11520,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-12480",
+            "tick": 12480,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.57572775
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "pop-bass-8m-p1",
+            "tick": 13440,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-15120",
+            "tick": 15120,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.47977312499999997
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "pop-bass-8j-p2",
+            "tick": 15360,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7483640624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-16320",
+            "tick": 16320,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.5837239687499999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "pop-bass-8k-p2",
+            "tick": 17280,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "pop-bass-8l-p2",
+            "tick": 19200,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-20160",
+            "tick": 20160,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "pop-bass-8m-p2",
+            "tick": 21120,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-22800",
+            "tick": 22800,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5330812500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pop-bass-8j-p3",
+            "tick": 23040,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-24000",
+            "tick": 24000,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pop-bass-8k-p3",
+            "tick": 24960,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "pop-bass-8l-p3",
+            "tick": 26880,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-27840",
+            "tick": 27840,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.607712625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pop-bass-8m-p3",
+            "tick": 28800,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-30480",
+            "tick": 30480,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5064271875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "pop-bass-8j-p4",
+            "tick": 30720,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.043
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-31680",
+            "tick": 31680,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8k-p4",
+            "tick": 32640,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "pop-bass-8l-p4",
+            "tick": 34560,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.048
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-35520",
+            "tick": 35520,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8m-p4",
+            "tick": 36480,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-38160",
+            "tick": 38160,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5330812500000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-bass-8j-p5",
+            "tick": 38400,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.058
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-39360",
+            "tick": 39360,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pop-bass-8k-p5",
+            "tick": 40320,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "pop-bass-8l-p5",
+            "tick": 42240,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-43200",
+            "tick": 43200,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.61570884375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "pop-bass-8m-p5",
+            "tick": 44160,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7176093749999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-45840",
+            "tick": 45840,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.513090703125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-bass-8j-p6",
+            "tick": 46080,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47040",
+            "tick": 47040,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "pop-bass-8k-p6",
+            "tick": 48000,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "pop-bass-8l-p6",
+            "tick": 49920,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-50880",
+            "tick": 50880,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6237050625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pop-bass-8m-p6",
+            "tick": 51840,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-53520",
+            "tick": 53520,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5197542187499999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "pop-bass-8j-p7",
+            "tick": 53760,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-54720",
+            "tick": 54720,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.63170128125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "pop-bass-8k-p7",
+            "tick": 55680,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-bass-8l-p7",
+            "tick": 57600,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-58560",
+            "tick": 58560,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6237050625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pop-bass-8m-p7",
+            "tick": 59520,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "pop-bass-8l-p10",
+            "tick": 80640,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-81600",
+            "tick": 81600,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-bass-8m-p10",
+            "tick": 82560,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-84240",
+            "tick": 84240,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5397447656250001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "pop-bass-8j-p11",
+            "tick": 84480,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-85440",
+            "tick": 85440,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6876748124999998
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "pop-bass-8k-p11",
+            "tick": 86400,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "pop-bass-8l-p11",
+            "tick": 88320,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-89280",
+            "tick": 89280,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6716823749999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8m-p11",
+            "tick": 90240,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-91920",
+            "tick": 91920,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5597353125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "pop-bass-8j-p12",
+            "tick": 92160,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93120",
+            "tick": 93120,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6876748124999998
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "pop-bass-8k-p12",
+            "tick": 94080,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "pop-bass-8l-p12",
+            "tick": 96000,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-96960",
+            "tick": 96960,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6796785937500001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "pop-bass-8m-p12",
+            "tick": 97920,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-99600",
+            "tick": 99600,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.566398828125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pop-bass-8j-p13",
+            "tick": 99840,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-100800",
+            "tick": 100800,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6796785937500001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8k-p13",
+            "tick": 101760,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pop-bass-8l-p13",
+            "tick": 103680,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-104640",
+            "tick": 104640,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6716823749999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pop-bass-8m-p13",
+            "tick": 105600,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-107280",
+            "tick": 107280,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.5597353125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8j-p14",
+            "tick": 107520,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108480",
+            "tick": 108480,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.69567103125
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-bass-8k-p14",
+            "tick": 109440,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "pop-bass-8l-p14",
+            "tick": 111360,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-112320",
+            "tick": 112320,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6556899374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "pop-bass-8m-p14",
+            "tick": 113280,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-114960",
+            "tick": 114960,
+            "pitch": [
+              44
+            ],
+            "velocity": [
+              0.54640828125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-bass-8j-p15",
+            "tick": 115200,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-116160",
+            "tick": 116160,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.6716823749999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "pop-bass-8k-p15",
+            "tick": 117120,
+            "pitch": [
+              52
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.059
+            }
+          },
+          {
+            "id": "pop-bass-8l-p15",
+            "tick": 119040,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-120000",
+            "tick": 120000,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6556899374999999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-bass-8m-p15",
+            "tick": 120960,
+            "pitch": [
+              47
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.011
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 5
+      },
+      {
+        "id": "channel-drums-7",
+        "name": "POP KIT",
+        "instrumentId": "acoustic_kit",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.18,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pop-kit-8n-p0",
+            "tick": 0,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p0",
+            "tick": 0,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.164025
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p0",
+            "tick": 240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p0",
+            "tick": 480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p0",
+            "tick": 720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p0",
+            "tick": 960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p0",
+            "tick": 960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p0",
+            "tick": 1200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p0",
+            "tick": 1440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p0",
+            "tick": 1680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p0",
+            "tick": 1920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p0",
+            "tick": 1920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.164025
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p0",
+            "tick": 2160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p0",
+            "tick": 2400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p0",
+            "tick": 2640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p0",
+            "tick": 2880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p0",
+            "tick": 2880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p0",
+            "tick": 3120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p0",
+            "tick": 3360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p0",
+            "tick": 3600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p1",
+            "tick": 7680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p1",
+            "tick": 7680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p1",
+            "tick": 7920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p1",
+            "tick": 8160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.164025
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p1",
+            "tick": 8400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p1",
+            "tick": 8640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p1",
+            "tick": 8640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p1",
+            "tick": 8880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p1",
+            "tick": 9120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p1",
+            "tick": 9360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p1",
+            "tick": 9600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p1",
+            "tick": 9600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p1",
+            "tick": 9840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p1",
+            "tick": 10080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p1",
+            "tick": 10320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p1",
+            "tick": 10560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p1",
+            "tick": 10560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p1",
+            "tick": 10800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p1",
+            "tick": 11040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p1",
+            "tick": 11280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p2",
+            "tick": 15360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p2",
+            "tick": 15360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p2",
+            "tick": 15600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p2",
+            "tick": 15840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p2",
+            "tick": 16080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p2",
+            "tick": 16320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p2",
+            "tick": 16320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p2",
+            "tick": 16560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p2",
+            "tick": 16800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p2",
+            "tick": 17040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p2",
+            "tick": 17280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p2",
+            "tick": 17280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.164025
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p2",
+            "tick": 17520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p2",
+            "tick": 17760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15377343749999997
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p2",
+            "tick": 18000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-0-channel-drums-7",
+            "tick": 18240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-2-channel-drums-7",
+            "tick": 18720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-3-channel-drums-7",
+            "tick": 18960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-1-channel-drums-7",
+            "tick": 19200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-kit-8n-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.922640625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p3",
+            "tick": 23040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p3",
+            "tick": 23280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p3",
+            "tick": 23520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p3",
+            "tick": 23760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p3",
+            "tick": 24000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p3",
+            "tick": 24000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p3",
+            "tick": 24240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p3",
+            "tick": 24480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p3",
+            "tick": 24720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p3",
+            "tick": 24960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p3",
+            "tick": 24960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p3",
+            "tick": 25200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p3",
+            "tick": 25440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p3",
+            "tick": 25680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p3",
+            "tick": 25920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p3",
+            "tick": 25920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p3",
+            "tick": 26160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p3",
+            "tick": 26400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p3",
+            "tick": 26640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p3-fill-7",
+            "tick": 27120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p3-fill-7",
+            "tick": 27360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p3-fill-7",
+            "tick": 27600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p3-fill-7",
+            "tick": 27840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p3-fill-7",
+            "tick": 28800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p3-fill-7",
+            "tick": 29760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p4",
+            "tick": 30720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p4",
+            "tick": 30960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p4",
+            "tick": 31200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p4",
+            "tick": 31440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p4",
+            "tick": 31680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p4",
+            "tick": 31680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p4",
+            "tick": 31920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p4",
+            "tick": 32160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p4",
+            "tick": 32640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p4",
+            "tick": 32640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p4",
+            "tick": 33120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p4",
+            "tick": 33360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p4",
+            "tick": 33600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p4",
+            "tick": 33600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p4",
+            "tick": 33840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p4",
+            "tick": 34080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p4",
+            "tick": 34320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p4-fill-9",
+            "tick": 34800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p4-fill-9",
+            "tick": 35040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p4-fill-9",
+            "tick": 35280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p4-fill-9",
+            "tick": 35520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p4-fill-9",
+            "tick": 36480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p4-fill-9",
+            "tick": 37440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p5",
+            "tick": 38400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p5",
+            "tick": 38640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p5",
+            "tick": 38880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p5",
+            "tick": 39120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p5",
+            "tick": 39360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p5",
+            "tick": 39360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p5",
+            "tick": 39600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p5",
+            "tick": 39840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p5",
+            "tick": 40080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p5",
+            "tick": 40320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p5",
+            "tick": 40320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p5",
+            "tick": 40560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p5",
+            "tick": 40800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p5",
+            "tick": 41040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p5",
+            "tick": 41280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p5",
+            "tick": 41280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p5",
+            "tick": 41520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p5",
+            "tick": 41760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p5",
+            "tick": 42000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p5-fill-11",
+            "tick": 42480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p5-fill-11",
+            "tick": 42720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p5-fill-11",
+            "tick": 42960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p5-fill-11",
+            "tick": 43200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p5-fill-11",
+            "tick": 44160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p5-fill-11",
+            "tick": 45120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p6",
+            "tick": 46080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p6",
+            "tick": 46320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p6",
+            "tick": 46560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p6",
+            "tick": 46800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p6",
+            "tick": 47040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p6",
+            "tick": 47040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p6",
+            "tick": 47280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p6",
+            "tick": 47520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p6",
+            "tick": 47760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p6",
+            "tick": 48000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p6",
+            "tick": 48000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p6",
+            "tick": 48240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p6",
+            "tick": 48480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p6",
+            "tick": 48720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p6",
+            "tick": 48960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p6",
+            "tick": 48960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p6",
+            "tick": 49200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p6",
+            "tick": 49680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.79
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p6-fill-13",
+            "tick": 50160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p6-fill-13",
+            "tick": 50400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p6-fill-13",
+            "tick": 50640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p6-fill-13",
+            "tick": 50880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p6-fill-13",
+            "tick": 51840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p6-fill-13",
+            "tick": 52800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p7",
+            "tick": 53760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p7",
+            "tick": 54000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p7",
+            "tick": 54240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p7",
+            "tick": 54480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p7",
+            "tick": 54720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p7",
+            "tick": 54720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p7",
+            "tick": 54960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p7",
+            "tick": 55440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p7",
+            "tick": 55680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p7",
+            "tick": 55680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p7",
+            "tick": 55920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p7",
+            "tick": 56160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p7",
+            "tick": 56400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p7",
+            "tick": 56640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p7",
+            "tick": 56640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p7",
+            "tick": 56880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p7",
+            "tick": 57120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p7",
+            "tick": 57360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-0-channel-drums-7",
+            "tick": 60480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-1-channel-drums-7",
+            "tick": 60720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-2-channel-drums-7",
+            "tick": 60960,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-3-channel-drums-7",
+            "tick": 80640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pop-kit-8n-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9636468749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p11",
+            "tick": 84480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p11",
+            "tick": 84720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p11",
+            "tick": 84960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p11",
+            "tick": 85200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p11",
+            "tick": 85440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p11",
+            "tick": 85440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p11",
+            "tick": 85680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p11",
+            "tick": 85920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p11",
+            "tick": 86160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p11",
+            "tick": 86400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p11",
+            "tick": 86400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p11",
+            "tick": 86640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p11",
+            "tick": 86880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p11",
+            "tick": 87120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p11",
+            "tick": 87360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p11",
+            "tick": 87360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p11",
+            "tick": 87600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p11",
+            "tick": 87840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p11",
+            "tick": 88080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p11-fill-23",
+            "tick": 88560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p11-fill-23",
+            "tick": 88800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p11-fill-23",
+            "tick": 89040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p11-fill-23",
+            "tick": 89280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p11-fill-23",
+            "tick": 90240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.79
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p11-fill-23",
+            "tick": 91200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9944015624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p12",
+            "tick": 92160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p12",
+            "tick": 92640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p12",
+            "tick": 92880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p12",
+            "tick": 93120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p12",
+            "tick": 93120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p12",
+            "tick": 93360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p12",
+            "tick": 93600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p12",
+            "tick": 93840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p12",
+            "tick": 94080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p12",
+            "tick": 94080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p12",
+            "tick": 94320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p12",
+            "tick": 94560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p12",
+            "tick": 95040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p12",
+            "tick": 95040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p12",
+            "tick": 95280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p12",
+            "tick": 95520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p12-fill-25",
+            "tick": 96480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p12-fill-25",
+            "tick": 96720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p12-fill-25",
+            "tick": 96960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p12-fill-25",
+            "tick": 96960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p12-fill-25",
+            "tick": 97920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p12-fill-25",
+            "tick": 98880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p13",
+            "tick": 99840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p13",
+            "tick": 100080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p13",
+            "tick": 100320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p13",
+            "tick": 100800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p13",
+            "tick": 100800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p13",
+            "tick": 101280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p13",
+            "tick": 101520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p13",
+            "tick": 101760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p13",
+            "tick": 101760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p13",
+            "tick": 102000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p13",
+            "tick": 102240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p13",
+            "tick": 102720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p13",
+            "tick": 102720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-94-p13",
+            "tick": 102960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p13",
+            "tick": 103200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p13",
+            "tick": 103440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p13-fill-27",
+            "tick": 103920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p13-fill-27",
+            "tick": 104160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p13-fill-27",
+            "tick": 104640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p13-fill-27",
+            "tick": 104640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p13-fill-27",
+            "tick": 105600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p13-fill-27",
+            "tick": 106560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p14",
+            "tick": 107520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p14",
+            "tick": 107760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p14",
+            "tick": 108000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p14",
+            "tick": 108240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p14",
+            "tick": 108480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p14",
+            "tick": 108480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p14",
+            "tick": 108720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8x-p14",
+            "tick": 108960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8y-p14",
+            "tick": 109200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p14",
+            "tick": 109440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p14",
+            "tick": 109440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p14",
+            "tick": 109680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p14",
+            "tick": 109920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p14",
+            "tick": 110160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p14",
+            "tick": 110400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p14",
+            "tick": 110400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p14",
+            "tick": 110880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p14",
+            "tick": 111120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p14-fill-29",
+            "tick": 111600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p14-fill-29",
+            "tick": 111840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p14-fill-29",
+            "tick": 112080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p14-fill-29",
+            "tick": 112320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p14-fill-29",
+            "tick": 113280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p14-fill-29",
+            "tick": 114240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8n-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9738984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8r-p15",
+            "tick": 115200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8s-p15",
+            "tick": 115440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8t-p15",
+            "tick": 115680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8u-p15",
+            "tick": 115920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8o-p15",
+            "tick": 116160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8v-p15",
+            "tick": 116160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8w-p15",
+            "tick": 116400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8p-p15",
+            "tick": 117120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-8z-p15",
+            "tick": 117120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-90-p15",
+            "tick": 117360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-91-p15",
+            "tick": 117600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-92-p15",
+            "tick": 117840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-kit-8q-p15",
+            "tick": 118080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-93-p15",
+            "tick": 118080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-95-p15",
+            "tick": 118560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pop-hat-96-p15",
+            "tick": 118800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-0-channel-drums-7",
+            "tick": 121920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-1-channel-drums-7",
+            "tick": 122160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-2-channel-drums-7",
+            "tick": 122400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6
+      },
+      {
+        "id": "channel-synth-8",
+        "name": "SUPERSAW TOP",
+        "instrumentId": "supersaw",
+        "category": "melody",
+        "role": "synth",
+        "volume": 0.9,
+        "pan": 0.16,
+        "reverbSend": 0.34,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pop-saw-98-p2",
+            "tick": 20160,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "pop-saw-97-p3",
+            "tick": 24000,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.4100625,
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pop-saw-98-p3",
+            "tick": 27840,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-saw-97-p4",
+            "tick": 31680,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "pop-saw-98-p4",
+            "tick": 35520,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.389559375,
+              0.36905625,
+              0.34855312499999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "pop-saw-97-p5",
+            "tick": 39360,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.041
+            }
+          },
+          {
+            "id": "pop-saw-98-p5",
+            "tick": 43200,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "pop-saw-97-p6",
+            "tick": 47040,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.389559375,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "pop-saw-98-p6",
+            "tick": 50880,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "pop-saw-97-p7",
+            "tick": 54720,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "pop-saw-98-p7",
+            "tick": 58560,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 1344
+          },
+          {
+            "id": "pop-saw-97-p8",
+            "tick": 62400,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.389559375,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "pop-saw-98-p8",
+            "tick": 66240,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.052
+            }
+          },
+          {
+            "id": "pop-saw-97-p9",
+            "tick": 70080,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "pop-saw-98-p9",
+            "tick": 73920,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pop-saw-97-p10",
+            "tick": 77760,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "pop-saw-98-p10",
+            "tick": 81600,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.471571875,
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pop-saw-97-p11",
+            "tick": 85440,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.44081718749999993,
+              0.4818234374999999,
+              0.4613203125
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-saw-98-p11",
+            "tick": 89280,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pop-saw-97-p12",
+            "tick": 93120,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-saw-98-p12",
+            "tick": 96960,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "pop-saw-97-p13",
+            "tick": 100800,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "pop-saw-98-p13",
+            "tick": 104640,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.44081718749999993,
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "pop-saw-97-p14",
+            "tick": 108480,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.4203140625,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pop-saw-98-p14",
+            "tick": 112320,
+            "pitch": [
+              64,
+              66,
+              71
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "pop-saw-97-p15",
+            "tick": 116160,
+            "pitch": [
+              64,
+              69,
+              73
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "pop-saw-98-p15",
+            "tick": 120000,
+            "pitch": [
+              64,
+              69,
+              71
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": 0.044
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "saw"
+        },
+        "order": 7,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-strings-9",
+        "name": "STRING LIFT",
+        "instrumentId": "string_ensemble",
+        "category": "strings",
+        "role": "strings",
+        "volume": 0.9,
+        "pan": 0.3,
+        "reverbSend": 0.44,
+        "sidechainAmount": 0.15,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pop-strings-99-p3",
+            "tick": 23040,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-strings-99-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pop-strings-99-p4",
+            "tick": 30720,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.34855312499999996,
+              0.32805,
+              0.30754687499999994
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "pop-strings-99-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.3,
+              0.28,
+              0.26
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "pop-strings-99-p5",
+            "tick": 38400,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-strings-99-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "pop-strings-99-p6",
+            "tick": 46080,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.34855312499999996,
+              0.32805,
+              0.30754687499999994
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pop-strings-99-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.3,
+              0.28,
+              0.26
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pop-strings-99-p7",
+            "tick": 53760,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.3177984374999999
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pop-strings-99-p7-fill-15",
+            "tick": 57600,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pop-strings-99-p8",
+            "tick": 61440,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.06
+            }
+          },
+          {
+            "id": "pop-strings-99-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.06
+            }
+          },
+          {
+            "id": "pop-strings-99-p9",
+            "tick": 69120,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.3177984374999999
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.049
+            }
+          },
+          {
+            "id": "pop-strings-99-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.049
+            }
+          },
+          {
+            "id": "pop-strings-99-p10",
+            "tick": 76800,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "pop-strings-99-p10-fill-21",
+            "tick": 80640,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "pop-strings-99-p11",
+            "tick": 84480,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pop-strings-99-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pop-strings-99-p12",
+            "tick": 92160,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pop-strings-99-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.37,
+              0.35,
+              0.33
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pop-strings-99-p13",
+            "tick": 99840,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "pop-strings-99-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.36,
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "pop-strings-99-p14",
+            "tick": 107520,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "pop-strings-99-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.36,
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "pop-strings-99-p15",
+            "tick": 115200,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "pop-strings-99-p15-fill-31",
+            "tick": 119040,
+            "pitch": [
+              69,
+              71,
+              76
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.01
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "VERSE",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-bass-6",
+          "channel-drums-7"
+        ],
+        "filterTargetHz": 10225,
+        "driveTarget": 0.48
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "CHORUS",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-bass-6",
+          "channel-drums-7",
+          "channel-synth-8",
+          "channel-strings-9"
+        ],
+        "filterTargetHz": 13600,
+        "driveTarget": 0.62
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "BRIDGE",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-synth-8",
+          "channel-strings-9"
+        ],
+        "filterTargetHz": 14005,
+        "driveTarget": 0.64
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "FINAL CHORUS",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-bass-6",
+          "channel-drums-7",
+          "channel-synth-8",
+          "channel-strings-9"
+        ],
+        "filterTargetHz": 9550,
+        "driveTarget": 0.46
+      }
+    ],
+    "acoustics": {
+      "id": "room",
+      "name": "Live Room",
+      "decaySec": 1.4,
+      "damping": 0.4,
+      "preDelaySec": 0.015,
+      "width": 0.7
+    },
+    "master": {
+      "drive": 0.3,
+      "sidechain": 0.35,
+      "filterHz": 16500,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.647,
+        0.715,
+        0.784,
+        0.852,
+        0.92,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.71,
+        0.77,
+        0.83,
+        0.89,
+        0.95,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874
+      ],
+      "drive": [
+        0.346,
+        0.419,
+        0.493,
+        0.566,
+        0.64,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.461,
+        0.546,
+        0.63,
+        0.715,
+        0.8,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46
+      ],
+      "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797365330941,
+      "updatedAt": 1797365330941,
+      "persona": "synthwave",
+      "style": "pop_stage",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

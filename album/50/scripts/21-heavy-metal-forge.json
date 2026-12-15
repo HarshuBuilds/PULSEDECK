@@ -1,0 +1,180 @@
+{
+  "id": "21-heavy-metal-forge",
+  "title": "ANVIL HEART",
+  "style": "metal_stack",
+  "bpm": 148,
+  "meter": "4/4",
+  "key": "F_phrygian",
+  "seed": 5740,
+  "notes": "Heavy metal: ANVIL HEART — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      0,
+      5
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 5,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 8,
+      "energy": 0.56,
+      "parts": [
+        "comp",
+        "bass",
+        "pad",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 9,
+      "energy": 0.94,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 5,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.86,
+      "volume": 0.82,
+      "pan": -0.46,
+      "reverbSend": 0.28400000000000003
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.84,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.9,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "pad",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.58,
+      "pan": 0.36,
+      "reverbSend": 0.444
+    },
+    {
+      "id": "lead",
+      "name": "DISTORTION",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.84,
+      "pan": 0.16,
+      "reverbSend": 0.164
+    },
+    {
+      "id": "extra",
+      "name": "MELLOTRON",
+      "role": "choir",
+      "instrumentId": "mellotron_choir",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.56,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.7,
+    "sidechain": 0.24,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.36
+}

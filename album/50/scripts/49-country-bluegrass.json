@@ -1,0 +1,154 @@
+{
+  "id": "49-country-bluegrass",
+  "title": "RED ROAD",
+  "style": "acoustic_ballad",
+  "bpm": 128,
+  "meter": "4/4",
+  "key": "G_major",
+  "seed": 6776,
+  "notes": "Country / bluegrass: RED ROAD — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 10,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 9,
+      "energy": 0.72,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "STEEL GUITAR",
+      "role": "guitars",
+      "instrumentId": "steel_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.72,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "BRIGHT PIANO",
+      "role": "keys",
+      "instrumentId": "bright_piano",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.64,
+      "pan": 0.36,
+      "reverbSend": 0.244
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.74,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.78,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 12000,
+    "drive": 0.2,
+    "sidechain": 0.08,
+    "swing": 0.08,
+    "transitions": true
+  },
+  "humanize": 0.42
+}

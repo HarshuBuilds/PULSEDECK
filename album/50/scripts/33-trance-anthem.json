@@ -1,0 +1,166 @@
+{
+  "id": "33-trance-anthem",
+  "title": "LIFT OFF",
+  "style": "house_club",
+  "bpm": 138,
+  "meter": "4/4",
+  "key": "B_minor",
+  "seed": 6184,
+  "notes": "Trance anthem: LIFT OFF — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 5,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 8,
+      "energy": 0.56,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 10,
+      "energy": 0.94,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 5,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.7,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.62,
+      "pan": 0.32,
+      "reverbSend": 0.42800000000000005
+    },
+    {
+      "id": "bass",
+      "name": "ACID 303",
+      "role": "bass",
+      "instrumentId": "acid_303",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.78,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "four_on_floor",
+      "octave": 0,
+      "density": 0.84,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.64,
+      "volume": 0.78,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    }
+  ],
+  "mix": {
+    "space": "plate",
+    "filterHz": 15500,
+    "drive": 0.34,
+    "sidechain": 0.36,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.28
+}

@@ -1,0 +1,6127 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-15T20:09:05.808Z",
+  "title": "NEON DRIFT BRIEF",
+  "persona": "phonk",
+  "brief": {
+    "title": "NEON DRIFT BRIEF",
+    "style": "phonk_rig",
+    "mood": "dark",
+    "bpm": 142,
+    "timeSignature": "4/4",
+    "key": "D_phrygian",
+    "bars": 32,
+    "instruments": [],
+    "seed": 7036
+  },
+  "seed": 7036,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-5fg-phonk_rig",
+    "title": "NEON DRIFT BRIEF",
+    "musical": {
+      "bpm": 142,
+      "timeSignature": "4/4",
+      "key": "D",
+      "scale": "D_phrygian",
+      "swing": 0.12,
+      "grooveTemplate": "mpc54",
+      "humanize": 0.25
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-drums-5",
+        "name": "TRAP DRUMS",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.08,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "crash-1-channel-drums-5",
+            "tick": 19200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "crash-1-channel-drums-5-fill-6",
+            "tick": 23040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "crash-1-channel-drums-5-fill-7",
+            "tick": 26880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pkick-36-p2",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p2",
+            "tick": 30720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p2",
+            "tick": 30960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p2",
+            "tick": 31200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p2",
+            "tick": 31440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p2",
+            "tick": 31680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p2",
+            "tick": 31680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3g-p2",
+            "tick": 31920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-37-p2",
+            "tick": 32160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3h-p2",
+            "tick": 32160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "phat-3j-p2",
+            "tick": 32640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3k-p2",
+            "tick": 32880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-38-p2",
+            "tick": 33120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3l-p2",
+            "tick": 33120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3m-p2",
+            "tick": 33360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-3a-p2",
+            "tick": 33600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3n-p2",
+            "tick": 33600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3o-p2",
+            "tick": 33840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3p-p2",
+            "tick": 34080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "popen-3r-p2",
+            "tick": 34080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3q-p2",
+            "tick": 34320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-36-p2-fill-9",
+            "tick": 34560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p2-fill-9",
+            "tick": 34560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p2-fill-9",
+            "tick": 34800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p2-fill-9",
+            "tick": 35040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-39-p2-fill-9",
+            "tick": 35520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p2-fill-9",
+            "tick": 36000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p2-fill-9",
+            "tick": 36960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p2-fill-9",
+            "tick": 37440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p2-fill-10",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p2-fill-10",
+            "tick": 38400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p2-fill-10",
+            "tick": 38640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p2-fill-10",
+            "tick": 38880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-39-p2-fill-10",
+            "tick": 39360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p2-fill-10",
+            "tick": 39840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p2-fill-10",
+            "tick": 40800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p2-fill-10",
+            "tick": 41280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p2-fill-11",
+            "tick": 42240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p2-fill-11",
+            "tick": 42240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p2-fill-11",
+            "tick": 42480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p2-fill-11",
+            "tick": 42720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-39-p2-fill-11",
+            "tick": 43200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p2-fill-11",
+            "tick": 43680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p2-fill-11",
+            "tick": 44640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p2-fill-11",
+            "tick": 45120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p3",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.922640625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p3",
+            "tick": 46080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p3",
+            "tick": 46560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p3",
+            "tick": 46800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p3",
+            "tick": 47040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p3",
+            "tick": 47040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3g-p3",
+            "tick": 47280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-37-p3",
+            "tick": 47520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3h-p3",
+            "tick": 47520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "phat-3j-p3",
+            "tick": 48000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3k-p3",
+            "tick": 48240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.164025
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-38-p3",
+            "tick": 48480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3l-p3",
+            "tick": 48480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p3",
+            "tick": 48960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3n-p3",
+            "tick": 48960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3o-p3",
+            "tick": 49200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.184528125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3p-p3",
+            "tick": 49440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "popen-3r-p3",
+            "tick": 49440,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3q-p3",
+            "tick": 49680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.17427656249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-36-p3-fill-13",
+            "tick": 49920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p3-fill-13",
+            "tick": 49920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p3-fill-13",
+            "tick": 50400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p3-fill-13",
+            "tick": 50640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p3-fill-13",
+            "tick": 50880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p3-fill-13",
+            "tick": 51360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p3-fill-13",
+            "tick": 52320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p3-fill-13",
+            "tick": 52800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p3-fill-14",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p3-fill-14",
+            "tick": 53760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p3-fill-14",
+            "tick": 54240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.16
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p3-fill-14",
+            "tick": 54480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.15
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p3-fill-14",
+            "tick": 54720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p3-fill-14",
+            "tick": 55200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p3-fill-14",
+            "tick": 56160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p3-fill-14",
+            "tick": 56640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-0-channel-drums-5",
+            "tick": 60480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-1-channel-drums-5",
+            "tick": 60720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-2-channel-drums-5",
+            "tick": 60960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-3-channel-drums-5",
+            "tick": 61200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-3-channel-drums-5",
+            "tick": 80640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "crash-3-channel-drums-5-fill-22",
+            "tick": 84480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "crash-3-channel-drums-5-fill-23",
+            "tick": 88320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "pkick-36-p6",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9944015624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p6",
+            "tick": 92160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p6",
+            "tick": 92640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p6",
+            "tick": 92880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p6",
+            "tick": 93120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p6",
+            "tick": 93120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3g-p6",
+            "tick": 93360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-37-p6",
+            "tick": 93600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3h-p6",
+            "tick": 93600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "phat-3i-p6",
+            "tick": 93840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3j-p6",
+            "tick": 94080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3k-p6",
+            "tick": 94320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3l-p6",
+            "tick": 94560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3m-p6",
+            "tick": 94800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-3a-p6",
+            "tick": 95040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3n-p6",
+            "tick": 95040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3o-p6",
+            "tick": 95280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3p-p6",
+            "tick": 95520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "popen-3r-p6",
+            "tick": 95520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3q-p6",
+            "tick": 95760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-36-p6-fill-25",
+            "tick": 96000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p6-fill-25",
+            "tick": 96000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p6-fill-25",
+            "tick": 96480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p6-fill-25",
+            "tick": 96720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p6-fill-25",
+            "tick": 96960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p6-fill-25",
+            "tick": 96960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p6-fill-25",
+            "tick": 97440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p6-fill-25",
+            "tick": 98880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p6-fill-26",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p6-fill-26",
+            "tick": 99840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p6-fill-26",
+            "tick": 100320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p6-fill-26",
+            "tick": 100560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p6-fill-26",
+            "tick": 100800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p6-fill-26",
+            "tick": 100800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p6-fill-26",
+            "tick": 101280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p6-fill-26",
+            "tick": 102720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p6-fill-27",
+            "tick": 103680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p6-fill-27",
+            "tick": 103680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3d-p6-fill-27",
+            "tick": 104160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p6-fill-27",
+            "tick": 104400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.19
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p6-fill-27",
+            "tick": 104640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p6-fill-27",
+            "tick": 104640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p6-fill-27",
+            "tick": 105120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p6-fill-27",
+            "tick": 106560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p7",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9636468749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p7",
+            "tick": 107520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p7",
+            "tick": 107760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p7",
+            "tick": 108000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3e-p7",
+            "tick": 108240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-39-p7",
+            "tick": 108480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3f-p7",
+            "tick": 108480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3g-p7",
+            "tick": 108720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-37-p7",
+            "tick": 108960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3h-p7",
+            "tick": 108960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "phat-3i-p7",
+            "tick": 109200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3j-p7",
+            "tick": 109440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p7",
+            "tick": 109920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3m-p7",
+            "tick": 110160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "psnare-3a-p7",
+            "tick": 110400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3n-p7",
+            "tick": 110400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3o-p7",
+            "tick": 110640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3p-p7",
+            "tick": 110880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "popen-3r-p7",
+            "tick": 110880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3q-p7",
+            "tick": 111120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "pkick-36-p7-fill-29",
+            "tick": 111360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p7-fill-29",
+            "tick": 111360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p7-fill-29",
+            "tick": 111600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p7-fill-29",
+            "tick": 111840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-39-p7-fill-29",
+            "tick": 112320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p7-fill-29",
+            "tick": 112800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p7-fill-29",
+            "tick": 113760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p7-fill-29",
+            "tick": 114240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-36-p7-fill-30",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.82
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3b-p7-fill-30",
+            "tick": 115200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "phat-3c-p7-fill-30",
+            "tick": 115440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "probability": 0.82
+            }
+          },
+          {
+            "id": "phat-3d-p7-fill-30",
+            "tick": 115680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.18
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-39-p7-fill-30",
+            "tick": 116160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-37-p7-fill-30",
+            "tick": 116640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "pkick-38-p7-fill-30",
+            "tick": 117600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "psnare-3a-p7-fill-30",
+            "tick": 118080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-0-channel-drums-5",
+            "tick": 121920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-1-channel-drums-5",
+            "tick": 122160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-2-channel-drums-5",
+            "tick": 122400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-3-channel-drums-5",
+            "tick": 122640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 4
+      },
+      {
+        "id": "channel-bass-6",
+        "name": "DRIFT 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.02,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "p808-3s-p2",
+            "tick": 30720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-32160",
+            "tick": 32160,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7232477343749999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p2",
+            "tick": 33120,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "p808-3v-p2",
+            "tick": 34080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p2-fill-9",
+            "tick": 34560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-32160-fill-9",
+            "tick": 36000,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p2-fill-9",
+            "tick": 36960,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "p808-3v-p2-fill-9",
+            "tick": 37920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p2-fill-10",
+            "tick": 38400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-32160-fill-10",
+            "tick": 39840,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p2-fill-10",
+            "tick": 40800,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "p808-3v-p2-fill-10",
+            "tick": 41760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p2-fill-11",
+            "tick": 42240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-32160-fill-11",
+            "tick": 43680,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p2-fill-11",
+            "tick": 44640,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "p808-3v-p2-fill-11",
+            "tick": 45600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p3",
+            "tick": 46080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47520",
+            "tick": 47520,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7058200781249999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p3",
+            "tick": 48480,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "p808-3v-p3",
+            "tick": 49440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "p808-3s-p3-fill-13",
+            "tick": 49920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47520-fill-13",
+            "tick": 51360,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p3-fill-13",
+            "tick": 52320,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "p808-3v-p3-fill-13",
+            "tick": 53280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "p808-3s-p3-fill-14",
+            "tick": 53760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47520-fill-14",
+            "tick": 55200,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p3-fill-14",
+            "tick": 56160,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "p808-3v-p3-fill-14",
+            "tick": 57120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "p808-3s-p3-fill-15",
+            "tick": 57600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47520-fill-15",
+            "tick": 59040,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3u-p3-fill-15",
+            "tick": 60000,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "p808-3v-p3-fill-15",
+            "tick": 60960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "p808-3s-p4",
+            "tick": 61440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-62400",
+            "tick": 62400,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "p808-3u-p4",
+            "tick": 63840,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "p808-3v-p4",
+            "tick": 64800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p4-fill-17",
+            "tick": 65280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-62400-fill-17",
+            "tick": 66240,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "p808-3u-p4-fill-17",
+            "tick": 67680,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "p808-3v-p4-fill-17",
+            "tick": 68640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p4-fill-18",
+            "tick": 69120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-62400-fill-18",
+            "tick": 70080,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "p808-3u-p4-fill-18",
+            "tick": 71520,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "p808-3v-p4-fill-18",
+            "tick": 72480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p4-fill-19",
+            "tick": 72960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-62400-fill-19",
+            "tick": 73920,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "p808-3u-p4-fill-19",
+            "tick": 75360,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "p808-3v-p4-fill-19",
+            "tick": 76320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672
+          },
+          {
+            "id": "p808-3s-p5",
+            "tick": 76800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-77760",
+            "tick": 77760,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.6556899374999999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3t-p5",
+            "tick": 78240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 768,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "p808-3u-p5",
+            "tick": 79200,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "p808-3v-p5",
+            "tick": 80160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "p808-3s-p5-fill-21",
+            "tick": 80640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-77760-fill-21",
+            "tick": 81600,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3t-p5-fill-21",
+            "tick": 82080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 768,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "p808-3u-p5-fill-21",
+            "tick": 83040,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "p808-3v-p5-fill-21",
+            "tick": 84000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "p808-3s-p5-fill-22",
+            "tick": 84480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-77760-fill-22",
+            "tick": 85440,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3t-p5-fill-22",
+            "tick": 85920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 768,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "p808-3u-p5-fill-22",
+            "tick": 86880,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "p808-3v-p5-fill-22",
+            "tick": 87840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "p808-3s-p5-fill-23",
+            "tick": 88320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-77760-fill-23",
+            "tick": 89280,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "p808-3t-p5-fill-23",
+            "tick": 89760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 768,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "p808-3u-p5-fill-23",
+            "tick": 90720,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "p808-3v-p5-fill-23",
+            "tick": 91680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "p808-3s-p6",
+            "tick": 92160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93600",
+            "tick": 93600,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.766816875
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "p808-3u-p6",
+            "tick": 94560,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "p808-3s-p6-fill-25",
+            "tick": 96000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93600-fill-25",
+            "tick": 97440,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "p808-3u-p6-fill-25",
+            "tick": 98400,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "p808-3s-p6-fill-26",
+            "tick": 99840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93600-fill-26",
+            "tick": 101280,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "p808-3u-p6-fill-26",
+            "tick": 102240,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "p808-3s-p6-fill-27",
+            "tick": 103680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93600-fill-27",
+            "tick": 105120,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "p808-3u-p6-fill-27",
+            "tick": 106080,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "p808-3s-p7",
+            "tick": 107520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108960",
+            "tick": 108960,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.7581030468749999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "p808-3u-p7",
+            "tick": 109920,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "p808-3v-p7",
+            "tick": 110880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "p808-3s-p7-fill-29",
+            "tick": 111360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108960-fill-29",
+            "tick": 112800,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "p808-3u-p7-fill-29",
+            "tick": 113760,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "p808-3v-p7-fill-29",
+            "tick": 114720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "p808-3s-p7-fill-30",
+            "tick": 115200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108960-fill-30",
+            "tick": 116640,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "p808-3u-p7-fill-30",
+            "tick": 117600,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "p808-3v-p7-fill-30",
+            "tick": 118560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "p808-3s-p7-fill-31",
+            "tick": 119040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 1344,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108960-fill-31",
+            "tick": 120480,
+            "pitch": [
+              45
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "p808-3u-p7-fill-31",
+            "tick": 121440,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "p808-3v-p7-fill-31",
+            "tick": 122400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 672,
+            "expression": {
+              "microOffset": 0.013
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 5
+      },
+      {
+        "id": "channel-melody-7",
+        "name": "PHONK COWBELL",
+        "instrumentId": "tr808_cowbell",
+        "category": "melody",
+        "role": "melody",
+        "volume": 0.9,
+        "pan": 0.18,
+        "reverbSend": 0.24,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "pcow-3w-p0",
+            "tick": 0,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pcow-3x-p0",
+            "tick": 720,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "pcow-3y-p0",
+            "tick": 1440,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "pcow-3z-p0",
+            "tick": 2400,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "pcow-40-p0",
+            "tick": 2880,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": -0.061
+            }
+          },
+          {
+            "id": "pcow-3w-p1",
+            "tick": 15360,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pcow-3x-p1",
+            "tick": 16080,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "pcow-3y-p1",
+            "tick": 16800,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "pcow-3z-p1",
+            "tick": 17760,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pcow-40-p1",
+            "tick": 18240,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "pcow-3w-p1-fill-5",
+            "tick": 19200,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pcow-3x-p1-fill-5",
+            "tick": 19920,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "pcow-3y-p1-fill-5",
+            "tick": 20640,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "pcow-3z-p1-fill-5",
+            "tick": 21600,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pcow-40-p1-fill-5",
+            "tick": 22080,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "pcow-3w-p1-fill-6",
+            "tick": 23040,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pcow-3x-p1-fill-6",
+            "tick": 23760,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "pcow-3y-p1-fill-6",
+            "tick": 24480,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "pcow-3z-p1-fill-6",
+            "tick": 25440,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pcow-40-p1-fill-6",
+            "tick": 25920,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "pcow-3w-p1-fill-7",
+            "tick": 26880,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "pcow-3x-p1-fill-7",
+            "tick": 27600,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "pcow-3y-p1-fill-7",
+            "tick": 28320,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "pcow-3z-p1-fill-7",
+            "tick": 29280,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "pcow-40-p1-fill-7",
+            "tick": 29760,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "pcow-3w-p2",
+            "tick": 30720,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pcow-3x-p2",
+            "tick": 31440,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pcow-3y-p2",
+            "tick": 32160,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3z-p2",
+            "tick": 33120,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "pcow-40-p2",
+            "tick": 33600,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "pcow-3w-p2-fill-9",
+            "tick": 34560,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pcow-3x-p2-fill-9",
+            "tick": 35280,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pcow-3y-p2-fill-9",
+            "tick": 36000,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3z-p2-fill-9",
+            "tick": 36960,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "pcow-40-p2-fill-9",
+            "tick": 37440,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "pcow-3w-p2-fill-10",
+            "tick": 38400,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pcow-3x-p2-fill-10",
+            "tick": 39120,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pcow-3y-p2-fill-10",
+            "tick": 39840,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3z-p2-fill-10",
+            "tick": 40800,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "pcow-40-p2-fill-10",
+            "tick": 41280,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "pcow-3w-p2-fill-11",
+            "tick": 42240,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "pcow-3x-p2-fill-11",
+            "tick": 42960,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "pcow-3y-p2-fill-11",
+            "tick": 43680,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3z-p2-fill-11",
+            "tick": 44640,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "pcow-40-p2-fill-11",
+            "tick": 45120,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "pcow-3w-p3",
+            "tick": 46080,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3",
+            "tick": 46800,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3",
+            "tick": 47520,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3",
+            "tick": 48960,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-13",
+            "tick": 49920,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-13",
+            "tick": 50640,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-13",
+            "tick": 51360,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-13",
+            "tick": 52800,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-14",
+            "tick": 53760,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-14",
+            "tick": 54480,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-14",
+            "tick": 55200,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-14",
+            "tick": 56640,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-15",
+            "tick": 57600,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-15",
+            "tick": 58320,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-15",
+            "tick": 59040,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-15",
+            "tick": 60480,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-21",
+            "tick": 80640,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-21",
+            "tick": 81360,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-21",
+            "tick": 82080,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-21",
+            "tick": 83520,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-22",
+            "tick": 84480,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-22",
+            "tick": 85200,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-22",
+            "tick": 85920,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-22",
+            "tick": 87360,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p3-fill-23",
+            "tick": 88320,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "pcow-3x-p3-fill-23",
+            "tick": 89040,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "pcow-3y-p3-fill-23",
+            "tick": 89760,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "pcow-40-p3-fill-23",
+            "tick": 91200,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "pcow-3w-p6",
+            "tick": 92160,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pcow-3y-p6",
+            "tick": 93600,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pcow-3z-p6",
+            "tick": 94560,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pcow-40-p6",
+            "tick": 95040,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 432
+          },
+          {
+            "id": "pcow-3w-p6-fill-25",
+            "tick": 96000,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pcow-3y-p6-fill-25",
+            "tick": 97440,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pcow-3z-p6-fill-25",
+            "tick": 98400,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pcow-40-p6-fill-25",
+            "tick": 98880,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432
+          },
+          {
+            "id": "pcow-3w-p6-fill-26",
+            "tick": 99840,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pcow-3y-p6-fill-26",
+            "tick": 101280,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pcow-3z-p6-fill-26",
+            "tick": 102240,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pcow-40-p6-fill-26",
+            "tick": 102720,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432
+          },
+          {
+            "id": "pcow-3w-p6-fill-27",
+            "tick": 103680,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "pcow-3y-p6-fill-27",
+            "tick": 105120,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "pcow-3z-p6-fill-27",
+            "tick": 106080,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "pcow-40-p6-fill-27",
+            "tick": 106560,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432
+          },
+          {
+            "id": "pcow-3w-p7",
+            "tick": 107520,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3x-p7",
+            "tick": 108240,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pcow-3y-p7",
+            "tick": 108960,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 384
+          },
+          {
+            "id": "pcow-3z-p7",
+            "tick": 109920,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pcow-40-p7",
+            "tick": 110400,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "pcow-3w-p7-fill-29",
+            "tick": 111360,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3x-p7-fill-29",
+            "tick": 112080,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pcow-3y-p7-fill-29",
+            "tick": 112800,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 384
+          },
+          {
+            "id": "pcow-3z-p7-fill-29",
+            "tick": 113760,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pcow-40-p7-fill-29",
+            "tick": 114240,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "pcow-3w-p7-fill-30",
+            "tick": 115200,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3x-p7-fill-30",
+            "tick": 115920,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pcow-3y-p7-fill-30",
+            "tick": 116640,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 384
+          },
+          {
+            "id": "pcow-3z-p7-fill-30",
+            "tick": 117600,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pcow-40-p7-fill-30",
+            "tick": 118080,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "pcow-3w-p7-fill-31",
+            "tick": 119040,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "pcow-3x-p7-fill-31",
+            "tick": 119760,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "pcow-3y-p7-fill-31",
+            "tick": 120480,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 384
+          },
+          {
+            "id": "pcow-3z-p7-fill-31",
+            "tick": 121440,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 336,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "pcow-40-p7-fill-31",
+            "tick": 121920,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 432,
+            "expression": {
+              "microOffset": -0.039
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 6,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-pads-8",
+        "name": "VHS PAD",
+        "instrumentId": "warm_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 0.9,
+        "pan": -0.2,
+        "reverbSend": 0.44,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "ppad-41-p0",
+            "tick": 0,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.2357859375,
+              0.21528281249999998,
+              0.1947796875
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "ppad-42-p0",
+            "tick": 7680,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.20503125,
+              0.184528125,
+              0.22553437499999998
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "ppad-43-p0",
+            "tick": 11520,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.266540625,
+              0.2460375,
+              0.22553437499999998
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.055
+            }
+          },
+          {
+            "id": "ppad-41-p1",
+            "tick": 15360,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.2460375,
+              0.22553437499999998,
+              0.20503125
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "ppad-41-p1-fill-5",
+            "tick": 19200,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.21,
+              0.19,
+              0.17
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "ppad-42-p1",
+            "tick": 23040,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.2460375,
+              0.22553437499999998,
+              0.266540625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "ppad-43-p1",
+            "tick": 26880,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.27679218749999995
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "ppad-41-p2",
+            "tick": 30720,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.2562890625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "ppad-41-p2-fill-9",
+            "tick": 34560,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.22
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "ppad-42-p2",
+            "tick": 38400,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.266540625,
+              0.2460375,
+              0.28704375000000004
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "ppad-43-p2",
+            "tick": 42240,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.32805,
+              0.30754687499999994,
+              0.28704375000000004
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "ppad-41-p3",
+            "tick": 46080,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.28704375000000004,
+              0.266540625,
+              0.2460375
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "ppad-41-p3-fill-13",
+            "tick": 49920,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.24,
+              0.23,
+              0.21
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "ppad-42-p3",
+            "tick": 53760,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.27679218749999995,
+              0.2562890625,
+              0.29729531249999996
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "ppad-43-p3",
+            "tick": 57600,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.2562890625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "ppad-41-p4",
+            "tick": 61440,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.266540625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.046
+            }
+          },
+          {
+            "id": "ppad-41-p4-fill-17",
+            "tick": 65280,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.26,
+              0.24,
+              0.23
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.046
+            }
+          },
+          {
+            "id": "ppad-42-p4",
+            "tick": 69120,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.2562890625,
+              0.2357859375,
+              0.27679218749999995
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "ppad-43-p4",
+            "tick": 72960,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.27679218749999995
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "ppad-41-p5",
+            "tick": 76800,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.2562890625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "ppad-41-p5-fill-21",
+            "tick": 80640,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.22
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "ppad-42-p5",
+            "tick": 84480,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.32805
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "ppad-43-p5",
+            "tick": 88320,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.36905625,
+              0.34855312499999996,
+              0.32805
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "ppad-41-p6",
+            "tick": 92160,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "ppad-41-p6-fill-25",
+            "tick": 96000,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "ppad-42-p6",
+            "tick": 99840,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.3383015625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "ppad-43-p6",
+            "tick": 103680,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.36905625,
+              0.34855312499999996,
+              0.32805
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "ppad-41-p7",
+            "tick": 107520,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.34855312499999996,
+              0.32805,
+              0.30754687499999994
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "ppad-41-p7-fill-29",
+            "tick": 111360,
+            "pitch": [
+              50,
+              53,
+              57
+            ],
+            "velocity": [
+              0.3,
+              0.28,
+              0.26
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "ppad-42-p7",
+            "tick": 115200,
+            "pitch": [
+              50,
+              53,
+              58
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.3383015625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.031
+            }
+          },
+          {
+            "id": "ppad-43-p7",
+            "tick": 119040,
+            "pitch": [
+              48,
+              53,
+              55
+            ],
+            "velocity": [
+              0.36905625,
+              0.34855312499999996,
+              0.32805
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.024
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "INTRO",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-pads-8",
+          "channel-melody-7"
+        ],
+        "filterTargetHz": 8875,
+        "driveTarget": 0.43
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "DROP",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-drums-5",
+          "channel-bass-6",
+          "channel-melody-7",
+          "channel-pads-8"
+        ],
+        "filterTargetHz": 13870,
+        "driveTarget": 0.63
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "BREAK",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-pads-8",
+          "channel-bass-6"
+        ],
+        "filterTargetHz": 11710,
+        "driveTarget": 0.54
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "DROP 2",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-drums-5",
+          "channel-bass-6",
+          "channel-melody-7",
+          "channel-pads-8"
+        ],
+        "filterTargetHz": 9550,
+        "driveTarget": 0.46
+      }
+    ],
+    "acoustics": {
+      "id": "studio",
+      "name": "Studio Room",
+      "decaySec": 0.9,
+      "damping": 0.35,
+      "preDelaySec": 0.01,
+      "width": 0.55
+    },
+    "master": {
+      "drive": 0.55,
+      "sidechain": 0.5,
+      "filterHz": 6500,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.619,
+        0.694,
+        0.769,
+        0.845,
+        0.92,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.674,
+        0.736,
+        0.797,
+        0.859,
+        0.92,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874
+      ],
+      "drive": [
+        0.31,
+        0.38,
+        0.45,
+        0.52,
+        0.59,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.389,
+        0.467,
+        0.544,
+        0.622,
+        0.7,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46
+      ],
+      "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797365344751,
+      "updatedAt": 1797365344751,
+      "persona": "phonk",
+      "style": "phonk_rig",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

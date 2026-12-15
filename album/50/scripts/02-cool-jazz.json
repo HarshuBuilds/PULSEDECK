@@ -1,0 +1,162 @@
+{
+  "id": "02-cool-jazz",
+  "title": "BLUE GLASS",
+  "style": "jazz_quartet",
+  "bpm": 108,
+  "meter": "4/4",
+  "key": "E_dorian",
+  "seed": 5037,
+  "notes": "Cool jazz: BLUE GLASS — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      2,
+      5
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 7,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 7,
+      "energy": 0.9,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 7,
+      "energy": 0.56,
+      "parts": [
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 10,
+      "energy": 0.94,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "JAZZ KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.55,
+      "volume": 0.72,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.55,
+      "volume": 0.68,
+      "pan": -0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "lead",
+      "name": "ALTO SAX",
+      "role": "melody",
+      "instrumentId": "alto_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.55,
+      "volume": 0.76,
+      "pan": 0.28,
+      "reverbSend": 0.21200000000000002
+    },
+    {
+      "id": "extra",
+      "name": "VIBRAPHONE",
+      "role": "melody",
+      "instrumentId": "vibraphone",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.45,
+      "volume": 0.62,
+      "pan": -0.12,
+      "reverbSend": 0.14800000000000002
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 10500,
+    "drive": 0.14,
+    "sidechain": 0.05,
+    "swing": 0.16,
+    "transitions": true
+  },
+  "humanize": 0.46
+}

@@ -1,0 +1,183 @@
+{
+  "id": "14-war-drums-march",
+  "title": "IRON BOOTS",
+  "style": "romantic_orchestra",
+  "bpm": 116,
+  "meter": "4/4",
+  "key": "C_minor",
+  "seed": 5481,
+  "notes": "War drums march: IRON BOOTS — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      3,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "comp",
+        "pad"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 10,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "drums-2",
+        "bass",
+        "comp",
+        "pad",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "drums",
+        "drums-2",
+        "bass",
+        "comp",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 9,
+      "energy": 0.72,
+      "parts": [
+        "drums",
+        "drums-2",
+        "bass",
+        "comp",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "comp",
+        "pad"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.82,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums-2",
+      "name": "TIMPANI",
+      "role": "drums",
+      "instrumentId": "timpani",
+      "pattern": "root",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.66,
+      "pan": -0.14,
+      "reverbSend": 0.15600000000000003
+    },
+    {
+      "id": "bass",
+      "name": "TUBA",
+      "role": "brass",
+      "instrumentId": "tuba",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.7,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "BRASS SECTION",
+      "role": "brass",
+      "instrumentId": "brass_section",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.64,
+      "volume": 0.72,
+      "pan": 0.24,
+      "reverbSend": 0.196
+    },
+    {
+      "id": "pad",
+      "name": "TROMBONE",
+      "role": "brass",
+      "instrumentId": "trombone",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.62,
+      "pan": -0.36,
+      "reverbSend": 0.444
+    },
+    {
+      "id": "lead",
+      "name": "FRENCH HORN",
+      "role": "melody",
+      "instrumentId": "french_horn",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.64,
+      "volume": 0.78,
+      "pan": 0.12,
+      "reverbSend": 0.14800000000000002
+    },
+    {
+      "id": "extra",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.48,
+      "volume": 0.56,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 13000,
+    "drive": 0.24,
+    "sidechain": 0.04,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.4
+}

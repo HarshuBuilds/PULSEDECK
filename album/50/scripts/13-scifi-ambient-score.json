@@ -1,0 +1,167 @@
+{
+  "id": "13-scifi-ambient-score",
+  "title": "ORBIT SLEEP",
+  "style": "romantic_orchestra",
+  "bpm": 68,
+  "meter": "4/4",
+  "key": "A_minor",
+  "seed": 5444,
+  "notes": "Sci-fi ambient score: ORBIT SLEEP — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 3,
+      "energy": 0.4,
+      "parts": [
+        "pad",
+        "pad-2",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 7,
+      "energy": 0.62,
+      "parts": [
+        "pad",
+        "pad-2",
+        "lead",
+        "bass"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 7,
+      "energy": 0.9,
+      "parts": [
+        "pad",
+        "pad-2",
+        "lead",
+        "extra",
+        "bass",
+        "extra-2"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 6,
+      "energy": 0.72,
+      "parts": [
+        "pad",
+        "pad-2",
+        "lead",
+        "extra",
+        "bass",
+        "extra-2"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.42,
+      "parts": [
+        "pad",
+        "pad-2",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.6,
+      "pan": -0.25,
+      "reverbSend": 0.4
+    },
+    {
+      "id": "pad-2",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.58,
+      "pan": 0.3,
+      "reverbSend": 0.42000000000000004
+    },
+    {
+      "id": "lead",
+      "name": "CELESTA",
+      "role": "melody",
+      "instrumentId": "celesta",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.68,
+      "pan": 0.12,
+      "reverbSend": 0.14800000000000002
+    },
+    {
+      "id": "extra",
+      "name": "CHOIR OOH",
+      "role": "choir",
+      "instrumentId": "choir_ooh",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.56,
+      "pan": -0.4,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.55,
+      "volume": 0.74,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "extra-2",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.42,
+      "volume": 0.6,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "cathedral",
+    "filterHz": 11500,
+    "drive": 0.08,
+    "sidechain": 0.04,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.42
+}

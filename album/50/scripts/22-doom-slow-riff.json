@@ -1,0 +1,168 @@
+{
+  "id": "22-doom-slow-riff",
+  "title": "ASH CATHEDRAL",
+  "style": "metal_stack",
+  "bpm": 76,
+  "meter": "4/4",
+  "key": "A_phrygian",
+  "seed": 5777,
+  "notes": "Doom metal: ASH CATHEDRAL — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      5,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 10,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 9,
+      "energy": 0.72,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.95,
+      "volume": 0.84,
+      "pan": -0.4,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "root",
+      "octave": -2,
+      "density": 0.95,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.72,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "pad",
+      "name": "PIPE ORGAN",
+      "role": "keys",
+      "instrumentId": "pipe_organ",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.62,
+      "pan": 0.34,
+      "reverbSend": 0.43600000000000005
+    },
+    {
+      "id": "lead",
+      "name": "DISTORTION",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.76,
+      "pan": 0.16,
+      "reverbSend": 0.164
+    },
+    {
+      "id": "extra",
+      "name": "CHOIR OOH",
+      "role": "choir",
+      "instrumentId": "choir_ooh",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.56,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "cathedral",
+    "filterHz": 10000,
+    "drive": 0.72,
+    "sidechain": 0.18,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.4
+}

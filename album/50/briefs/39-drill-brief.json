@@ -1,0 +1,6173 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-15T20:09:10.942Z",
+  "title": "COLD PLATE BRIEF",
+  "persona": "phonk",
+  "brief": {
+    "title": "COLD PLATE BRIEF",
+    "style": "trap_night",
+    "mood": "dark",
+    "bpm": 142,
+    "timeSignature": "4/4",
+    "key": "C_minor",
+    "bars": 32,
+    "instruments": [],
+    "seed": 7039
+  },
+  "seed": 7039,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-5fj-trap_night",
+    "title": "COLD PLATE BRIEF",
+    "musical": {
+      "bpm": 142,
+      "timeSignature": "4/4",
+      "key": "C",
+      "scale": "C_minor",
+      "swing": 0.12,
+      "grooveTemplate": "mpc54",
+      "humanize": 0.25
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-drums-5",
+        "name": "TRAP KIT",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.12,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "crash-1-channel-drums-5",
+            "tick": 19200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "trap-kit-74-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p3",
+            "tick": 23040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p3",
+            "tick": 23520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p3",
+            "tick": 23760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p3",
+            "tick": 24000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p3",
+            "tick": 24000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p3",
+            "tick": 24480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p3",
+            "tick": 24480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p3",
+            "tick": 24960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p3",
+            "tick": 25440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p3",
+            "tick": 25440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p3",
+            "tick": 25920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p3",
+            "tick": 25920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p3",
+            "tick": 26400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p3-fill-7",
+            "tick": 27360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p3-fill-7",
+            "tick": 27600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p3-fill-7",
+            "tick": 27840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p3-fill-7",
+            "tick": 28320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p3-fill-7",
+            "tick": 29280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p3-fill-7",
+            "tick": 29760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p4",
+            "tick": 30720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p4",
+            "tick": 31200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p4",
+            "tick": 31440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p4",
+            "tick": 31680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p4",
+            "tick": 31680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p4",
+            "tick": 32160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p4",
+            "tick": 32640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p4",
+            "tick": 33120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p4",
+            "tick": 33120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p4",
+            "tick": 33600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p4",
+            "tick": 33600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p4",
+            "tick": 34080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p4-fill-9",
+            "tick": 35040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p4-fill-9",
+            "tick": 35280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p4-fill-9",
+            "tick": 35520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p4-fill-9",
+            "tick": 35520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p4-fill-9",
+            "tick": 36960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p4-fill-9",
+            "tick": 37440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p5",
+            "tick": 38400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p5",
+            "tick": 39120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p5",
+            "tick": 39360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p5",
+            "tick": 39360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p5",
+            "tick": 39840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p5",
+            "tick": 40320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p5",
+            "tick": 40800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p5",
+            "tick": 40800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p5",
+            "tick": 41280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p5",
+            "tick": 41280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p5-fill-11",
+            "tick": 42960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p5-fill-11",
+            "tick": 43200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p5-fill-11",
+            "tick": 43200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p5-fill-11",
+            "tick": 43680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-77-p5-fill-11",
+            "tick": 44640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p5-fill-11",
+            "tick": 45120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p6",
+            "tick": 46080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p6",
+            "tick": 46560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p6",
+            "tick": 46800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p6",
+            "tick": 47040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p6",
+            "tick": 47040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p6",
+            "tick": 47520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p6",
+            "tick": 47520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p6",
+            "tick": 48000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p6",
+            "tick": 48480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p6",
+            "tick": 48480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p6",
+            "tick": 48960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p6",
+            "tick": 48960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p6",
+            "tick": 49440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p6-fill-13",
+            "tick": 50400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p6-fill-13",
+            "tick": 50640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p6-fill-13",
+            "tick": 50880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p6-fill-13",
+            "tick": 51360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p6-fill-13",
+            "tick": 52320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p6-fill-13",
+            "tick": 52800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p7",
+            "tick": 53760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p7",
+            "tick": 54240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p7",
+            "tick": 54480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p7",
+            "tick": 54720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p7",
+            "tick": 54720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p7",
+            "tick": 55200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p7",
+            "tick": 55200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p7",
+            "tick": 55680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p7",
+            "tick": 56160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p7",
+            "tick": 56160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p7",
+            "tick": 56640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p7",
+            "tick": 56640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p7",
+            "tick": 57120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "fill-1-0-channel-drums-5",
+            "tick": 60480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-1-channel-drums-5",
+            "tick": 60720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-2-channel-drums-5",
+            "tick": 60960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-3-channel-drums-5",
+            "tick": 61200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p8",
+            "tick": 61440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p8",
+            "tick": 61440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p8",
+            "tick": 61920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p8",
+            "tick": 62160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p8",
+            "tick": 62400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p8",
+            "tick": 62400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p8",
+            "tick": 62880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p8",
+            "tick": 62880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p8",
+            "tick": 63360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p8",
+            "tick": 63840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p8",
+            "tick": 63840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p8",
+            "tick": 64320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p8",
+            "tick": 64320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p8",
+            "tick": 64800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p8-fill-17",
+            "tick": 65760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p8-fill-17",
+            "tick": 66000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p8-fill-17",
+            "tick": 66240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p8-fill-17",
+            "tick": 66720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p8-fill-17",
+            "tick": 67680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.65
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p8-fill-17",
+            "tick": 68160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.68
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p9",
+            "tick": 69120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p9",
+            "tick": 69120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p9",
+            "tick": 69600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p9",
+            "tick": 70080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p9",
+            "tick": 70080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p9",
+            "tick": 70560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8918859374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p9",
+            "tick": 70560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p9",
+            "tick": 71040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p9",
+            "tick": 71520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p9",
+            "tick": 72000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p9",
+            "tick": 72000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p9",
+            "tick": 72480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.81
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p9-fill-19",
+            "tick": 73440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p9-fill-19",
+            "tick": 73920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p9-fill-19",
+            "tick": 73920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p9-fill-19",
+            "tick": 74400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.76
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p9-fill-19",
+            "tick": 74400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-79-p9-fill-19",
+            "tick": 75840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p10",
+            "tick": 76800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p10",
+            "tick": 76800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p10",
+            "tick": 77280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p10",
+            "tick": 77520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p10",
+            "tick": 77760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p10",
+            "tick": 77760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p10",
+            "tick": 78240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7e-p10",
+            "tick": 78720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p10",
+            "tick": 79200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p10",
+            "tick": 79200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-0-channel-drums-5",
+            "tick": 79680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-2-channel-drums-5",
+            "tick": 80160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-2-3-channel-drums-5",
+            "tick": 80400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-3-channel-drums-5",
+            "tick": 80640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "trap-kit-74-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p11",
+            "tick": 84480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p11",
+            "tick": 84960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p11",
+            "tick": 85200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7483640624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p11",
+            "tick": 85440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p11",
+            "tick": 85440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p11",
+            "tick": 85920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p11",
+            "tick": 85920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p11",
+            "tick": 86400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p11",
+            "tick": 86880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p11",
+            "tick": 87360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p11",
+            "tick": 87360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p11",
+            "tick": 87840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.32
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p11-fill-23",
+            "tick": 88800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p11-fill-23",
+            "tick": 89040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p11-fill-23",
+            "tick": 89280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p11-fill-23",
+            "tick": 89760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p11-fill-23",
+            "tick": 90720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p11-fill-23",
+            "tick": 91200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9944015624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p12",
+            "tick": 92160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p12",
+            "tick": 92640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p12",
+            "tick": 92880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p12",
+            "tick": 93120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p12",
+            "tick": 93120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p12",
+            "tick": 93600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.922640625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p12",
+            "tick": 93600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p12",
+            "tick": 94080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p12",
+            "tick": 94560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.840628125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p12",
+            "tick": 94560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p12",
+            "tick": 95040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p12",
+            "tick": 95040,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p12",
+            "tick": 95520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p12-fill-25",
+            "tick": 96480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p12-fill-25",
+            "tick": 96720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.64
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p12-fill-25",
+            "tick": 96960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.75
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p12-fill-25",
+            "tick": 97440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p12-fill-25",
+            "tick": 98400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.71
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p12-fill-25",
+            "tick": 98880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p13",
+            "tick": 99840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p13",
+            "tick": 100320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p13",
+            "tick": 100560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p13",
+            "tick": 100800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p13",
+            "tick": 100800,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p13",
+            "tick": 101280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.922640625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p13",
+            "tick": 101280,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p13",
+            "tick": 101760,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p13",
+            "tick": 102240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p13",
+            "tick": 102240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p13",
+            "tick": 102720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p13",
+            "tick": 102720,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p13",
+            "tick": 103200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.85
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.31
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p13-fill-27",
+            "tick": 104160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p13-fill-27",
+            "tick": 104400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.67
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p13-fill-27",
+            "tick": 104640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p13-fill-27",
+            "tick": 105120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.78
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p13-fill-27",
+            "tick": 106080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p13-fill-27",
+            "tick": 106560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.73
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9738984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p14",
+            "tick": 107520,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p14",
+            "tick": 108000,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p14",
+            "tick": 108480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p14",
+            "tick": 108480,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p14",
+            "tick": 108960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p14",
+            "tick": 108960,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p14",
+            "tick": 109440,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p14",
+            "tick": 109920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p14",
+            "tick": 109920,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p14",
+            "tick": 110400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p14",
+            "tick": 110400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p14",
+            "tick": 110880,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-kit-74-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.83
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.3
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p14-fill-29",
+            "tick": 111840,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p14-fill-29",
+            "tick": 112320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.74
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p14-fill-29",
+            "tick": 112320,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p14-fill-29",
+            "tick": 112800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p14-fill-29",
+            "tick": 113760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.69
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p14-fill-29",
+            "tick": 114240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.72
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-74-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              1
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7a-p15",
+            "tick": 115200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7b-p15",
+            "tick": 115680,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-75-p15",
+            "tick": 115920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-78-p15",
+            "tick": 116160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7c-p15",
+            "tick": 116160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-76-p15",
+            "tick": 116640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7d-p15",
+            "tick": 116640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 2,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "trap-hat-7e-p15",
+            "tick": 117120,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-77-p15",
+            "tick": 117600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7f-p15",
+            "tick": 117600,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-kit-79-p15",
+            "tick": 118080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7g-p15",
+            "tick": 118080,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-hat-7h-p15",
+            "tick": 118560,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "ratchet": 3,
+              "ratchetSlope": "up",
+              "probability": 0.85
+            }
+          },
+          {
+            "id": "fill-3-0-channel-drums-5",
+            "tick": 121920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-1-channel-drums-5",
+            "tick": 122160,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-2-channel-drums-5",
+            "tick": 122400,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.717609375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-3-channel-drums-5",
+            "tick": 122640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 4
+      },
+      {
+        "id": "channel-bass-6",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.02,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "trap-808-7k-p2",
+            "tick": 19200,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-20160",
+            "tick": 20160,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6636861562499999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-808-7l-p2",
+            "tick": 21120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-22800",
+            "tick": 22800,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5530717968749999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-808-7i-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-23760",
+            "tick": 23760,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7929583593749999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p3",
+            "tick": 24480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "trap-808-7k-p3",
+            "tick": 26880,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.042
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-27840",
+            "tick": 27840,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6636861562499999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7l-p3",
+            "tick": 28800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7586156249999999
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-30480",
+            "tick": 30480,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5530717968749999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "trap-808-7i-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-31440",
+            "tick": 31440,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.766816875
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p4",
+            "tick": 32160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "trap-808-7k-p4",
+            "tick": 34560,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8508796874999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-35520",
+            "tick": 35520,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6636861562499999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-808-7l-p4",
+            "tick": 36480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-38160",
+            "tick": 38160,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5530717968749999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "trap-808-7i-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9328921874999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-39120",
+            "tick": 39120,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7929583593749999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7k-p5",
+            "tick": 42240,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-43200",
+            "tick": 43200,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "trap-808-7l-p5",
+            "tick": 44160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-45840",
+            "tick": 45840,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5397447656250001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "trap-808-7i-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-46800",
+            "tick": 46800,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.766816875
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "trap-808-7j-p6",
+            "tick": 47520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "trap-808-7k-p6",
+            "tick": 49920,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8611312499999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-50880",
+            "tick": 50880,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6716823749999999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "trap-808-7l-p6",
+            "tick": 51840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-53520",
+            "tick": 53520,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5597353125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "trap-808-7i-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-54480",
+            "tick": 54480,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7755307031249998
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p7",
+            "tick": 55200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7176093749999999
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "trap-808-7k-p7",
+            "tick": 57600,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-58560",
+            "tick": 58560,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7l-p7",
+            "tick": 59520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-61200",
+            "tick": 61200,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5397447656250001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-808-7i-p8",
+            "tick": 61440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-62160",
+            "tick": 62160,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7755307031249998
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "trap-808-7j-p8",
+            "tick": 62880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "trap-808-7k-p8",
+            "tick": 65280,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-66240",
+            "tick": 66240,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.64769371875
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7l-p8",
+            "tick": 67200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-68880",
+            "tick": 68880,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5397447656250001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-808-7i-p9",
+            "tick": 69120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.922640625
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-70560",
+            "tick": 70560,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.7842445312499999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "trap-808-7k-p9",
+            "tick": 72960,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.820125
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-73920",
+            "tick": 73920,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6396975
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-808-7l-p9",
+            "tick": 74880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-76560",
+            "tick": 76560,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.5330812500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "trap-808-7i-p10",
+            "tick": 76800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.94314375
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-77520",
+            "tick": 77520,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.8016721875
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-808-7j-p10",
+            "tick": 78240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "trap-808-7k-p10",
+            "tick": 80640,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.9021374999999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-81600",
+            "tick": 81600,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.70366725
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "trap-808-7l-p10",
+            "tick": 82560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-84240",
+            "tick": 84240,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.586389375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "trap-808-7i-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.98415
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.055
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-85200",
+            "tick": 85200,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.8365274999999999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "trap-808-7j-p11",
+            "tick": 85920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7893703125
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "trap-808-7k-p11",
+            "tick": 88320,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-89280",
+            "tick": 89280,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.7116634687499999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "trap-808-7l-p11",
+            "tick": 90240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-91920",
+            "tick": 91920,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.593052890625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "trap-808-7i-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9944015624999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-92880",
+            "tick": 92880,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.8452413281249999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p12",
+            "tick": 93600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.77911875
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "trap-808-7k-p12",
+            "tick": 96000,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.9123890625
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-96960",
+            "tick": 96960,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.7116634687499999
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-808-7l-p12",
+            "tick": 97920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7996218749999999
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-99600",
+            "tick": 99600,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.593052890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-808-7i-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9533953125
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-100560",
+            "tick": 100560,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.810386015625
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p13",
+            "tick": 101280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7688671874999998
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "trap-808-7k-p13",
+            "tick": 103680,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-104640",
+            "tick": 104640,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6796785937500001
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-808-7l-p13",
+            "tick": 105600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-107280",
+            "tick": 107280,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.566398828125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-808-7i-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.98415
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108960",
+            "tick": 108960,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.8365274999999999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7k-p14",
+            "tick": 111360,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8713828124999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-112320",
+            "tick": 112320,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6796785937500001
+            ],
+            "durationTicks": 480,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "trap-808-7l-p14",
+            "tick": 113280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-114960",
+            "tick": 114960,
+            "pitch": [
+              34
+            ],
+            "velocity": [
+              0.566398828125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "trap-808-7i-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.9738984374999999
+            ],
+            "durationTicks": 720,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-115920",
+            "tick": 115920,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.8278136718749999
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7j-p15",
+            "tick": 116640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7483640624999999
+            ],
+            "durationTicks": 576,
+            "glide": true,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "trap-808-7k-p15",
+            "tick": 119040,
+            "pitch": [
+              39
+            ],
+            "velocity": [
+              0.8816343749999999
+            ],
+            "durationTicks": 864,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-120000",
+            "tick": 120000,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.6876748124999998
+            ],
+            "durationTicks": 480,
+            "glide": true
+          },
+          {
+            "id": "trap-808-7l-p15",
+            "tick": 120960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.8098734375
+            ],
+            "durationTicks": 960,
+            "glide": true,
+            "expression": {
+              "microOffset": -0.026
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 5
+      },
+      {
+        "id": "channel-melody-7",
+        "name": "COWBELL HOOK",
+        "instrumentId": "tr808_cowbell",
+        "category": "melody",
+        "role": "melody",
+        "volume": 0.9,
+        "pan": 0.14,
+        "reverbSend": 0.24,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "trap-bell-7m-p0",
+            "tick": 480,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "trap-bell-7n-p0",
+            "tick": 1440,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.058
+            }
+          },
+          {
+            "id": "trap-bell-7o-p0",
+            "tick": 4320,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.389090625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "trap-bell-7p-p0",
+            "tick": 5760,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.3705625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "trap-bell-7m-p1",
+            "tick": 8160,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "trap-bell-7n-p1",
+            "tick": 9120,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "trap-bell-7o-p1",
+            "tick": 12000,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.48510000000000003
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "trap-bell-7p-p1",
+            "tick": 13440,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.44100000000000006
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "trap-bell-7m-p2",
+            "tick": 15840,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "trap-bell-7n-p2",
+            "tick": 16800,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "trap-bell-7o-p2",
+            "tick": 19680,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.33957500000000007
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "trap-bell-7m-p3",
+            "tick": 23520,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "trap-bell-7n-p3",
+            "tick": 24480,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "trap-bell-7o-p3",
+            "tick": 27360,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.540225
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "trap-bell-7p-p3",
+            "tick": 28800,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.46305
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "trap-bell-7m-p4",
+            "tick": 31200,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "trap-bell-7n-p4",
+            "tick": 32160,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.043
+            }
+          },
+          {
+            "id": "trap-bell-7o-p4",
+            "tick": 35040,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.42614687500000004
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "trap-bell-7p-p4",
+            "tick": 36480,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.40761875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "trap-bell-7m-p5",
+            "tick": 38880,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "trap-bell-7n-p5",
+            "tick": 39840,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "trap-bell-7o-p5",
+            "tick": 42720,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.518175
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "trap-bell-7p-p5",
+            "tick": 44160,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.48510000000000003
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "trap-bell-7m-p6",
+            "tick": 46560,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "trap-bell-7n-p6",
+            "tick": 47520,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "trap-bell-7o-p6",
+            "tick": 50400,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.444675
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "trap-bell-7p-p6",
+            "tick": 51840,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.389090625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "trap-bell-7m-p7",
+            "tick": 54240,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.038
+            }
+          },
+          {
+            "id": "trap-bell-7n-p7",
+            "tick": 55200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "trap-bell-7o-p7",
+            "tick": 58080,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5071500000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "trap-bell-7p-p7",
+            "tick": 59520,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.49612500000000004
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "trap-bell-7o-p7-fill-21",
+            "tick": 81120,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "trap-bell-7p-p7-fill-21",
+            "tick": 82560,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "trap-bell-7m-p11",
+            "tick": 84960,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "trap-bell-7n-p11",
+            "tick": 85920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.031
+            }
+          },
+          {
+            "id": "trap-bell-7o-p11",
+            "tick": 88800,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5733
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "trap-bell-7p-p11",
+            "tick": 90240,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.518175
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "trap-bell-7m-p12",
+            "tick": 92640,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "trap-bell-7n-p12",
+            "tick": 93600,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "trap-bell-7p-p12",
+            "tick": 97920,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.46320312500000005
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "trap-bell-7m-p13",
+            "tick": 100320,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "trap-bell-7n-p13",
+            "tick": 101280,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "trap-bell-7o-p13",
+            "tick": 104160,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5733
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "trap-bell-7p-p13",
+            "tick": 105600,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.540225
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "trap-bell-7m-p14",
+            "tick": 108000,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "trap-bell-7n-p14",
+            "tick": 108960,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "trap-bell-7o-p14",
+            "tick": 111840,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5002593750000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "trap-bell-7p-p14",
+            "tick": 113280,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.45393906250000005
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "trap-bell-7m-p15",
+            "tick": 115680,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "trap-bell-7n-p15",
+            "tick": 116640,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "trap-bell-7o-p15",
+            "tick": 119520,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.59535
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "trap-bell-7p-p15",
+            "tick": 120960,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.55125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.01
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 6,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-pads-8",
+        "name": "VHS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 0.9,
+        "pan": -0.3,
+        "reverbSend": 0.42,
+        "sidechainAmount": 0.6,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "trap-pad-7q-p0",
+            "tick": 0,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.266540625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "trap-pad-7q-p1",
+            "tick": 7680,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.266540625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "trap-pad-7q-p2",
+            "tick": 15360,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.266540625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "trap-pad-7q-p2-fill-5",
+            "tick": 19200,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.26,
+              0.24,
+              0.23
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "trap-pad-7q-p3",
+            "tick": 23040,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.3383015625,
+              0.3177984374999999,
+              0.29729531249999996
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "trap-pad-7q-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.29,
+              0.27,
+              0.25
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "trap-pad-7q-p4",
+            "tick": 30720,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.3177984374999999
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "trap-pad-7q-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "trap-pad-7q-p5",
+            "tick": 38400,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.3177984374999999
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "trap-pad-7q-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "trap-pad-7q-p6",
+            "tick": 46080,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.3177984374999999
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "trap-pad-7q-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.27
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "trap-pad-7q-p7",
+            "tick": 53760,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.32805,
+              0.30754687499999994,
+              0.28704375000000004
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-pad-7q-p7-fill-15",
+            "tick": 57600,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.28,
+              0.26,
+              0.24
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-pad-7q-p7-fill-21",
+            "tick": 80640,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.28,
+              0.26,
+              0.24
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "trap-pad-7q-p11",
+            "tick": 84480,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.3383015625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "trap-pad-7q-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.29
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "trap-pad-7q-p12",
+            "tick": 92160,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.056
+            }
+          },
+          {
+            "id": "trap-pad-7q-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.056
+            }
+          },
+          {
+            "id": "trap-pad-7q-p13",
+            "tick": 99840,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-pad-7q-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "trap-pad-7q-p14",
+            "tick": 107520,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.048
+            }
+          },
+          {
+            "id": "trap-pad-7q-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.35,
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7680,
+            "expression": {
+              "microOffset": -0.048
+            }
+          },
+          {
+            "id": "trap-pad-7q-p15",
+            "tick": 115200,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7680
+          },
+          {
+            "id": "trap-pad-7q-p15-fill-31",
+            "tick": 119040,
+            "pitch": [
+              60,
+              63,
+              67
+            ],
+            "velocity": [
+              0.36,
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7680
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 7,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "INTRO",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-pads-8",
+          "channel-melody-7"
+        ],
+        "filterTargetHz": 10225,
+        "driveTarget": 0.48
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "DROP",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-drums-5",
+          "channel-bass-6",
+          "channel-melody-7",
+          "channel-pads-8"
+        ],
+        "filterTargetHz": 13600,
+        "driveTarget": 0.62
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "ROLL",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-bass-6",
+          "channel-drums-5"
+        ],
+        "filterTargetHz": 14005,
+        "driveTarget": 0.64
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "DROP 2",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-drums-5",
+          "channel-bass-6",
+          "channel-melody-7",
+          "channel-pads-8"
+        ],
+        "filterTargetHz": 9550,
+        "driveTarget": 0.46
+      }
+    ],
+    "acoustics": {
+      "id": "studio",
+      "name": "Studio Room",
+      "decaySec": 0.9,
+      "damping": 0.35,
+      "preDelaySec": 0.01,
+      "width": 0.55
+    },
+    "master": {
+      "drive": 0.55,
+      "sidechain": 0.5,
+      "filterHz": 6500,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.647,
+        0.715,
+        0.784,
+        0.852,
+        0.92,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.944,
+        0.71,
+        0.77,
+        0.83,
+        0.89,
+        0.95,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874
+      ],
+      "drive": [
+        0.346,
+        0.419,
+        0.493,
+        0.566,
+        0.64,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.62,
+        0.461,
+        0.546,
+        0.63,
+        0.715,
+        0.8,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46
+      ],
+      "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797365349848,
+      "updatedAt": 1797365349848,
+      "persona": "phonk",
+      "style": "trap_night",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

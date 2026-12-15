@@ -1,0 +1,6807 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-15T20:08:08.214Z",
+  "title": "COPPER KEYS BRIEF",
+  "persona": "jazz",
+  "brief": {
+    "title": "COPPER KEYS BRIEF",
+    "style": "blues_hall",
+    "mood": "bright",
+    "bpm": 140,
+    "timeSignature": "4/4",
+    "key": "C_major",
+    "bars": 32,
+    "instruments": [],
+    "seed": 7005
+  },
+  "seed": 7005,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-5el-blues_hall",
+    "title": "COPPER KEYS BRIEF",
+    "musical": {
+      "bpm": 140,
+      "timeSignature": "4/4",
+      "key": "C",
+      "scale": "C_major",
+      "swing": 0.05,
+      "grooveTemplate": "triplet_bounce",
+      "humanize": 0.6
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-guitars-5",
+        "name": "BLUES GUITAR",
+        "instrumentId": "jazz_guitar",
+        "category": "guitars",
+        "role": "guitars",
+        "volume": 0.9,
+        "pan": -0.2,
+        "reverbSend": 0.3,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "blues-gtr-a2-p0",
+            "tick": 0,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.073,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p0",
+            "tick": 960,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.009,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p0",
+            "tick": 3840,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.071,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p0",
+            "tick": 4800,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.021,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p1",
+            "tick": 7680,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.44081718749999993,
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.01,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p1",
+            "tick": 8640,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.005,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p1",
+            "tick": 11520,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.049,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p1",
+            "tick": 12480,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.058,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p2",
+            "tick": 15360,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.067,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p2",
+            "tick": 16320,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.019,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p2",
+            "tick": 19200,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.055,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p2",
+            "tick": 20160,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5023265625,
+              0.4818234374999999,
+              0.4613203125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.068,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p3",
+            "tick": 23040,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.471571875,
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.046,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p3",
+            "tick": 24000,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.046
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p3",
+            "tick": 26880,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.492075,
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.026,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p3",
+            "tick": 27840,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.492075,
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.034,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p4",
+            "tick": 30720,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p4",
+            "tick": 31680,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.512578125,
+              0.492075,
+              0.471571875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.081,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p4",
+            "tick": 34560,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.083,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p4",
+            "tick": 35520,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.512578125,
+              0.492075,
+              0.471571875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.052
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p5",
+            "tick": 38400,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.031,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p5",
+            "tick": 39360,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5228296875,
+              0.5023265625,
+              0.4818234374999999
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.038,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p5",
+            "tick": 42240,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.512578125,
+              0.492075,
+              0.471571875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.075,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p5",
+            "tick": 43200,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5023265625,
+              0.4818234374999999,
+              0.4613203125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": 0.056
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p6",
+            "tick": 46080,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p6",
+            "tick": 47040,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5023265625,
+              0.4818234374999999,
+              0.4613203125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.063,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p6",
+            "tick": 49920,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.019,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p6",
+            "tick": 50880,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5228296875,
+              0.5023265625,
+              0.4818234374999999
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.006,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p7",
+            "tick": 53760,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.471571875,
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.064,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p7",
+            "tick": 54720,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.512578125,
+              0.492075,
+              0.471571875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.033,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p7",
+            "tick": 57600,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.4818234374999999,
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.05,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p7",
+            "tick": 58560,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p10",
+            "tick": 80640,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.017,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p10",
+            "tick": 81600,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5740875000000001,
+              0.5535843749999999,
+              0.53308125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.067,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p11",
+            "tick": 84480,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p11",
+            "tick": 85440,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5740875000000001,
+              0.5535843749999999,
+              0.53308125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.045,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p11",
+            "tick": 88320,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.022,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p11",
+            "tick": 89280,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.019,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p12",
+            "tick": 92160,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.088,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p12",
+            "tick": 93120,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5740875000000001,
+              0.5535843749999999,
+              0.53308125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.03,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p12",
+            "tick": 96000,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": 0.026
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p12",
+            "tick": 96960,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p13",
+            "tick": 99840,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.53308125,
+              0.512578125,
+              0.492075
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.06
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p13",
+            "tick": 100800,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.059,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p13",
+            "tick": 103680,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.046,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p13",
+            "tick": 104640,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.024,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p14",
+            "tick": 107520,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.017,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p14",
+            "tick": 108480,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.005,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p14",
+            "tick": 111360,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.057,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p14",
+            "tick": 112320,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5638359374999999,
+              0.5433328125,
+              0.5228296875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "blues-gtr-a2-p15",
+            "tick": 115200,
+            "pitch": [
+              50,
+              55,
+              57
+            ],
+            "velocity": [
+              0.512578125,
+              0.492075,
+              0.471571875
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": -0.05,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-9z-p15",
+            "tick": 116160,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5535843749999999,
+              0.53308125,
+              0.512578125
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "strumMs": 20,
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "blues-gtr-a0-p15",
+            "tick": 119040,
+            "pitch": [
+              48,
+              52,
+              55
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.024,
+              "strumMs": 20
+            }
+          },
+          {
+            "id": "blues-gtr-a1-p15",
+            "tick": 120000,
+            "pitch": [
+              53,
+              57,
+              60
+            ],
+            "velocity": [
+              0.5433328125,
+              0.5228296875,
+              0.5023265625
+            ],
+            "durationTicks": 1152,
+            "expression": {
+              "microOffset": 0.017,
+              "strumMs": 20
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 4,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-bass-6",
+        "name": "WALKING BASS",
+        "instrumentId": "upright_bass",
+        "category": "bass",
+        "role": "bass",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.06,
+        "sidechainAmount": 0.4,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "blues-bass-a3-p0",
+            "tick": 0,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.088
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-960",
+            "tick": 960,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.44778825
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "blues-bass-a5-p0",
+            "tick": 1920,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "blues-bass-a6-p0",
+            "tick": 2880,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.032
+            }
+          },
+          {
+            "id": "blues-bass-a7-p0",
+            "tick": 3840,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.031
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-4800",
+            "tick": 4800,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.4317958125
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-bass-a8-p0",
+            "tick": 5760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-7440",
+            "tick": 7440,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.35982984374999993
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "blues-bass-a3-p1",
+            "tick": 7680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-8640",
+            "tick": 8640,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.4557844687499999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "blues-bass-a5-p1",
+            "tick": 9600,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "blues-bass-a6-p1",
+            "tick": 10560,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "blues-bass-a7-p1",
+            "tick": 11520,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-12480",
+            "tick": 12480,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.4317958125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "blues-bass-a8-p1",
+            "tick": 13440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-15120",
+            "tick": 15120,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.35982984374999993
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "blues-bass-a3-p2",
+            "tick": 15360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-16320",
+            "tick": 16320,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.43979203125000005
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "blues-bass-a5-p2",
+            "tick": 17280,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "blues-bass-a6-p2",
+            "tick": 18240,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "blues-bass-a7-p2",
+            "tick": 19200,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-20160",
+            "tick": 20160,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.48776934375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "blues-bass-a8-p2",
+            "tick": 21120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-22800",
+            "tick": 22800,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.406474453125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-bass-a3-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-24000",
+            "tick": 24000,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.48776934375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "blues-bass-a5-p3",
+            "tick": 24960,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.059
+            }
+          },
+          {
+            "id": "blues-bass-a6-p3",
+            "tick": 25920,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "blues-bass-a7-p3",
+            "tick": 26880,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-27840",
+            "tick": 27840,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.46378068749999996
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-bass-a8-p3",
+            "tick": 28800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-30480",
+            "tick": 30480,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.38648390624999995
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "blues-bass-a3-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-31680",
+            "tick": 31680,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.4957655624999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "blues-bass-a5-p4",
+            "tick": 32640,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-bass-a6-p4",
+            "tick": 33600,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "blues-bass-a7-p4",
+            "tick": 34560,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-35520",
+            "tick": 35520,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.4797731249999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "blues-bass-a8-p4",
+            "tick": 36480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.06
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-38160",
+            "tick": 38160,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "blues-bass-a3-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-39360",
+            "tick": 39360,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.4957655624999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "blues-bass-a5-p5",
+            "tick": 40320,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "blues-bass-a6-p5",
+            "tick": 41280,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "blues-bass-a7-p5",
+            "tick": 42240,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-43200",
+            "tick": 43200,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.4797731249999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "blues-bass-a8-p5",
+            "tick": 44160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-45840",
+            "tick": 45840,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-bass-a3-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-47040",
+            "tick": 47040,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5037617812499999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "blues-bass-a5-p6",
+            "tick": 48000,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "blues-bass-a6-p6",
+            "tick": 48960,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "blues-bass-a7-p6",
+            "tick": 49920,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.066
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-50880",
+            "tick": 50880,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.48776934375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "blues-bass-a8-p6",
+            "tick": 51840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.048
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-53520",
+            "tick": 53520,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.406474453125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "blues-bass-a3-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-54720",
+            "tick": 54720,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.4797731249999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "blues-bass-a5-p7",
+            "tick": 55680,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "blues-bass-a6-p7",
+            "tick": 56640,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.056
+            }
+          },
+          {
+            "id": "blues-bass-a7-p7",
+            "tick": 57600,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-58560",
+            "tick": 58560,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.4957655624999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "blues-bass-a8-p7",
+            "tick": 59520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "blues-bass-a7-p10",
+            "tick": 80640,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-81600",
+            "tick": 81600,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5117579999999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.025
+            }
+          },
+          {
+            "id": "blues-bass-a8-p10",
+            "tick": 82560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-84240",
+            "tick": 84240,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.426465
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "blues-bass-a3-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-85440",
+            "tick": 85440,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5357466562500001
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-bass-a5-p11",
+            "tick": 86400,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.033
+            }
+          },
+          {
+            "id": "blues-bass-a6-p11",
+            "tick": 87360,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "blues-bass-a7-p11",
+            "tick": 88320,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-89280",
+            "tick": 89280,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5037617812499999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-bass-a8-p11",
+            "tick": 90240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-91920",
+            "tick": 91920,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.419801484375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "blues-bass-a3-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-93120",
+            "tick": 93120,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5277504375
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-bass-a5-p12",
+            "tick": 94080,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.033
+            }
+          },
+          {
+            "id": "blues-bass-a6-p12",
+            "tick": 95040,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "blues-bass-a7-p12",
+            "tick": 96000,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.072
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-96960",
+            "tick": 96960,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5117579999999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "blues-bass-a8-p12",
+            "tick": 97920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-99600",
+            "tick": 99600,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.426465
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-bass-a3-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.062
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-100800",
+            "tick": 100800,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.543742875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "blues-bass-a5-p13",
+            "tick": 101760,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "blues-bass-a6-p13",
+            "tick": 102720,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "blues-bass-a7-p13",
+            "tick": 103680,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-104640",
+            "tick": 104640,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5357466562500001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "blues-bass-a8-p13",
+            "tick": 105600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-107280",
+            "tick": 107280,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.44645554687500005
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "blues-bass-a3-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-108480",
+            "tick": 108480,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.5357466562500001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "blues-bass-a5-p14",
+            "tick": 109440,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.073
+            }
+          },
+          {
+            "id": "blues-bass-a6-p14",
+            "tick": 110400,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.049
+            }
+          },
+          {
+            "id": "blues-bass-a7-p14",
+            "tick": 111360,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.049
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-112320",
+            "tick": 112320,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5037617812499999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "blues-bass-a8-p14",
+            "tick": 113280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-114960",
+            "tick": 114960,
+            "pitch": [
+              35
+            ],
+            "velocity": [
+              0.419801484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-bass-a3-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-116160",
+            "tick": 116160,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.55173909375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "blues-bass-a5-p15",
+            "tick": 117120,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "blues-bass-a6-p15",
+            "tick": 118080,
+            "pitch": [
+              43
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.04
+            }
+          },
+          {
+            "id": "blues-bass-a7-p15",
+            "tick": 119040,
+            "pitch": [
+              41
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "bass-channel-bass-6-120000",
+            "tick": 120000,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.5277504375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "blues-bass-a8-p15",
+            "tick": 120960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.04
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 5
+      },
+      {
+        "id": "channel-drums-7",
+        "name": "BRUSH KIT",
+        "instrumentId": "jazz_kit",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.18,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "blues-kit-a9-p0",
+            "tick": 0,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p0",
+            "tick": 240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p0",
+            "tick": 720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p0",
+            "tick": 960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p0",
+            "tick": 1200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p0",
+            "tick": 1680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p0",
+            "tick": 1920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p0",
+            "tick": 2160,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p0",
+            "tick": 2640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p0",
+            "tick": 2880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p0",
+            "tick": 3120,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p0",
+            "tick": 3600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p1",
+            "tick": 7680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p1",
+            "tick": 7920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p1",
+            "tick": 8400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21528281249999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p1",
+            "tick": 8640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p1",
+            "tick": 8880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p1",
+            "tick": 9360,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p1",
+            "tick": 9600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p1",
+            "tick": 9840,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p1",
+            "tick": 10320,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p1",
+            "tick": 10560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p1",
+            "tick": 10800,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p1",
+            "tick": 11280,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p2",
+            "tick": 15360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p2",
+            "tick": 15600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p2",
+            "tick": 16080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.20503125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p2",
+            "tick": 16320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p2",
+            "tick": 16560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.1947796875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p2",
+            "tick": 17040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22553437499999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p2",
+            "tick": 17280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p2",
+            "tick": 17520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p2",
+            "tick": 18000,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2357859375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-0-channel-drums-7",
+            "tick": 18240,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-0-2-channel-drums-7",
+            "tick": 18720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-1-channel-drums-7",
+            "tick": 19200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-kit-a9-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p3",
+            "tick": 23280,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p3",
+            "tick": 23760,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p3",
+            "tick": 24000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p3",
+            "tick": 24240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p3",
+            "tick": 24720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p3",
+            "tick": 24960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p3",
+            "tick": 25200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p3",
+            "tick": 25680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p3",
+            "tick": 25920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p3",
+            "tick": 26640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p3-fill-7",
+            "tick": 27120,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p3-fill-7",
+            "tick": 27600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p3-fill-7",
+            "tick": 27840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p3-fill-7",
+            "tick": 28080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p3-fill-7",
+            "tick": 28560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p3-fill-7",
+            "tick": 28800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p3-fill-7",
+            "tick": 29760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p4",
+            "tick": 30960,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p4",
+            "tick": 31440,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p4",
+            "tick": 31680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p4",
+            "tick": 31920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p4",
+            "tick": 32400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p4",
+            "tick": 32640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p4",
+            "tick": 33360,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p4",
+            "tick": 33600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p4",
+            "tick": 33840,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p4",
+            "tick": 34320,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p4-fill-9",
+            "tick": 34800,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p4-fill-9",
+            "tick": 35280,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p4-fill-9",
+            "tick": 35520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p4-fill-9",
+            "tick": 35760,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p4-fill-9",
+            "tick": 36240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.21
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p4-fill-9",
+            "tick": 36480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p4-fill-9",
+            "tick": 37440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p5",
+            "tick": 38640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p5",
+            "tick": 39120,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p5",
+            "tick": 39360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p5",
+            "tick": 40080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p5",
+            "tick": 40320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p5",
+            "tick": 40560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p5",
+            "tick": 41040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p5",
+            "tick": 41280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p5",
+            "tick": 42000,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p5-fill-11",
+            "tick": 42480,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p5-fill-11",
+            "tick": 42960,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p5-fill-11",
+            "tick": 43200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p5-fill-11",
+            "tick": 43920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p5-fill-11",
+            "tick": 44160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p5-fill-11",
+            "tick": 44400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.23
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p5-fill-11",
+            "tick": 45120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p6",
+            "tick": 46320,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p6",
+            "tick": 46800,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p6",
+            "tick": 47040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p6",
+            "tick": 47760,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p6",
+            "tick": 48000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p6",
+            "tick": 48240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p6",
+            "tick": 48720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p6",
+            "tick": 48960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p6",
+            "tick": 49200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p6",
+            "tick": 49680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p6-fill-13",
+            "tick": 50160,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p6-fill-13",
+            "tick": 50640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p6-fill-13",
+            "tick": 50880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p6-fill-13",
+            "tick": 51600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.24
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p6-fill-13",
+            "tick": 51840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p6-fill-13",
+            "tick": 52080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.22
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p6-fill-13",
+            "tick": 52800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p7",
+            "tick": 54000,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p7",
+            "tick": 54480,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28704375000000004
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p7",
+            "tick": 54720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p7",
+            "tick": 54960,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27679218749999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p7",
+            "tick": 55440,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p7",
+            "tick": 55680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p7",
+            "tick": 55920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.266540625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p7",
+            "tick": 56400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2460375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p7",
+            "tick": 56640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p7",
+            "tick": 56880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p7",
+            "tick": 57360,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.2562890625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-0-channel-drums-7",
+            "tick": 60480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-1-3-channel-drums-7",
+            "tick": 61200,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.594590625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "crash-3-channel-drums-7",
+            "tick": 80640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "blues-kit-a9-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p11",
+            "tick": 84720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p11",
+            "tick": 85200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p11",
+            "tick": 85440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p11",
+            "tick": 85680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p11",
+            "tick": 86160,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p11",
+            "tick": 86400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p11",
+            "tick": 86640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p11",
+            "tick": 87120,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p11",
+            "tick": 87360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p11",
+            "tick": 87600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p11",
+            "tick": 88080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p11-fill-23",
+            "tick": 88560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p11-fill-23",
+            "tick": 89040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p11-fill-23",
+            "tick": 89280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p11-fill-23",
+            "tick": 89520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p11-fill-23",
+            "tick": 90000,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p11-fill-23",
+            "tick": 90240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p11-fill-23",
+            "tick": 91200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p12",
+            "tick": 92400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p12",
+            "tick": 92880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p12",
+            "tick": 93120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p12",
+            "tick": 93360,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p12",
+            "tick": 93840,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p12",
+            "tick": 94080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p12",
+            "tick": 94800,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p12",
+            "tick": 95040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p12",
+            "tick": 95280,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p12",
+            "tick": 95760,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p12-fill-25",
+            "tick": 96240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p12-fill-25",
+            "tick": 96720,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p12-fill-25",
+            "tick": 96960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p12-fill-25",
+            "tick": 97200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p12-fill-25",
+            "tick": 97680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.26
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p12-fill-25",
+            "tick": 97920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p12-fill-25",
+            "tick": 98880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p13",
+            "tick": 100080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p13",
+            "tick": 100560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p13",
+            "tick": 100800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p13",
+            "tick": 101040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p13",
+            "tick": 101520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p13",
+            "tick": 101760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p13",
+            "tick": 102000,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p13",
+            "tick": 102480,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p13",
+            "tick": 102720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p13",
+            "tick": 102960,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p13",
+            "tick": 103440,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p13-fill-27",
+            "tick": 103920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p13-fill-27",
+            "tick": 104400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p13-fill-27",
+            "tick": 104640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p13-fill-27",
+            "tick": 104880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p13-fill-27",
+            "tick": 105360,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p13-fill-27",
+            "tick": 105600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p13-fill-27",
+            "tick": 106560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p14",
+            "tick": 107760,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p14",
+            "tick": 108240,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p14",
+            "tick": 108480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p14",
+            "tick": 109200,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p14",
+            "tick": 109440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p14",
+            "tick": 109680,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p14",
+            "tick": 110160,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p14",
+            "tick": 110400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p14",
+            "tick": 110640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3383015625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p14",
+            "tick": 111120,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p14-fill-29",
+            "tick": 111600,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.25
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p14-fill-29",
+            "tick": 112080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.27
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p14-fill-29",
+            "tick": 112320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p14-fill-29",
+            "tick": 113040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p14-fill-29",
+            "tick": 113280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ah-p14-fill-29",
+            "tick": 113520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.28
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p14-fill-29",
+            "tick": 114240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-a9-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ad-p15",
+            "tick": 115440,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.29729531249999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ae-p15",
+            "tick": 115920,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-aa-p15",
+            "tick": 116160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-af-p15",
+            "tick": 116400,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ag-p15",
+            "tick": 116880,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.30754687499999994
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ab-p15",
+            "tick": 117120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ai-p15",
+            "tick": 117840,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-kit-ac-p15",
+            "tick": 118080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-aj-p15",
+            "tick": 118320,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "blues-ride-ak-p15",
+            "tick": 118800,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.3177984374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-0-channel-drums-7",
+            "tick": 121920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "fill-3-3-channel-drums-7",
+            "tick": 122640,
+            "pitch": [
+              42
+            ],
+            "velocity": [
+              0.594590625
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6
+      },
+      {
+        "id": "channel-melody-8",
+        "name": "TENOR SAX",
+        "instrumentId": "tenor_sax",
+        "category": "brass",
+        "role": "melody",
+        "volume": 0.9,
+        "pan": 0.12,
+        "reverbSend": 0.4,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "blues-sax-an-p2",
+            "tick": 20160,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.3973750000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.068
+            }
+          },
+          {
+            "id": "blues-sax-al-p3",
+            "tick": 24480,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "blues-sax-am-p3",
+            "tick": 25440,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "blues-sax-an-p3",
+            "tick": 27840,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.59535
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "blues-sax-ao-p3",
+            "tick": 29760,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.55125
+            ],
+            "durationTicks": 768
+          },
+          {
+            "id": "blues-sax-al-p4",
+            "tick": 32160,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "blues-sax-am-p4",
+            "tick": 33120,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "blues-sax-an-p4",
+            "tick": 35520,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.48173125000000006
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "blues-sax-ao-p4",
+            "tick": 37440,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.45393906250000005
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.048
+            }
+          },
+          {
+            "id": "blues-sax-al-p5",
+            "tick": 39840,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.061
+            }
+          },
+          {
+            "id": "blues-sax-am-p5",
+            "tick": 40800,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "blues-sax-an-p5",
+            "tick": 43200,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.6063750000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "blues-sax-ao-p5",
+            "tick": 45120,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.540225
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "blues-sax-al-p6",
+            "tick": 47520,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "blues-sax-am-p6",
+            "tick": 48480,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "blues-sax-al-p6-fill-13",
+            "tick": 51360,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "blues-sax-am-p6-fill-13",
+            "tick": 52320,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "blues-sax-al-p7",
+            "tick": 55200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "blues-sax-am-p7",
+            "tick": 56160,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.081
+            }
+          },
+          {
+            "id": "blues-sax-an-p7",
+            "tick": 58560,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.6063750000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.082
+            }
+          },
+          {
+            "id": "blues-sax-ao-p7",
+            "tick": 60480,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5622750000000001
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.065
+            }
+          },
+          {
+            "id": "blues-sax-al-p8",
+            "tick": 62880,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "blues-sax-am-p8",
+            "tick": 63840,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "blues-sax-an-p8",
+            "tick": 66240,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.49099531250000006
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.043
+            }
+          },
+          {
+            "id": "blues-sax-ao-p8",
+            "tick": 68160,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.45393906250000005
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "blues-sax-an-p8-fill-18",
+            "tick": 70080,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.043
+            }
+          },
+          {
+            "id": "blues-sax-ao-p8-fill-18",
+            "tick": 72000,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.39
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "blues-sax-an-p9",
+            "tick": 73920,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.59535
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.041
+            }
+          },
+          {
+            "id": "blues-sax-ao-p9",
+            "tick": 75840,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5733
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "blues-sax-al-p10",
+            "tick": 78240,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "blues-sax-am-p10",
+            "tick": 79200,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.038
+            }
+          },
+          {
+            "id": "blues-sax-an-p10",
+            "tick": 81600,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5558437500000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "blues-sax-ao-p10",
+            "tick": 83520,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5095234375000001
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "blues-sax-al-p11",
+            "tick": 85920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.056
+            }
+          },
+          {
+            "id": "blues-sax-am-p11",
+            "tick": 86880,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "blues-sax-an-p11",
+            "tick": 89280,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.6615000000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "blues-sax-ao-p11",
+            "tick": 91200,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.6284249999999999
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "blues-sax-al-p12",
+            "tick": 93600,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "blues-sax-am-p12",
+            "tick": 94560,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "blues-sax-an-p12",
+            "tick": 96960,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5280515625
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "blues-sax-ao-p12",
+            "tick": 98880,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5002593750000001
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "blues-sax-al-p13",
+            "tick": 101280,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.031
+            }
+          },
+          {
+            "id": "blues-sax-am-p13",
+            "tick": 102240,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "blues-sax-an-p13",
+            "tick": 104640,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.63945
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "blues-sax-ao-p13",
+            "tick": 106560,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.59535
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "blues-sax-al-p14",
+            "tick": 108960,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "blues-sax-am-p14",
+            "tick": 109920,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 576,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "blues-sax-an-p14",
+            "tick": 112320,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5558437500000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.041
+            }
+          },
+          {
+            "id": "blues-sax-ao-p14",
+            "tick": 114240,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.49099531250000006
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "blues-sax-al-p15",
+            "tick": 116640,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "blues-sax-an-p15",
+            "tick": 120000,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.6615000000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "blues-sax-ao-p15",
+            "tick": 121920,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.59535
+            ],
+            "durationTicks": 768,
+            "expression": {
+              "microOffset": -0.04
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-keys-9",
+        "name": "HAMMOND COMP",
+        "instrumentId": "rock_organ",
+        "category": "keys",
+        "role": "keys",
+        "volume": 0.9,
+        "pan": 0.22,
+        "reverbSend": 0.26,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "blues-organ-ap-p2",
+            "tick": 19200,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.3177984374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p2-fill-6",
+            "tick": 23040,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.27
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p3",
+            "tick": 26880,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.3177984374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.043
+            }
+          },
+          {
+            "id": "blues-organ-ap-p3-fill-8",
+            "tick": 30720,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.27
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.043
+            }
+          },
+          {
+            "id": "blues-organ-ap-p4",
+            "tick": 34560,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.32805,
+              0.30754687499999994,
+              0.34855312499999996
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p4-fill-10",
+            "tick": 38400,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.28,
+              0.26,
+              0.3
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p5",
+            "tick": 42240,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.3383015625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "blues-organ-ap-p5-fill-12",
+            "tick": 46080,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.27,
+              0.25,
+              0.29
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "blues-organ-ap-p6",
+            "tick": 49920,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.30754687499999994,
+              0.28704375000000004,
+              0.32805
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "blues-organ-ap-p6-fill-14",
+            "tick": 53760,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.26,
+              0.24,
+              0.28
+            ],
+            "durationTicks": 3840
+          },
+          {
+            "id": "blues-organ-ap-p7",
+            "tick": 57600,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.3177984374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p7-fill-16",
+            "tick": 61440,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.27
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "blues-organ-ap-p8",
+            "tick": 65280,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.29729531249999996,
+              0.27679218749999995,
+              0.3177984374999999
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "blues-organ-ap-p8-fill-18",
+            "tick": 69120,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.25,
+              0.24,
+              0.27
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "blues-organ-ap-p9",
+            "tick": 72960,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.3177984374999999,
+              0.29729531249999996,
+              0.3383015625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "blues-organ-ap-p9-fill-20",
+            "tick": 76800,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.27,
+              0.25,
+              0.29
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "blues-organ-ap-p10",
+            "tick": 80640,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.35880468749999994,
+              0.3383015625,
+              0.37930781249999995
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.074
+            }
+          },
+          {
+            "id": "blues-organ-ap-p10-fill-22",
+            "tick": 84480,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.3,
+              0.29,
+              0.32
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.074
+            }
+          },
+          {
+            "id": "blues-organ-ap-p11",
+            "tick": 88320,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.34855312499999996,
+              0.32805,
+              0.36905625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.079
+            }
+          },
+          {
+            "id": "blues-organ-ap-p11-fill-24",
+            "tick": 92160,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.3,
+              0.28,
+              0.31
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.079
+            }
+          },
+          {
+            "id": "blues-organ-ap-p12",
+            "tick": 96000,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.39981093749999996
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "blues-organ-ap-p12-fill-26",
+            "tick": 99840,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.34
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "blues-organ-ap-p13",
+            "tick": 103680,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.39981093749999996
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "blues-organ-ap-p13-fill-28",
+            "tick": 107520,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.34
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "blues-organ-ap-p14",
+            "tick": 111360,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994,
+              0.39981093749999996
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "blues-organ-ap-p14-fill-30",
+            "tick": 115200,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.32,
+              0.3,
+              0.34
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "blues-organ-ap-p15",
+            "tick": 119040,
+            "pitch": [
+              52,
+              55,
+              60
+            ],
+            "velocity": [
+              0.34855312499999996,
+              0.32805,
+              0.36905625
+            ],
+            "durationTicks": 3840,
+            "expression": {
+              "microOffset": -0.085
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 122880,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "HEAD",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-drums-7"
+        ],
+        "filterTargetHz": 7930,
+        "driveTarget": 0.39
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "SOLO",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-drums-7",
+          "channel-melody-8",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 12385,
+        "driveTarget": 0.57
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "SHOUT",
+        "bars": 5,
+        "activeTrackIds": [
+          "channel-melody-8",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 14005,
+        "driveTarget": 0.64
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "OUT HEAD",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-guitars-5",
+          "channel-bass-6",
+          "channel-drums-7",
+          "channel-melody-8",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 8740,
+        "driveTarget": 0.42
+      }
+    ],
+    "acoustics": {
+      "id": "room",
+      "name": "Live Room",
+      "decaySec": 1.4,
+      "damping": 0.4,
+      "preDelaySec": 0.015,
+      "width": 0.7
+    },
+    "master": {
+      "drive": 0.3,
+      "sidechain": 0.35,
+      "filterHz": 16500,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.836,
+        0.836,
+        0.836,
+        0.836,
+        0.836,
+        0.685,
+        0.709,
+        0.733,
+        0.757,
+        0.781,
+        0.805,
+        0.829,
+        0.853,
+        0.877,
+        0.901,
+        0.925,
+        0.95,
+        0.95,
+        0.95,
+        0.95,
+        0.95,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.856
+      ],
+      "drive": [
+        0.39,
+        0.39,
+        0.39,
+        0.39,
+        0.39,
+        0.41,
+        0.442,
+        0.474,
+        0.506,
+        0.538,
+        0.57,
+        0.602,
+        0.634,
+        0.666,
+        0.698,
+        0.73,
+        0.64,
+        0.64,
+        0.64,
+        0.64,
+        0.64,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42
+      ],
+      "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797365286858,
+      "updatedAt": 1797365286858,
+      "persona": "jazz",
+      "style": "blues_hall",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

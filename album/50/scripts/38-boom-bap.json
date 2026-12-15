@@ -1,0 +1,151 @@
+{
+  "id": "38-boom-bap",
+  "title": "DUSTY CRATE",
+  "style": "lofi_den",
+  "bpm": 90,
+  "meter": "4/4",
+  "key": "F_minor",
+  "seed": 6369,
+  "notes": "Boom-bap hip-hop: DUSTY CRATE — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 8,
+      "energy": 0.72,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "JAZZ KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "breakbeat",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.74,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "WURLITZER",
+      "role": "keys",
+      "instrumentId": "wurlitzer",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.68,
+      "pan": -0.3,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "lead",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.7,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "extra",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.66,
+      "pan": 0.42,
+      "reverbSend": 0.268
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 9500,
+    "drive": 0.32,
+    "sidechain": 0.16,
+    "swing": 0.24,
+    "transitions": true
+  },
+  "humanize": 0.52
+}

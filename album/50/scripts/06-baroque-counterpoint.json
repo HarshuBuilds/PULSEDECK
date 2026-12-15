@@ -1,0 +1,153 @@
+{
+  "id": "06-baroque-counterpoint",
+  "title": "SILK FUGUE",
+  "style": "romantic_orchestra",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "A_minor",
+  "seed": 5185,
+  "notes": "Baroque counterpoint: SILK FUGUE — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 8,
+      "energy": 0.72,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead",
+        "extra"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "HARPSICHORD",
+      "role": "keys",
+      "instrumentId": "harpsichord",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.78,
+      "volume": 0.74,
+      "pan": -0.25,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "pad",
+      "name": "PIPE ORGAN",
+      "role": "keys",
+      "instrumentId": "pipe_organ",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.6,
+      "pan": 0.3,
+      "reverbSend": 0.42000000000000004
+    },
+    {
+      "id": "bass",
+      "name": "CELLO",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.7,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.78,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "extra",
+      "name": "VIOLA",
+      "role": "melody",
+      "instrumentId": "viola",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.62,
+      "pan": -0.42,
+      "reverbSend": 0.268
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 14500,
+    "drive": 0.08,
+    "sidechain": 0.02,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.35
+}

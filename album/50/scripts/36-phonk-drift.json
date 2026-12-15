@@ -1,0 +1,180 @@
+{
+  "id": "36-phonk-drift",
+  "title": "NEON DRIFT",
+  "style": "phonk_rig",
+  "bpm": 142,
+  "meter": "4/4",
+  "key": "D_phrygian",
+  "seed": 6295,
+  "notes": "Phonk: NEON DRIFT — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      5,
+      0
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "comp",
+        "pad"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "pad",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 8,
+      "energy": 0.56,
+      "parts": [
+        "bass",
+        "comp",
+        "pad",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 8,
+      "energy": 0.94,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "pad",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "comp",
+        "pad"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "breakbeat",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "TITAN 808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.8,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "ACID 303",
+      "role": "bass",
+      "instrumentId": "acid_303",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.52,
+      "volume": 0.74,
+      "pan": -0.3,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.58,
+      "pan": 0.32,
+      "reverbSend": 0.42800000000000005
+    },
+    {
+      "id": "lead",
+      "name": "COWBELL",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.7,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.62,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 13000,
+    "drive": 0.56,
+    "sidechain": 0.42,
+    "swing": 0.04,
+    "transitions": true
+  },
+  "humanize": 0.34
+}

@@ -1,0 +1,162 @@
+{
+  "id": "01-bebop-swing",
+  "title": "BIRD AT NOON",
+  "style": "jazz_quartet",
+  "bpm": 168,
+  "meter": "4/4",
+  "key": "Bb_major",
+  "seed": 5000,
+  "notes": "Bebop swing: BIRD AT NOON — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      1,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 5,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 9,
+      "energy": 0.56,
+      "parts": [
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 12,
+      "energy": 0.94,
+      "parts": [
+        "drums",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 5,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "comp"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "JAZZ KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.75,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.85,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "JAZZ GUITAR",
+      "role": "guitars",
+      "instrumentId": "jazz_guitar",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.66,
+      "pan": -0.3,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "lead",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.8,
+      "pan": 0.22,
+      "reverbSend": 0.188
+    },
+    {
+      "id": "extra",
+      "name": "TRUMPET",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.7,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 12000,
+    "drive": 0.22,
+    "sidechain": 0.06,
+    "swing": 0.28,
+    "transitions": true
+  },
+  "humanize": 0.5
+}

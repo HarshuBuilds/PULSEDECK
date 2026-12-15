@@ -1,0 +1,180 @@
+{
+  "id": "20-blues-rock",
+  "title": "DUST AND WHISKEY",
+  "style": "blues_hall",
+  "bpm": 116,
+  "meter": "4/4",
+  "key": "E_minor",
+  "seed": 5703,
+  "notes": "Blues rock: DUST AND WHISKEY — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      0,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 7,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 7,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 7,
+      "energy": 0.56,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 10,
+      "energy": 0.94,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "WURLITZER",
+      "role": "keys",
+      "instrumentId": "wurlitzer",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.68,
+      "pan": -0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "comp-2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.64,
+      "volume": 0.7,
+      "pan": 0.36,
+      "reverbSend": 0.244
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.74,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.76,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "DISTORTION",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.8,
+      "pan": 0.14,
+      "reverbSend": 0.15600000000000003
+    },
+    {
+      "id": "extra",
+      "name": "ROCK ORGAN",
+      "role": "melody",
+      "instrumentId": "rock_organ",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.58,
+      "pan": -0.2,
+      "reverbSend": 0.18000000000000002
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 11500,
+    "drive": 0.44,
+    "sidechain": 0.16,
+    "swing": 0.22,
+    "transitions": true
+  },
+  "humanize": 0.48
+}

@@ -1,0 +1,171 @@
+{
+  "id": "25-metal-ballad",
+  "title": "LAST EMBER",
+  "style": "metal_stack",
+  "bpm": 84,
+  "meter": "4/4",
+  "key": "B_minor",
+  "seed": 5888,
+  "notes": "Metal ballad: LAST EMBER — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 10,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 9,
+      "energy": 0.72,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "BRIGHT PIANO",
+      "role": "keys",
+      "instrumentId": "bright_piano",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.74,
+      "volume": 0.72,
+      "pan": -0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "comp-2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.66,
+      "pan": 0.38,
+      "reverbSend": 0.252
+    },
+    {
+      "id": "pad",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.7,
+      "volume": 0.6,
+      "pan": 0.16,
+      "reverbSend": 0.364
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.76,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.72,
+      "volume": 0.76,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "DISTORTION",
+      "role": "melody",
+      "instrumentId": "distortion_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.76,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 13000,
+    "drive": 0.42,
+    "sidechain": 0.14,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.44
+}

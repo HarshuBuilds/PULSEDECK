@@ -1,0 +1,168 @@
+{
+  "id": "28-city-pop",
+  "title": "TOKYO TAPE",
+  "style": "pop_stage",
+  "bpm": 110,
+  "meter": "4/4",
+  "key": "A_major",
+  "seed": 5999,
+  "notes": "City pop: TOKYO TAPE — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "lead",
+        "pad"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "lead",
+        "extra",
+        "pad"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Return",
+      "bars": 8,
+      "energy": 0.72,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "lead",
+        "extra",
+        "pad"
+      ],
+      "why": "Theme returns with the extra colour."
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "bass",
+        "pad"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "BRIGHT PIANO",
+      "role": "keys",
+      "instrumentId": "bright_piano",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.72,
+      "pan": -0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.78,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "four_on_floor",
+      "octave": 0,
+      "density": 0.78,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "ALTO SAX",
+      "role": "melody",
+      "instrumentId": "alto_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.78,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "extra",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.64,
+      "pan": 0.42,
+      "reverbSend": 0.268
+    },
+    {
+      "id": "pad",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.56,
+      "pan": -0.24,
+      "reverbSend": 0.396
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.28,
+    "sidechain": 0.2,
+    "swing": 0.04,
+    "transitions": true
+  },
+  "humanize": 0.4
+}

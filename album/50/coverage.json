@@ -1,0 +1,53 @@
+{
+  "scripts": 50,
+  "instruments": {
+    "used": 56,
+    "total": 56,
+    "missing": []
+  },
+  "patterns": {
+    "used": 15,
+    "missing": []
+  },
+  "modes": {
+    "used": [
+      "bhairav",
+      "dorian",
+      "harmonic_minor",
+      "major",
+      "minor",
+      "minor_pentatonic",
+      "mixolydian",
+      "phrygian"
+    ],
+    "missing": []
+  },
+  "meters": [
+    "3/4",
+    "4/4",
+    "6/8"
+  ],
+  "spaces": [
+    "cathedral",
+    "dry",
+    "hall",
+    "plate",
+    "room",
+    "studio"
+  ],
+  "ensembles": [
+    "acoustic_ballad",
+    "blues_hall",
+    "house_club",
+    "jazz_quartet",
+    "lofi_den",
+    "metal_stack",
+    "opera_house",
+    "phonk_rig",
+    "pop_stage",
+    "rock_band",
+    "romantic_orchestra",
+    "trap_night",
+    "world_ensemble"
+  ]
+}

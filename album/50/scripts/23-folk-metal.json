@@ -1,0 +1,180 @@
+{
+  "id": "23-folk-metal",
+  "title": "HORN AND HAMMER",
+  "style": "metal_stack",
+  "bpm": 136,
+  "meter": "6/8",
+  "key": "D_dorian",
+  "seed": 5814,
+  "notes": "Folk metal: HORN AND HAMMER — SongScript authored for the PulseDeck 50-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 6,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Rhythm bed and harmony set the mood without the lead."
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ],
+      "why": "Lead states the theme over the core band."
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ],
+      "why": "Full cast: extra colours and peak energy."
+    },
+    {
+      "name": "Bridge",
+      "bars": 9,
+      "energy": 0.56,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "lead"
+      ],
+      "why": "Drums drop out; harmony and lead take a breath."
+    },
+    {
+      "name": "Finale",
+      "bars": 11,
+      "energy": 0.94,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ],
+      "why": "Everyone returns for the closing statement."
+    },
+    {
+      "name": "Outro",
+      "bars": 6,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ],
+      "why": "Band thins out; harmony resolves."
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "STEEL GUITAR",
+      "role": "guitars",
+      "instrumentId": "steel_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.72,
+      "pan": -0.42,
+      "reverbSend": 0.268
+    },
+    {
+      "id": "comp-2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.7,
+      "pan": 0.42,
+      "reverbSend": 0.268
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.76,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.82,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.78,
+      "pan": 0.16,
+      "reverbSend": 0.164
+    },
+    {
+      "id": "extra",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.62,
+      "pan": 0.4,
+      "reverbSend": 0.26
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 13000,
+    "drive": 0.55,
+    "sidechain": 0.2,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.42
+}
