@@ -1,0 +1,192 @@
+{
+  "id": "12-creek-runner",
+  "title": "CREEK RUNNER",
+  "style": "acoustic_ballad",
+  "bpm": 144,
+  "meter": "4/4",
+  "key": "A_major",
+  "seed": 2583,
+  "notes": "Bluegrass barn burner: CREEK RUNNER — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 6,
+      "energy": 0.64,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 8,
+      "energy": 0.86,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "A II",
+      "bars": 5,
+      "energy": 0.68,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        1,
+        4,
+        0,
+        5
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "STEEL GUITAR",
+      "role": "guitars",
+      "instrumentId": "steel_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.7,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "NYLON GUITAR",
+      "role": "guitars",
+      "instrumentId": "nylon_guitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.32,
+      "volume": 0.62,
+      "pan": 0.36,
+      "reverbSend": 0.244
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.56,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.76,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.44,
+      "volume": 0.78,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "KALIMBA",
+      "role": "melody",
+      "instrumentId": "kalimba",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.3,
+      "volume": 0.58,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "dry",
+    "filterHz": 12500,
+    "drive": 0.2,
+    "sidechain": 0.08,
+    "swing": 0.06,
+    "transitions": true
+  },
+  "humanize": 0.42
+}

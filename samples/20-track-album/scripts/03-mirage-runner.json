@@ -1,0 +1,180 @@
+{
+  "id": "03-mirage-runner",
+  "title": "MIRAGE RUNNER",
+  "style": "rock_band",
+  "bpm": 136,
+  "meter": "4/4",
+  "key": "A_bhairav",
+  "seed": 2106,
+  "notes": "Desert surf rock: MIRAGE RUNNER — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      1,
+      4,
+      0
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 7,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        5,
+        4,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 9,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.7,
+      "pan": -0.44,
+      "reverbSend": 0.276
+    },
+    {
+      "id": "comp-2",
+      "name": "BRIGHT PIANO",
+      "role": "keys",
+      "instrumentId": "bright_piano",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.48,
+      "volume": 0.64,
+      "pan": 0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.64,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.8,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.76,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "extra",
+      "name": "TRUMPET",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.66,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 13500,
+    "drive": 0.4,
+    "sidechain": 0.18,
+    "swing": 0.05,
+    "transitions": true
+  },
+  "humanize": 0.4
+}

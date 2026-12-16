@@ -1,0 +1,208 @@
+{
+  "id": "20-river-of-drums",
+  "title": "RIVER OF DRUMS",
+  "style": "world_ensemble",
+  "bpm": 112,
+  "meter": "6/8",
+  "key": "G_major",
+  "seed": 3007,
+  "notes": "West African highlife 6/8: RIVER OF DRUMS — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 6,
+      "energy": 0.64,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 8,
+      "energy": 0.86,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "A II",
+      "bars": 5,
+      "energy": 0.68,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        3,
+        4,
+        0,
+        5
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 11,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "MARIMBA",
+      "role": "world",
+      "instrumentId": "marimba",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.68,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "STEEL DRUMS",
+      "role": "world",
+      "instrumentId": "steel_drums",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.48,
+      "volume": 0.66,
+      "pan": 0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.64,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "PERCUSSION",
+      "role": "drums",
+      "instrumentId": "world_percussion",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.78,
+      "pan": 0.28,
+      "reverbSend": 0.21200000000000002
+    },
+    {
+      "id": "drums-2",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.72,
+      "pan": -0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "lead",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.5,
+      "volume": 0.74,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "KALIMBA",
+      "role": "melody",
+      "instrumentId": "kalimba",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.36,
+      "volume": 0.6,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 13000,
+    "drive": 0.26,
+    "sidechain": 0.12,
+    "swing": 0.08,
+    "transitions": true
+  },
+  "humanize": 0.44
+}

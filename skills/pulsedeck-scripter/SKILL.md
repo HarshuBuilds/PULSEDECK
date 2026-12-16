@@ -161,7 +161,7 @@ Supported patterns: `kick_snare`, `four_on_floor`, `breakbeat`, `shuffle`,
 Complete scripts: `examples/rock-script.json`, `examples/lofi-script.json`,
 `examples/cinematic-script.json`. For a wider set of working scripts with all
 96 keys, 15 patterns and 56 instruments in use, see
-`samples/50-track-album/` (50 original sample tracks with scripts, songs and
+`samples/20-track-album/` (20 original sample tracks with scripts, songs and
 per-track toolchain receipts).
 
 ## Guardrails

@@ -1,0 +1,41 @@
+{
+  "title": "DEEP BLUE HUSH",
+  "bpm": 64,
+  "fps": 60,
+  "durationSec": 97.5,
+  "bars": 26,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "OPENING",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "THEME",
+      "timeSec": 11.28,
+      "frame60": 677
+    },
+    {
+      "section": "RISE",
+      "timeSec": 30.03,
+      "frame60": 1802
+    },
+    {
+      "section": "STILLNESS",
+      "timeSec": 52.53,
+      "frame60": 3152
+    },
+    {
+      "section": "TIDE",
+      "timeSec": 67.53,
+      "frame60": 4052
+    },
+    {
+      "section": "CODA",
+      "timeSec": 90.03,
+      "frame60": 5402
+    }
+  ]
+}

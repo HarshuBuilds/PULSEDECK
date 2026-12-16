@@ -1,0 +1,41 @@
+{
+  "title": "KYOTO RAIN GARDEN",
+  "bpm": 84,
+  "fps": 60,
+  "durationSec": 82.857,
+  "bars": 29,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "A",
+      "timeSec": 8.601,
+      "frame60": 516
+    },
+    {
+      "section": "B",
+      "timeSec": 25.744,
+      "frame60": 1545
+    },
+    {
+      "section": "BRIDGE",
+      "timeSec": 45.744,
+      "frame60": 2745
+    },
+    {
+      "section": "A'",
+      "timeSec": 60.03,
+      "frame60": 3602
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 77.173,
+      "frame60": 4630
+    }
+  ]
+}

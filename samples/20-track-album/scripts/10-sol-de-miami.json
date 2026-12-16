@@ -1,0 +1,189 @@
+{
+  "id": "10-sol-de-miami",
+  "title": "SOL DE MIAMI",
+  "style": "world_ensemble",
+  "bpm": 104,
+  "meter": "4/4",
+  "key": "F_major",
+  "seed": 2477,
+  "notes": "Afro-Cuban son montuno: SOL DE MIAMI — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 3,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 5,
+      "energy": 0.64,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 6,
+      "energy": 0.86,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "A II",
+      "bars": 4,
+      "energy": 0.68,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 5,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 7,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "bass",
+        "drums",
+        "drums-2",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "BRIGHT PIANO",
+      "role": "keys",
+      "instrumentId": "bright_piano",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.7,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "bass",
+      "name": "TUBA",
+      "role": "brass",
+      "instrumentId": "tuba",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.62,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "PERCUSSION",
+      "role": "drums",
+      "instrumentId": "world_percussion",
+      "pattern": "breakbeat",
+      "octave": 0,
+      "density": 0.66,
+      "volume": 0.78,
+      "pan": -0.25,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "drums-2",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.7,
+      "pan": 0.25,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "lead",
+      "name": "BRASS SECTION",
+      "role": "melody",
+      "instrumentId": "brass_section",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.76,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "MARIMBA",
+      "role": "melody",
+      "instrumentId": "marimba",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.64,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 13000,
+    "drive": 0.28,
+    "sidechain": 0.14,
+    "swing": 0.08,
+    "transitions": true
+  },
+  "humanize": 0.44
+}

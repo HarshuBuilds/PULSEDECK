@@ -1,0 +1,41 @@
+{
+  "title": "CATHEDRAL CLOCKWORK",
+  "bpm": 104,
+  "fps": 60,
+  "durationSec": 78.462,
+  "bars": 34,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "A",
+      "timeSec": 6.953,
+      "frame60": 417
+    },
+    {
+      "section": "B",
+      "timeSec": 23.107,
+      "frame60": 1386
+    },
+    {
+      "section": "BRIDGE",
+      "timeSec": 41.568,
+      "frame60": 2494
+    },
+    {
+      "section": "A'",
+      "timeSec": 55.415,
+      "frame60": 3325
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 71.568,
+      "frame60": 4294
+    }
+  ]
+}

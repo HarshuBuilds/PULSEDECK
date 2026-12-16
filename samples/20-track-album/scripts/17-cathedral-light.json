@@ -1,0 +1,198 @@
+{
+  "id": "17-cathedral-light",
+  "title": "CATHEDRAL LIGHT",
+  "style": "house_club",
+  "bpm": 136,
+  "meter": "4/4",
+  "key": "A_minor",
+  "seed": 2848,
+  "notes": "Trance cathedral euphoria: CATHEDRAL LIGHT — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ]
+    },
+    {
+      "name": "Build",
+      "bars": 9,
+      "energy": 0.64,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Drop",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Break",
+      "bars": 7,
+      "energy": 0.52,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        3,
+        4,
+        0,
+        5
+      ]
+    },
+    {
+      "name": "Drop II",
+      "bars": 10,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.42,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.68,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.66,
+      "pan": 0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "pad",
+      "name": "CHOIR AAH",
+      "role": "choir",
+      "instrumentId": "choir_aah",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.58,
+      "pan": 0.12,
+      "reverbSend": 0.34800000000000003
+    },
+    {
+      "id": "bass",
+      "name": "ACID 303",
+      "role": "bass",
+      "instrumentId": "acid_303",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "four_on_floor",
+      "octave": 0,
+      "density": 0.8,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.76,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "COWBELL",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.58,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "plate",
+    "filterHz": 15500,
+    "drive": 0.34,
+    "sidechain": 0.36,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.28
+}

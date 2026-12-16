@@ -1,0 +1,202 @@
+{
+  "id": "19-flashpoint",
+  "title": "FLASHPOINT",
+  "style": "rock_band",
+  "bpm": 174,
+  "meter": "4/4",
+  "key": "D_minor",
+  "seed": 2954,
+  "notes": "Melodic hardcore anthem: FLASHPOINT — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 5,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "pad",
+        "pad-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 10,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "pad",
+        "pad-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 7,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2",
+        "lead"
+      ],
+      "progression": [
+        3,
+        5,
+        4,
+        0
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 11,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "drums",
+        "pad",
+        "pad-2",
+        "lead"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "bass",
+        "pad",
+        "pad-2"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.8,
+      "pan": -0.44,
+      "reverbSend": 0.276
+    },
+    {
+      "id": "comp-2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.34,
+      "volume": 0.66,
+      "pan": 0.4,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.8,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.82,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "pad",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.3,
+      "volume": 0.6,
+      "pan": -0.2,
+      "reverbSend": 0.38
+    },
+    {
+      "id": "pad-2",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.36,
+      "volume": 0.56,
+      "pan": 0.26,
+      "reverbSend": 0.404
+    },
+    {
+      "id": "lead",
+      "name": "OVERDRIVE",
+      "role": "melody",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.8,
+      "pan": 0.16,
+      "reverbSend": 0.164
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.52,
+    "sidechain": 0.22,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.36
+}

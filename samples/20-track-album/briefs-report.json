@@ -1,0 +1,242 @@
+[
+  {
+    "base": "01-velvet-pocket",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/01-velvet-pocket-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "02-snowfall-caravan",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/02-snowfall-caravan-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "03-mirage-runner",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/03-mirage-runner-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "04-cathedral-clockwork",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/04-cathedral-clockwork-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "05-glass-rain",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/05-glass-rain-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "06-morning-train",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/06-morning-train-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "07-midnight-carousel",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/07-midnight-carousel-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "08-mirchi-disco",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/08-mirchi-disco-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "09-deep-blue-hush",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/09-deep-blue-hush-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "10-sol-de-miami",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/10-sol-de-miami-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "11-chrome-district",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/11-chrome-district-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "12-creek-runner",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/12-creek-runner-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "13-blue-crowbar",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/13-blue-crowbar-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "14-starburst-lullaby",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/14-starburst-lullaby-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "15-cordoba-ember",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/15-cordoba-ember-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "16-orbital-bossa",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/16-orbital-bossa-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "17-cathedral-light",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/17-cathedral-light-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "18-kyoto-rain-garden",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/18-kyoto-rain-garden-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "19-flashpoint",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/19-flashpoint-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  },
+  {
+    "base": "20-river-of-drums",
+    "ok": true,
+    "path": "/workspace/chats/26e074bb2988615676792284/samples/20-track-album/briefs/20-river-of-drums-brief.json",
+    "warnings": 1,
+    "repairCount": 2,
+    "applied": [
+      "set_title",
+      "set_space"
+    ],
+    "editOk": true
+  }
+]

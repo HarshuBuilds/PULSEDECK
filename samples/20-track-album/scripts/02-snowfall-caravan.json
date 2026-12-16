@@ -1,0 +1,201 @@
+{
+  "id": "02-snowfall-caravan",
+  "title": "SNOWFALL CARAVAN",
+  "style": "acoustic_ballad",
+  "bpm": 78,
+  "meter": "3/4",
+  "key": "D_major",
+  "seed": 2053,
+  "notes": "Nordic folk lullaby: SNOWFALL CARAVAN — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      1,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 7,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 8,
+      "energy": 0.88,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        5,
+        3,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "A'",
+      "bars": 8,
+      "energy": 0.95,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "pad-2",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "CONCERT HARP",
+      "role": "world",
+      "instrumentId": "concert_harp",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.64,
+      "pan": -0.28,
+      "reverbSend": 0.21200000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "NYLON GUITAR",
+      "role": "guitars",
+      "instrumentId": "nylon_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.62,
+      "pan": 0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "pad",
+      "name": "SLOW STRINGS",
+      "role": "strings",
+      "instrumentId": "slow_strings",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.56,
+      "pan": -0.1,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "pad-2",
+      "name": "FRENCH HORN",
+      "role": "brass",
+      "instrumentId": "french_horn",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.54,
+      "pan": 0.42,
+      "reverbSend": 0.468
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.6,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.54,
+      "volume": 0.72,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "CELESTA",
+      "role": "melody",
+      "instrumentId": "celesta",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.58,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 12500,
+    "drive": 0.1,
+    "sidechain": 0.03,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.46
+}

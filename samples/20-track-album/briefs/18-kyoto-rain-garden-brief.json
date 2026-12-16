@@ -1,0 +1,6114 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-16T20:25:59.867Z",
+  "title": "KYOTO RAIN GARDEN BRIEF",
+  "persona": "world",
+  "brief": {
+    "title": "KYOTO RAIN GARDEN BRIEF",
+    "style": "world_ensemble",
+    "mood": "calm",
+    "bpm": 84,
+    "timeSignature": "4/4",
+    "key": "A_minor_pentatonic",
+    "bars": 34,
+    "instruments": [],
+    "seed": 4018
+  },
+  "seed": 4018,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-33m-world_ensemble",
+    "title": "KYOTO RAIN GARDEN BRIEF",
+    "musical": {
+      "bpm": 84,
+      "timeSignature": "4/4",
+      "key": "A",
+      "scale": "A_minor_pentatonic",
+      "swing": 0.18,
+      "grooveTemplate": "mpc54",
+      "humanize": 0.5
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": true,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-world-5",
+        "name": "SITAR",
+        "instrumentId": "sitar",
+        "category": "world",
+        "role": "world",
+        "volume": 0.9,
+        "pan": -0.22,
+        "reverbSend": 0.34,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "sitar-5v-p0",
+            "tick": 0,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 720
+          },
+          {
+            "id": "sitar-5w-p0",
+            "tick": 720,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "sitar-5x-p0",
+            "tick": 1200,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "sitar-5y-p0",
+            "tick": 2160,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "sitar-5z-p0",
+            "tick": 2880,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "sitar-60-p0",
+            "tick": 3840,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "sitar-5v-p1",
+            "tick": 7680,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.047
+            }
+          },
+          {
+            "id": "sitar-5w-p1",
+            "tick": 8400,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.059
+            }
+          },
+          {
+            "id": "sitar-5x-p1",
+            "tick": 8880,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.055
+            }
+          },
+          {
+            "id": "sitar-5y-p1",
+            "tick": 9840,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "sitar-5z-p1",
+            "tick": 10560,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "sitar-60-p1",
+            "tick": 11520,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.059
+            }
+          },
+          {
+            "id": "sitar-5v-p2",
+            "tick": 15360,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.052
+            }
+          },
+          {
+            "id": "sitar-5w-p2",
+            "tick": 16080,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "sitar-5y-p2",
+            "tick": 17520,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "sitar-5z-p2",
+            "tick": 18240,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "sitar-60-p2",
+            "tick": 19200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.038
+            }
+          },
+          {
+            "id": "sitar-5v-p3",
+            "tick": 23040,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "sitar-5x-p3",
+            "tick": 24240,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "sitar-5y-p3",
+            "tick": 25200,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "sitar-5z-p3",
+            "tick": 25920,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "sitar-60-p3",
+            "tick": 26880,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "sitar-5v-p4",
+            "tick": 30720,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "sitar-5w-p4",
+            "tick": 31440,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.053
+            }
+          },
+          {
+            "id": "sitar-5x-p4",
+            "tick": 31920,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "sitar-5y-p4",
+            "tick": 32880,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "sitar-5z-p4",
+            "tick": 33600,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 960
+          },
+          {
+            "id": "sitar-60-p4",
+            "tick": 34560,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "sitar-5v-p5",
+            "tick": 38400,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "sitar-5w-p5",
+            "tick": 39120,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "sitar-5x-p5",
+            "tick": 39600,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.082
+            }
+          },
+          {
+            "id": "sitar-5y-p5",
+            "tick": 40560,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "sitar-5z-p5",
+            "tick": 41280,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "sitar-60-p5",
+            "tick": 42240,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "sitar-5v-p6",
+            "tick": 46080,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "sitar-5y-p6",
+            "tick": 48240,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "sitar-5z-p6",
+            "tick": 48960,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "sitar-60-p6",
+            "tick": 49920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "sitar-5v-p7",
+            "tick": 53760,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.062
+            }
+          },
+          {
+            "id": "sitar-5w-p7",
+            "tick": 54480,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "sitar-5x-p7",
+            "tick": 54960,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "sitar-5y-p7",
+            "tick": 55920,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "sitar-5z-p7",
+            "tick": 56640,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.075
+            }
+          },
+          {
+            "id": "sitar-60-p7",
+            "tick": 57600,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "sitar-5v-p8",
+            "tick": 61440,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.055
+            }
+          },
+          {
+            "id": "sitar-5w-p8",
+            "tick": 62160,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "sitar-5x-p8",
+            "tick": 62640,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.052
+            }
+          },
+          {
+            "id": "sitar-5y-p8",
+            "tick": 63600,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.084
+            }
+          },
+          {
+            "id": "sitar-5z-p8",
+            "tick": 64320,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "sitar-60-p11",
+            "tick": 88320,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "sitar-5v-p12",
+            "tick": 92160,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.052
+            }
+          },
+          {
+            "id": "sitar-5w-p12",
+            "tick": 92880,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "sitar-5x-p12",
+            "tick": 93360,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "sitar-5y-p12",
+            "tick": 94320,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "sitar-5z-p12",
+            "tick": 95040,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.059
+            }
+          },
+          {
+            "id": "sitar-60-p12",
+            "tick": 96000,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.072
+            }
+          },
+          {
+            "id": "sitar-5v-p13",
+            "tick": 99840,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "sitar-5w-p13",
+            "tick": 100560,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "sitar-5x-p13",
+            "tick": 101040,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "sitar-5z-p13",
+            "tick": 102720,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.041
+            }
+          },
+          {
+            "id": "sitar-60-p13",
+            "tick": 103680,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.028
+            }
+          },
+          {
+            "id": "sitar-5v-p14",
+            "tick": 107520,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "sitar-5w-p14",
+            "tick": 108240,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.061
+            }
+          },
+          {
+            "id": "sitar-5x-p14",
+            "tick": 108720,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "sitar-5y-p14",
+            "tick": 109680,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "sitar-5z-p14",
+            "tick": 110400,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "sitar-60-p14",
+            "tick": 111360,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.068
+            }
+          },
+          {
+            "id": "sitar-5v-p15",
+            "tick": 115200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "sitar-5w-p15",
+            "tick": 115920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "sitar-5x-p15",
+            "tick": 116400,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "sitar-5y-p15",
+            "tick": 117360,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "sitar-5z-p15",
+            "tick": 118080,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "sitar-60-p15",
+            "tick": 119040,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "sitar-5v-p16",
+            "tick": 122880,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "sitar-5w-p16",
+            "tick": 123600,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "sitar-5x-p16",
+            "tick": 124080,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "sitar-5y-p16",
+            "tick": 125040,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "sitar-5z-p16",
+            "tick": 125760,
+            "pitch": [
+              76
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.04
+            }
+          },
+          {
+            "id": "sitar-60-p16",
+            "tick": 126720,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "microOffset": 0.068
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 130560,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 4,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-world-6",
+        "name": "KOTO",
+        "instrumentId": "koto",
+        "category": "world",
+        "role": "world",
+        "volume": 0.9,
+        "pan": 0.26,
+        "reverbSend": 0.4,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "koto-61-p0",
+            "tick": 480,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "koto-62-p0",
+            "tick": 1440,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "koto-63-p0",
+            "tick": 2400,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "koto-64-p0",
+            "tick": 4800,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.058
+            }
+          },
+          {
+            "id": "koto-65-p0",
+            "tick": 5760,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.36905625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "koto-61-p1",
+            "tick": 8160,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.033
+            }
+          },
+          {
+            "id": "koto-62-p1",
+            "tick": 9120,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "koto-63-p1",
+            "tick": 10080,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "koto-64-p1",
+            "tick": 12480,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.32805
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "koto-65-p1",
+            "tick": 13440,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "koto-61-p2",
+            "tick": 15840,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "koto-62-p2",
+            "tick": 16800,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.35880468749999994
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.074
+            }
+          },
+          {
+            "id": "koto-63-p2",
+            "tick": 17760,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "koto-64-p2",
+            "tick": 20160,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.34855312499999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "koto-65-p2",
+            "tick": 21120,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "koto-61-p3",
+            "tick": 23520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "koto-62-p3",
+            "tick": 24480,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "koto-63-p3",
+            "tick": 25440,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.051
+            }
+          },
+          {
+            "id": "koto-64-p3",
+            "tick": 27840,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.067
+            }
+          },
+          {
+            "id": "koto-65-p3",
+            "tick": 28800,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.049
+            }
+          },
+          {
+            "id": "koto-62-p4",
+            "tick": 32160,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "koto-63-p4",
+            "tick": 33120,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "koto-64-p4",
+            "tick": 35520,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "koto-65-p4",
+            "tick": 36480,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "koto-61-p5",
+            "tick": 38880,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.018
+            }
+          },
+          {
+            "id": "koto-62-p5",
+            "tick": 39840,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": 0.052
+            }
+          },
+          {
+            "id": "koto-63-p5",
+            "tick": 40800,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.043
+            }
+          },
+          {
+            "id": "koto-64-p5",
+            "tick": 43200,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "koto-65-p5",
+            "tick": 44160,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "koto-61-p6",
+            "tick": 46560,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "koto-62-p6",
+            "tick": 47520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "koto-63-p6",
+            "tick": 48480,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "koto-64-p6",
+            "tick": 50880,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.37930781249999995
+            ],
+            "durationTicks": 480
+          },
+          {
+            "id": "koto-65-p6",
+            "tick": 51840,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.062
+            }
+          },
+          {
+            "id": "koto-61-p7",
+            "tick": 54240,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.088
+            }
+          },
+          {
+            "id": "koto-62-p7",
+            "tick": 55200,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 384
+          },
+          {
+            "id": "koto-63-p7",
+            "tick": 56160,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "koto-64-p7",
+            "tick": 58560,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "koto-65-p7",
+            "tick": 59520,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.066
+            }
+          },
+          {
+            "id": "koto-61-p8",
+            "tick": 61920,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.081
+            }
+          },
+          {
+            "id": "koto-62-p8",
+            "tick": 62880,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "koto-63-p8",
+            "tick": 63840,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.042
+            }
+          },
+          {
+            "id": "koto-64-p11",
+            "tick": 89280,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "koto-65-p11",
+            "tick": 90240,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "koto-61-p12",
+            "tick": 92640,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.051
+            }
+          },
+          {
+            "id": "koto-62-p12",
+            "tick": 93600,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "koto-63-p12",
+            "tick": 94560,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "koto-64-p12",
+            "tick": 96960,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.043
+            }
+          },
+          {
+            "id": "koto-65-p12",
+            "tick": 97920,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "koto-62-p13",
+            "tick": 101280,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "koto-63-p13",
+            "tick": 102240,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "koto-64-p13",
+            "tick": 104640,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "koto-65-p13",
+            "tick": 105600,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "koto-61-p14",
+            "tick": 108000,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "koto-62-p14",
+            "tick": 108960,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "koto-63-p14",
+            "tick": 109920,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "koto-64-p14",
+            "tick": 112320,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "koto-65-p14",
+            "tick": 113280,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "koto-62-p15",
+            "tick": 116640,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "koto-63-p15",
+            "tick": 117600,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "koto-64-p15",
+            "tick": 120000,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "koto-65-p15",
+            "tick": 120960,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "koto-61-p16",
+            "tick": 123360,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "koto-62-p16",
+            "tick": 124320,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 384,
+            "expression": {
+              "microOffset": -0.032
+            }
+          },
+          {
+            "id": "koto-64-p16",
+            "tick": 127680,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "koto-65-p16",
+            "tick": 128640,
+            "pitch": [
+              88
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.031
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 130560,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 5,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-melody-7",
+        "name": "PAN FLUTE",
+        "instrumentId": "pan_flute",
+        "category": "world",
+        "role": "melody",
+        "volume": 0.9,
+        "pan": 0.06,
+        "reverbSend": 0.46,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "flute-66-p3",
+            "tick": 23040,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "flute-67-p3",
+            "tick": 28800,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.44100000000000006
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.064
+            }
+          },
+          {
+            "id": "flute-66-p4",
+            "tick": 30720,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "flute-66-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.35
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "flute-66-p5",
+            "tick": 38400,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.07
+            }
+          },
+          {
+            "id": "flute-67-p5",
+            "tick": 44160,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.40792500000000004
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "flute-66-p6",
+            "tick": 46080,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.39981093749999996
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.044
+            }
+          },
+          {
+            "id": "flute-67-p6",
+            "tick": 51840,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.352034375
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "flute-66-p7",
+            "tick": 53760,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4203140625
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.062
+            }
+          },
+          {
+            "id": "flute-67-p7",
+            "tick": 59520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.40792500000000004
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "flute-66-p8",
+            "tick": 61440,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "flute-67-p8",
+            "tick": 67200,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.352034375
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "flute-66-p9",
+            "tick": 69120,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4100625
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "flute-67-p9",
+            "tick": 74880,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.41895000000000004
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": -0.059
+            }
+          },
+          {
+            "id": "flute-66-p10",
+            "tick": 76800,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.061
+            }
+          },
+          {
+            "id": "flute-67-p10",
+            "tick": 82560,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.3705625
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "flute-66-p11",
+            "tick": 84480,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389559375
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "flute-67-p11",
+            "tick": 90240,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.46305
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "flute-66-p12",
+            "tick": 92160,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.009
+            }
+          },
+          {
+            "id": "flute-67-p12",
+            "tick": 97920,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.389090625
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.046
+            }
+          },
+          {
+            "id": "flute-66-p13",
+            "tick": 99840,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "flute-67-p13",
+            "tick": 105600,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.48510000000000003
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "flute-66-p14",
+            "tick": 107520,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "flute-67-p14",
+            "tick": 113280,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.40761875
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "flute-66-p15",
+            "tick": 115200,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "flute-67-p15",
+            "tick": 120960,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.49612500000000004
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "flute-66-p16",
+            "tick": 122880,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 6144,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "flute-67-p16",
+            "tick": 128640,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.40761875
+            ],
+            "durationTicks": 3072,
+            "expression": {
+              "microOffset": 0.03
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 130560,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-drums-8",
+        "name": "TABLA & FRAME",
+        "instrumentId": "world_percussion",
+        "category": "drums",
+        "role": "drums",
+        "volume": 0.9,
+        "pan": 0,
+        "reverbSend": 0.22,
+        "sidechainAmount": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "tabla-68-p3",
+            "tick": 23040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p3",
+            "tick": 23520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p3",
+            "tick": 24000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p3",
+            "tick": 24480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p3",
+            "tick": 24960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p3",
+            "tick": 25680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p3",
+            "tick": 26160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p3-fill-7",
+            "tick": 27360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p3-fill-7",
+            "tick": 27840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p3-fill-7",
+            "tick": 28320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.39
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p3-fill-7",
+            "tick": 28800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p3-fill-7",
+            "tick": 29520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p3-fill-7",
+            "tick": 30000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p4",
+            "tick": 30720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p4",
+            "tick": 31200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p4",
+            "tick": 31680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p4",
+            "tick": 32160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p4",
+            "tick": 32640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p4",
+            "tick": 33360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p4",
+            "tick": 33840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p4-fill-9",
+            "tick": 35040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p4-fill-9",
+            "tick": 35520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p4-fill-9",
+            "tick": 36000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p4-fill-9",
+            "tick": 36480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p4-fill-9",
+            "tick": 37200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p4-fill-9",
+            "tick": 37680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p5",
+            "tick": 38400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6561
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p5",
+            "tick": 38880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p5",
+            "tick": 39360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p5",
+            "tick": 39840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p5",
+            "tick": 40320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p5",
+            "tick": 41040,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p5",
+            "tick": 41520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.56
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p5-fill-11",
+            "tick": 42720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p5-fill-11",
+            "tick": 43200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p5-fill-11",
+            "tick": 43680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p5-fill-11",
+            "tick": 44160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p5-fill-11",
+            "tick": 44880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p5-fill-11",
+            "tick": 45360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p6",
+            "tick": 46080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p6",
+            "tick": 46560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p6",
+            "tick": 47040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p6",
+            "tick": 47520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p6",
+            "tick": 48000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p6",
+            "tick": 48720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p6",
+            "tick": 49200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p6-fill-13",
+            "tick": 50400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p6-fill-13",
+            "tick": 50880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p6-fill-13",
+            "tick": 51360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p6-fill-13",
+            "tick": 51840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p6-fill-13",
+            "tick": 52560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p6-fill-13",
+            "tick": 53040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p7",
+            "tick": 53760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p7",
+            "tick": 54240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p7",
+            "tick": 54720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6048421875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p7",
+            "tick": 55680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p7",
+            "tick": 56400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p7",
+            "tick": 56880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p7-fill-15",
+            "tick": 57600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p7-fill-15",
+            "tick": 58080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p7-fill-15",
+            "tick": 58560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p7-fill-15",
+            "tick": 59520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p7-fill-15",
+            "tick": 60240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p7-fill-15",
+            "tick": 60720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p8",
+            "tick": 61440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p8",
+            "tick": 61920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p8",
+            "tick": 62400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5945906249999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p8",
+            "tick": 62880,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p8",
+            "tick": 63360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p8",
+            "tick": 64080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p8",
+            "tick": 64560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5638359374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p8-fill-17",
+            "tick": 65760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p8-fill-17",
+            "tick": 66240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p8-fill-17",
+            "tick": 66720,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p8-fill-17",
+            "tick": 67200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p8-fill-17",
+            "tick": 67920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p8-fill-17",
+            "tick": 68400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.48
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p9",
+            "tick": 69120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p9",
+            "tick": 69600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.492075
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p9",
+            "tick": 70080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p9",
+            "tick": 70560,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p9",
+            "tick": 71040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p9",
+            "tick": 71760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.471571875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p9",
+            "tick": 72240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p9-fill-19",
+            "tick": 73440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.42
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p9-fill-19",
+            "tick": 73920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p9-fill-19",
+            "tick": 74400,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p9-fill-19",
+            "tick": 74880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p9-fill-19",
+            "tick": 75600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p9-fill-19",
+            "tick": 76080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p10",
+            "tick": 76800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6971062499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p10",
+            "tick": 77280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.53308125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p10",
+            "tick": 77760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p10",
+            "tick": 78240,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4613203125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p10",
+            "tick": 78720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p10",
+            "tick": 79440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44081718749999993
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p10",
+            "tick": 79920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5843390624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p10-fill-21",
+            "tick": 80640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.59
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p10-fill-21",
+            "tick": 81120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p10-fill-21",
+            "tick": 81600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p10-fill-21",
+            "tick": 82080,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.39
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p10-fill-21",
+            "tick": 82560,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p10-fill-21",
+            "tick": 83280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p10-fill-21",
+            "tick": 83760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p11",
+            "tick": 84480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p11",
+            "tick": 84960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p11",
+            "tick": 85440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p11",
+            "tick": 85920,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.45106874999999996
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p11",
+            "tick": 86400,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p11",
+            "tick": 87120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43056562499999995
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p11",
+            "tick": 87600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p11-fill-23",
+            "tick": 88800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p11-fill-23",
+            "tick": 89280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p11-fill-23",
+            "tick": 89760,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.38
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p11-fill-23",
+            "tick": 90240,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p11-fill-23",
+            "tick": 90960,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.37
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p11-fill-23",
+            "tick": 91440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p12",
+            "tick": 92160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p12",
+            "tick": 92640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p12",
+            "tick": 93120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p12",
+            "tick": 93600,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5228296875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p12",
+            "tick": 94080,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p12",
+            "tick": 94800,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.4818234374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p12",
+            "tick": 95280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6458484375
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p12-fill-25",
+            "tick": 96480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p12-fill-25",
+            "tick": 96960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p12-fill-25",
+            "tick": 97440,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p12-fill-25",
+            "tick": 97920,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p12-fill-25",
+            "tick": 98640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.41
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p12-fill-25",
+            "tick": 99120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.55
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p13",
+            "tick": 99840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7381125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p13",
+            "tick": 100320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p13",
+            "tick": 100800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p13",
+            "tick": 101280,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5433328125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p13",
+            "tick": 101760,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p13",
+            "tick": 102480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p13",
+            "tick": 102960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.63
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p13-fill-27",
+            "tick": 104160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p13-fill-27",
+            "tick": 104640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p13-fill-27",
+            "tick": 105120,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.46
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p13-fill-27",
+            "tick": 105600,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p13-fill-27",
+            "tick": 106320,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p13-fill-27",
+            "tick": 106800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p14",
+            "tick": 107520,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p14",
+            "tick": 108480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p14",
+            "tick": 109440,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6868546875
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p14",
+            "tick": 110160,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p14",
+            "tick": 110640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6150937499999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p14-fill-29",
+            "tick": 112320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p14-fill-29",
+            "tick": 113280,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p14-fill-29",
+            "tick": 114000,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p14-fill-29",
+            "tick": 114480,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.52
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p15",
+            "tick": 115200,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7278609374999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p15",
+            "tick": 115680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5535843749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p15",
+            "tick": 116160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6663515624999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p15",
+            "tick": 116640,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p15",
+            "tick": 117120,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7073578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p15",
+            "tick": 117840,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5023265625
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p15",
+            "tick": 118320,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6253453124999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p15-fill-31",
+            "tick": 119040,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.62
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p15-fill-31",
+            "tick": 119520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.47
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p15-fill-31",
+            "tick": 120000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.57
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6b-p15-fill-31",
+            "tick": 120480,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p15-fill-31",
+            "tick": 120960,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p15-fill-31",
+            "tick": 121680,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.43
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p15-fill-31",
+            "tick": 122160,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.53
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p16",
+            "tick": 122880,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.7176093749999999
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p16",
+            "tick": 123360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.5740875000000001
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p16",
+            "tick": 123840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p16",
+            "tick": 124800,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.676603125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p16",
+            "tick": 125520,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.512578125
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p16",
+            "tick": 126000,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.6355968749999998
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-68-p16-fill-33",
+            "tick": 126720,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.61
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-69-p16-fill-33",
+            "tick": 127200,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.49
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6a-p16-fill-33",
+            "tick": 127680,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6c-p16-fill-33",
+            "tick": 128640,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.58
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6d-p16-fill-33",
+            "tick": 129360,
+            "pitch": [
+              38
+            ],
+            "velocity": [
+              0.44
+            ],
+            "durationTicks": 240
+          },
+          {
+            "id": "tabla-6e-p16-fill-33",
+            "tick": 129840,
+            "pitch": [
+              36
+            ],
+            "velocity": [
+              0.54
+            ],
+            "durationTicks": 240
+          }
+        ],
+        "steps": [],
+        "loopTicks": 130560,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7
+      },
+      {
+        "id": "channel-keys-9",
+        "name": "MARIMBA",
+        "instrumentId": "marimba",
+        "category": "world",
+        "role": "keys",
+        "volume": 0.9,
+        "pan": -0.1,
+        "reverbSend": 0.3,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "mar-6f-p3",
+            "tick": 23040,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "mar-6g-p3",
+            "tick": 23040,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.042
+            }
+          },
+          {
+            "id": "mar-6f-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.36,
+              0.34
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "mar-6g-p3-fill-7",
+            "tick": 26880,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.042
+            }
+          },
+          {
+            "id": "mar-6f-p4",
+            "tick": 30720,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.057
+            }
+          },
+          {
+            "id": "mar-6g-p4",
+            "tick": 30720,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "mar-6f-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.057
+            }
+          },
+          {
+            "id": "mar-6g-p4-fill-9",
+            "tick": 34560,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "mar-6f-p5",
+            "tick": 38400,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.389559375,
+              0.36905625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "mar-6g-p5",
+            "tick": 38400,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "mar-6f-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.33,
+              0.31
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "mar-6g-p5-fill-11",
+            "tick": 42240,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.32,
+              0.3
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "mar-6f-p6",
+            "tick": 46080,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "mar-6g-p6",
+            "tick": 46080,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "mar-6f-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37,
+              0.35
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "mar-6g-p6-fill-13",
+            "tick": 49920,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.32,
+              0.3
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "mar-6f-p7",
+            "tick": 53760,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "mar-6g-p7",
+            "tick": 53760,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "mar-6f-p7-fill-15",
+            "tick": 57600,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.36,
+              0.34
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "mar-6g-p7-fill-15",
+            "tick": 57600,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "mar-6f-p8",
+            "tick": 61440,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "mar-6g-p8",
+            "tick": 61440,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.067
+            }
+          },
+          {
+            "id": "mar-6f-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.35,
+              0.33
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "mar-6g-p8-fill-17",
+            "tick": 65280,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.067
+            }
+          },
+          {
+            "id": "mar-6f-p9",
+            "tick": 69120,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39981093749999996,
+              0.37930781249999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "mar-6g-p9",
+            "tick": 69120,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "mar-6f-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.34,
+              0.32
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "mar-6g-p9-fill-19",
+            "tick": 72960,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.32,
+              0.3
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "mar-6f-p10",
+            "tick": 76800,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "mar-6g-p10",
+            "tick": 76800,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37930781249999995,
+              0.35880468749999994
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "mar-6f-p10-fill-21",
+            "tick": 80640,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37,
+              0.35
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "mar-6g-p10-fill-21",
+            "tick": 80640,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.32,
+              0.3
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "mar-6f-p11",
+            "tick": 84480,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "mar-6g-p11",
+            "tick": 84480,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4100625,
+              0.389559375
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "mar-6f-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.35,
+              0.33
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.009
+            }
+          },
+          {
+            "id": "mar-6g-p11-fill-23",
+            "tick": 88320,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.35,
+              0.33
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "mar-6f-p12",
+            "tick": 92160,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "mar-6g-p12",
+            "tick": 92160,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "mar-6f-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39,
+              0.37
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "mar-6g-p12-fill-25",
+            "tick": 96000,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.38,
+              0.37
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "mar-6f-p13",
+            "tick": 99840,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "mar-6g-p13",
+            "tick": 99840,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4203140625,
+              0.39981093749999996
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "mar-6f-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4,
+              0.38
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "mar-6g-p13-fill-27",
+            "tick": 103680,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.36,
+              0.34
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "mar-6f-p14",
+            "tick": 107520,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.471571875,
+              0.45106874999999996
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "mar-6g-p14",
+            "tick": 107520,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "mar-6f-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4,
+              0.38
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "mar-6g-p14-fill-29",
+            "tick": 111360,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37,
+              0.36
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "mar-6f-p15",
+            "tick": 115200,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.44081718749999993,
+              0.4203140625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "mar-6g-p15",
+            "tick": 115200,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.43056562499999995,
+              0.4100625
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "mar-6f-p15-fill-31",
+            "tick": 119040,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37,
+              0.36
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "mar-6g-p15-fill-31",
+            "tick": 119040,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.37,
+              0.35
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "mar-6f-p16",
+            "tick": 122880,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.4613203125,
+              0.44081718749999993
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "mar-6g-p16",
+            "tick": 122880,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.45106874999999996,
+              0.43056562499999995
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.037
+            }
+          },
+          {
+            "id": "mar-6f-p16-fill-33",
+            "tick": 126720,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.39,
+              0.37
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "mar-6g-p16-fill-33",
+            "tick": 126720,
+            "pitch": [
+              60,
+              72
+            ],
+            "velocity": [
+              0.38,
+              0.37
+            ],
+            "durationTicks": 7296,
+            "expression": {
+              "microOffset": 0.037
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 130560,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      }
+    ],
+    "sections": [
+      {
+        "id": "ensemble-section-0",
+        "name": "ALAP",
+        "bars": 6,
+        "activeTrackIds": [
+          "channel-world-5",
+          "channel-world-6"
+        ],
+        "filterTargetHz": 8875,
+        "driveTarget": 0.43
+      },
+      {
+        "id": "ensemble-section-1",
+        "name": "GAT",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-world-5",
+          "channel-world-6",
+          "channel-melody-7",
+          "channel-drums-8",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 13870,
+        "driveTarget": 0.63
+      },
+      {
+        "id": "ensemble-section-2",
+        "name": "LAYA",
+        "bars": 6,
+        "activeTrackIds": [
+          "channel-drums-8",
+          "channel-melody-7",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 11710,
+        "driveTarget": 0.54
+      },
+      {
+        "id": "ensemble-section-3",
+        "name": "FINALE",
+        "bars": 11,
+        "activeTrackIds": [
+          "channel-world-5",
+          "channel-world-6",
+          "channel-melody-7",
+          "channel-drums-8",
+          "channel-keys-9"
+        ],
+        "filterTargetHz": 9550,
+        "driveTarget": 0.46
+      }
+    ],
+    "acoustics": {
+      "id": "hall",
+      "name": "Concert Hall",
+      "decaySec": 2.6,
+      "damping": 0.45,
+      "preDelaySec": 0.03,
+      "width": 0.9
+    },
+    "master": {
+      "drive": 0.2,
+      "sidechain": 0.32,
+      "filterHz": 7200,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.859,
+        0.859,
+        0.859,
+        0.859,
+        0.859,
+        0.859,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.948,
+        0.674,
+        0.723,
+        0.773,
+        0.822,
+        0.871,
+        0.92,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874,
+        0.874
+      ],
+      "drive": [
+        0.43,
+        0.43,
+        0.43,
+        0.43,
+        0.43,
+        0.43,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.63,
+        0.389,
+        0.451,
+        0.513,
+        0.576,
+        0.638,
+        0.7,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46
+      ],
+      "volume": {}
+    },
+    "metadata": {
+      "createdAt": 1797452759055,
+      "updatedAt": 1797452759055,
+      "persona": "world",
+      "style": "world_ensemble",
+      "migratedFrom": 1,
+      "source": "composer"
+    }
+  }
+}

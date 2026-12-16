@@ -1,0 +1,219 @@
+{
+  "id": "09-deep-blue-hush",
+  "title": "DEEP BLUE HUSH",
+  "style": "romantic_orchestra",
+  "bpm": 64,
+  "meter": "4/4",
+  "key": "G_major",
+  "seed": 2424,
+  "notes": "Ambient whale song: DEEP BLUE HUSH — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      5,
+      3
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Opening",
+      "bars": 3,
+      "energy": 0.36,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp"
+      ]
+    },
+    {
+      "name": "Theme",
+      "bars": 5,
+      "energy": 0.58,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp",
+        "lead"
+      ]
+    },
+    {
+      "name": "Rise",
+      "bars": 6,
+      "energy": 0.76,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Stillness",
+      "bars": 4,
+      "energy": 0.5,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp",
+        "lead"
+      ],
+      "progression": [
+        3,
+        5,
+        4,
+        0
+      ]
+    },
+    {
+      "name": "Tide",
+      "bars": 6,
+      "energy": 0.95,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Coda",
+      "bars": 2,
+      "energy": 0.36,
+      "parts": [
+        "pad",
+        "pad-2",
+        "pad-3",
+        "pad-4",
+        "bass",
+        "comp"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.58,
+      "pan": -0.34,
+      "reverbSend": 0.43600000000000005
+    },
+    {
+      "id": "pad-2",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.56,
+      "pan": 0.34,
+      "reverbSend": 0.43600000000000005
+    },
+    {
+      "id": "pad-3",
+      "name": "CHOIR OOH",
+      "role": "choir",
+      "instrumentId": "choir_ooh",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.52,
+      "volume": 0.54,
+      "pan": 0.12,
+      "reverbSend": 0.34800000000000003
+    },
+    {
+      "id": "pad-4",
+      "name": "SLOW STRINGS",
+      "role": "strings",
+      "instrumentId": "slow_strings",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.52,
+      "volume": 0.52,
+      "pan": -0.16,
+      "reverbSend": 0.364
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.56,
+      "volume": 0.74,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "comp",
+      "name": "CELESTA",
+      "role": "keys",
+      "instrumentId": "celesta",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.64,
+      "pan": 0.26,
+      "reverbSend": 0.20400000000000001
+    },
+    {
+      "id": "lead",
+      "name": "PAN FLUTE",
+      "role": "melody",
+      "instrumentId": "pan_flute",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.56,
+      "volume": 0.68,
+      "pan": 0.1,
+      "reverbSend": 0.14
+    },
+    {
+      "id": "extra",
+      "name": "KALIMBA",
+      "role": "melody",
+      "instrumentId": "kalimba",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.4,
+      "volume": 0.56,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "cathedral",
+    "filterHz": 11000,
+    "drive": 0.06,
+    "sidechain": 0.02,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.42
+}

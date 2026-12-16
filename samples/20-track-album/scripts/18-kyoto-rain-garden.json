@@ -1,0 +1,179 @@
+{
+  "id": "18-kyoto-rain-garden",
+  "title": "KYOTO RAIN GARDEN",
+  "style": "world_ensemble",
+  "bpm": 84,
+  "meter": "4/4",
+  "key": "A_minor_pentatonic",
+  "seed": 2901,
+  "notes": "Japanese koto & shamisen chamber: KYOTO RAIN GARDEN — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      2,
+      5,
+      3
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 6,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 7,
+      "energy": 0.88,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead",
+        "extra",
+        "extra-2"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 5,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        3,
+        0,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "A'",
+      "bars": 6,
+      "energy": 0.95,
+      "parts": [
+        "comp",
+        "pad",
+        "bass",
+        "lead",
+        "extra",
+        "extra-2"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 2,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "pad",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "KOTO",
+      "role": "world",
+      "instrumentId": "koto",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.7,
+      "pan": -0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "pad",
+      "name": "SLOW STRINGS",
+      "role": "strings",
+      "instrumentId": "slow_strings",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.54,
+      "volume": 0.56,
+      "pan": 0.34,
+      "reverbSend": 0.43600000000000005
+    },
+    {
+      "id": "bass",
+      "name": "CELLO",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.58,
+      "volume": 0.76,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "SHAMISEN",
+      "role": "melody",
+      "instrumentId": "shamisen",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.74,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.44,
+      "volume": 0.62,
+      "pan": 0.42,
+      "reverbSend": 0.268
+    },
+    {
+      "id": "extra-2",
+      "name": "VIOLA",
+      "role": "strings",
+      "instrumentId": "viola",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.56,
+      "pan": -0.14,
+      "reverbSend": 0.15600000000000003
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 11500,
+    "drive": 0.12,
+    "sidechain": 0.05,
+    "swing": 0.03,
+    "transitions": true
+  },
+  "humanize": 0.46
+}

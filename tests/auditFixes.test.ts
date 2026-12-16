@@ -358,10 +358,10 @@ test('[AUDIT] improveTool keeps the original song when repair regresses a passin
   process.env.PULSEDECK_HOME = home;
 
   try {
-    // Track 14 compiled with --auto-repair passes every gate (clash 0.329), while
-    // the improve phrase pass pushes clash to 0.574. The tool must keep the song.
-    const fixture = readFileSync(join(process.cwd(), 'samples', '50-track-album', 'songs', '14-war-drums-march.json'), 'utf8');
-    const songFile = join(songsDir, '14-war-drums-march.json');
+    // This compiled fixture passes every gate (clash 0.329), while the improve
+    // phrase pass pushes clash past 0.45. The tool must keep the original song.
+    const fixture = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'improve-regression-song.json'), 'utf8');
+    const songFile = join(songsDir, 'improve-regression-song.json');
     writeFileSync(songFile, fixture);
 
     const result = await improveTool({ song: songFile, style: 'romantic_orchestra' });

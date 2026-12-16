@@ -1,0 +1,195 @@
+{
+  "id": "08-mirchi-disco",
+  "title": "MIRCHI DISCO",
+  "style": "house_club",
+  "bpm": 124,
+  "meter": "4/4",
+  "key": "D_mixolydian",
+  "seed": 2371,
+  "notes": "Bollywood strings disco: MIRCHI DISCO — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "pad",
+        "comp",
+        "bass"
+      ]
+    },
+    {
+      "name": "Build",
+      "bars": 7,
+      "energy": 0.64,
+      "parts": [
+        "pad",
+        "comp",
+        "drums",
+        "drums-2",
+        "bass",
+        "lead"
+      ]
+    },
+    {
+      "name": "Drop",
+      "bars": 9,
+      "energy": 0.9,
+      "parts": [
+        "pad",
+        "comp",
+        "drums",
+        "drums-2",
+        "bass",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Break",
+      "bars": 6,
+      "energy": 0.52,
+      "parts": [
+        "pad",
+        "comp",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        1,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Drop II",
+      "bars": 9,
+      "energy": 0.96,
+      "parts": [
+        "pad",
+        "comp",
+        "drums",
+        "drums-2",
+        "bass",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.42,
+      "parts": [
+        "pad",
+        "comp",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "pad",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.62,
+      "pan": -0.36,
+      "reverbSend": 0.444
+    },
+    {
+      "id": "comp",
+      "name": "SITAR",
+      "role": "world",
+      "instrumentId": "sitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.66,
+      "pan": 0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "drums",
+      "name": "PERCUSSION",
+      "role": "drums",
+      "instrumentId": "world_percussion",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.72,
+      "pan": 0.32,
+      "reverbSend": 0.228
+    },
+    {
+      "id": "drums-2",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "four_on_floor",
+      "octave": 0,
+      "density": 0.74,
+      "volume": 0.8,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.56,
+      "volume": 0.78,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "MARIMBA",
+      "role": "melody",
+      "instrumentId": "marimba",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.62,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14500,
+    "drive": 0.32,
+    "sidechain": 0.3,
+    "swing": 0.04,
+    "transitions": true
+  },
+  "humanize": 0.36
+}

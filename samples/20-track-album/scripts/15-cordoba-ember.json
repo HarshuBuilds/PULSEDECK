@@ -1,0 +1,211 @@
+{
+  "id": "15-cordoba-ember",
+  "title": "CORDOBA EMBER",
+  "style": "world_ensemble",
+  "bpm": 112,
+  "meter": "4/4",
+  "key": "E_phrygian",
+  "seed": 2742,
+  "notes": "Flamenco rumba: CORDOBA EMBER — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 2,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 3,
+      "energy": 0.4,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 5,
+      "energy": 0.64,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 6,
+      "energy": 0.86,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "A II",
+      "bars": 4,
+      "energy": 0.68,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 5,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        1,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 7,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "comp-2",
+        "pad",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "NYLON GUITAR",
+      "role": "guitars",
+      "instrumentId": "nylon_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.52,
+      "volume": 0.74,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "comp-2",
+      "name": "STEEL GUITAR",
+      "role": "guitars",
+      "instrumentId": "steel_guitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.38,
+      "volume": 0.62,
+      "pan": 0.36,
+      "reverbSend": 0.244
+    },
+    {
+      "id": "pad",
+      "name": "CELLO",
+      "role": "strings",
+      "instrumentId": "cello",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.6,
+      "pan": 0.12,
+      "reverbSend": 0.34800000000000003
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.64,
+      "volume": 0.82,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "PERCUSSION",
+      "role": "drums",
+      "instrumentId": "world_percussion",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIOLIN",
+      "role": "melody",
+      "instrumentId": "violin",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.56,
+      "volume": 0.78,
+      "pan": 0.18,
+      "reverbSend": 0.172
+    },
+    {
+      "id": "extra",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.32,
+      "volume": 0.6,
+      "pan": 0.44,
+      "reverbSend": 0.276
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 12000,
+    "drive": 0.24,
+    "sidechain": 0.1,
+    "swing": 0.08,
+    "transitions": true
+  },
+  "humanize": 0.44
+}

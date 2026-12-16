@@ -1,0 +1,198 @@
+{
+  "id": "06-morning-train",
+  "title": "MORNING TRAIN",
+  "style": "blues_hall",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "Bb_major",
+  "seed": 2265,
+  "notes": "Gospel soul stampede: MORNING TRAIN — SongScript authored for the PulseDeck 20-track album.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      0
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 6,
+      "energy": 0.62,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 5,
+      "energy": 0.5,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass",
+        "lead"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass",
+        "drums",
+        "lead",
+        "extra"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 3,
+      "energy": 0.38,
+      "parts": [
+        "comp",
+        "pad",
+        "pad-2",
+        "bass"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "comp",
+      "name": "PIPE ORGAN",
+      "role": "keys",
+      "instrumentId": "pipe_organ",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.68,
+      "pan": -0.34,
+      "reverbSend": 0.23600000000000002
+    },
+    {
+      "id": "pad",
+      "name": "CHOIR AAH",
+      "role": "choir",
+      "instrumentId": "choir_aah",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.6,
+      "pan": 0.34,
+      "reverbSend": 0.43600000000000005
+    },
+    {
+      "id": "pad-2",
+      "name": "CHOIR OOH",
+      "role": "choir",
+      "instrumentId": "choir_ooh",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.48,
+      "volume": 0.56,
+      "pan": -0.1,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.7,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.64,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "SOPRANO",
+      "role": "melody",
+      "instrumentId": "soprano_lead",
+      "pattern": "lead",
+      "octave": 1,
+      "density": 0.54,
+      "volume": 0.78,
+      "pan": 0.2,
+      "reverbSend": 0.18000000000000002
+    },
+    {
+      "id": "extra",
+      "name": "BRASS SECTION",
+      "role": "melody",
+      "instrumentId": "brass_section",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.62,
+      "pan": 0.46,
+      "reverbSend": 0.28400000000000003
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 12500,
+    "drive": 0.26,
+    "sidechain": 0.12,
+    "swing": 0.2,
+    "transitions": true
+  },
+  "humanize": 0.48
+}

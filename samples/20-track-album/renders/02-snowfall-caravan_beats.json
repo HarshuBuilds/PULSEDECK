@@ -1,0 +1,41 @@
+{
+  "title": "SNOWFALL CARAVAN",
+  "bpm": 78,
+  "fps": 60,
+  "durationSec": 83.077,
+  "bars": 36,
+  "kicks": [],
+  "snares": [],
+  "drops": [
+    {
+      "section": "INTRO",
+      "timeSec": 0.03,
+      "frame60": 2
+    },
+    {
+      "section": "A",
+      "timeSec": 9.261,
+      "frame60": 556
+    },
+    {
+      "section": "B",
+      "timeSec": 25.415,
+      "frame60": 1525
+    },
+    {
+      "section": "BRIDGE",
+      "timeSec": 43.876,
+      "frame60": 2633
+    },
+    {
+      "section": "A'",
+      "timeSec": 57.722,
+      "frame60": 3463
+    },
+    {
+      "section": "OUTRO",
+      "timeSec": 76.184,
+      "frame60": 4571
+    }
+  ]
+}
