@@ -12,7 +12,7 @@ the version reflects the roadmap milestone, not a package release.
 
 ### Removed
 - **50-track sample album** — deleted `samples/50-track-album/` (scripts, songs, briefs, reports, renders and builder) and updated `README.md`, `samples/README.md` and `skills/pulsedeck-scripter/SKILL.md` to point at the 20-track album.
-- **Regression test fixture** — the improve-regression guard test in `tests/auditFixes.test.ts` now reads `tests/fixtures/improve-regression-song.json` instead of a sample-album song.
+- **Regression test fixture** — the improve-regression guard test in `tests/auditFixes.test.ts` now reads `tests/fixtures/improve-regression-song.json`, built from the neutral `tests/fixtures/improve-regression-script.json` (`BRASS WALL`) instead of a deleted sample-album song.
 
 ## [3.16.4] — 50-Track Sample Album Renders Rebuilt by the Builder
 

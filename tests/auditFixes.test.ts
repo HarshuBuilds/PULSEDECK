@@ -358,8 +358,9 @@ test('[AUDIT] improveTool keeps the original song when repair regresses a passin
   process.env.PULSEDECK_HOME = home;
 
   try {
-    // This compiled fixture passes every gate (clash 0.329), while the improve
-    // phrase pass pushes clash past 0.45. The tool must keep the original song.
+    // This compiled BRASS WALL fixture passes every gate (clash 0.338), while
+    // the improve phrase pass pushes clash to 0.583. The tool must keep the song.
+    // It is built from tests/fixtures/improve-regression-script.json.
     const fixture = readFileSync(join(process.cwd(), 'tests', 'fixtures', 'improve-regression-song.json'), 'utf8');
     const songFile = join(songsDir, 'improve-regression-song.json');
     writeFileSync(songFile, fixture);
