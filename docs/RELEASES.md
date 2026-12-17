@@ -204,6 +204,12 @@ prefix: `v0.1.0` … `v3.16.4`, and `v3.17.0-beta.1` for the current beta
 each older milestone, so all of these tags mark versions on the current release
 snapshot.
 
+The workflow [`.github/workflows/release-tags.yml`](../.github/workflows/release-tags.yml)
+publishes any missing tag from this list on GitHub. It runs on every push to
+`main` that touches the workflow file, and it can be started by hand from the
+Actions tab (`workflow_dispatch`). It skips tags that already exist, so it is
+safe to run again.
+
 ## Release checklist
 
 1. `npm run typecheck`, `npm test` and `npm run build` pass.
