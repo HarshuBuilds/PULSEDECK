@@ -1,9 +1,9 @@
 # Changelog
 
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
-`package.json` carries the latest roadmap milestone version (3.17.0).
+the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
-## [3.17.0] — 20-Track Album Replaces the 50-Track Sample Album
+## [3.17.0-beta.1] — 20-Track Album Replaces the 50-Track Sample Album (Beta / Testing)
 
 ### Added
 - **20-track sample album** — `samples/20-track-album/` with 20 original tracks, one niche each: velvet-pocket (neo-soul), snowfall-caravan (Nordic folk lullaby, 3/4), mirage-runner (desert surf rock, A bhairav), cathedral-clockwork (baroque organ toccata, C harmonic minor), glass-rain (liquid drum & bass), morning-train (gospel soul, Bb major), midnight-carousel (jazz waltz noir, 3/4), mirchi-disco (Bollywood strings disco, D mixolydian), deep-blue-hush (ambient whale song, cathedral), sol-de-miami (Afro-Cuban son montuno), chrome-district (cyberpunk techno, G phrygian), creek-runner (bluegrass, dry room), blue-crowbar (spy thriller brass, G harmonic minor), starburst-lullaby (dream-pop waltz, 3/4), cordoba-ember (flamenco rumba, E phrygian), orbital-bossa (lo-fi cosmic bossa), cathedral-light (trance on plate), kyoto-rain-garden (Japanese koto & shamisen chamber, A minor pentatonic), flashpoint (melodic hardcore, D minor), river-of-drums (West African highlife 6/8, G major).
@@ -14,6 +14,7 @@ All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 
 ### Changed
 - **Version aligned to the latest milestone** — `package.json` and `package-lock.json` now report `3.17.0`, matching this changelog and `docs/RELEASES.md`; the Agent Bridge toolchain version stays `2.1.0`.
+- **Release tags and beta status** — version tags from `v0.1.0` to `v3.17.0-beta.1` mark every release in `docs/RELEASES.md`; the current version is named `3.17.0-beta.1` (beta, testing) in `package.json`, `README.md` and the release notes.
 
 ### Removed
 - **50-track sample album** — deleted `samples/50-track-album/` (scripts, songs, briefs, reports, renders and builder) and updated `README.md`, `samples/README.md` and `skills/pulsedeck-scripter/SKILL.md` to point at the 20-track album.

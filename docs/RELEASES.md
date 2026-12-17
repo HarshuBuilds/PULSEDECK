@@ -1,8 +1,7 @@
 # PulseDeck Release Notes
 
-Release notes for every roadmap version from **v1.0** to **v3.17.0**.
-PulseDeck versions track roadmap milestones, and `package.json` carries the latest
-milestone version (`3.17.0`).
+Release notes for every roadmap version from **v0.1.0** to **v3.17.0-beta.1**.
+The current version is **3.17.0-beta.1 (beta, testing)** and matches `package.json`.
 For full commit-level detail and file names, see [CHANGELOG.md](../CHANGELOG.md).
 For the current per-version verification table, run `npm run verify`.
 
@@ -10,9 +9,13 @@ For the current per-version verification table, run `npm run verify`.
 | --- | --- |
 | v1 | 1.0.0 · 1.1.0 · 1.2.0 · 1.3.0 · 1.4.0 · 1.5.0 · 1.6.0 · 1.7.0 · 1.8.0 |
 | v2 | 2.0.0 · 2.1.0 · 2.2.0 · 2.3.0 · 2.4.0 · 2.5.0 · 2.6.0 · 2.7.0 |
-| v3 | 3.0.0 → 3.17.0 |
+| v3 | 3.0.0 → 3.17.0-beta.1 |
 
-Pre-1.0 history (v0.1.0–v0.5.0) is in [CHANGELOG.md](../CHANGELOG.md).
+## v0 — Early prototypes
+
+### v0.1.0 – v0.5.0 — Early prototype line
+The first prototype versions before v1.0. Full recorded detail is in the
+`[0.1.0 – 0.5.0]` entry of [CHANGELOG.md](../CHANGELOG.md).
 
 ## v1 — The foundation
 
@@ -184,7 +187,7 @@ initial bundle.
 - **v3.16.3** — Sample album renders tracked in the repository.
 - **v3.16.4** — Sample album renders rebuilt by the builder.
 
-### v3.17.0 — 20-track album replaces the 50-track sample album
+### v3.17.0-beta.1 — 20-track album replaces the 50-track sample album (beta, testing)
 The 50-track album is removed. A new 20-track album in
 [`samples/20-track-album/`](../samples/20-track-album/README.md) has one niche
 per track, all 56 instruments, 15 patterns, 8 modes, 3 meters and 6 spaces. It
@@ -192,6 +195,14 @@ ships SongScripts, compiled songs, reports, briefs, committed WAV/beats/MIDI
 renders, a rebuild script, measured gates and a
 [listening guide](../samples/20-track-album/LISTENING-GUIDE.md). The
 improve-regression test now uses a neutral fixture.
+
+## Release tags
+
+Every release from `v0.1.0` to the current beta has a git tag with a `v`
+prefix: `v0.1.0` … `v3.16.4`, and `v3.17.0-beta.1` for the current beta
+(testing) release. The repository history does not keep a separate commit for
+each older milestone, so all of these tags mark versions on the current release
+snapshot.
 
 ## Release checklist
 

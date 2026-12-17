@@ -1,5 +1,7 @@
 # PULSEDECK
 
+> **Status:** beta (testing) — current version `3.17.0-beta.1`.
+
 A local-first Web Audio studio that **AI agents can use as a tool**. Give it a
 brief — "smoky jazz quartet, 24 bars, F minor" — and it writes a complete
 arrangement, saves it as JSON, and renders a real WAV plus a 60 fps
@@ -210,7 +212,7 @@ subjective design judgement remain outside automated checks.
 ## Roadmap & Changelog
 
 - [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md) — SongScript reference manual
-- [`docs/RELEASES.md`](docs/RELEASES.md) — release notes for every version from `v1.0` to `3.17.0`
+- [`docs/RELEASES.md`](docs/RELEASES.md) — release notes and git tags for every version from `v0.1.0` to `3.17.0-beta.1`
 - [`samples/README.md`](samples/README.md) — five committed multi-genre sample tracks (`scripts/`, `songs/`, `renders/`) plus the 20-track sample album in [`samples/20-track-album/`](samples/20-track-album/README.md)
 - [`CHANGELOG.md`](CHANGELOG.md) — release-by-release history
 
