@@ -1,7 +1,8 @@
 # PulseDeck Release Notes
 
 Release notes for every roadmap version from **v1.0** to **v3.17.0**.
-PulseDeck versions track roadmap milestones, not npm package releases.
+PulseDeck versions track roadmap milestones, and `package.json` carries the latest
+milestone version (`3.17.0`).
 For full commit-level detail and file names, see [CHANGELOG.md](../CHANGELOG.md).
 For the current per-version verification table, run `npm run verify`.
 
