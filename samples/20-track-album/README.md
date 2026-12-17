@@ -7,6 +7,7 @@ These are sample music tracks kept under `samples/`; the WAV, beats and MIDI ren
 - `songs/` — 20 compiled songs after `--auto-repair`, `improve` and `mix-doctor --fix`
 - `reports/` — per-track toolchain receipts (validate, compile, inspect, audit, improve, mix-doctor, final audit, render)
 - `briefs/` — 20 ensemble briefs composed through the `compose` path and edited with `edit`
+- `LISTENING-GUIDE.md` — per-track listening notes, file map and rebuild steps
 - `coverage.json` — instrument, pattern, mode, meter and space coverage
 - `final-gates.json` — measured gate values, peak and file checks for all 20 tracks
 - `renders/` — 20 WAV renders, 20 `_beats.json` sync files and 20 `.mid` MIDI files (tracked, not git-ignored)
