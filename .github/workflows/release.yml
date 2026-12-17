@@ -1,0 +1,44 @@
+name: GitHub Release
+
+# Publishes the GitHub Release for the current version (v3.17.0-beta.1) with the
+# notes from docs/RELEASES.md and CHANGELOG.md. The tag is already on GitHub
+# (see release-tags.yml).
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the current beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v3.17.0-beta.1
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists"
+            exit 0
+          fi
+          awk '/^### v3\.17\.0-beta\.1/{f=1} /^## Release tags/{f=0} f' docs/RELEASES.md > notes.md
+          echo "" >> notes.md
+          awk '/^## \[3\.17\.0-beta\.1\]/{f=1} /^## \[3\.16\.4\]/{f=0} f' CHANGELOG.md >> notes.md
+          sed -i 's#](\.\./#](https://github.com/HarshuBuilds/PULSEDECK/blob/main/#g' notes.md
+          sed -i 's#](CHANGELOG.md)#](https://github.com/HarshuBuilds/PULSEDECK/blob/main/CHANGELOG.md)#g' notes.md
+          gh release create "$TAG" \
+            --title "PulseDeck v3.17.0-beta.1 — 20-Track Album (Beta / Testing)" \
+            --notes-file notes.md \
+            --prerelease \
+            --verify-tag

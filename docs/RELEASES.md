@@ -210,6 +210,11 @@ publishes any missing tag from this list on GitHub. It runs on every push to
 Actions tab (`workflow_dispatch`). It skips tags that already exist, so it is
 safe to run again.
 
+The workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml)
+publishes the GitHub Release for `v3.17.0-beta.1` as a pre-release. It uses the
+notes in this file and in [CHANGELOG.md](../CHANGELOG.md), and it also runs on
+pushes to `main` that touch the workflow file or by hand (`workflow_dispatch`).
+
 ## Release checklist
 
 1. `npm run typecheck`, `npm test` and `npm run build` pass.

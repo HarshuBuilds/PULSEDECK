@@ -17,6 +17,7 @@ the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 - **README screenshots** — fresh screenshots of the current build in `docs/screenshots/` (Studio, 3D club stage, Mixer, Sonic DNA, Sound library, Projects) are embedded in a new `README.md` Screenshots section.
 - **Release tags and beta status** — version tags from `v0.1.0` to `v3.17.0-beta.1` mark every release in `docs/RELEASES.md`; the current version is named `3.17.0-beta.1` (beta, testing) in `package.json`, `README.md` and the release notes.
 - **Release tags workflow** — `.github/workflows/release-tags.yml` creates and pushes any missing tag from `v0.1.0` to `v3.17.0-beta.1` on GitHub (on push to `main` for that file, or by hand with `workflow_dispatch`), so the tags get published without local git credentials.
+- **Release workflow** — `.github/workflows/release.yml` publishes the GitHub Release for `v3.17.0-beta.1` as a pre-release with the notes from `docs/RELEASES.md` and this changelog.
 
 ### Removed
 - **50-track sample album** — deleted `samples/50-track-album/` (scripts, songs, briefs, reports, renders and builder) and updated `README.md`, `samples/README.md` and `skills/pulsedeck-scripter/SKILL.md` to point at the 20-track album.
