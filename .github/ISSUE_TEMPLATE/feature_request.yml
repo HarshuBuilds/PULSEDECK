@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest a new feature or an improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing an idea. Small, concrete proposals are easiest to review.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What is hard, missing or slow today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should PulseDeck do instead?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve it, or why they do not fit.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Studio UI
+        - Audio engine or export
+        - Music theory, composer or SongScript
+        - Agent Bridge, MCP or CLI
+        - Templates or sample tracks
+        - 3D stage
+        - Library or disk sync
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context
+      description: Examples, mockups, links or related tools.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find the same request.
+          required: true
