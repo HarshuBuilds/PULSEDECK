@@ -30,6 +30,34 @@ PULSEDECK · rendered jazz-quartet
   peak 0.93 · rms 0.17 · 44100 Hz
 ```
 
+## Screenshots
+
+Fresh screenshots from the current web build (1440 × 960).
+
+### Studio and 3D club stage
+
+![PulseDeck Studio workspace with transport, 2D stage, arrangement and tracks](docs/screenshots/01-studio.png)
+*Studio workspace: transport, 2D stage, arrangement, bar automation and instrument tracks.*
+
+![PulseDeck 3D club stage with a VRM avatar dancing](docs/screenshots/02-3d-stage.png)
+*3D club stage: Three.js venue with a VRM avatar that dances with the song.*
+
+### Mixer
+
+![PulseDeck Mixer workspace with Mix Doctor spectrum, live loudness, mic take and channel strips](docs/screenshots/03-mixer.png)
+*Mixer workspace: Mix Doctor spectrum, live loudness, mic take and channel strips.*
+
+### Sonic DNA, sound library and projects
+
+![PulseDeck Sonic DNA workspace with persona affinity and learned signals](docs/screenshots/04-sonic-dna.png)
+*Sonic DNA: persona affinity, learned signals and measured preferences.*
+
+![PulseDeck Sound library workspace with starter decks and engine voices](docs/screenshots/05-sound-library.png)
+*Sound library: starter decks, kept motifs and engine voices.*
+
+![PulseDeck Projects workspace with versions, reference track, IndexedDB library and disk sync](docs/screenshots/06-projects.png)
+*Projects: versions, reference track import, IndexedDB library and disk sync.*
+
 ## Three ways to use it
 
 ### 1. As a human studio

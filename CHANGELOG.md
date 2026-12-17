@@ -14,6 +14,7 @@ the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
 ### Changed
 - **Version aligned to the latest milestone** — `package.json` and `package-lock.json` now report `3.17.0`, matching this changelog and `docs/RELEASES.md`; the Agent Bridge toolchain version stays `2.1.0`.
+- **README screenshots** — fresh screenshots of the current build in `docs/screenshots/` (Studio, 3D club stage, Mixer, Sonic DNA, Sound library, Projects) are embedded in a new `README.md` Screenshots section.
 - **Release tags and beta status** — version tags from `v0.1.0` to `v3.17.0-beta.1` mark every release in `docs/RELEASES.md`; the current version is named `3.17.0-beta.1` (beta, testing) in `package.json`, `README.md` and the release notes.
 
 ### Removed
