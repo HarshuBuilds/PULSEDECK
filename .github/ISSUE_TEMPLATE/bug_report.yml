@@ -1,0 +1,77 @@
+name: Bug report
+description: Report something that does not work as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please search existing issues first.
+        For security problems, use SECURITY.md instead of a public issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and short description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can someone else make it happen?
+      placeholder: |
+        1. Run `npm run dev`
+        2. ...
+        3. See the error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Studio UI
+        - Audio engine or export
+        - Music theory, composer or SongScript
+        - Agent Bridge, MCP or CLI
+        - Templates or sample tracks
+        - 3D stage
+        - Library or disk sync
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Version, OS, browser and how you run PulseDeck.
+      value: |
+        - Version or commit:
+        - OS:
+        - Browser and Node:
+        - Run mode: dev server / standalone serve / Docker / hosted build
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, song JSON or screenshots
+      description: Paste console output, bridge logs or a minimal song JSON if you can.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and did not find the same problem.
+          required: true
+        - label: This is not a security problem (if it is, I will use SECURITY.md).
+          required: true

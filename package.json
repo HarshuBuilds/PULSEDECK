@@ -2,6 +2,17 @@
   "name": "pulsedeck",
   "private": true,
   "version": "2.1.0",
+  "description": "Local-first Web Audio music studio and agent tool: compose songs, compile SongScripts, audit and render WAV, MIDI and 60 fps beats.",
+  "license": "MIT",
+  "author": "HARSHVARDHAN SINGH CHAUHAN <hschauhan.code@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HarshuBuilds/PULSEDECK.git"
+  },
+  "homepage": "https://github.com/HarshuBuilds/PULSEDECK#readme",
+  "bugs": {
+    "url": "https://github.com/HarshuBuilds/PULSEDECK/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

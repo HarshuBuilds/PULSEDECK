@@ -10,6 +10,7 @@ the version reflects the roadmap milestone, not a package release.
 - **Full toolchain receipts and briefs** — `samples/20-track-album/build-album.mjs` (`write`, `check`, `build`, `briefs`, `gates`, `report`) drives validate-script, script `--auto-repair`, inspect, audit `--audio`, improve, mix-doctor `--fix`, final audit `--audio`, render `--midi` and compose + surgical `edit` briefs for every track.
 - **Complete coverage** — `samples/20-track-album/coverage.json` covers all 56 instruments, 15 patterns, 8 modes, 3 meters and 6 spaces; `renders/` holds 20 WAV, 20 `_beats.json` and 20 `.mid` files.
 - **Album listening guide** — `samples/20-track-album/LISTENING-GUIDE.md` gives the niche, key, meter, tempo, time and render path for all 20 tracks, linked from `samples/20-track-album/README.md`.
+- **Launch-ready project files** — added `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/` (bug report, feature request, config) and `.github/PULL_REQUEST_TEMPLATE.md`; `docs/RELEASES.md` gives release notes for every version from `v1.0` to `3.17.0`; `package.json` now carries the license, author, repository, homepage, bugs and description fields; `README.md` links the new files.
 
 ### Removed
 - **50-track sample album** — deleted `samples/50-track-album/` (scripts, songs, briefs, reports, renders and builder) and updated `README.md`, `samples/README.md` and `skills/pulsedeck-scripter/SKILL.md` to point at the 20-track album.
