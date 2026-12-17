@@ -209,7 +209,6 @@ subjective design judgement remain outside automated checks.
 
 ## Roadmap & Changelog
 
-- [`docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md`](docs/AGENTIC_MUSIC_AND_INSTRUMENTS_PLAN.md) — agentic loop, songwriting quality & instrument access plan (`v3.7`–`v3.9`)
 - [`docs/SONG-SCRIPT.md`](docs/SONG-SCRIPT.md) — SongScript reference manual
 - [`docs/RELEASES.md`](docs/RELEASES.md) — release notes for every version from `v1.0` to `3.17.0`
 - [`samples/README.md`](samples/README.md) — five committed multi-genre sample tracks (`scripts/`, `songs/`, `renders/`) plus the 20-track sample album in [`samples/20-track-album/`](samples/20-track-album/README.md)
