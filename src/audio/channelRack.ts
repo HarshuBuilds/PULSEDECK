@@ -30,6 +30,8 @@ import {
   type StripGraph,
 } from './channelStrip';
 import { ChannelInstrument } from './HybridVoiceManager';
+import { buildVoicePolishChain, type VoicePolishChain } from './voices/voicePolishChain';
+import { voicePolishOf } from '../types/universal';
 import { computeSidechainReleaseSec } from './fxBuses';
 import { getInstrument } from './instrumentCatalog';
 import { createVelvetReverbImpulse } from './reverbImpulse';
@@ -56,6 +58,8 @@ interface ChannelNodes {
   instrument: ChannelInstrument;
   /** v3.2 — EQ / filters / saturation / delay send for this channel. */
   strip: StripGraph;
+  /** v3.18 — optional voice polish chain (ladder/saturation/room glue). */
+  polish: VoicePolishChain | null;
   /** v3.13 — post-strip FFT tap for the Mix Doctor spectrum. */
   analyser: AnalyserNode;
   /** Monitor-only level trim for A/B loudness matching (1 = none). */
@@ -130,6 +134,7 @@ export class ChannelRack {
     for (const entry of this.nodes) {
       entry.instrument.dispose();
       disposeChannelStrip(entry.strip);
+      entry.polish?.dispose();
       try {
         entry.analyser.disconnect();
         entry.previewTrim.disconnect();
@@ -241,7 +246,19 @@ export class ChannelRack {
     pan.connect(send);
     send.connect(this.routing.reverb);
 
-    const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
+    // v3.18 — optional voice polish before the channel gain. Absent polish leaves
+    // the destination as the plain gain, so legacy renders stay byte-identical.
+    const polishSettings = voicePolishOf(channel.instrumentSettings);
+    const polish = polishSettings
+      ? buildVoicePolishChain(this.ctx, gain, polishSettings)
+      : null;
+    const instrument = new ChannelInstrument(
+      this.ctx,
+      polish ? polish.input : gain,
+      channel,
+      this.loader,
+      this.onKick,
+    );
     return {
       channel,
       gain,
@@ -249,6 +266,7 @@ export class ChannelRack {
       send,
       instrument,
       strip,
+      polish,
       analyser,
       previewTrim,
       swell: 1,

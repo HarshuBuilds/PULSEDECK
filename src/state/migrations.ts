@@ -50,6 +50,7 @@ import {
   channelStripOf,
   createNoteEvent,
   normalizeFxRack,
+  normalizeVoicePolish,
   drumMidiForVelocity,
   meterLabel,
   normalizeNoteEvents,
@@ -816,6 +817,9 @@ function sanitizeUniversalProject(
       instrumentSettings: {
         backend: settingsRaw.backend === 'sampled' ? 'sampled' : 'procedural',
         voice: parseVoice(settingsRaw.voice, lane?.settings.voice ?? 'pad'),
+        ...(normalizeVoicePolish(settingsRaw.polish)
+          ? { polish: normalizeVoicePolish(settingsRaw.polish) }
+          : {}),
         ...(isRecord(settingsRaw.params)
           ? {
               params: Object.fromEntries(

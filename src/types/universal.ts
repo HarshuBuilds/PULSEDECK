@@ -451,6 +451,59 @@ export interface InstrumentSettings {
   voice: ChannelVoice;
   /** Instrument-specific settings, kept generic on purpose for 1.2/1.3. */
   params?: Record<string, number | string | boolean>;
+  /** v3.18 — optional voice polish (ladder, Karplus-Strong, saturation, glue). */
+  polish?: VoicePolishSettings;
+}
+
+/**
+ * v3.18 — optional per-instrument voice polish. Every feature defaults to off,
+ * so a document without `polish` renders exactly like before.
+ */
+export interface VoicePolishSettings {
+  /** 4-pole resonant ladder low-pass (native 24 dB/oct fallback offline). */
+  ladder?: boolean;
+  ladderCutoffHz?: number;
+  ladderResonance?: number;
+  /** Use the Karplus-Strong plucked-string voice instead of the stock voice. */
+  karplus?: boolean;
+  /** Soft-clip saturation amount, 0…1. */
+  saturation?: number;
+  /** Short FDN room glue decay in seconds, 0…1.5 (0 = off). */
+  roomGlue?: number;
+  /** Seeded crackle/room seed (defaults to 1). */
+  seed?: number;
+}
+
+/** Clamp a partial polish spec; returns undefined when nothing is active. */
+export function normalizeVoicePolish(raw: unknown): VoicePolishSettings | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const numeric = (key: string, fallback: number, min: number, max: number): number => {
+    const n = Number(value[key]);
+    return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+  };
+  const polish: VoicePolishSettings = {
+    ...(value.ladder === true ? { ladder: true } : {}),
+    ladderCutoffHz: numeric('ladderCutoffHz', 1800, 40, 12000),
+    ladderResonance: numeric('ladderResonance', 0.25, 0, 0.95),
+    ...(value.karplus === true ? { karplus: true } : {}),
+    saturation: numeric('saturation', 0, 0, 1),
+    roomGlue: numeric('roomGlue', 0, 0, 1.5),
+    seed: Math.round(numeric('seed', 1, 0, 0xffffffff)),
+  };
+  const active =
+    polish.ladder === true ||
+    polish.karplus === true ||
+    (polish.saturation ?? 0) > 0 ||
+    (polish.roomGlue ?? 0) > 0;
+  return active ? polish : undefined;
+}
+
+/** Active polish for a channel's settings, or null when neutral/absent. */
+export function voicePolishOf(
+  settings: Pick<InstrumentSettings, 'polish'> | null | undefined,
+): VoicePolishSettings | null {
+  return normalizeVoicePolish(settings?.polish) ?? null;
 }
 
 /**
