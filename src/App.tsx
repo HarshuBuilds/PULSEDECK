@@ -35,11 +35,11 @@ const ProjectsWorkspace = lazy(() => import('./workspaces/ProjectsWorkspace').th
 export default function App() {
   const {
     PRESET_CHIPS, QUICK_START_PROMPT, activeSection, activeSource, addInstrument, agentFlash, agentPaused, agentQueue, auditionInstrument, bassAutomation,
-    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip, changeHookVoice, changeHumanize, changeGroove, changeMeter, changeMix, changeScale, changeTempo,
+    bassParams, bridgeStatus, bridgeToken, changeAcousticSpace, changeAutomation, changeBassParams, changeChannel, changeChannelStrip, changeMasterFx, changeHookVoice, changeHumanize, changeGroove, changeMeter, changeMix, changeScale, changeTempo,
     channels, commitProject, commitSections, composePrompt, currentProjectId, cursor, cycleTrackLength, deckPersona, deletedProject, deleteProject, demoRunning, diskSync, dismissDeletedProject, dismissReplacedProject, dna, dnaPulse, dominant,
     duplicateProject, dynamicChannels, drawAutomation, editChannelNotes, editStep, engine, events, evolveTrack, applyReference, compressing, deleteSongVersion, exportCompressed, exportError, exportMaster, exportMidiOnly, exportOpen,
     exportProjectFile, exportStems, exporting, importMidiFiles, repairs, repairing, repairSong, restoreSongVersion, saveCurrentVersion, versions, favorites, ghostOpen, history, hookVoice, importProjectFiles, keepTrack, kickNow, knobs,
-    laneActivity, lastExport, lastSync, libraryMode, loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack, newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent, persona, pianoRollOpen, pills, preferences,
+    laneActivity, lastExport, lastSync, libraryMode, masterFx, loadEnsemble, locks, mixDynamicChannel, motion, mutateTrack, newProject, noteManualSignal, noteNow, openSavedProject, pauseAgent, persona, pianoRollOpen, pills, preferences,
     presetIndex, previewDna, project, projectRef, projects, pushPill, queueAction, recents, redo, removeInstrument, replacePattern, replacedProject, resetDna, restoreDeletedProject, restoreReplacedProject, restoreSession, resumeAgent,
     retryChannelSamples, runDemo, saveProject, saveRestorePoint, diskConflicts, purgeTrash, trash, renameProject, replacedReason, restoreTrashed, togglePinnedProject, saveState, scale, selectPreset, selectedChannel,
     selectedChannelId, selectedSectionId, selectedTrack, session, sessionStarted, setExportOpen, setBridgeToken, setGhostOpen, setMotion, setPianoRollOpen, setSelectedChannelId, setSelectedSectionId, setSelectedTrack, setStageExpanded,
@@ -362,6 +362,8 @@ export default function App() {
                   onChannelChange={changeChannel}
                   onToggleTrackLock={toggleTrackLock}
                   onDynamicStrip={changeChannelStrip}
+                  masterFx={masterFx}
+                  onMasterFx={changeMasterFx}
                   onDynamicRetry={retryChannelSamples}
                   onDrive={(value) => {
                     engine.setDrive(value);

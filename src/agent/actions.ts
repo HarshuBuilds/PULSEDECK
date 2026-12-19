@@ -25,9 +25,15 @@ import { ENSEMBLE_IDS, getEnsemble } from '../music/genreEnsembles';
 import { SCALES } from '../music/scales';
 import {
   ACOUSTIC_SPACES,
+  FX_PRESETS,
+  FX_UNIT_TYPES,
+  MAX_MASTER_FX_UNITS,
   TIME_SIGNATURES,
   TRACK_ROLES,
+  normalizeFxUnit,
   normalizeNoteEvents,
+  type FxUnit,
+  type FxUnitType,
   type TrackRole,
 } from '../types/universal';
 import {
@@ -458,6 +464,128 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'set_channel_strip': {
+      const trackId = textIn(raw.trackId, 64);
+      if (!trackId) throw new ActionError('set_channel_strip needs a \"trackId\" (a channel id).');
+      if (!isRecord(raw.strip)) {
+        throw new ActionError('set_channel_strip needs a \"strip\" object of fields to change.');
+      }
+      const source = raw.strip;
+      const strip: NonNullable<ActionOf<'set_channel_strip'>['strip']> = {};
+      const eq = (key: 'lowDb' | 'midDb' | 'highDb'): void => {
+        const value = numberIn(source[key], -18, 18);
+        if (value !== undefined) strip[key] = value;
+      };
+      eq('lowDb'); eq('midDb'); eq('highDb');
+      const hpf = numberIn(source.hpfHz, 0, 20000);
+      if (hpf !== undefined) strip.hpfHz = hpf;
+      const lpf = numberIn(source.lpfHz, 0, 20000);
+      if (lpf !== undefined) strip.lpfHz = lpf;
+      const delay = numberIn(source.delaySend, 0, 1);
+      if (delay !== undefined) strip.delaySend = delay;
+      const drive = numberIn(source.drive, 0, 1);
+      if (drive !== undefined) strip.drive = drive;
+      if (source.compressor === null) {
+        strip.compressor = null;
+      } else if (source.compressor !== undefined) {
+        if (!isRecord(source.compressor)) {
+          throw new ActionError('set_channel_strip.compressor must be an object or null.');
+        }
+        const compRaw = source.compressor;
+        const compressor: NonNullable<Exclude<typeof strip.compressor, null | undefined>> = {};
+        if (typeof compRaw.enabled === 'boolean') compressor.enabled = compRaw.enabled;
+        const threshold = numberIn(compRaw.thresholdDb, -60, 0);
+        if (threshold !== undefined) compressor.thresholdDb = threshold;
+        const ratio = numberIn(compRaw.ratio, 1, 20);
+        if (ratio !== undefined) compressor.ratio = ratio;
+        const attack = numberIn(compRaw.attackMs, 0.1, 200);
+        if (attack !== undefined) compressor.attackMs = attack;
+        const release = numberIn(compRaw.releaseMs, 5, 2000);
+        if (release !== undefined) compressor.releaseMs = release;
+        const makeup = numberIn(compRaw.makeupDb, -12, 24);
+        if (makeup !== undefined) compressor.makeupDb = makeup;
+        if (Object.keys(compressor).length === 0) {
+          throw new ActionError('set_channel_strip.compressor needs at least one setting.');
+        }
+        strip.compressor = compressor;
+      }
+      if (Object.keys(strip).length === 0) {
+        throw new ActionError('set_channel_strip.strip needs at least one field to change.');
+      }
+      const action: ActionOf<'set_channel_strip'> = {
+        type: 'set_channel_strip',
+        trackId,
+        strip,
+      };
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'set_fx': {
+      const hasPreset = typeof raw.preset === 'string';
+      const inferred: ActionOf<'set_fx'>['op'] =
+        raw.clear === true
+          ? 'clear'
+          : hasPreset
+            ? 'preset'
+            : raw.bypass !== undefined && raw.units === undefined
+              ? 'bypass'
+              : 'set';
+      const op = raw.op === undefined ? inferred : raw.op;
+      if (op !== 'set' && op !== 'clear' && op !== 'bypass' && op !== 'preset') {
+        throw new ActionError('set_fx.op must be set, clear, bypass or preset.');
+      }
+      const action: ActionOf<'set_fx'> = { type: 'set_fx', op };
+      if (op === 'preset') {
+        if (!hasPreset) throw new ActionError('set_fx preset needs a \"preset\" id.');
+        const preset = String(raw.preset);
+        if (!(preset in FX_PRESETS)) {
+          throw new ActionError(
+            `Unknown FX preset \"${preset}\". Known: ${Object.keys(FX_PRESETS).join(', ')}.`,
+          );
+        }
+        action.preset = preset;
+      } else if (op === 'set') {
+        if (!Array.isArray(raw.units) || raw.units.length === 0) {
+          throw new ActionError('set_fx with op \"set\" needs a non-empty \"units\" array.');
+        }
+        if (raw.units.length > MAX_MASTER_FX_UNITS) {
+          throw new ActionError(`set_fx accepts at most ${MAX_MASTER_FX_UNITS} units.`);
+        }
+        const units: FxUnit[] = [];
+        raw.units.forEach((entry, index) => {
+          if (!isRecord(entry)) {
+            throw new ActionError(`set_fx.units[${index}] must be an object.`);
+          }
+          const type = entry.type;
+          if (typeof type !== 'string' || !(FX_UNIT_TYPES as readonly string[]).includes(type)) {
+            throw new ActionError(
+              `set_fx.units[${index}].type must be one of ${FX_UNIT_TYPES.join(', ')}.`,
+            );
+          }
+          units.push(normalizeFxUnit(type as FxUnitType, entry.params, entry.bypass === true));
+        });
+        action.units = units;
+      } else if (op === 'bypass') {
+        const index = numberIn(raw.index, 0, MAX_MASTER_FX_UNITS - 1);
+        if (index === undefined) {
+          throw new ActionError('set_fx bypass needs an "index" (0–7).');
+        }
+        if (typeof raw.bypass !== 'boolean') {
+          throw new ActionError('set_fx bypass needs a boolean "bypass".');
+        }
+        action.index = Math.round(index);
+        action.bypass = raw.bypass;
+      }
+      if (raw.units !== undefined && op !== 'set') {
+        throw new ActionError('set_fx.units is only valid with op "set".');
+      }
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
     case 'develop_section': {
       const sectionIndex = Math.round(numberIn(raw.sectionIndex, 0, 63) ?? 0);
       const validVariations = ['repeat', 'answer', 'invert', 'octave', 'displace', 'thin'] as const;
@@ -545,7 +673,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -636,6 +764,36 @@ export const ACTION_SCHEMA = {
     startBar: 'integer 0–255 (default 0)',
     bars: 'integer 1–256 (default: parsed line length; tiles to fill)',
     replace: 'boolean (default true; false appends)',
+    note: 'optional',
+  },
+  set_channel_strip: {
+    trackId: 'a channel id from now.channels',
+    strip: {
+      lowDb: '−18…18 dB (optional)',
+      midDb: '−18…18 dB (optional)',
+      highDb: '−18…18 dB (optional)',
+      hpfHz: '0 (bypass) or 20…20000 Hz (optional)',
+      lpfHz: '0 (bypass) or 20…20000 Hz (optional)',
+      delaySend: '0…1 (optional)',
+      drive: '0…1 (optional)',
+      compressor: {
+        enabled: 'boolean (optional)',
+        thresholdDb: '−60…0 (optional)',
+        ratio: '1…20 (optional)',
+        attackMs: '0.1…200 (optional)',
+        releaseMs: '5…2000 (optional)',
+        makeupDb: '−12…24 (optional)',
+        remove: 'send compressor: null to remove it',
+      },
+    },
+    note: 'optional',
+  },
+  set_fx: {
+    op: ['set', 'clear', 'bypass', 'preset'],
+    preset: Object.keys(FX_PRESETS),
+    units: 'FxUnit[] — { type: chorus|phaser|tremolo|lofi, bypass?, params? } (op set)',
+    index: 'integer 0–7 (op bypass)',
+    bypass: 'boolean (op bypass)',
     note: 'optional',
   },
   develop_section: {

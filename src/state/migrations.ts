@@ -49,6 +49,7 @@ import {
   channelLoopSteps,
   channelStripOf,
   createNoteEvent,
+  normalizeFxRack,
   drumMidiForVelocity,
   meterLabel,
   normalizeNoteEvents,
@@ -784,7 +785,8 @@ function sanitizeUniversalProject(
       strip.hpfHz > 0 ||
       strip.lpfHz > 0 ||
       strip.delaySend > 0 ||
-      strip.drive > 0;
+      strip.drive > 0 ||
+      strip.compressor !== undefined;
     const backend: ChannelBackend | undefined =
       entry.backend === 'SMPLR' || entry.backend === 'LOCAL' || entry.backend === 'DSP'
         ? entry.backend
@@ -844,6 +846,7 @@ function sanitizeUniversalProject(
   const channelIds = tracks.map((channel) => channel.id);
   const acousticsId = parseAcoustics(raw.acoustics, DEFAULT_ACOUSTIC_SPACE);
   const automation = normalizeAutomation(raw.automation);
+  const masterFx = normalizeFxRack(raw.masterFx);
 
   const project: UniversalProject = {
     schemaVersion: PROJECT_SCHEMA_VERSION,
@@ -876,6 +879,10 @@ function sanitizeUniversalProject(
       ...(masterRaw.transitions === true || raw.transitions === true ? { transitions: true } : {}),
     },
     ...(hasAutomation(automation) ? { automation } : {}),
+    ...(masterFx.units.length > 0 ? { masterFx } : {}),
+    ...(raw.performance === 'v2' || raw.performance === 'legacy'
+      ? { performance: raw.performance }
+      : {}),
     metadata: {
       createdAt: Math.round(finiteOr(metadataRaw.createdAt, now)),
       updatedAt: Math.round(finiteOr(metadataRaw.updatedAt, now)),

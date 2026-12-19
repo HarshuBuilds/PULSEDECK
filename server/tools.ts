@@ -56,6 +56,9 @@ import {
 import { scriptGuidePayload } from '../src/music/scriptGuide';
 import { GENRE_TEMPLATES } from '../src/music/recipes';
 import { describeChannels } from '../src/agent/session';
+import { normalizeAction } from '../src/agent/actions';
+import { applyChannelStripPatch, applyFxAction } from '../src/agent/mixAction';
+import { mixInfoFor } from './mixInfo';
 import { migrateProject } from '../src/state/migrations';
 import { addTrackChannel, removeTrackChannel, updateTrackChannel } from '../src/state/universalProject';
 import {
@@ -814,6 +817,76 @@ export async function measureTool(args: Record<string, unknown> = {}): Promise<R
     revision: asNumber(args.revision),
     path,
   });
+}
+
+/* ------------------------------------------------------------------ *
+ * Mix rack info / edits (v3.18, Phase 5)
+ * ------------------------------------------------------------------ */
+
+/**
+ * Read mix capabilities and the current rack for a song or project snapshot,
+ * or apply one validated `set_channel_strip` / `set_fx` edit. Edits on a saved
+ * song are written back to the same file; project snapshots are returned only.
+ */
+export async function mixTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const snapshot = isRecord(args.project) ? args.project : undefined;
+  let project: UniversalProject;
+  let loadedPath: string | undefined;
+  let meta: { id?: string; brief?: unknown; seed?: number } = {};
+  if (snapshot) {
+    project = migrateProject(snapshot, { source: 'mix-tool' }).project;
+  } else {
+    const target = asString(args.song ?? args.path);
+    if (!target) throw new Error('mix needs a "song" path or a "project" snapshot.');
+    const loaded = await loadSongFile(target);
+    project = loaded.project;
+    loadedPath = loaded.path;
+    meta = { id: loaded.meta.id, brief: loaded.meta.brief, seed: loaded.meta.seed };
+  }
+
+  let applied: Record<string, unknown> | undefined;
+  const op = asString(args.op);
+  if (op === 'set_strip' || op === 'set_fx') {
+    const raw =
+      op === 'set_strip'
+        ? {
+            type: 'set_channel_strip',
+            trackId: asString(args.trackId ?? args.channelId),
+            strip: isRecord(args.strip) ? args.strip : {},
+          }
+        : { type: 'set_fx', ...(isRecord(args.fx) ? args.fx : { preset: asString(args.preset) }) };
+    const action = normalizeAction(raw);
+    if (action.type === 'set_channel_strip') {
+      const result = applyChannelStripPatch(project, action.trackId, action.strip);
+      project = result.project;
+      applied = { type: action.type, trackId: result.channelId, strip: result.strip };
+    } else if (action.type === 'set_fx') {
+      const result = applyFxAction(project, action);
+      project = result.project;
+      applied = { type: action.type, op: action.op, rack: result.rack };
+    }
+    if (loadedPath) {
+      const saved = await saveSongFile(project, {
+        path: loadedPath,
+        id: meta.id,
+        brief: meta.brief,
+        seed: meta.seed,
+        persona: project.metadata.persona,
+      });
+      loadedPath = saved.path;
+    }
+  } else if (op && op !== 'info') {
+    throw new Error('mix.op must be info, set_strip or set_fx.');
+  }
+
+  return {
+    ok: true,
+    ...(loadedPath ? { path: loadedPath } : {}),
+    title: project.title,
+    ...(applied ? { applied } : {}),
+    mix: mixInfoFor(project),
+    ...(snapshot ? { project } : {}),
+  };
 }
 
 /* ------------------------------------------------------------------ *

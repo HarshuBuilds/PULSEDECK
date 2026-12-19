@@ -50,6 +50,7 @@ import {
 } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 import { composeTool, measureProject } from './tools';
+import { mixInfoFor } from './mixInfo';
 
 export { isInsideDir };
 
@@ -242,6 +243,7 @@ export function buildHandbook(): Record<string, unknown> {
         'GET /agent/ensembles': 'curated ensembles with meter, tempo and track lists',
         'GET /agent/styles': 'compose styles (ensembles + scales + personas)',
         'GET /agent/song': 'the current canonical schema-2 song document',
+        'GET /agent/mix': 'mix strip/compressor/FX ranges, presets, actions and the current rack',
         'GET /agent/security': 'token, bind and path-scope facts for this bridge',
         'GET /agent/stream': 'SSE: every applied action as event "action"',
         'GET /api/library': 'disk song library (.pulsedeck/songs)',
@@ -650,6 +652,15 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'GET' && path === '/mix') {
+    if (!state.universal) {
+      sendJson(req, res, 404, { ok: false, error: 'No open studio has synced a project yet.' });
+      return;
+    }
+    sendJson(req, res, 200, { ok: true, mix: mixInfoFor(state.universal) });
+    return;
+  }
+
   if (method === 'GET' && path === '/song') {
     sendJson(req, res, 200, {
       ok: true,
@@ -706,6 +717,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'GET /agent/ensembles',
       'GET /agent/styles',
       'GET /agent/song',
+      'GET /agent/mix',
       'GET /agent/security',
       'GET /agent/stream',
       'POST /agent/action',

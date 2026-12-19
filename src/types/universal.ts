@@ -475,6 +475,65 @@ export interface ChannelStrip {
   delaySend: number;
   /** Soft saturation amount, 0 … 1. */
   drive: number;
+  /** v3.18 — optional per-channel compressor; absent = bypassed. */
+  compressor?: ChannelCompressor;
+}
+
+/**
+ * v3.18 — per-channel compressor. Optional on the strip: a missing object
+ * leaves the channel's old graph untouched (byte-identical renders).
+ */
+export interface ChannelCompressor {
+  /** False bypasses the compressor without deleting its settings. */
+  enabled?: boolean;
+  /** Threshold in dBFS, −60 … 0. */
+  thresholdDb: number;
+  /** Ratio, 1 … 20. */
+  ratio: number;
+  /** Attack in milliseconds, 0.1 … 200. */
+  attackMs: number;
+  /** Release in milliseconds, 5 … 2000. */
+  releaseMs: number;
+  /** Make-up gain in dB, −12 … +24. */
+  makeupDb: number;
+}
+
+export const NEUTRAL_COMPRESSOR: ChannelCompressor = {
+  enabled: false,
+  thresholdDb: -18,
+  ratio: 4,
+  attackMs: 10,
+  releaseMs: 120,
+  makeupDb: 0,
+};
+
+/** Normalise a partial compressor spec into legal, clamped values. */
+export function normalizeCompressor(raw: unknown): ChannelCompressor | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const number = (key: string, fallback: number, min: number, max: number): number => {
+    const numeric = Number(value[key]);
+    return clamp(Number.isFinite(numeric) ? numeric : fallback, min, max);
+  };
+  return {
+    enabled: value.enabled !== false,
+    thresholdDb: number('thresholdDb', NEUTRAL_COMPRESSOR.thresholdDb, -60, 0),
+    ratio: number('ratio', NEUTRAL_COMPRESSOR.ratio, 1, 20),
+    attackMs: number('attackMs', NEUTRAL_COMPRESSOR.attackMs, 0.1, 200),
+    releaseMs: number('releaseMs', NEUTRAL_COMPRESSOR.releaseMs, 5, 2000),
+    makeupDb: number('makeupDb', NEUTRAL_COMPRESSOR.makeupDb, -12, 24),
+  };
+}
+
+/** Active compressor for a strip, or null when off/missing/ratio 1. */
+export function compressorOf(strip: ChannelStrip | null | undefined): ChannelCompressor | null {
+  const compressor = strip?.compressor;
+  if (!compressor || compressor.enabled === false || compressor.ratio <= 1) return null;
+  return compressor;
+}
+
+export function hasActiveCompressor(strip: ChannelStrip | null | undefined): boolean {
+  return compressorOf(strip) !== null;
 }
 
 export const NEUTRAL_CHANNEL_STRIP: ChannelStrip = {
@@ -495,6 +554,7 @@ export function channelStripOf(channel: Pick<TrackChannel, 'strip'> | undefined)
     const numeric = Number(value) || 0;
     return numeric <= 0 ? 0 : clamp(numeric, 20, max);
   };
+  const compressor = normalizeCompressor(raw?.compressor);
   return {
     lowDb: eq(raw?.lowDb),
     midDb: eq(raw?.midDb),
@@ -503,6 +563,7 @@ export function channelStripOf(channel: Pick<TrackChannel, 'strip'> | undefined)
     lpfHz: cutoff(raw?.lpfHz, 20000),
     delaySend: clamp01(Number(raw?.delaySend) || 0),
     drive: clamp01(Number(raw?.drive) || 0),
+    ...(compressor ? { compressor } : {}),
   };
 }
 
@@ -515,7 +576,8 @@ export function isNeutralStrip(strip: ChannelStrip): boolean {
     strip.hpfHz === 0 &&
     strip.lpfHz === 0 &&
     strip.delaySend === 0 &&
-    strip.drive === 0
+    strip.drive === 0 &&
+    !hasActiveCompressor(strip)
   );
 }
 
@@ -631,6 +693,178 @@ export interface MasterBusConfig {
   transitions?: boolean;
 }
 
+/* ------------------------------------------------------------------ *
+ * v3.18 — master FX rack (Phase 5)
+ * ------------------------------------------------------------------ */
+
+export type FxUnitType = 'chorus' | 'phaser' | 'tremolo' | 'lofi';
+
+export const FX_UNIT_TYPES: readonly FxUnitType[] = ['chorus', 'phaser', 'tremolo', 'lofi'] as const;
+
+export interface FxUnitParams {
+  /** LFO / modulation speed in Hz. */
+  rateHz?: number;
+  /** Modulation depth, 0…1 (or tone/sweep amount per unit). */
+  depth?: number;
+  /** Wet/dry mix, 0…1. */
+  mix?: number;
+  /** Chorus voices, 2 or 3. */
+  voices?: number;
+  /** Stereo LFO phase offset in degrees, 0…180. */
+  stereoPhase?: number;
+  /** Tremolo stereo autopan amount, 0…1. */
+  stereo?: number;
+  /** Phaser feedback, 0…0.9. */
+  feedback?: number;
+  /** Phaser all-pass stages, 2…8. */
+  stages?: number;
+  /** Lo-fi tone low-pass cutoff in Hz, 200…20000. */
+  toneHz?: number;
+  /** Lo-fi waveshaper drive, 0…1. */
+  drive?: number;
+  /** Lo-fi deterministic crackle amount, 0…1. */
+  crackle?: number;
+}
+
+export interface FxUnit {
+  type: FxUnitType;
+  bypass: boolean;
+  params: FxUnitParams;
+}
+
+export interface MasterFxRack {
+  units: FxUnit[];
+}
+
+export const MAX_MASTER_FX_UNITS = 8;
+
+export const FX_DEFAULTS: Record<FxUnitType, Required<FxUnitParams>> = {
+  chorus: { rateHz: 0.55, depth: 0.55, mix: 0.35, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  phaser: { rateHz: 0.35, depth: 0.7, mix: 0.5, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0.35, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  tremolo: { rateHz: 4.5, depth: 0.6, mix: 1, voices: 3, stereoPhase: 90, stereo: 1, feedback: 0, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  lofi: { rateHz: 0.55, depth: 0.55, mix: 1, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0, stages: 4, toneHz: 3400, drive: 0.35, crackle: 0.15 },
+};
+
+const fxClamp = (value: unknown, fallback: number, min: number, max: number): number => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? clamp(numeric, min, max) : fallback;
+};
+
+/** Normalise one FX unit's parameters to the legal range for its type. */
+export function normalizeFxUnit(type: FxUnitType, rawParams: unknown, bypass = false): FxUnit {
+  const raw = typeof rawParams === 'object' && rawParams !== null ? (rawParams as Record<string, unknown>) : {};
+  const defaults = FX_DEFAULTS[type] ?? FX_DEFAULTS.chorus;
+  let params: FxUnitParams;
+  switch (type) {
+    case 'chorus':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.05, 8),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+        voices: Math.round(fxClamp(raw.voices, defaults.voices, 2, 3)),
+        stereoPhase: fxClamp(raw.stereoPhase, defaults.stereoPhase, 0, 180),
+      };
+      break;
+    case 'phaser':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.05, 8),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        feedback: fxClamp(raw.feedback, defaults.feedback, 0, 0.9),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+        stages: Math.round(fxClamp(raw.stages, defaults.stages, 2, 8)),
+      };
+      break;
+    case 'tremolo':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.1, 20),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        stereo: fxClamp(raw.stereo, defaults.stereo, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+      };
+      break;
+    case 'lofi':
+    default:
+      params = {
+        toneHz: fxClamp(raw.toneHz, defaults.toneHz, 200, 20000),
+        drive: fxClamp(raw.drive, defaults.drive, 0, 1),
+        crackle: fxClamp(raw.crackle, defaults.crackle, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+      };
+      break;
+  }
+  return { type, bypass: bypass === true, params };
+}
+
+/** Sanitise a rack or an array of units; unknown types are dropped. */
+export function normalizeFxRack(raw: unknown): MasterFxRack {
+  const source = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'object' && raw !== null && Array.isArray((raw as { units?: unknown }).units)
+      ? (raw as { units: unknown[] }).units
+      : [];
+  const units: FxUnit[] = [];
+  for (const entry of source.slice(0, MAX_MASTER_FX_UNITS)) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const record = entry as Record<string, unknown>;
+    const type = record.type;
+    if (typeof type !== 'string' || !(FX_UNIT_TYPES as readonly string[]).includes(type)) continue;
+    units.push(normalizeFxUnit(type as FxUnitType, record.params, record.bypass === true));
+  }
+  return { units };
+}
+
+/** Read the project's rack with defaults; absent = empty. */
+export function masterFxOf(project: Pick<UniversalProject, 'masterFx'> | null | undefined): MasterFxRack {
+  return normalizeFxRack(project?.masterFx);
+}
+
+/** True when at least one unit is present and not bypassed. */
+export function hasActiveMasterFx(rack: MasterFxRack | null | undefined): boolean {
+  return Boolean(rack && rack.units.some((unit) => !unit.bypass));
+}
+
+export interface MasterFxPreset {
+  id: string;
+  name: string;
+  detail: string;
+  rack: MasterFxRack;
+}
+
+export const FX_PRESETS: Record<string, MasterFxPreset> = {
+  'wide-chorus': {
+    id: 'wide-chorus',
+    name: 'Wide chorus',
+    detail: 'three-voice stereo chorus',
+    rack: { units: [normalizeFxUnit('chorus', { rateHz: 0.45, depth: 0.6, mix: 0.42, voices: 3, stereoPhase: 120 })] },
+  },
+  'classic-phaser': {
+    id: 'classic-phaser',
+    name: 'Classic phaser',
+    detail: 'four-stage sweep with feedback',
+    rack: { units: [normalizeFxUnit('phaser', { rateHz: 0.3, depth: 0.75, feedback: 0.4, mix: 0.5, stages: 4 })] },
+  },
+  'stereo-autopan': {
+    id: 'stereo-autopan',
+    name: 'Stereo autopan',
+    detail: 'slow tremolo drifting left and right',
+    rack: { units: [normalizeFxUnit('tremolo', { rateHz: 0.8, depth: 0.35, stereo: 1, mix: 1 })] },
+  },
+  'wobble-tremolo': {
+    id: 'wobble-tremolo',
+    name: 'Wobble tremolo',
+    detail: 'fast amplitude pulse',
+    rack: { units: [normalizeFxUnit('tremolo', { rateHz: 6, depth: 0.75, stereo: 0, mix: 1 })] },
+  },
+  'tape-lofi': {
+    id: 'tape-lofi',
+    name: 'Tape lo-fi',
+    detail: 'dark tone, soft drive, seeded crackle',
+    rack: { units: [normalizeFxUnit('lofi', { toneHz: 2800, drive: 0.45, crackle: 0.22, mix: 0.9 })] },
+  },
+};
+
+export const FX_PRESET_LIST: readonly MasterFxPreset[] = Object.values(FX_PRESETS);
+
 export interface ProjectMetadata {
   createdAt: number;
   updatedAt: number;
@@ -659,6 +893,8 @@ export interface UniversalProject {
   automation?: ArrangementAutomation;
   /** v3.18 — performance model; absent/legacy keeps old renders byte-identical. */
   performance?: 'legacy' | 'v2';
+  /** v3.18 — optional serial master FX rack (chorus/phaser/tremolo/lofi). */
+  masterFx?: MasterFxRack;
 }
 
 /* ------------------------------------------------------------------ *

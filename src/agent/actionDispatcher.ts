@@ -238,6 +238,10 @@ export function targetForAction(
       return 'stage';
     case 'write_notation':
       return `channel-${action.trackId}`;
+    case 'set_channel_strip':
+      return `channel-${action.trackId}`;
+    case 'set_fx':
+      return 'fx-rack';
     case 'develop_section':
     case 'add_response':
       return `section-${action.sectionIndex}`;
@@ -350,6 +354,26 @@ export function describeAction(action: AgentAction): {
         message: action.note ?? `✍️ Writing ${action.kind ?? 'notes'} onto ${action.trackId}`,
         tone: 'action',
         label: 'SCORE',
+      };
+    case 'set_channel_strip':
+      return {
+        message: action.note ?? `🎚 Updating ${action.trackId}'s mix strip`,
+        tone: 'action',
+        label: 'STRIP',
+      };
+    case 'set_fx':
+      return {
+        message:
+          action.note ??
+          (action.op === 'preset' && action.preset
+            ? `✨ Loading the ${action.preset} FX preset`
+            : action.op === 'clear'
+              ? '✨ Clearing the master FX rack'
+              : action.op === 'bypass'
+                ? `✨ ${action.bypass ? 'Bypassing' : 'Enabling'} FX unit ${(action.index ?? 0) + 1}`
+                : '✨ Rebuilding the master FX rack'),
+        tone: 'action',
+        label: 'FX',
       };
     case 'develop_section':
       return {

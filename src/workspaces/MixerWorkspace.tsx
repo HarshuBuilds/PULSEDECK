@@ -13,7 +13,14 @@ import {
   type StudioLocks,
   type TrackId,
 } from '../types/studio';
-import { channelStripOf, type ChannelStrip, type TrackChannel } from '../types/universal';
+import {
+  FX_PRESET_LIST,
+  NEUTRAL_COMPRESSOR,
+  channelStripOf,
+  type ChannelStrip,
+  type MasterFxRack,
+  type TrackChannel,
+} from '../types/universal';
 import { getInstrument } from '../audio/instrumentCatalog';
 import {
   BUILTIN_STRIP_PRESETS,
@@ -52,6 +59,9 @@ export interface MixerWorkspaceProps {
   onDynamicStrip?: (channelId: string, patch: Partial<ChannelStrip>) => void;
   /** v3.2 — retry a failed soundfont load for one channel. */
   onDynamicRetry?: (channelId: string) => void;
+  /** v3.18 — master FX rack and its live change handler. */
+  masterFx?: MasterFxRack;
+  onMasterFx?: (rack: MasterFxRack) => void;
 }
 
 const STRIP_META: Record<TrackId, { code: string; name: string; color: string }> = {
@@ -82,6 +92,8 @@ export function MixerWorkspace({
   onDynamicRemove,
   onDynamicStrip,
   onDynamicRetry,
+  masterFx,
+  onMasterFx,
 }: MixerWorkspaceProps) {
   const [userStripPresets, setUserStripPresets] = useState<StripPreset[]>(() =>
     loadUserStripPresets(),
@@ -113,6 +125,80 @@ export function MixerWorkspace({
             channels={dynamicChannels}
             onStrip={onDynamicStrip}
           />
+        ) : null}
+        {masterFx && onMasterFx ? (
+          <div className="rounded-xl border border-white/[0.08] bg-deck-950/60 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                Master FX rack · {masterFx.units.filter((unit) => !unit.bypass).length} active
+              </span>
+              <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                {FX_PRESET_LIST.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    title={preset.detail}
+                    onClick={() => onMasterFx({ units: preset.rack.units.map((unit) => ({ ...unit })) })}
+                    className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => onMasterFx({ units: [] })}
+                  className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            {masterFx.units.length > 0 ? (
+              <div className="mt-2 space-y-1.5">
+                {masterFx.units.map((unit, index) => (
+                  <div key={`${unit.type}-${index}`} className="flex items-center gap-2 rounded-lg border border-white/[0.07] px-2.5 py-1.5">
+                    <span className="font-mono text-[11px] font-semibold text-ink">{unit.type}</span>
+                    <span className="font-mono text-[10px] text-muted">
+                      {Object.entries(unit.params)
+                        .map(([key, value]) => `${key} ${typeof value === 'number' ? Number(value.toFixed(2)) : value}`)
+                        .join(' · ')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMasterFx({
+                          units: masterFx.units.map((entry, position) =>
+                            position === index ? { ...entry, bypass: !entry.bypass } : entry,
+                          ),
+                        })
+                      }
+                      aria-pressed={unit.bypass}
+                      className={`ml-auto rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                        unit.bypass
+                          ? 'border-amber-300/50 bg-amber-300/10 text-amber-200'
+                          : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
+                      }`}
+                    >
+                      {unit.bypass ? 'Bypassed' : 'Bypass'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMasterFx({ units: masterFx.units.filter((_, position) => position !== index) })
+                      }
+                      className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-red-400/50 hover:text-red-300"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1.5 font-mono text-[10px] text-muted">
+                Rack empty · pick a preset above or ask the agent to set one.
+              </p>
+            )}
+          </div>
         ) : null}
         <LoudnessMeter engine={engine} accent={accent} playing={playing} />
         <MicRecorderCard accent={accent} />
@@ -560,6 +646,62 @@ export function MixerWorkspace({
                           aria-label={`${channel.name} delay send`}
                         />
                       </label>
+                      {(() => {
+                        const comp = strip.compressor ?? NEUTRAL_COMPRESSOR;
+                        const active = comp.enabled !== false && comp.ratio > 1;
+                        const update = (patch: Partial<typeof comp>): void => {
+                          onDynamicStrip(channel.id, {
+                            compressor: { ...comp, ...patch },
+                          });
+                        };
+                        return (
+                          <>
+                            <label title={`${channel.name} compressor`}>
+                              <span className="block font-mono text-[10px] tabular-nums text-muted">
+                                Comp {active ? `${comp.ratio}:1` : 'off'}
+                              </span>
+                              <input
+                                type="range"
+                                min={1}
+                                max={12}
+                                step={0.5}
+                                value={comp.ratio}
+                                onChange={(event) => update({ ratio: Number(event.target.value), enabled: true })}
+                                className="mt-1 w-full accent-current"
+                                style={{ color: accent }}
+                                aria-label={`${channel.name} compressor ratio`}
+                              />
+                            </label>
+                            <label title={`${channel.name} compressor threshold`}>
+                              <span className="block font-mono text-[10px] tabular-nums text-muted">
+                                Thr {Math.round(comp.thresholdDb)} dB
+                              </span>
+                              <input
+                                type="range"
+                                min={-60}
+                                max={0}
+                                value={Math.round(comp.thresholdDb)}
+                                onChange={(event) => update({ thresholdDb: Number(event.target.value), enabled: true })}
+                                className="mt-1 w-full accent-current"
+                                style={{ color: accent }}
+                                aria-label={`${channel.name} compressor threshold`}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => update({ enabled: !active })}
+                              aria-pressed={active}
+                              className={`mt-1 h-6 self-end rounded-md border px-2 text-[10px] font-medium transition-colors ${
+                                active
+                                  ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
+                                  : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
+                              }`}
+                            >
+                              {active ? 'Comp on' : 'Enable comp'}
+                            </button>
+                          </>
+                        );
+                      })()}
                     </div>
                   ) : null}
 

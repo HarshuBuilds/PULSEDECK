@@ -7,7 +7,7 @@
  * section, a taste profile or an agent command.
  */
 
-import type { NoteEvent, TrackRole, UniversalProject } from './universal';
+import type { ChannelCompressor, FxUnit, NoteEvent, TrackRole, UniversalProject } from './universal';
 
 /** The twelve chromatic roots the studio can compose in. */
 export type ScaleRoot =
@@ -56,6 +56,19 @@ export interface ChannelState {
 
 export type ChannelMix = Record<TrackId, ChannelState>;
 
+/** v3.18 — validated partial strip update used by `set_channel_strip`. */
+export interface ChannelStripPatch {
+  lowDb?: number;
+  midDb?: number;
+  highDb?: number;
+  hpfHz?: number;
+  lpfHz?: number;
+  delaySend?: number;
+  drive?: number;
+  /** Compressor patch; `null` removes the compressor. */
+  compressor?: Partial<ChannelCompressor> | null;
+}
+
 /** Lockable gateways the human can close to the agent. */
 export interface StudioLocks {
   /** Per-lane pattern + instrument writes. */
@@ -64,6 +77,14 @@ export interface StudioLocks {
   arrangement: boolean;
   /** Macro automation writes. */
   macros: Record<'drive' | 'sidechain' | 'swing' | 'filter', boolean>;
+  /**
+   * v3.18 — mix locks: per-channel strip ids and the master FX rack. Optional so
+   * older persisted lock objects load unchanged.
+   */
+  mix?: {
+    strips?: Record<string, boolean>;
+    fx?: boolean;
+  };
 }
 
 export function createEmptyLocks(): StudioLocks {
@@ -71,6 +92,7 @@ export function createEmptyLocks(): StudioLocks {
     tracks: { drums: false, bass808: false, hook: false, pad: false },
     arrangement: false,
     macros: { drive: false, sidechain: false, swing: false, filter: false },
+    mix: { strips: {}, fx: false },
   };
 }
 
@@ -322,6 +344,23 @@ export type AgentAction =
       /** v1.7 — choose an acoustic space. */
       type: 'set_acoustics';
       space: 'dry' | 'studio' | 'room' | 'hall' | 'plate' | 'cathedral';
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 5 — update one channel's mix strip (EQ, filters, drive, compressor). */
+      type: 'set_channel_strip';
+      trackId: string;
+      strip: ChannelStripPatch;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 5 — set, clear or bypass the serial master FX rack. */
+      type: 'set_fx';
+      op: 'set' | 'clear' | 'bypass' | 'preset';
+      preset?: string;
+      units?: FxUnit[];
+      index?: number;
+      bypass?: boolean;
       note?: string;
     }
   | {

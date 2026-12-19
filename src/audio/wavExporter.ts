@@ -51,6 +51,7 @@ import {
 import { ChannelRack } from './channelRack';
 import { buildPingPongDelayBus, computeSidechainReleaseSec } from './fxBuses';
 import { applyMasterGlue, buildMasterConditioning } from './masterBus';
+import { buildMasterFxChain } from './masterFx';
 import { buildReverbBus } from './reverbImpulse';
 import { SmplrLoader } from './smplrLoader';
 import { audibleDynamicIds, sectionActivity } from './sectionCasting';
@@ -69,8 +70,10 @@ import { exportProjectToMidi } from './midiExporter';
 import {
   dynamicChannels as projectDynamicChannels,
   meterLabel,
+  hasActiveMasterFx,
   type AcousticSpace,
   type ArrangementAutomation,
+  type MasterFxRack,
   type UniversalProject,
 } from '../types/universal';
 import {
@@ -207,6 +210,8 @@ export interface RenderExportOptions {
   dryStem?: boolean;
   /** v3.18 — performance model override; defaults to the project's own field. */
   performance?: 'legacy' | 'v2';
+  /** v3.18 — master FX rack override; defaults to the document's rack. */
+  masterFx?: MasterFxRack;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -409,7 +414,12 @@ function buildMasterBus(
   project: SongProject,
   crackle: boolean,
   random: Rng,
-  options: { acoustics?: AcousticSpace; dryStem?: boolean } = {},
+  options: {
+    acoustics?: AcousticSpace;
+    dryStem?: boolean;
+    masterFx?: MasterFxRack;
+    seed?: number;
+  } = {},
 ): MasterBus {
   const dryStem = options.dryStem === true;
   const tapeShaper = ctx.createWaveShaper();
@@ -435,7 +445,17 @@ function buildMasterBus(
     masterDrive.connect(masterFilter).connect(ctx.destination);
   } else {
     masterDrive.connect(tapeShaper);
-    tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
+    tapeShaper.connect(masterFilter);
+    // v3.18 — serial master FX rack, inserted before the glue compressor.
+    // Empty or fully bypassed racks are not built at all (legacy byte identity).
+    if (hasActiveMasterFx(options.masterFx)) {
+      const fx = buildMasterFxChain(ctx, options.masterFx, project.bpm, options.seed ?? 1);
+      masterFilter.connect(fx.input);
+      fx.output.connect(compressor);
+    } else {
+      masterFilter.connect(compressor);
+    }
+    compressor.connect(ctx.destination);
   }
 
   // v3.10 — same conditioning as the live engine: 25 Hz guard, < 120 Hz mono.
@@ -588,6 +608,7 @@ export async function renderUniversalExport(
     sectionActivity: sectionActivity(project),
     transitions: options.transitions ?? project.master.transitions === true,
     performance: options.performance ?? project.performance,
+    masterFx: options.masterFx ?? project.masterFx,
     automation: options.automation ?? project.automation,
     acoustics: options.acoustics ?? project.acoustics,
   });
@@ -705,6 +726,8 @@ export async function renderSongExport(
   } = buildMasterBus(ctx, project, crackle, random, {
     acoustics: options.acoustics,
     dryStem: options.dryStem,
+    masterFx: options.masterFx,
+    seed: options.seed ?? project.variationSeed ?? 1,
   });
 
   // v3.2 — the drawn envelopes, resolved by the same module the live engine

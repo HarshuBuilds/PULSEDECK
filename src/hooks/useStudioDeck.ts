@@ -21,6 +21,7 @@ import {
 } from '../agent/actionDispatcher';
 import { applyWriteNotation } from '../agent/notationAction';
 import { applySectionVariation } from '../agent/arrangementAction';
+import { applyChannelStripPatch, applyFxAction } from '../agent/mixAction';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '../audio/AudioEngine';
 import { channelDefaultsFor, getInstrument } from '../audio/instrumentCatalog';
 import type { HookVoice } from '../audio/voices/metallicHook';
@@ -81,8 +82,12 @@ import {
   ACOUSTIC_SPACES,
   channelStripOf,
   dynamicChannels as selectDynamicChannels,
+  masterFxOf,
+  normalizeCompressor,
+  normalizeFxRack,
   type ArrangementAutomation,
   type ChannelStrip,
+  type MasterFxRack,
   type TrackChannel,
   type UniversalProject,
 } from '../types/universal';
@@ -210,6 +215,9 @@ export function useStudioDeck() {
   const [dynamicChannels, setDynamicChannels] = useState<TrackChannel[]>(() =>
     selectDynamicChannels(bootDocument.project),
   );
+  const [masterFx, setMasterFxState] = useState<MasterFxRack>(() =>
+    masterFxOf(bootDocument.project),
+  );
 
   const engineRef = useRef<AudioEngine | null>(null);
   if (engineRef.current === null) {
@@ -314,6 +322,7 @@ export function useStudioDeck() {
     const document = universalRef.current;
     engine.setTimeSignature(document.musical.timeSignature);
     engine.setAcousticSpace(document.acoustics);
+    engine.setMasterFx(document.masterFx ?? null);
   }, [engine]);
 
   /* ---------------- narration ---------------- */
@@ -350,6 +359,7 @@ export function useStudioDeck() {
       universalRef.current = next;
       const extras = selectDynamicChannels(next);
       setDynamicChannels(extras);
+      setMasterFxState(masterFxOf(next));
 
       if (options.mixOnly) {
         engine.applyDynamicChannelMix(extras);
@@ -359,6 +369,7 @@ export function useStudioDeck() {
       }
 
       engine.setArrangementAutomation(next.automation ?? null);
+      engine.setMasterFx(next.masterFx ?? null);
 
       if (previous.musical.timeSignature !== next.musical.timeSignature) {
         engine.setTimeSignature(next.musical.timeSignature);
@@ -501,12 +512,39 @@ export function useStudioDeck() {
       const document = universalRef.current;
       const channel = document.tracks.find((entry) => entry.id === channelId);
       if (!channel) return;
-      const strip = { ...channelStripOf(channel), ...patch };
+      const base = channelStripOf(channel);
+      const strip: ChannelStrip = {
+        ...base,
+        ...patch,
+        ...(patch.compressor !== undefined
+          ? {
+              compressor:
+                normalizeCompressor({ ...(base.compressor ?? { enabled: true }), ...patch.compressor }) ??
+                base.compressor,
+            }
+          : {}),
+      };
       applyUniversalDocument(updateTrackChannel(document, channelId, { strip }), {
         mixOnly: true,
         record: `Adjusted ${channel.name} strip`,
         coalesceKey: `strip-${channelId}`,
       });
+    },
+    [applyUniversalDocument],
+  );
+
+  const changeMasterFx = useCallback(
+    (next: MasterFxRack) => {
+      const rack = normalizeFxRack(next);
+      const document = universalRef.current;
+      applyUniversalDocument(
+        {
+          ...document,
+          ...(rack.units.length > 0 ? { masterFx: rack } : { masterFx: undefined }),
+          metadata: { ...document.metadata, updatedAt: Date.now() },
+        },
+        { mixOnly: true, record: 'Changed master FX rack', coalesceKey: 'master-fx' },
+      );
     },
     [applyUniversalDocument],
   );
@@ -1643,6 +1681,43 @@ export function useStudioDeck() {
         return;
       }
 
+      case 'set_channel_strip': {
+        const locked = currentLocks.mix?.strips?.[action.trackId] === true;
+        if (locked) {
+          blocked('🔒 Blocked · this channel strip is locked by you');
+          return;
+        }
+        try {
+          const result = applyChannelStripPatch(universalRef.current, action.trackId, action.strip);
+          applyUniversalDocument(result.project, { mixOnly: true, record: 'Agent updated a channel strip' });
+          finish('completed', [
+            { label: 'Channel', from: action.trackId, to: action.trackId },
+            { label: 'Fields', from: '—', to: Object.keys(action.strip).join(', ') },
+          ]);
+        } catch (error) {
+          blocked(error instanceof Error ? error.message : 'Could not update that strip.');
+        }
+        return;
+      }
+
+      case 'set_fx': {
+        if (currentLocks.mix?.fx) {
+          blocked('🔒 Blocked · the master FX rack is locked by you');
+          return;
+        }
+        try {
+          const result = applyFxAction(universalRef.current, action);
+          applyUniversalDocument(result.project, { mixOnly: true, record: 'Agent updated the FX rack' });
+          finish('completed', [
+            { label: 'FX', from: '—', to: action.op },
+            { label: 'Units', from: '—', to: String(result.rack.units.length) },
+          ]);
+        } catch (error) {
+          blocked(error instanceof Error ? error.message : 'Could not update the FX rack.');
+        }
+        return;
+      }
+
       case 'develop_section':
       case 'add_response': {
         try {
@@ -1980,6 +2055,7 @@ export function useStudioDeck() {
     changeHookVoice,
     changeHumanize,
     changeMeter,
+    changeMasterFx,
     changeMix,
     changeScale,
     changeTempo,
@@ -2012,6 +2088,7 @@ export function useStudioDeck() {
     drawAutomation,
     duplicateProject: library.duplicateProject,
     dynamicChannels,
+    masterFx,
     editChannelNotes,
     editStep,
     engine,

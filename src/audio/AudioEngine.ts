@@ -44,8 +44,11 @@ import {
   stepsPerBar as stepsInMeter,
   type AcousticSpace,
   type ArrangementAutomation,
+  hasActiveMasterFx,
+  normalizeFxRack,
   type ChannelBackend,
   type ChannelStrip,
+  type MasterFxRack,
   type TimeSignature,
   type TrackChannel,
 } from '../types/universal';
@@ -62,6 +65,7 @@ import { ChannelRack } from './channelRack';
 import { buildPingPongDelayBus, computeSidechainReleaseSec, type PingPongDelayBus } from './fxBuses';
 import { buildSoftCeilingLimiter, prepareLimiterWorklet } from './limiter';
 import { applyMasterGlue, buildMasterConditioning, type MasterConditioning } from './masterBus';
+import { buildMasterFxChain, type MasterFxChain } from './masterFx';
 import { buildReverbBus, createVelvetReverbImpulse, type ReverbBus } from './reverbImpulse';
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
@@ -205,6 +209,9 @@ export class AudioEngine {
   private tapeShaper!: WaveShaperNode;
   private masterFilter!: BiquadFilterNode;
   private compressor!: DynamicsCompressorNode;
+  /** v3.18 — optional master FX rack between the DJ filter and the glue comp. */
+  private masterFxRack: MasterFxRack = { units: [] };
+  private masterFxChain: MasterFxChain | null = null;
   /** v3.10 — soft-ceiling limiter right before the analyser (−1.0 dBTP). */
   private limiter!: WaveShaperNode;
   /** v3.10 — lookahead worklet that replaces the shaper when it loads. */
@@ -564,6 +571,36 @@ export class AudioEngine {
         this.ctx.currentTime,
       );
     }
+    this.emit(this.getSnapshot());
+  }
+
+  /** Route masterFilter → FX rack (when active) → glue compressor. */
+  private connectMasterFilter(ctx: BaseAudioContext): void {
+    try {
+      this.masterFilter.disconnect();
+    } catch {
+      // Not connected yet.
+    }
+    this.masterFxChain?.dispose();
+    this.masterFxChain = null;
+    if (hasActiveMasterFx(this.masterFxRack)) {
+      this.masterFxChain = buildMasterFxChain(
+        ctx,
+        this.masterFxRack,
+        this.project.bpm,
+        this.project.variationSeed ?? 1,
+      );
+      this.masterFilter.connect(this.masterFxChain.input);
+      this.masterFxChain.output.connect(this.compressor);
+    } else {
+      this.masterFilter.connect(this.compressor);
+    }
+  }
+
+  /** v3.18 — replace the master FX rack live; empty/bypassed short-circuits. */
+  setMasterFx(rack: MasterFxRack | null): void {
+    this.masterFxRack = normalizeFxRack(rack);
+    if (this.ctx) this.connectMasterFilter(this.ctx);
     this.emit(this.getSnapshot());
   }
 
@@ -1393,9 +1430,9 @@ export class AudioEngine {
 
     this.limiter = buildSoftCeilingLimiter(ctx);
 
-    this.tapeShaper
-      .connect(this.masterFilter)
-      .connect(this.compressor)
+    this.tapeShaper.connect(this.masterFilter);
+    this.connectMasterFilter(ctx);
+    this.compressor
       .connect(this.limiter)
       .connect(this.analyser)
       .connect(this.masterGain)

@@ -33,6 +33,7 @@ import {
   stylesTool,
   templatesTool,
   validateScriptTool,
+  mixTool,
 } from './tools';
 import { genreTemplate } from '../src/music/recipes';
 import { loadSongFile } from './songFiles';
@@ -324,6 +325,22 @@ export const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: 'pulsedeck_mix',
+    description:
+      'Read the mix/effects model (strip and compressor ranges, FX unit types, defaults, presets, actions) and the current master FX rack and channel strips of a saved song or project snapshot. Optional op=set_strip or op=set_fx validates and applies one mix edit through the same normalized action pipeline as the studio.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        song: { type: 'string', description: 'Song file path (or library title).' },
+        project: { type: 'object', description: 'A schema-2 project snapshot instead of a file.' },
+        op: { type: 'string', enum: ['info', 'set_strip', 'set_fx'], description: 'Operation; default info.' },
+        trackId: { type: 'string', description: 'Channel id for set_strip.' },
+        strip: { type: 'object', description: 'Strip/compressor patch for set_strip.' },
+        fx: { type: 'object', description: 'set_fx fields: { op, preset?, units?, index?, bypass? }.' },
+      },
+    },
+  },
+  {
     name: 'pulsedeck_improve',
     description:
       'Audit, deterministically repair and save a song in one call. Returns the repairs applied, before/after audits and remaining recommendations. Set live=true to push the improved song into the open studio.',
@@ -376,6 +393,8 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       return mixDoctorTool(args);
     case 'pulsedeck_measure':
       return measureTool(args);
+    case 'pulsedeck_mix':
+      return mixTool(args);
     case 'pulsedeck_improve': {
       const result = await improveTool(args);
       if (args.live === true && typeof result.path === 'string') {
