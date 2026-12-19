@@ -49,6 +49,7 @@ import {
   sanitizeSections,
 } from './actionDispatcher';
 import { applyWriteNotation } from './notationAction';
+import { applySectionVariation } from './arrangementAction';
 
 export interface SessionState {
   project: SongProject;
@@ -224,6 +225,19 @@ export function applyAction(state: SessionState, action: AgentAction): void {
         startBar: action.startBar,
         bars: action.bars,
         replace: action.replace,
+      });
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'develop_section':
+    case 'add_response': {
+      const variation = action.type === 'add_response' ? 'answer' : action.variation;
+      const result = applySectionVariation(state.universal, {
+        sectionIndex: action.sectionIndex,
+        variation,
+        trackId: action.trackId,
       });
       state.universal = result.project;
       state.project = projectToLegacy(result.project);

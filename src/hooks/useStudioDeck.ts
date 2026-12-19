@@ -20,6 +20,7 @@ import {
   targetForAction,
 } from '../agent/actionDispatcher';
 import { applyWriteNotation } from '../agent/notationAction';
+import { applySectionVariation } from '../agent/arrangementAction';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '../audio/AudioEngine';
 import { channelDefaultsFor, getInstrument } from '../audio/instrumentCatalog';
 import type { HookVoice } from '../audio/voices/metallicHook';
@@ -1638,6 +1639,27 @@ export function useStudioDeck() {
           ]);
         } catch (error) {
           blocked(error instanceof Error ? error.message : 'Could not write that notation.');
+        }
+        return;
+      }
+
+      case 'develop_section':
+      case 'add_response': {
+        try {
+          const variation = action.type === 'add_response' ? 'answer' : action.variation;
+          const result = applySectionVariation(universalRef.current, {
+            sectionIndex: action.sectionIndex,
+            variation,
+            trackId: action.trackId,
+          });
+          applyUniversalDocument(result.project);
+          finish('completed', [
+            { label: 'Section', from: String(result.sectionIndex + 1), to: String(result.sectionIndex + 1) },
+            { label: 'Variation', from: '—', to: result.variation },
+            { label: 'Notes', from: '—', to: String(result.notesChanged) },
+          ]);
+        } catch (error) {
+          blocked(error instanceof Error ? error.message : 'Could not vary that section.');
         }
         return;
       }

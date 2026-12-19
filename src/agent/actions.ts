@@ -458,6 +458,39 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'develop_section': {
+      const sectionIndex = Math.round(numberIn(raw.sectionIndex, 0, 63) ?? 0);
+      const validVariations = ['repeat', 'answer', 'invert', 'octave', 'displace', 'thin'] as const;
+      const variation = validVariations.includes(raw.variation as (typeof validVariations)[number])
+        ? (raw.variation as (typeof validVariations)[number])
+        : 'answer';
+      if (raw.variation !== undefined && variation !== raw.variation) {
+        throw new ActionError(
+          `develop_section.variation must be one of ${validVariations.join(', ')}.`,
+        );
+      }
+      const action: ActionOf<'develop_section'> = {
+        type: 'develop_section',
+        sectionIndex,
+        variation,
+      };
+      const trackId = textIn(raw.trackId, 64);
+      if (trackId) action.trackId = trackId;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'add_response': {
+      const sectionIndex = Math.round(numberIn(raw.sectionIndex, 0, 63) ?? 0);
+      const action: ActionOf<'add_response'> = { type: 'add_response', sectionIndex };
+      const trackId = textIn(raw.trackId, 64);
+      if (trackId) action.trackId = trackId;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
     case 'arrange_timeline': {
       const sections = parseSections(raw.sections);
       if (!sections) {
@@ -512,7 +545,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -603,6 +636,17 @@ export const ACTION_SCHEMA = {
     startBar: 'integer 0–255 (default 0)',
     bars: 'integer 1–256 (default: parsed line length; tiles to fill)',
     replace: 'boolean (default true; false appends)',
+    note: 'optional',
+  },
+  develop_section: {
+    sectionIndex: 'integer 0–63 — index into the project sections',
+    variation: ['repeat', 'answer', 'invert', 'octave', 'displace', 'thin'],
+    trackId: 'optional channel id; omitted = every cast channel in the section',
+    note: 'optional',
+  },
+  add_response: {
+    sectionIndex: 'integer 0–63 — target section; answers the previous section call',
+    trackId: 'optional channel id',
     note: 'optional',
   },
   arrange_timeline: {

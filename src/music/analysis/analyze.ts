@@ -17,6 +17,7 @@ import {
   type UniversalSection,
 } from '../../types/universal';
 import { spectralClash } from '../patternSearch';
+import { laneRepeatSimilarity } from '../arrangement';
 import type { SongScript } from '../script';
 
 export interface SongAudit {
@@ -37,6 +38,8 @@ export interface SongAudit {
   parts: number;
   /** Notes outside their instrument's playable range. */
   outOfRange: number;
+  /** v3.18 — adjacent 4-bar repeat similarity per lane (0…1). */
+  repeatSimilarity?: number;
 }
 
 export function auditTemplate(script: SongScript, project: UniversalProject): SongAudit {
@@ -93,7 +96,25 @@ export function auditTemplate(script: SongScript, project: UniversalProject): So
     silentBars,
     parts: sounding.length,
     outOfRange,
+    repeatSimilarity: projectRepeatSimilarity(project, barTicks),
   };
+}
+
+/** Average adjacent 4-bar repeat similarity over the sounding lanes. */
+function projectRepeatSimilarity(project: UniversalProject, barTicks: number): number {
+  const lanes = project.tracks.filter(
+    (channel) => !channel.legacyTrackId && channel.notes.length > 0,
+  );
+  let sum = 0;
+  let counted = 0;
+  for (const lane of lanes) {
+    const value = laneRepeatSimilarity(lane.notes, barTicks, 4);
+    if (value > 0) {
+      sum += value;
+      counted += 1;
+    }
+  }
+  return counted > 0 ? Math.round((sum / counted) * 1000) / 1000 : 0;
 }
 
 /** The roadmap's P3 acceptance thresholds. */
@@ -106,6 +127,7 @@ export const TEMPLATE_GATES = {
   minEnergyDelta: 0.2,
   maxSilentBars: 0,
   maxOutOfRange: 0,
+  maxRepeatSimilarity: 0.95,
 } as const;
 
 export interface GateFailure {
@@ -126,6 +148,14 @@ export function auditFailures(audit: SongAudit): GateFailure[] {
   check('energyDelta', audit.energyDelta >= TEMPLATE_GATES.minEnergyDelta, audit.energyDelta, '≥0.20');
   check('silentBars', audit.silentBars <= TEMPLATE_GATES.maxSilentBars, audit.silentBars, '0');
   check('outOfRange', audit.outOfRange <= TEMPLATE_GATES.maxOutOfRange, audit.outOfRange, '0');
+  if (typeof audit.repeatSimilarity === 'number') {
+    check(
+      'repeatSimilarity',
+      audit.repeatSimilarity <= TEMPLATE_GATES.maxRepeatSimilarity,
+      audit.repeatSimilarity,
+      '≤0.95',
+    );
+  }
   return failures;
 }
 
@@ -138,6 +168,8 @@ export interface ProjectAudit extends SongAudit {
   clash: number;
   /** Per-section energy: cast density blended with the block's drive target. */
   energy: number[];
+  /** v3.18 — adjacent 4-bar repeat similarity across sounding lanes (0…1). */
+  repeatSimilarity: number;
 }
 
 const round = (value: number, places: number): number => {
@@ -348,6 +380,7 @@ export function analyzeProject(project: UniversalProject): ProjectAudit {
     outOfRange,
     clash: clashBars > 0 ? round(weightedClash / clashBars, 3) : 0,
     energy,
+    repeatSimilarity: projectRepeatSimilarity(project, barTicks),
   };
 }
 
@@ -363,7 +396,8 @@ export interface AuditRecommendation {
     | 'add_melody'
     | 'shift_octave'
     | 'pan_spread'
-    | 'thin_part';
+    | 'thin_part'
+    | 'vary_sections';
   trackId?: string;
   delta?: number;
   reason: string;
@@ -399,6 +433,13 @@ export function buildRecommendations(
         reason: `${bad} note(s) in ${channel.name} sit outside ${range[0]}–${range[1]}.`,
       });
     }
+  }
+
+  if (audit.repeatSimilarity > LIVE_AUDIT_GATES.maxRepeatSimilarity) {
+    recommendations.push({
+      action: 'vary_sections',
+      reason: `Adjacent 4-bar windows repeat at ${Math.round(audit.repeatSimilarity * 100)}%; add answer/variation transforms.`,
+    });
   }
 
   if (audit.energyDelta < 0.2) {
@@ -461,4 +502,5 @@ export const LIVE_AUDIT_GATES = {
   maxClash: 0.45,
   maxOutOfRange: 0,
   maxSilentBars: 0,
+  maxRepeatSimilarity: 0.95,
 } as const;

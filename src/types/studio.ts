@@ -335,6 +335,21 @@ export type AgentAction =
       replace?: boolean;
       note?: string;
     }
+  | {
+      /** Agentic Phase 4 — vary/develop one section (answer, invert, octave, displace, thin). */
+      type: 'develop_section';
+      sectionIndex: number;
+      variation: 'repeat' | 'answer' | 'invert' | 'octave' | 'displace' | 'thin';
+      trackId?: string;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 4 — add a call-and-response answer section from the previous section. */
+      type: 'add_response';
+      sectionIndex: number;
+      trackId?: string;
+      note?: string;
+    }
   | { type: 'arrange_timeline'; sections: SongSection[]; note?: string }
   | {
       /** v3.7 — replace the open document from a validated schema-2 project. */

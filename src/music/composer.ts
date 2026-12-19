@@ -1,3 +1,5 @@
+import { sectionTransformPlan } from './arrangement';
+import { applySectionVariation } from '../agent/arrangementAction';
 /**
  * PulseDeck — structured song composer (v2.1).
  *
@@ -127,6 +129,8 @@ export interface SongBrief {
   evolve?: boolean;
   /** Enable automatic transition FX (risers, crashes, impacts) & bar fills. */
   transitions?: boolean;
+  /** v3.18 — vary repeated sections (answer/invert/octave/thin) instead of tiling. */
+  arrangementVariation?: boolean;
 }
 
 export interface ComposerWarning {
@@ -981,6 +985,18 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
 
   // 9. Final validation: every note must sit inside its instrument's range.
   project = clampToInstrumentRanges(project, warnings);
+
+  // 9b. v3.18 — optional arrangement variation: transform repeated sections
+  //     with a deterministic plan picked from section energy.
+  if (brief.arrangementVariation === true && project.sections.length > 1) {
+    const plan = sectionTransformPlan(
+      project.sections.map((section) => section.energy ?? 0.7),
+    );
+    plan.forEach((variation, index) => {
+      if (index === 0 || variation === 'repeat') return;
+      project = applySectionVariation(project, { sectionIndex: index, variation }).project;
+    });
+  }
 
   // 10. A deterministic identity, so two identical compose calls produce the
   //    same document rather than two different timestamped ids.

@@ -238,6 +238,9 @@ export function targetForAction(
       return 'stage';
     case 'write_notation':
       return `channel-${action.trackId}`;
+    case 'develop_section':
+    case 'add_response':
+      return `section-${action.sectionIndex}`;
     case 'arrange_timeline':
       return 'section-0';
     case 'load_project':
@@ -347,6 +350,18 @@ export function describeAction(action: AgentAction): {
         message: action.note ?? `✍️ Writing ${action.kind ?? 'notes'} onto ${action.trackId}`,
         tone: 'action',
         label: 'SCORE',
+      };
+    case 'develop_section':
+      return {
+        message: action.note ?? `🧬 Developing section ${action.sectionIndex + 1} (${action.variation})`,
+        tone: 'action',
+        label: 'DEVELOP',
+      };
+    case 'add_response':
+      return {
+        message: action.note ?? `💬 Answering section ${Math.max(0, action.sectionIndex)} with a response`,
+        tone: 'action',
+        label: 'RESPONSE',
       };
     case 'arrange_timeline': {
       const bars = action.sections.reduce((total, section) => total + section.bars, 0);

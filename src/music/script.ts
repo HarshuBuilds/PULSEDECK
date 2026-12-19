@@ -68,6 +68,14 @@ import {
 import { SCALES, keyTonic } from './scales';
 import { bellJitter, createRng, partRng, seedFrom, type Rng } from './random';
 import {
+  SECTION_VARIATIONS,
+  answerPhrase,
+  varyBassline,
+  varyDrums,
+  varyLane,
+  type SectionVariation,
+} from './arrangement';
+import {
   STYLE_ALIASES,
   STYLE_PERSONA,
   createSilentProject,
@@ -137,6 +145,10 @@ export interface ScriptSection {
   progression?: number[];
   /** Why this section exists — read by agents and the template audit. */
   why?: string;
+  /** v3.18 — variation transform applied to this section's parts. */
+  variation?: SectionVariation;
+  /** v3.18 — shorthand for variation: 'answer' (call-and-response from the previous section). */
+  answer?: boolean;
 }
 
 export interface ScriptHarmony {
@@ -430,6 +442,24 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
           })
       : undefined;
 
+    const variationRaw = entry.variation;
+    let variation: SectionVariation | undefined;
+    if (variationRaw !== undefined) {
+      if (
+        typeof variationRaw === 'string' &&
+        (SECTION_VARIATIONS as readonly string[]).includes(variationRaw)
+      ) {
+        variation = variationRaw as SectionVariation;
+      } else if (variationRaw !== 'repeat') {
+        warnings.push({
+          field: `form.${index}.variation`,
+          message: `Unknown variation \"${String(variationRaw)}\" — using repeat.`,
+        });
+      }
+    } else if (entry.answer === true) {
+      variation = 'answer';
+    }
+
     return {
       name: (text(entry.name, 24) ?? `SECTION ${index + 1}`).toUpperCase(),
       bars: clamp(integer(entry.bars, 8), 1, 64),
@@ -438,6 +468,8 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       progression:
         entry.progression === undefined ? undefined : degrees(entry.progression, [0, 5, 3, 4]),
       why: text(entry.why, 160),
+      ...(variation ? { variation } : {}),
+      ...(entry.answer === true ? { answer: true } : {}),
     };
   });
 
@@ -1517,6 +1549,63 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
           durationTicks: Math.round(TICKS_PER_STEP * 0.8),
         });
       });
+    }
+  });
+
+  // 4b. Section variation transforms (call/answer/invert/octave/displace/thin).
+  let rangeCursor = 0;
+  const sectionRanges = script.form.map((section) => {
+    const range = { start: rangeCursor * barTicks, end: (rangeCursor + section.bars) * barTicks };
+    rangeCursor += section.bars;
+    return range;
+  });
+  script.form.forEach((section, sectionIndex) => {
+    const variation: SectionVariation | undefined =
+      section.answer === true ? 'answer' : section.variation;
+    if (!variation || variation === 'repeat') return;
+    const range = sectionRanges[sectionIndex]!;
+    const previous = sectionRanges[sectionIndex - 1];
+    const cast = new Set(section.parts ?? script.parts.map((part) => part.id));
+    for (const part of script.parts) {
+      if (!cast.has(part.id)) continue;
+      const list = notesByPart.get(part.id)!;
+      const inside = list.filter((note) => note.tick >= range.start && note.tick < range.end);
+      if (inside.length === 0) continue;
+      const isDrums = part.role === 'drums' || part.role === 'percussion';
+      const isBass = part.role === 'bass';
+      const instrument = getInstrument(part.instrumentId);
+      const options = {
+        scale,
+        barTicks,
+        startTick: range.start,
+        spanTicks: Math.max(barTicks, range.end - range.start),
+        range: instrument?.noteRange,
+      };
+      const prefix = `var-${part.id}-${sectionIndex}`;
+      let transformed: NoteEvent[];
+      if (variation === 'answer') {
+        const previousNotes = previous
+          ? list
+              .filter((note) => note.tick >= previous.start && note.tick < previous.end)
+              .map((note) => ({ ...note, tick: note.tick - previous.start + range.start }))
+          : [];
+        const source = previousNotes.length > 0 ? previousNotes : inside;
+        transformed = isDrums
+          ? varyDrums(source, { ...options, idPrefix: prefix })
+          : isBass
+            ? varyBassline(source, { ...options, degreeShift: 1, idPrefix: prefix })
+            : answerPhrase(source, { ...options, degreeShift: 1, idPrefix: prefix });
+      } else if (isDrums) {
+        transformed = varyDrums(inside, { ...options, idPrefix: prefix });
+      } else if (isBass && variation !== 'thin') {
+        transformed = varyBassline(inside, { ...options, degreeShift: 2, idPrefix: prefix });
+      } else {
+        transformed = varyLane(inside, variation, { ...options, idPrefix: prefix });
+      }
+      notesByPart.set(part.id, [
+        ...list.filter((note) => !(note.tick >= range.start && note.tick < range.end)),
+        ...transformed,
+      ]);
     }
   });
 
