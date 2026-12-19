@@ -19,6 +19,7 @@ import {
   sanitizeSections,
   targetForAction,
 } from '../agent/actionDispatcher';
+import { applyWriteNotation } from '../agent/notationAction';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '../audio/AudioEngine';
 import { channelDefaultsFor, getInstrument } from '../audio/instrumentCatalog';
 import type { HookVoice } from '../audio/voices/metallicHook';
@@ -1616,6 +1617,28 @@ export function useStudioDeck() {
       case 'set_acoustics': {
         changeAcousticSpace(action.space);
         finish('completed', [{ label: 'Space', from: '—', to: action.space }]);
+        return;
+      }
+
+      case 'write_notation': {
+        try {
+          const next = applyWriteNotation(universalRef.current, {
+            trackId: action.trackId,
+            score: action.score,
+            kind: action.kind,
+            startBar: action.startBar,
+            bars: action.bars,
+            replace: action.replace,
+          });
+          applyUniversalDocument(next.project);
+          finish('completed', [
+            { label: 'Channel', from: action.trackId, to: action.trackId },
+            { label: 'Notes added', from: '—', to: String(next.notesAdded) },
+            { label: 'Bars', from: String(next.startBar), to: String(next.startBar + next.bars) },
+          ]);
+        } catch (error) {
+          blocked(error instanceof Error ? error.message : 'Could not write that notation.');
+        }
         return;
       }
 

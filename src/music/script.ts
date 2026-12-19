@@ -45,6 +45,15 @@ import {
   type ChordQuality,
 } from './theory';
 import { colourChord, type ProgressionDefinition } from './harmony/progressions';
+import {
+  chordDegreeInScale,
+  firstNotationError,
+  parseChordSymbol,
+  parseDrumPattern,
+  parseNoteLine,
+  type NotationResult,
+  type ParsedChord,
+} from './scoreNotation';
 import { getGroove, turnaround } from './rhythm/grooves';
 import {
   createMotif,
@@ -111,6 +120,10 @@ export interface ScriptPart {
   volume?: number;
   pan?: number;
   reverbSend?: number;
+  /** Agentic v2 — compact score notation for this part (absolute pitches / drum alphabet). */
+  score?: string;
+  /** Agentic v2 — response phrase; alternates with `score` every two bars. */
+  answer?: string;
 }
 
 export interface ScriptSection {
@@ -141,6 +154,8 @@ export interface ScriptHarmony {
   borrowed?: boolean;
   /** Exact scale degrees that take the borrowed major quality. */
   borrowedDegrees?: number[];
+  /** Agentic v2 — chord symbols per bar, e.g. ["Cmaj9", "Am7", "F#m7b5", "G/B"]. */
+  chords?: string[];
 }
 
 export interface ScriptMix {
@@ -169,6 +184,8 @@ export interface SongScript {
   humanize?: number;
   /** Free-text intent, preserved for the agent and the user. */
   notes?: string;
+  /** Agentic Phase 3 — performance randomness model; absent = legacy. */
+  performance?: 'legacy' | 'v2';
 }
 
 export interface ScriptWarning {
@@ -346,6 +363,34 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       else warnings.push({ field: `parts.${index}.pattern`, message: `Unknown pattern "${patternRaw}" — using ${pattern}.` });
     }
 
+    const isDrumPart =
+      role === 'drums' ||
+      role === 'percussion' ||
+      instrument.category === 'drums' ||
+      /kit|drum|perc/i.test(instrument.instrumentId);
+    const parsePartLine = (value: unknown, field: string): string | undefined => {
+      if (value === undefined) return undefined;
+      if (typeof value !== 'string') {
+        throw new ScriptError(`Part ${id}: ${field} must be a string of notation tokens.`);
+      }
+      const parsed = isDrumPart
+        ? parseDrumPattern(value, { meter })
+        : parseNoteLine(value, { meter });
+      const firstError = firstNotationError(parsed);
+      if (firstError) {
+        throw new ScriptError(`Part ${id} ${field}: ${firstError}`);
+      }
+      if (parsed.bars === 0 && parsed.events.length === 0) {
+        warnings.push({ field: `parts.${index}.${field}`, message: `Part ${id} ${field} is empty.` });
+      }
+      for (const warning of parsed.warnings) {
+        warnings.push({ field: `parts.${index}.${field}`, message: `Part ${id} ${field}: ${warning}` });
+      }
+      return value.slice(0, 4000);
+    };
+    const score = parsePartLine(entry.score, 'score');
+    const answer = parsePartLine(entry.answer, 'answer');
+
     parts.push({
       id,
       name: text(entry.name, 24),
@@ -357,6 +402,8 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       volume: clamp(Number(entry.volume ?? 0.85), 0, 1),
       pan: clamp(Number(entry.pan ?? instrument.defaultPan), -1, 1),
       reverbSend: clamp(Number(entry.reverbSend ?? instrument.reverbSend), 0, 1),
+      ...(score !== undefined ? { score } : {}),
+      ...(answer !== undefined ? { answer } : {}),
     });
   });
 
@@ -437,6 +484,40 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
     warnings.push({ field: 'harmony.borrowedDegrees', message: 'borrowedDegrees must be an array — ignored.' });
   }
 
+  // Agentic v2 — authored chord symbols per bar.
+  let chords: string[] | undefined;
+  if (harmonyRaw.chords !== undefined) {
+    if (!Array.isArray(harmonyRaw.chords)) {
+      throw new ScriptError('harmony.chords must be an array of chord symbols.');
+    }
+    const parsedChords: string[] = [];
+    harmonyRaw.chords.slice(0, 32).forEach((entry, barIndex) => {
+      if (typeof entry !== 'string') {
+        throw new ScriptError(`harmony.chords bar ${barIndex + 1}: expected a chord symbol string.`);
+      }
+      const chord = parseChordSymbol(entry);
+      if (!chord) {
+        throw new ScriptError(
+          `harmony.chords bar ${barIndex + 1}: unknown chord symbol "${entry}" (try Cmaj9, Bm7, F#m7b5, G/B).`,
+        );
+      }
+      parsedChords.push(chord.symbol);
+    });
+    if (parsedChords.length > 0) chords = parsedChords;
+    if (harmonyRaw.chords.length > 32) {
+      warnings.push({ field: 'harmony.chords', message: 'Only the first 32 chord symbols are used.' });
+    }
+  }
+
+  let performance: 'legacy' | 'v2' | undefined;
+  if (raw.performance !== undefined) {
+    if (raw.performance === 'v2' || raw.performance === 'legacy') {
+      performance = raw.performance;
+    } else {
+      warnings.push({ field: 'performance', message: 'performance must be "legacy" or "v2" — using legacy.' });
+    }
+  }
+
   const mixRaw = isRecord(raw.mix) ? raw.mix : {};
   const spaceRaw = text(mixRaw.space, 24) as AcousticSpaceId | undefined;
   const space =
@@ -460,6 +541,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
       seventh: harmonyRaw.seventh === true,
       ...(slashBassDegree !== undefined ? { slashBassDegree } : {}),
       ...(borrowedDegrees.length > 0 ? { borrowedDegrees } : {}),
+      ...(chords !== undefined ? { chords } : {}),
     },
     parts,
     mix: {
@@ -472,6 +554,7 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
     },
     humanize: clamp(Number(raw.humanize ?? 0.35), 0, 1),
     notes: text(raw.notes, 500),
+    ...(performance !== undefined ? { performance } : {}),
   };
 
   return { script, warnings };
@@ -512,6 +595,27 @@ interface Context {
   voicing: Map<string, number[]>;
   rng: Rng;
   warnings: ScriptWarning[];
+  /** Agentic v2 — parsed chord symbols per bar, when authored. */
+  chordSymbols: ParsedChord[];
+  /** Agentic v2 — parsed score/answer lines per part. */
+  partLines: Map<string, { score?: NotationResult; answer?: NotationResult }>;
+}
+
+function chordFromSymbol(context: Context, symbol: ParsedChord): Chord {
+  const keyPc = ((context.theory.rootMidi % 12) + 12) % 12;
+  const root = 60 + symbol.rootPc;
+  const notes = symbol.intervals.map((interval) => root + interval);
+  const bass = context.theory.rootMidi + (((symbol.bassPc - keyPc) % 12 + 12) % 12);
+  const degree = chordDegreeInScale(symbol, context.script.key as ScaleName) ?? 0;
+  const known = (Object.keys(SEVENTH) as string[]).includes(symbol.quality) ||
+    ['major', 'minor', 'diminished', 'augmented', 'major7', 'minor7', 'dominant7', 'minor9', 'major9', 'diminished7', 'sus2', 'sus4', 'add9', 'power'].includes(symbol.quality);
+  return {
+    degree,
+    bass,
+    root,
+    quality: known ? (symbol.quality as ChordQuality) : 'major',
+    notes,
+  };
 }
 
 function chordAt(
@@ -520,6 +624,10 @@ function chordAt(
   section?: ScriptSection,
   segment = 0,
 ): Chord {
+  if (context.chordSymbols.length > 0) {
+    const index = (globalBar * Math.max(1, context.chordsPerBar) + segment) % context.chordSymbols.length;
+    return chordFromSymbol(context, context.chordSymbols[index]!);
+  }
   const progression = section?.progression ?? context.progression;
   const index = (globalBar * context.chordsPerBar + segment) % progression.length;
   const degree = progression[index] ?? 0;
@@ -1182,6 +1290,35 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     voicing: new Map(),
     rng,
     warnings,
+    chordSymbols: (script.harmony?.chords ?? [])
+      .map((symbol) => parseChordSymbol(symbol))
+      .filter((chord): chord is ParsedChord => chord !== null),
+    partLines: new Map(
+      script.parts.map((part) => {
+        const instrument = getInstrument(part.instrumentId);
+        const isDrum =
+          part.role === 'drums' ||
+          part.role === 'percussion' ||
+          instrument?.category === 'drums' ||
+          /kit|drum|perc/i.test(part.instrumentId);
+        const parseLine = (value: string | undefined): NotationResult | undefined => {
+          if (value === undefined) return undefined;
+          const parsed = isDrum
+            ? parseDrumPattern(value, { meter })
+            : parseNoteLine(value, { meter });
+          const firstError = firstNotationError(parsed);
+          if (firstError) throw new ScriptError(`Part ${part.id}: ${firstError}`);
+          return parsed;
+        };
+        return [
+          part.id,
+          {
+            ...(part.score !== undefined ? { score: parseLine(part.score) } : {}),
+            ...(part.answer !== undefined ? { answer: parseLine(part.answer) } : {}),
+          },
+        ];
+      }),
+    ),
   };
 
   let project = migrateProject(createSilentProject(), { persona, source: 'script' }).project;
@@ -1261,6 +1398,52 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       for (const part of script.parts) {
         if (!cast.has(part.id)) continue;
         const list = notesByPart.get(part.id)!;
+        const lines = context.partLines.get(part.id);
+        if (lines && (lines.score || lines.answer)) {
+          let line: NotationResult;
+          let localBar: number;
+          if (lines.score && lines.answer) {
+            // Call-and-response: two bars of call, two bars of answer.
+            const phraseBar = globalBar % 4;
+            if (phraseBar < 2) {
+              line = lines.score;
+              localBar = phraseBar % Math.max(1, lines.score.bars);
+            } else {
+              line = lines.answer;
+              localBar = (phraseBar - 2) % Math.max(1, lines.answer.bars);
+            }
+          } else if (lines.score) {
+            line = lines.score;
+            localBar = globalBar % Math.max(1, lines.score.bars);
+          } else {
+            line = lines.answer!;
+            localBar = globalBar % Math.max(1, line.bars);
+          }
+          const lineBars = Math.max(1, line.bars);
+          const longest = Math.max(lines.score?.bars ?? 0, lines.answer?.bars ?? 0);
+          if (bar === 0 && longest > section.bars) {
+            warnings.push({
+              field: `parts.${part.id}`,
+              message: `Score spans ${longest} bar(s) but section "${section.name}" holds ${section.bars} — extra bars are trimmed.`,
+            });
+          }
+          const sourceBar = Math.min(lineBars - 1, localBar);
+          const startTick = sourceBar * barTicks;
+          const endTick = startTick + barTicks;
+          for (const event of line.events) {
+            if (event.tick < startTick || event.tick >= endTick) continue;
+            list.push({
+              id: `script-${part.id}-${sectionIndex}-${bar}-${list.length}`,
+              tick: barStart + (event.tick - startTick),
+              pitch: [...event.pitch],
+              velocity: [...event.velocity],
+              durationTicks: Math.max(TICKS_PER_STEP, Math.round(event.durationTicks)),
+              ...(event.glide ? { glide: true } : {}),
+              ...(event.expression ? { expression: { ...event.expression } } : {}),
+            });
+          }
+          continue;
+        }
         generatePartBar(
           context,
           part,
@@ -1439,11 +1622,14 @@ export const SONG_SCRIPT_SCHEMA = {
   form: 'ScriptSection[] — { name, bars 1–64, energy 0–1, parts?: partId[], progression?: degrees[], why?: string }',
   harmony: '{ progression: degrees[], chordsPerBar: 1|2|4 (or harmonicRhythm: 1|2), seventh: boolean, slashBassDegree: 0–13, borrowed: boolean, borrowedDegrees: degrees[] }',
   parts:
-    'ScriptPart[] — { id, role, instrumentId, pattern, octave −2…2, density 0.1–1, volume, pan, reverbSend }',
+    'ScriptPart[] — { id, role, instrumentId, pattern, octave −2…2, density 0.1–1, volume, pan, reverbSend, score?, answer? }',
+  notation:
+    'optional part.score / part.answer — note line "C4:2 D4 E4! | G4> A4", drum grid "k - h k | s - h k", or harmony.chords ["Cmaj9", "Am7", "F#m7b5", "G/B"]',
   patterns: PATTERNS,
   mix: '{ space, filterHz, drive, sidechain, swing }',
   spaces: Object.keys(ACOUSTIC_SPACES),
   humanize: 'number 0–1 (default 0.35)',
+  performance: ['legacy', 'v2'],
   notes: 'free-text intent',
 } as const;
 

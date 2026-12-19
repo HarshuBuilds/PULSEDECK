@@ -13,6 +13,13 @@
 
 import { sanitizeSections } from './actionDispatcher';
 import { migrateProject } from '../state/migrations';
+import {
+  firstNotationError,
+  parseChordSymbol,
+  parseDrumPattern,
+  parseNoteLine,
+  NOTATION_MAX_LENGTH,
+} from '../music/scoreNotation';
 import { getInstrument } from '../audio/instrumentCatalog';
 import { ENSEMBLE_IDS, getEnsemble } from '../music/genreEnsembles';
 import { SCALES } from '../music/scales';
@@ -393,6 +400,64 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'write_notation': {
+      const trackId = textIn(raw.trackId, 64);
+      if (!trackId) throw new ActionError('write_notation needs a "trackId" (a channel id).');
+      if (typeof raw.score !== 'string' || raw.score.trim() === '') {
+        throw new ActionError('write_notation needs a non-empty "score" string.');
+      }
+      if (raw.score.length > NOTATION_MAX_LENGTH) {
+        throw new ActionError(`write_notation.score is limited to ${NOTATION_MAX_LENGTH} characters.`);
+      }
+      const kind =
+        raw.kind === 'notes' || raw.kind === 'drums' || raw.kind === 'chords'
+          ? raw.kind
+          : undefined;
+      if (raw.kind !== undefined && kind === undefined) {
+        throw new ActionError('write_notation.kind must be notes, drums or chords.');
+      }
+      // Validate tokens now so a bad notation string never reaches a studio.
+      if (kind === 'chords') {
+        const tokens = raw.score.split(/\s+/).filter((token) => token && token !== '|');
+        tokens.forEach((token, index) => {
+          if (!parseChordSymbol(token)) {
+            throw new ActionError(
+              `write_notation bar ${index + 1}: unknown chord symbol "${token}".`,
+            );
+          }
+        });
+      } else if (kind === 'drums') {
+        const parsed = parseDrumPattern(raw.score);
+        const firstError = firstNotationError(parsed);
+        if (firstError) throw new ActionError(`write_notation: ${firstError}`);
+      } else if (kind === 'notes') {
+        const parsed = parseNoteLine(raw.score);
+        const firstError = firstNotationError(parsed);
+        if (firstError) throw new ActionError(`write_notation: ${firstError}`);
+      } else {
+        // Kind omitted: accept either a note line or a drum alphabet grid.
+        const parsedNotes = parseNoteLine(raw.score);
+        const parsedDrums = parseDrumPattern(raw.score);
+        if (firstNotationError(parsedNotes) && firstNotationError(parsedDrums)) {
+          throw new ActionError(`write_notation: ${firstNotationError(parsedNotes)}`);
+        }
+      }
+      const action: ActionOf<'write_notation'> = {
+        type: 'write_notation',
+        trackId,
+        score: raw.score.trim(),
+      };
+      if (kind) action.kind = kind;
+      const startBar = numberIn(raw.startBar, 0, 255);
+      const bars = numberIn(raw.bars, 1, 256);
+      if (startBar !== undefined) action.startBar = Math.round(startBar);
+      if (bars !== undefined) action.bars = Math.round(bars);
+      if (raw.replace === false) action.replace = false;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
     case 'arrange_timeline': {
       const sections = parseSections(raw.sections);
       if (!sections) {
@@ -447,7 +512,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -529,6 +594,15 @@ export const ACTION_SCHEMA = {
   },
   set_acoustics: {
     space: Object.keys(ACOUSTIC_SPACES),
+    note: 'optional',
+  },
+  write_notation: {
+    trackId: 'a dynamic channel id from now.channels',
+    score: 'compact notation string (max 4000 chars): notes "C4:2 D4 E4! | G4> A4" or drums "k - h k | s - h k" or chords "Cmaj9 Am7"',
+    kind: ['notes', 'drums', 'chords'],
+    startBar: 'integer 0–255 (default 0)',
+    bars: 'integer 1–256 (default: parsed line length; tiles to fill)',
+    replace: 'boolean (default true; false appends)',
     note: 'optional',
   },
   arrange_timeline: {

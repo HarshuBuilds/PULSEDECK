@@ -48,6 +48,7 @@ import {
   padFromDegrees,
   sanitizeSections,
 } from './actionDispatcher';
+import { applyWriteNotation } from './notationAction';
 
 export interface SessionState {
   project: SongProject;
@@ -214,6 +215,20 @@ export function applyAction(state: SessionState, action: AgentAction): void {
         acoustics: { ...ACOUSTIC_SPACES[action.space] },
       };
       break;
+
+    case 'write_notation': {
+      const result = applyWriteNotation(state.universal, {
+        trackId: action.trackId,
+        score: action.score,
+        kind: action.kind,
+        startBar: action.startBar,
+        bars: action.bars,
+        replace: action.replace,
+      });
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
 
     case 'arrange_timeline':
       project.sections = sanitizeSections(action.sections);

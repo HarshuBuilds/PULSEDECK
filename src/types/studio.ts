@@ -322,6 +322,17 @@ export type AgentAction =
       space: 'dry' | 'studio' | 'room' | 'hall' | 'plate' | 'cathedral';
       note?: string;
     }
+  | {
+      /** Agentic Phase 2 — write a compact score line, drum pattern or chord line onto a channel. */
+      type: 'write_notation';
+      trackId: string;
+      score: string;
+      kind?: 'notes' | 'drums' | 'chords';
+      startBar?: number;
+      bars?: number;
+      replace?: boolean;
+      note?: string;
+    }
   | { type: 'arrange_timeline'; sections: SongSection[]; note?: string }
   | {
       /** v3.7 — replace the open document from a validated schema-2 project. */

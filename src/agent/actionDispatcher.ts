@@ -34,6 +34,9 @@ export type AgentTarget =
   | `knob-${'drive' | 'sidechain' | 'swing' | 'filter'}`
   | `track-${TrackId}`
   | `section-${number}`
+  | `channel-${string}`
+  | 'fx-rack'
+  | 'space'
   | 'transport'
   | 'stage';
 
@@ -233,6 +236,8 @@ export function targetForAction(
       // Dynamic tracks have no fixed pad in the shipped four-lane deck, so the
       // Ghost Cursor narrates from the stage instead of pointing at a lane.
       return 'stage';
+    case 'write_notation':
+      return `channel-${action.trackId}`;
     case 'arrange_timeline':
       return 'section-0';
     case 'load_project':
@@ -336,6 +341,12 @@ export function describeAction(action: AgentAction): {
         message: action.note ?? `🏛 Setting the acoustic space to ${action.space}`,
         tone: 'action',
         label: 'SPACE',
+      };
+    case 'write_notation':
+      return {
+        message: action.note ?? `✍️ Writing ${action.kind ?? 'notes'} onto ${action.trackId}`,
+        tone: 'action',
+        label: 'SCORE',
       };
     case 'arrange_timeline': {
       const bars = action.sections.reduce((total, section) => total + section.bars, 0);
