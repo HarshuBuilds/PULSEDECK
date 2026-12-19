@@ -51,6 +51,7 @@ import {
 import { applyWriteNotation } from './notationAction';
 import { applySectionVariation } from './arrangementAction';
 import { applyChannelStripPatch, applyFxAction } from './mixAction';
+import { applySpatialAction } from './spatialAction';
 
 export interface SessionState {
   project: SongProject;
@@ -241,6 +242,13 @@ export function applyAction(state: SessionState, action: AgentAction): void {
 
     case 'set_fx': {
       const result = applyFxAction(state.universal, action);
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'set_spatial': {
+      const result = applySpatialAction(state.universal, action);
       state.universal = result.project;
       state.project = projectToLegacy(result.project);
       break;

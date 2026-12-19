@@ -242,6 +242,8 @@ export function targetForAction(
       return `channel-${action.trackId}`;
     case 'set_fx':
       return 'fx-rack';
+    case 'set_spatial':
+      return 'space';
     case 'develop_section':
     case 'add_response':
       return `section-${action.sectionIndex}`;
@@ -374,6 +376,18 @@ export function describeAction(action: AgentAction): {
                 : '✨ Rebuilding the master FX rack'),
         tone: 'action',
         label: 'FX',
+      };
+    case 'set_spatial':
+      return {
+        message:
+          action.note ??
+          (action.clear
+            ? '🌌 Turning the spatial stage off'
+            : action.preset
+              ? `🌌 Loading the ${action.preset} spatial preset`
+              : `🌌 Setting spatial stage to ${action.mode ?? 'spatial'}`),
+        tone: 'action',
+        label: 'SPACE',
       };
     case 'develop_section':
       return {

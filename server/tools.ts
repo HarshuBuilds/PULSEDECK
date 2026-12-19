@@ -58,6 +58,7 @@ import { GENRE_TEMPLATES } from '../src/music/recipes';
 import { describeChannels } from '../src/agent/session';
 import { normalizeAction } from '../src/agent/actions';
 import { applyChannelStripPatch, applyFxAction } from '../src/agent/mixAction';
+import { applySpatialAction } from '../src/agent/spatialAction';
 import { mixInfoFor } from './mixInfo';
 import { migrateProject } from '../src/state/migrations';
 import { addTrackChannel, removeTrackChannel, updateTrackChannel } from '../src/state/universalProject';
@@ -846,7 +847,7 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
 
   let applied: Record<string, unknown> | undefined;
   const op = asString(args.op);
-  if (op === 'set_strip' || op === 'set_fx') {
+  if (op === 'set_strip' || op === 'set_fx' || op === 'set_spatial') {
     const raw =
       op === 'set_strip'
         ? {
@@ -854,7 +855,9 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
             trackId: asString(args.trackId ?? args.channelId),
             strip: isRecord(args.strip) ? args.strip : {},
           }
-        : { type: 'set_fx', ...(isRecord(args.fx) ? args.fx : { preset: asString(args.preset) }) };
+        : op === 'set_fx'
+          ? { type: 'set_fx', ...(isRecord(args.fx) ? args.fx : { preset: asString(args.preset) }) }
+          : { type: 'set_spatial', ...(isRecord(args.spatial) ? args.spatial : args) };
     const action = normalizeAction(raw);
     if (action.type === 'set_channel_strip') {
       const result = applyChannelStripPatch(project, action.trackId, action.strip);
@@ -864,6 +867,10 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
       const result = applyFxAction(project, action);
       project = result.project;
       applied = { type: action.type, op: action.op, rack: result.rack };
+    } else if (action.type === 'set_spatial') {
+      const result = applySpatialAction(project, action);
+      project = result.project;
+      applied = { type: action.type, spatial: result.spatial };
     }
     if (loadedPath) {
       const saved = await saveSongFile(project, {
@@ -876,7 +883,7 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
       loadedPath = saved.path;
     }
   } else if (op && op !== 'info') {
-    throw new Error('mix.op must be info, set_strip or set_fx.');
+    throw new Error('mix.op must be info, set_strip, set_fx or set_spatial.');
   }
 
   return {

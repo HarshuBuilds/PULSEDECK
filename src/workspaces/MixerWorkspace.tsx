@@ -15,10 +15,12 @@ import {
 } from '../types/studio';
 import {
   FX_PRESET_LIST,
+  SPATIAL_PRESET_LIST,
   NEUTRAL_COMPRESSOR,
   channelStripOf,
   type ChannelStrip,
   type MasterFxRack,
+  type SpatialConfig,
   type TrackChannel,
 } from '../types/universal';
 import { getInstrument } from '../audio/instrumentCatalog';
@@ -62,6 +64,9 @@ export interface MixerWorkspaceProps {
   /** v3.18 — master FX rack and its live change handler. */
   masterFx?: MasterFxRack;
   onMasterFx?: (rack: MasterFxRack) => void;
+  /** v3.18 — spatial / 8D stage and its change handler. */
+  spatial?: SpatialConfig | null;
+  onSpatial?: (config: SpatialConfig | null) => void;
 }
 
 const STRIP_META: Record<TrackId, { code: string; name: string; color: string }> = {
@@ -94,6 +99,8 @@ export function MixerWorkspace({
   onDynamicRetry,
   masterFx,
   onMasterFx,
+  spatial,
+  onSpatial,
 }: MixerWorkspaceProps) {
   const [userStripPresets, setUserStripPresets] = useState<StripPreset[]>(() =>
     loadUserStripPresets(),
@@ -125,6 +132,43 @@ export function MixerWorkspace({
             channels={dynamicChannels}
             onStrip={onDynamicStrip}
           />
+        ) : null}
+        {onSpatial ? (
+          <div className="rounded-xl border border-white/[0.08] bg-deck-950/60 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                Space · {spatial ? `${spatial.mode}${spatial.orbitRateHz > 0 ? ` · orbit ${spatial.orbitRateHz} Hz` : ''}` : 'off'}
+              </span>
+              <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onSpatial(null)}
+                  className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                    !spatial
+                      ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
+                      : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
+                  }`}
+                >
+                  Off
+                </button>
+                {SPATIAL_PRESET_LIST.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    title={preset.detail}
+                    onClick={() => onSpatial(preset.config)}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      spatial?.preset === preset.id
+                        ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
+                        : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
+                    }`}
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
         ) : null}
         {masterFx && onMasterFx ? (
           <div className="rounded-xl border border-white/[0.08] bg-deck-950/60 p-3">

@@ -84,6 +84,7 @@ export interface StudioLocks {
   mix?: {
     strips?: Record<string, boolean>;
     fx?: boolean;
+    spatial?: boolean;
   };
 }
 
@@ -92,7 +93,7 @@ export function createEmptyLocks(): StudioLocks {
     tracks: { drums: false, bass808: false, hook: false, pad: false },
     arrangement: false,
     macros: { drive: false, sidechain: false, swing: false, filter: false },
-    mix: { strips: {}, fx: false },
+    mix: { strips: {}, fx: false, spatial: false },
   };
 }
 
@@ -361,6 +362,22 @@ export type AgentAction =
       units?: FxUnit[];
       index?: number;
       bypass?: boolean;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 7 — set the spatial / 8D master stage. */
+      type: 'set_spatial';
+      clear?: boolean;
+      preset?: string;
+      mode?: 'off' | 'spatial' | 'hall' | 'crossfeed' | 'orbit';
+      azimuthDeg?: number;
+      width?: number;
+      depth?: number;
+      crossfeed?: number;
+      orbitRateHz?: number;
+      orbitPattern?: 'circle' | 'figure8' | 'pendulum' | 'spiral';
+      bassMono?: number;
+      syncToStage?: boolean;
       note?: string;
     }
   | {

@@ -28,6 +28,8 @@ import {
   FX_PRESETS,
   FX_UNIT_TYPES,
   MAX_MASTER_FX_UNITS,
+  SPATIAL_PRESETS,
+  normalizeSpatialConfig,
   TIME_SIGNATURES,
   TRACK_ROLES,
   normalizeFxUnit,
@@ -406,6 +408,100 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'set_spatial': {
+      const action: ActionOf<'set_spatial'> = { type: 'set_spatial' };
+      const hasParams =
+        raw.mode !== undefined ||
+        raw.azimuthDeg !== undefined ||
+        raw.width !== undefined ||
+        raw.depth !== undefined ||
+        raw.crossfeed !== undefined ||
+        raw.orbitRateHz !== undefined ||
+        raw.orbitPattern !== undefined ||
+        raw.bassMono !== undefined ||
+        raw.syncToStage !== undefined;
+      if (raw.clear === true) {
+        action.clear = true;
+      } else if (typeof raw.preset === 'string') {
+        if (!(raw.preset in SPATIAL_PRESETS)) {
+          throw new ActionError(
+            `Unknown spatial preset "${raw.preset}". Known: ${Object.keys(SPATIAL_PRESETS).join(', ')}.`,
+          );
+        }
+        action.preset = raw.preset;
+        if (hasParams) {
+          const parsed = normalizeSpatialConfig({ ...SPATIAL_PRESETS[raw.preset], ...raw });
+          if (parsed) {
+            action.mode = parsed.mode;
+            action.azimuthDeg = parsed.azimuthDeg;
+            action.width = parsed.width;
+            action.depth = parsed.depth;
+            action.crossfeed = parsed.crossfeed;
+            action.orbitRateHz = parsed.orbitRateHz;
+            action.orbitPattern = parsed.orbitPattern;
+            action.bassMono = parsed.bassMono;
+            action.syncToStage = parsed.syncToStage;
+          }
+          delete action.preset;
+        }
+      } else if (hasParams) {
+        const mode = raw.mode;
+        if (
+          mode !== undefined &&
+          mode !== 'off' &&
+          mode !== 'spatial' &&
+          mode !== 'hall' &&
+          mode !== 'crossfeed' &&
+          mode !== 'orbit'
+        ) {
+          throw new ActionError('set_spatial.mode must be off, spatial, hall, crossfeed or orbit.');
+        }
+        const pattern = raw.orbitPattern;
+        if (
+          pattern !== undefined &&
+          pattern !== 'circle' &&
+          pattern !== 'figure8' &&
+          pattern !== 'pendulum' &&
+          pattern !== 'spiral'
+        ) {
+          throw new ActionError('set_spatial.orbitPattern must be circle, figure8, pendulum or spiral.');
+        }
+        const num = (key: string, min: number, max: number): number | undefined => {
+          const value = raw[key];
+          if (value === undefined) return undefined;
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            throw new ActionError(`set_spatial.${key} must be a finite number.`);
+          }
+          return Math.min(max, Math.max(min, value));
+        };
+        const parsed = normalizeSpatialConfig({
+          mode: mode ?? 'spatial',
+          ...(raw.azimuthDeg !== undefined ? { azimuthDeg: raw.azimuthDeg } : {}),
+          ...(raw.width !== undefined ? { width: raw.width } : {}),
+          ...(raw.depth !== undefined ? { depth: raw.depth } : {}),
+          ...(raw.crossfeed !== undefined ? { crossfeed: raw.crossfeed } : {}),
+          ...(raw.orbitRateHz !== undefined ? { orbitRateHz: raw.orbitRateHz } : {}),
+          ...(raw.orbitPattern !== undefined ? { orbitPattern: raw.orbitPattern } : {}),
+          ...(raw.bassMono !== undefined ? { bassMono: raw.bassMono } : {}),
+          syncToStage: raw.syncToStage === true,
+        });
+        if (!parsed) throw new ActionError('set_spatial received invalid parameters.');
+        if (mode !== undefined) action.mode = parsed.mode;
+        action.azimuthDeg = num('azimuthDeg', -90, 90) ?? parsed.azimuthDeg;
+        action.width = num('width', 0, 2) ?? parsed.width;
+        action.depth = num('depth', 0, 1) ?? parsed.depth;
+        action.crossfeed = num('crossfeed', 0, 1) ?? parsed.crossfeed;
+        action.orbitRateHz = num('orbitRateHz', 0, 2) ?? parsed.orbitRateHz;
+        action.orbitPattern = parsed.orbitPattern;
+        action.bassMono = num('bassMono', 0, 400) ?? parsed.bassMono;
+        if (raw.syncToStage !== undefined) action.syncToStage = raw.syncToStage === true;
+      } else {
+        throw new ActionError('set_spatial needs clear, a preset or mode/parameter fields.');
+      }
+      if (raw.note !== undefined) action.note = String(raw.note);
+      return action as ActionOf<'set_spatial'>;
+    }
+
     case 'write_notation': {
       const trackId = textIn(raw.trackId, 64);
       if (!trackId) throw new ActionError('write_notation needs a "trackId" (a channel id).');
@@ -673,7 +769,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, set_spatial, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -794,6 +890,20 @@ export const ACTION_SCHEMA = {
     units: 'FxUnit[] — { type: chorus|phaser|tremolo|lofi, bypass?, params? } (op set)',
     index: 'integer 0–7 (op bypass)',
     bypass: 'boolean (op bypass)',
+    note: 'optional',
+  },
+  set_spatial: {
+    clear: 'true removes the spatial stage',
+    preset: Object.keys(SPATIAL_PRESETS),
+    mode: ['off', 'spatial', 'hall', 'crossfeed', 'orbit'],
+    azimuthDeg: '−90…90',
+    width: '0…2',
+    depth: '0…1',
+    crossfeed: '0…1',
+    orbitRateHz: '0…2',
+    orbitPattern: ['circle', 'figure8', 'pendulum', 'spiral'],
+    bassMono: '0…400 Hz',
+    syncToStage: 'boolean',
     note: 'optional',
   },
   develop_section: {

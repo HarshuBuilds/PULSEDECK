@@ -22,6 +22,7 @@ import {
 import { applyWriteNotation } from '../agent/notationAction';
 import { applySectionVariation } from '../agent/arrangementAction';
 import { applyChannelStripPatch, applyFxAction } from '../agent/mixAction';
+import { applySpatialAction } from '../agent/spatialAction';
 import { AudioEngine, type EngineSnapshot, type TrackMix, type TrackMixState } from '../audio/AudioEngine';
 import { channelDefaultsFor, getInstrument } from '../audio/instrumentCatalog';
 import type { HookVoice } from '../audio/voices/metallicHook';
@@ -83,11 +84,13 @@ import {
   channelStripOf,
   dynamicChannels as selectDynamicChannels,
   masterFxOf,
+  spatialOf,
   normalizeCompressor,
   normalizeFxRack,
   type ArrangementAutomation,
   type ChannelStrip,
   type MasterFxRack,
+  type SpatialConfig,
   type TrackChannel,
   type UniversalProject,
 } from '../types/universal';
@@ -217,6 +220,9 @@ export function useStudioDeck() {
   );
   const [masterFx, setMasterFxState] = useState<MasterFxRack>(() =>
     masterFxOf(bootDocument.project),
+  );
+  const [spatial, setSpatialState] = useState<SpatialConfig | null>(() =>
+    spatialOf(bootDocument.project),
   );
 
   const engineRef = useRef<AudioEngine | null>(null);
@@ -360,6 +366,7 @@ export function useStudioDeck() {
       const extras = selectDynamicChannels(next);
       setDynamicChannels(extras);
       setMasterFxState(masterFxOf(next));
+      setSpatialState(spatialOf(next));
 
       if (options.mixOnly) {
         engine.applyDynamicChannelMix(extras);
@@ -544,6 +551,22 @@ export function useStudioDeck() {
           metadata: { ...document.metadata, updatedAt: Date.now() },
         },
         { mixOnly: true, record: 'Changed master FX rack', coalesceKey: 'master-fx' },
+      );
+    },
+    [applyUniversalDocument],
+  );
+
+  const changeSpatial = useCallback(
+    (next: SpatialConfig | null) => {
+      const document = universalRef.current;
+      const active = next && next.mode !== 'off' ? next : undefined;
+      applyUniversalDocument(
+        {
+          ...document,
+          ...(active ? { spatial: active } : { spatial: undefined }),
+          metadata: { ...document.metadata, updatedAt: Date.now() },
+        },
+        { mixOnly: true, record: 'Changed spatial stage', coalesceKey: 'spatial' },
       );
     },
     [applyUniversalDocument],
@@ -1718,6 +1741,23 @@ export function useStudioDeck() {
         return;
       }
 
+      case 'set_spatial': {
+        if (currentLocks.mix?.spatial) {
+          blocked('🔒 Blocked · the spatial stage is locked by you');
+          return;
+        }
+        try {
+          const result = applySpatialAction(universalRef.current, action);
+          applyUniversalDocument(result.project, {
+            mixOnly: true,
+            record: 'Agent updated the spatial stage',
+          });
+          pushPill(action.note ?? '🌌 Spatial stage updated', 'info');
+        } catch (error) {
+          blocked(error instanceof Error ? error.message : 'Spatial change failed');
+        }
+        return;
+      }
       case 'develop_section':
       case 'add_response': {
         try {
@@ -2057,6 +2097,7 @@ export function useStudioDeck() {
     changeMeter,
     changeMasterFx,
     changeMix,
+    changeSpatial,
     changeScale,
     changeTempo,
     channels,
@@ -2089,6 +2130,7 @@ export function useStudioDeck() {
     duplicateProject: library.duplicateProject,
     dynamicChannels,
     masterFx,
+    spatial,
     editChannelNotes,
     editStep,
     engine,

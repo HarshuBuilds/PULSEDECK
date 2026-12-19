@@ -930,6 +930,149 @@ export interface ProjectMetadata {
 }
 
 /** The canonical v1.1 song document. */
+/* ------------------------------------------------------------------ *
+ * v3.18 — Spatial / 8D master stage (Phase 7)
+ * ------------------------------------------------------------------ */
+
+export type SpatialMode = 'off' | 'spatial' | 'hall' | 'crossfeed' | 'orbit';
+export type SpatialOrbitPattern = 'circle' | 'figure8' | 'pendulum' | 'spiral';
+
+export interface SpatialConfig {
+  mode: SpatialMode;
+  /** Static azimuth in degrees, −90 (left) … +90 (right). */
+  azimuthDeg: number;
+  /** Stereo width 0…2 (1 = neutral). */
+  width: number;
+  /** Early-reflection / head-shadow depth 0…1. */
+  depth: number;
+  /** Crossfeed mix 0…1. */
+  crossfeed: number;
+  /** Orbit LFO rate in Hz (0 = static azimuth). */
+  orbitRateHz: number;
+  orbitPattern: SpatialOrbitPattern;
+  /** Bass-mono crossover in Hz (0 = off, max 400). */
+  bassMono: number;
+  /** Preset id that last produced this config (informational). */
+  preset?: string;
+  /** Derive orbit phase from musical time so stage and audio orbit together. */
+  syncToStage?: boolean;
+}
+
+export const NEUTRAL_SPATIAL: SpatialConfig = {
+  mode: 'off',
+  azimuthDeg: 0,
+  width: 1,
+  depth: 0,
+  crossfeed: 0,
+  orbitRateHz: 0,
+  orbitPattern: 'circle',
+  bassMono: 0,
+  syncToStage: false,
+};
+
+export const SPATIAL_PRESETS: Record<string, SpatialConfig> = {
+  off: { ...NEUTRAL_SPATIAL, preset: 'off' },
+  'spatial-3d': {
+    mode: 'spatial',
+    azimuthDeg: -18,
+    width: 1.25,
+    depth: 0.5,
+    crossfeed: 0.12,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 120,
+    preset: 'spatial-3d',
+    syncToStage: false,
+  },
+  'concert-hall-3d': {
+    mode: 'hall',
+    azimuthDeg: 0,
+    width: 1.5,
+    depth: 0.8,
+    crossfeed: 0.22,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 160,
+    preset: 'concert-hall-3d',
+    syncToStage: false,
+  },
+  'audiophile-crossfeed': {
+    mode: 'crossfeed',
+    azimuthDeg: 0,
+    width: 1,
+    depth: 0.3,
+    crossfeed: 0.35,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 100,
+    preset: 'audiophile-crossfeed',
+    syncToStage: false,
+  },
+  'orbit-8d': {
+    mode: 'orbit',
+    azimuthDeg: 0,
+    width: 1,
+    depth: 0.45,
+    crossfeed: 0.14,
+    orbitRateHz: 0.12,
+    orbitPattern: 'circle',
+    bassMono: 110,
+    preset: 'orbit-8d',
+    syncToStage: true,
+  },
+};
+
+export const SPATIAL_PRESET_LIST: { id: string; name: string; detail: string; config: SpatialConfig }[] = [
+  { id: 'spatial-3d', name: 'Spatial 3D', detail: 'Open binaural stage with mild crossfeed', config: SPATIAL_PRESETS['spatial-3d']! },
+  { id: 'concert-hall-3d', name: 'Concert Hall 3D', detail: 'Wide hall depth and early reflections', config: SPATIAL_PRESETS['concert-hall-3d']! },
+  { id: 'audiophile-crossfeed', name: 'Audiophile Crossfeed', detail: 'Gentle speaker-like crossfeed', config: SPATIAL_PRESETS['audiophile-crossfeed']! },
+  { id: 'orbit-8d', name: 'Orbit 8D', detail: 'Slow 8D orbit synced to stage orbit', config: SPATIAL_PRESETS['orbit-8d']! },
+];
+
+const SPATIAL_MODES: SpatialMode[] = ['off', 'spatial', 'hall', 'crossfeed', 'orbit'];
+const SPATIAL_PATTERNS: SpatialOrbitPattern[] = ['circle', 'figure8', 'pendulum', 'spiral'];
+
+/** Normalise a partial spatial config; clamps every field to legal ranges. */
+export function normalizeSpatialConfig(raw: unknown): SpatialConfig | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const num = (key: string, fallback: number, min: number, max: number): number => {
+    const n = Number(value[key]);
+    return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+  };
+  const mode = SPATIAL_MODES.includes(value.mode as SpatialMode)
+    ? (value.mode as SpatialMode)
+    : 'spatial';
+  const pattern = SPATIAL_PATTERNS.includes(value.orbitPattern as SpatialOrbitPattern)
+    ? (value.orbitPattern as SpatialOrbitPattern)
+    : 'circle';
+  return {
+    mode,
+    azimuthDeg: num('azimuthDeg', 0, -90, 90),
+    width: num('width', 1, 0, 2),
+    depth: num('depth', 0.4, 0, 1),
+    crossfeed: num('crossfeed', 0, 0, 1),
+    orbitRateHz: num('orbitRateHz', 0, 0, 2),
+    orbitPattern: pattern,
+    bassMono: num('bassMono', 0, 0, 400),
+    ...(typeof value.preset === 'string' ? { preset: value.preset.slice(0, 40) } : {}),
+    ...(typeof value.syncToStage === 'boolean' ? { syncToStage: value.syncToStage } : {}),
+  };
+}
+
+/** Active spatial config for a project, or null when off/absent. */
+export function spatialOf(
+  project: Pick<UniversalProject, 'spatial'> | { spatial?: SpatialConfig } | null | undefined,
+): SpatialConfig | null {
+  const config = normalizeSpatialConfig(project?.spatial);
+  if (!config || config.mode === 'off') return null;
+  return config;
+}
+
+export function isSpatialActive(project: Pick<UniversalProject, 'spatial'> | null | undefined): boolean {
+  return spatialOf(project) !== null;
+}
+
 export interface UniversalProject {
   schemaVersion: typeof PROJECT_SCHEMA_VERSION;
   id: string;
@@ -948,6 +1091,8 @@ export interface UniversalProject {
   performance?: 'legacy' | 'v2';
   /** v3.18 — optional serial master FX rack (chorus/phaser/tremolo/lofi). */
   masterFx?: MasterFxRack;
+  /** v3.18 — optional spatial / 8D master stage (post-FX, pre-limiter). */
+  spatial?: SpatialConfig;
 }
 
 /* ------------------------------------------------------------------ *

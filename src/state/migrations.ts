@@ -50,6 +50,7 @@ import {
   channelStripOf,
   createNoteEvent,
   normalizeFxRack,
+  normalizeSpatialConfig,
   normalizeVoicePolish,
   drumMidiForVelocity,
   meterLabel,
@@ -851,6 +852,7 @@ function sanitizeUniversalProject(
   const acousticsId = parseAcoustics(raw.acoustics, DEFAULT_ACOUSTIC_SPACE);
   const automation = normalizeAutomation(raw.automation);
   const masterFx = normalizeFxRack(raw.masterFx);
+  const spatial = normalizeSpatialConfig(raw.spatial);
 
   const project: UniversalProject = {
     schemaVersion: PROJECT_SCHEMA_VERSION,
@@ -884,6 +886,7 @@ function sanitizeUniversalProject(
     },
     ...(hasAutomation(automation) ? { automation } : {}),
     ...(masterFx.units.length > 0 ? { masterFx } : {}),
+    ...(spatial ? { spatial } : {}),
     ...(raw.performance === 'v2' || raw.performance === 'legacy'
       ? { performance: raw.performance }
       : {}),

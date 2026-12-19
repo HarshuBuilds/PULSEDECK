@@ -64,6 +64,8 @@ import {
   masterDriveGain,
 } from './automation';
 import { integratedLoudness, normalizeToLufs, peakOf } from './loudness';
+import { processSpatialBlock } from './spatialCore';
+import { spatialOf } from '../types/universal';
 import { LIMITER_CEILING_DB, applyLookaheadLimiter } from './limiter';
 import { createZip, type ZipEntry } from './zipExport';
 import { exportProjectToMidi } from './midiExporter';
@@ -74,6 +76,7 @@ import {
   type AcousticSpace,
   type ArrangementAutomation,
   type MasterFxRack,
+  type SpatialConfig,
   type UniversalProject,
 } from '../types/universal';
 import {
@@ -212,6 +215,8 @@ export interface RenderExportOptions {
   performance?: 'legacy' | 'v2';
   /** v3.18 — master FX rack override; defaults to the document's rack. */
   masterFx?: MasterFxRack;
+  /** v3.18 — spatial / 8D config override; defaults to the document's config. */
+  spatial?: SpatialConfig;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -609,6 +614,7 @@ export async function renderUniversalExport(
     transitions: options.transitions ?? project.master.transitions === true,
     performance: options.performance ?? project.performance,
     masterFx: options.masterFx ?? project.masterFx,
+    spatial: options.spatial ?? project.spatial,
     automation: options.automation ?? project.automation,
     acoustics: options.acoustics ?? project.acoustics,
   });
@@ -1011,8 +1017,20 @@ export async function renderSongExport(
   }
 
   const rendered = await ctx.startRendering();
-  const left = rendered.getChannelData(0);
-  const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+  let left = rendered.getChannelData(0);
+  let right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+
+  // v3.18 — spatial / 8D master post-pass (post-FX, pre-normalise/limiter).
+  // Absent/off config leaves the rendered buffers untouched (byte-identical).
+  const spatial = spatialOf({ spatial: options.spatial });
+  if (spatial) {
+    const processed = processSpatialBlock(left, right, sampleRate, spatial, {
+      bpm: project.bpm,
+      startSec: 0,
+    });
+    left = processed.left;
+    right = processed.right;
+  }
 
   const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
   const bypassLimiter = options.dryStem === true;

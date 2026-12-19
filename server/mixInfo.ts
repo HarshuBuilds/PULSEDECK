@@ -11,6 +11,10 @@ import {
   compressorOf,
   masterFxOf,
   NEUTRAL_COMPRESSOR,
+  SPATIAL_PRESET_LIST,
+  SPATIAL_PRESETS,
+  spatialOf,
+  type SpatialConfig,
   type UniversalProject,
 } from '../src/types/universal';
 
@@ -39,9 +43,21 @@ export const MIX_FX_RANGES: Record<string, Record<string, { min: number; max: nu
   lofi: { toneHz: { min: 200, max: 20000 }, drive: { min: 0, max: 1 }, crackle: { min: 0, max: 1 }, mix: { min: 0, max: 1 } },
 };
 
+export const MIX_SPATIAL_RANGES = {
+  azimuthDeg: { min: -90, max: 90, unit: 'deg' },
+  width: { min: 0, max: 2, unit: 'ratio' },
+  depth: { min: 0, max: 1, unit: 'ratio' },
+  crossfeed: { min: 0, max: 1, unit: 'ratio' },
+  orbitRateHz: { min: 0, max: 2, unit: 'Hz' },
+  bassMono: { min: 0, max: 400, unit: 'Hz' },
+} as const;
+
+export const MIX_SPATIAL_PRESETS = Object.keys(SPATIAL_PRESETS);
+
 export const MIX_ACTIONS = [
   'set_channel_strip { trackId, strip: { lowDb?, midDb?, highDb?, hpfHz?, lpfHz?, delaySend?, drive?, compressor?: {...}|null } }',
   'set_fx { op: "preset"|"set"|"bypass"|"clear", preset?, units?, index?, bypass? }',
+  'set_spatial { clear?|preset?|mode?, azimuthDeg?, width?, depth?, crossfeed?, orbitRateHz?, orbitPattern?, bassMono?, syncToStage? }',
 ];
 
 export interface MixInfo {
@@ -54,6 +70,9 @@ export interface MixInfo {
   fxPresets: Array<{ id: string; name: string; detail: string }>;
   actions: string[];
   masterFx: ReturnType<typeof masterFxOf>;
+  spatial: SpatialConfig | null;
+  spatialPresets: Array<{ id: string; name: string; detail: string }>;
+  spatialRanges: typeof MIX_SPATIAL_RANGES;
   channels: Array<{
     id: string;
     name: string;
@@ -79,6 +98,13 @@ export function mixInfoFor(project: UniversalProject): MixInfo {
     })),
     actions: MIX_ACTIONS,
     masterFx: masterFxOf(project),
+    spatial: spatialOf(project),
+    spatialPresets: SPATIAL_PRESET_LIST.map((preset) => ({
+      id: preset.id,
+      name: preset.name,
+      detail: preset.detail,
+    })),
+    spatialRanges: MIX_SPATIAL_RANGES,
     channels: project.tracks.map((channel) => {
       const strip = channelStripOf(channel);
       return {
