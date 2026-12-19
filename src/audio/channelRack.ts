@@ -107,6 +107,8 @@ export class ChannelRack {
   private grooveTemplate: GrooveTemplateId | null = null;
   private humanize = 0;
   private songSeed = 1;
+  /** v3.18 — performance model for tracker expansion. */
+  private performance: 'legacy' | 'v2' = 'legacy';
   /** Steps in a bar, from the project meter. */
   private stepsPerBar = 16;
 
@@ -172,10 +174,12 @@ export class ChannelRack {
     humanize?: number;
     seed?: number;
     stepsPerBar?: number;
+    performance?: 'legacy' | 'v2';
   }): void {
     this.grooveTemplate = context.grooveTemplate ?? null;
     this.humanize = clamp01(context.humanize ?? 0);
     this.songSeed = Math.max(1, Math.round(context.seed ?? 1));
+    this.performance = context.performance === 'v2' ? 'v2' : 'legacy';
     if (context.stepsPerBar) this.stepsPerBar = Math.max(1, Math.round(context.stepsPerBar));
   }
 
@@ -470,6 +474,7 @@ export class ChannelRack {
             stepSeconds,
             groove: this.grooveTemplate,
             humanize: this.humanize,
+            performance: this.performance,
           },
         );
         if (!expanded.fires) continue;

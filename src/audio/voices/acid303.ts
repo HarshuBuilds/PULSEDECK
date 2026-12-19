@@ -6,6 +6,8 @@
  * its own squelching character instead of aliasing `Titan808`.
  */
 
+import { velocityCutoffHz } from '../velocityTimbre';
+
 const MIN_HZ = 20;
 const GLIDE_SEC = 0.075;
 const VIBRATO_HZ = 5.5;
@@ -124,10 +126,10 @@ export class Acid303Voice {
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.Q.value = accent ? 11.5 : 7.5;
-    const baseCutoff = 220 + velocity * 260;
+    const baseCutoff = velocityCutoffHz(velocity, 220, 260);
     const peakCutoff = Math.min(
       this.ctx.sampleRate * 0.44,
-      baseCutoff + 1100 + velocity * 1800 + (accent ? 2600 : 0),
+      velocityCutoffHz(velocity, 1320, 2060) + (accent ? 2600 : 0),
     );
     filter.frequency.setValueAtTime(peakCutoff, time);
     filter.frequency.exponentialRampToValueAtTime(

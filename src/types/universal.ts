@@ -657,6 +657,8 @@ export interface UniversalProject {
   variationSeed?: number;
   /** v3.2 — drawable filter / drive / volume automation over the bar grid. */
   automation?: ArrangementAutomation;
+  /** v3.18 — performance model; absent/legacy keeps old renders byte-identical. */
+  performance?: 'legacy' | 'v2';
 }
 
 /* ------------------------------------------------------------------ *

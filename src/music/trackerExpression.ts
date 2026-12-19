@@ -14,7 +14,9 @@
  */
 
 import { isGrooveTemplateId, grooveOffsetSteps, grooveVelocityScale } from './groove';
-import { deterministicRoll, humanizeDrift } from './humanize';
+import { deterministicRoll, humanizeDrift, humanizeDriftV2 } from './humanize';
+import { partRoll } from './random';
+import type { PerformanceModel } from './humanize';
 import type { GrooveTemplateId } from '../types/studio';
 
 export { deterministicRoll };
@@ -50,6 +52,8 @@ export interface TrackerContext {
   groove?: GrooveTemplateId | null;
   /** 0…1 seeded drift. */
   humanize?: number;
+  /** v3.18 — 'v2' swaps in per-part bell-curved drift and rolls; default legacy. */
+  performance?: PerformanceModel;
 }
 
 export interface TrackerSubTrigger {
@@ -100,13 +104,22 @@ export function expandTrackerEvent(
 
   const grooveSteps = grooveOffsetSteps(context.stepInBar, groove);
   const micro = clamp(event.microOffset ?? 0, -0.5, 0.5);
-  const feel = humanizeDrift(
-    context.songSeed,
-    context.barIndex,
-    context.stepInBar,
-    context.trackId,
-    humanize,
-  );
+  const v2 = context.performance === 'v2';
+  const feel = v2
+    ? humanizeDriftV2(
+        context.songSeed,
+        context.barIndex,
+        context.stepInBar,
+        context.trackId,
+        humanize,
+      )
+    : humanizeDrift(
+        context.songSeed,
+        context.barIndex,
+        context.stepInBar,
+        context.trackId,
+        humanize,
+      );
   const timeDrift = feel.timeSteps;
   const velocityDrift = feel.velocityScale;
 
@@ -118,11 +131,10 @@ export function expandTrackerEvent(
   );
 
   const chance = clamp(event.probability ?? 1, 0, 1);
-  const fires =
-    chance >= 1 ||
-    (chance > 0 &&
-      deterministicRoll(context.songSeed, context.barIndex, context.stepInBar, context.trackId) <
-        chance);
+  const roll = v2
+    ? partRoll(context.songSeed, context.trackId, context.barIndex, context.stepInBar)
+    : deterministicRoll(context.songSeed, context.barIndex, context.stepInBar, context.trackId);
+  const fires = chance >= 1 || (chance > 0 && roll < chance);
 
   const count = clamp(Math.round(event.ratchet ?? 1) || 1, 1, MAX_RATCHET);
   const levels = ratchetVelocities(count, event.ratchetSlope ?? 'flat');

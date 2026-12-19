@@ -160,6 +160,8 @@ export interface SongProject {
   grooveTemplate?: GrooveTemplateId;
   /** v3.10 — seeded timing/velocity humanisation, 0–1. */
   humanize?: number;
+  /** v3.18 — performance model; missing/legacy keeps old renders byte-identical. */
+  performance?: 'legacy' | 'v2';
 }
 
 /** The grid every lane is edited on. */

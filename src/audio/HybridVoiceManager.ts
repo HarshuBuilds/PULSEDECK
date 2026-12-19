@@ -23,6 +23,7 @@ import { MetallicHook } from './voices/metallicHook';
 import { PolyBlepVoice } from './voices/polyblepVoice';
 import { Titan808, DEFAULT_TITAN_PARAMS } from './voices/titan808';
 import { drumVoiceForPitch } from '../types/universal';
+import { articulationShape } from '../music/articulation';
 import {
   DRUM_BANDS,
   playDrumStep,
@@ -88,17 +89,19 @@ export interface ResolvedNote {
  */
 export function resolveNote(note: HybridNote): ResolvedNote {
   const expression = note.expression;
+  const shape = articulationShape(expression?.articulation);
   const accent = expression?.articulation === 'accent';
-  const staccato = expression?.articulation === 'staccato';
   const gainTrim = clamp(expression?.gain ?? 1, 0, 1.5);
   const bendSemitones = clamp(expression?.bendSemitones ?? 0, -2, 2);
   const vibratoDepth = clamp01(expression?.vibratoDepth ?? 0);
-  const durationSec = Math.max(0.02, note.durationSec * (staccato ? 0.45 : 1));
+  const durationSec = Math.max(0.02, note.durationSec * shape.durationScale);
 
   const voices: PitchedTrigger[] = note.pitches.map((pitch, index) => ({
     pitch,
     time: note.time + strumOffset(index, note.strumSec),
-    velocity: noteLevel(note.velocities[index] ?? 0.8, gainTrim, accent),
+    velocity: clamp01(
+      noteLevel(note.velocities[index] ?? 0.8, gainTrim, false) * shape.velocityScale,
+    ),
   }));
 
   return { voices, durationSec, bendSemitones, vibratoDepth, accent };
@@ -237,11 +240,12 @@ export class ChannelInstrument {
       if (!fellBack) return;
     }
 
+    const glide = note.glide === true || articulationShape(note.expression?.articulation).glide;
     if (this.local) {
       for (const voice of voices) {
         const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
         const glideFromHz =
-          note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
+          glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
         this.local.trigger({
           midi: voice.pitch,
           velocity: voice.velocity,
@@ -268,6 +272,8 @@ export class ChannelInstrument {
     vibratoDepth: number,
     accent: boolean,
   ): void {
+    const glideWanted =
+      note.glide === true || articulationShape(note.expression?.articulation).glide;
     if (this.pad) {
       const expression = { bendSemitones, vibratoDepth };
       if (note.strumSec && note.strumSec > 0) {
@@ -297,7 +303,7 @@ export class ChannelInstrument {
       const voice = voices[0]!;
       const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
       const glideFromHz =
-        note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
+        glideWanted && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
       this.acid.trigger({
         time: note.time,
         frequency: hz,
@@ -316,7 +322,7 @@ export class ChannelInstrument {
       const voice = voices[0]!;
       const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
       const glideFromHz =
-        note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
+        glideWanted && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
       this.titan.trigger({
         time: note.time,
         frequency: hz,
@@ -342,7 +348,7 @@ export class ChannelInstrument {
           bendSemitones,
           vibratoDepth,
           glideFromHz:
-            note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined,
+            glideWanted && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined,
         });
         this.lastHz = hz;
       }
@@ -354,7 +360,7 @@ export class ChannelInstrument {
       for (const voice of voices) {
         const hz = 440 * 2 ** ((voice.pitch - 69) / 12);
         const glideFromHz =
-          note.glide && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
+          glideWanted && this.lastHz !== null && this.lastHz > 0 ? this.lastHz : undefined;
         this.hook.trigger({
           time: voice.time,
           frequency: hz,

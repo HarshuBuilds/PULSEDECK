@@ -205,6 +205,8 @@ export interface RenderExportOptions {
   acoustics?: AcousticSpace;
   /** Bypass master tape shaper, glue compressor, limiter, and crackle (for dry stems). */
   dryStem?: boolean;
+  /** v3.18 — performance model override; defaults to the project's own field. */
+  performance?: 'legacy' | 'v2';
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -585,6 +587,7 @@ export async function renderUniversalExport(
     dynamicChannels: projectDynamicChannels(project),
     sectionActivity: sectionActivity(project),
     transitions: options.transitions ?? project.master.transitions === true,
+    performance: options.performance ?? project.performance,
     automation: options.automation ?? project.automation,
     acoustics: options.acoustics ?? project.acoustics,
   });
@@ -767,6 +770,7 @@ export async function renderSongExport(
       humanize: project.humanize ?? 0,
       seed: options.seed ?? project.variationSeed ?? 1,
       stepsPerBar: barSteps,
+      performance: options.performance ?? project.performance ?? 'legacy',
     });
     await rack.preload();
   }

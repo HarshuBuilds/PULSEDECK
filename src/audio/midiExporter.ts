@@ -14,6 +14,7 @@ import { getInstrument } from './instrumentCatalog';
 import { DRUM_BANDS } from './voices/drums';
 import { degreeToMidi, keyMode, keyRoot } from '../music/scales';
 import { expandTrackerEvent, strumSecOf } from '../music/trackerExpression';
+import { articulationShape } from '../music/articulation';
 import { projectToLegacy } from '../state/migrations';
 import {
   TRACK_IDS,
@@ -156,6 +157,7 @@ function trackerHits(
     humanize: number;
     stepSeconds: number;
     baseTick: number;
+    performance?: 'legacy' | 'v2';
   },
 ): { tick: number; velocityScale: number }[] {
   const expanded = expandTrackerEvent(
@@ -173,6 +175,7 @@ function trackerHits(
       stepSeconds: context.stepSeconds,
       groove: context.groove ?? null,
       humanize: context.humanize,
+      performance: context.performance,
     },
   );
   if (!expanded.fires) return [];
@@ -250,6 +253,7 @@ export function exportProjectToMidi(
   // Tracker expression context, identical to the live rack and the WAV bounce.
   const groove = universal.musical.grooveTemplate ?? null;
   const humanize = clamp01(universal.musical.humanize ?? 0);
+  const performance = universal.performance ?? legacy.performance ?? 'legacy';
   const seed = Math.max(1, Math.round(universal.variationSeed ?? 1));
   const stepSeconds = 60 / bpm / (TICKS_PER_QUARTER / TICKS_PER_STEP);
 
@@ -319,6 +323,7 @@ export function exportProjectToMidi(
               humanize,
               stepSeconds,
               baseTick: startTick,
+              performance,
             });
             if (hits.length === 0) continue;
             // A ratchet hit only sounds while its own sub-step lasts.
@@ -443,6 +448,7 @@ export function exportProjectToMidi(
           humanize,
           stepSeconds,
           baseTick: startTick,
+          performance,
         });
         if (hits.length === 0) continue;
 
@@ -451,11 +457,16 @@ export function exportProjectToMidi(
             ? Math.max(12, Math.round((TICKS_PER_STEP / hits.length) * 0.8))
             : Math.max(Math.round(TICKS_PER_STEP * 0.5), note.durationTicks);
         const strum = strumTicks(note.expression?.strumMs, stepSeconds);
+        const shape = articulationShape(note.expression?.articulation);
+        const shapedDur = Math.max(12, Math.round(dur * shape.durationScale));
 
         for (const hit of hits) {
           note.pitch.forEach((pitch, idx) => {
-            const vel = (note.velocity[idx] ?? note.velocity[0] ?? 0.8) * hit.velocityScale;
-            pushNote(evs, midiCh, pitch, vel, hit.tick + idx * strum, dur);
+            const vel =
+              (note.velocity[idx] ?? note.velocity[0] ?? 0.8) *
+              hit.velocityScale *
+              shape.velocityScale;
+            pushNote(evs, midiCh, pitch, vel, hit.tick + idx * strum, shapedDur);
           });
         }
       }

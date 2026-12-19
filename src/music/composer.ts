@@ -988,6 +988,7 @@ export function composeSong(brief: SongBrief = {}): ComposeResult {
   project = {
     ...project,
     id: `song-${seed.toString(36)}-${style}`,
+    performance: 'v2',
     master: {
       ...project.master,
       ...(transitionsEnabled ? { transitions: true } : { transitions: false }),

@@ -528,6 +528,7 @@ export class AudioEngine {
       humanize: this.project.humanize ?? 0,
       seed: this.project.variationSeed ?? 1,
       stepsPerBar: this.stepsPerBar,
+      performance: this.project.performance ?? 'legacy',
     });
   }
 
@@ -1491,6 +1492,7 @@ export class AudioEngine {
       humanize: this.project.humanize ?? 0,
       seed: this.project.variationSeed ?? 1,
       stepsPerBar: this.stepsPerBar,
+      performance: this.project.performance ?? 'legacy',
     });
 
     // v3.0 — the rack owns the four shipped lanes' procedural DSP, so live

@@ -66,7 +66,7 @@ import {
   phraseMotif,
 } from './melody/phrase';
 import { SCALES, keyTonic } from './scales';
-import { createRng, seedFrom, type Rng } from './random';
+import { bellJitter, createRng, partRng, seedFrom, type Rng } from './random';
 import {
   STYLE_ALIASES,
   STYLE_PERSONA,
@@ -1248,6 +1248,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     script.seed ??
     seedFrom(`${script.title}:${script.key}:${script.form.map((section) => section.name).join(',')}`);
   const rng = createRng(seed);
+  const performance: 'legacy' | 'v2' = script.performance ?? 'v2';
   const scale = (script.key ?? 'F_minor') as ScaleName;
   const theory = theoryForLegacyScale(scale);
   const meter = script.meter ?? '4/4';
@@ -1335,6 +1336,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       grooveTemplate,
       humanize: script.humanize ?? 0.35,
     },
+    performance,
     acoustics: { ...ACOUSTIC_SPACES[script.mix?.space ?? ensemble?.acoustics ?? 'studio'] },
     master: {
       ...project.master,
@@ -1397,6 +1399,9 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
       const chord = chordAt(context, globalBar, section);
       for (const part of script.parts) {
         if (!cast.has(part.id)) continue;
+        // v3.18: in performance v2 every part rolls from its own stream, so
+        // editing or reordering one part never perturbs another lane.
+        if (performance === 'v2') context.rng = partRng(seed, part.id, globalBar);
         const list = notesByPart.get(part.id)!;
         const lines = context.partLines.get(part.id);
         if (lines && (lines.score || lines.answer)) {
@@ -1527,7 +1532,13 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
     const notes = (notesByPart.get(part.id) ?? [])
       .map((note) => {
         const microDelta =
-          part.role === 'drums' ? 0 : (context.rng() - 0.5) * humanize * 0.1;
+          part.role === 'drums'
+            ? 0
+            : performance === 'v2'
+              ? bellJitter(seed, part.id, Math.floor(note.tick / barTicks), note.tick, 11) *
+                humanize *
+                0.05
+              : (context.rng() - 0.5) * humanize * 0.1;
         const nextMicro = Number(
           clamp((note.expression?.microOffset ?? 0) + microDelta, -0.4, 0.4).toFixed(3),
         );
@@ -1543,8 +1554,23 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
         return {
           ...note,
           pitch,
-          velocity: note.velocity.map((value) =>
-            Number(clamp(value + (context.rng() - 0.5) * humanize * 0.08, 0.05, 1).toFixed(2)),
+          velocity: note.velocity.map((value, index) =>
+            Number(
+              clamp(
+                value +
+                  (performance === 'v2'
+                    ? bellJitter(
+                        seed,
+                        part.id,
+                        Math.floor(note.tick / barTicks),
+                        note.tick,
+                        20 + index,
+                      ) * humanize * 0.04
+                    : (context.rng() - 0.5) * humanize * 0.08),
+                0.05,
+                1,
+              ).toFixed(2),
+            ),
           ),
           ...(Object.keys(nextExpression).length > 0 ? { expression: nextExpression } : {}),
         };
@@ -1561,6 +1587,7 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
 
   project = {
     ...project,
+    performance,
     sections,
     tracks,
     automation: buildArrangementAutomation(sections),

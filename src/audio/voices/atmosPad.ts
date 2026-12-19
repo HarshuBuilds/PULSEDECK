@@ -14,6 +14,7 @@
  *     carry melodic expression.
  */
 
+import { velocityCutoffHz } from '../velocityTimbre';
 import { degreeToHz } from '../../music/scales';
 import type { ScaleName } from '../../types/studio';
 
@@ -35,7 +36,10 @@ export function chordHz(scale: ScaleName, rootDegree: number, voices: 3 | 4 = 3)
 /** Filter opening for a velocity: soft chords sit darker than loud ones. */
 export function padBrightness(level: number): { openHz: number; settleHz: number } {
   const amount = clamp01(level);
-  return { openHz: 1400 + amount * 1800, settleHz: 900 + amount * 950 };
+  return {
+    openHz: velocityCutoffHz(amount, 1400, 1800),
+    settleHz: velocityCutoffHz(amount, 900, 950),
+  };
 }
 
 export interface PadTrigger {

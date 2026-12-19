@@ -1030,6 +1030,7 @@ export function projectToLegacy(project: UniversalProject): SongProject {
   if (project.master.transitions === true) legacy.transitions = true;
   if (project.musical.grooveTemplate) legacy.grooveTemplate = project.musical.grooveTemplate;
   if (typeof project.musical.humanize === 'number') legacy.humanize = project.musical.humanize;
+  if (project.performance) legacy.performance = project.performance;
 
   return legacy;
 }
