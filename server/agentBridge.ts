@@ -49,7 +49,7 @@ import {
   isInsideDir,
 } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
-import { composeTool } from './tools';
+import { composeTool, measureProject } from './tools';
 
 export { isInsideDir };
 
@@ -249,6 +249,7 @@ export function buildHandbook(): Record<string, unknown> {
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
         'POST /agent/dna': 'browser → bridge sync of { dna, project }',
         'POST /agent/locks': 'browser → bridge sync of the track and arrangement locks',
+        'POST /agent/measure': 'measure the open studio snapshot offline: LUFS/peak/stereo, Mix Doctor pins, optional fix level-match and audio ears',
         'POST /agent/compose': 'compose a brief and push the song to the open studio (SSE event "project")',
         'POST /agent/load': 'load a saved song path or a schema-2 project into the open studio',
       },
@@ -347,6 +348,33 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
   });
 }
 
+/** POST /agent/measure — objective report on the open studio snapshot (no writes). */
+function handleMeasurePost(req: BridgeRequest, res: BridgeResponse): void {
+  readJson(req, res, (body) => {
+    const args = isRecordLike(body) ? body : {};
+    const seed = typeof args.seed === 'number' && Number.isFinite(args.seed) ? args.seed : undefined;
+    const normalizeLufs =
+      typeof args.normalizeLufs === 'number' && Number.isFinite(args.normalizeLufs)
+        ? args.normalizeLufs
+        : undefined;
+    const channelId = typeof args.channelId === 'string' ? args.channelId : undefined;
+    void measureProject(state.universal, {
+      seed,
+      normalizeLufs,
+      audio: args.audio === true,
+      channelId,
+      revision: state.revision,
+    })
+      .then((result) => sendJson(req, res, 200, result))
+      .catch((error: unknown) =>
+        sendJson(req, res, 400, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Measure failed.',
+        }),
+      );
+  });
+}
+
 /**
  * v3.6 — a file renamed on disk keeps its project id, so a delete that misses
  * the old path still finds the file. Only called when the path is gone.
@@ -410,6 +438,7 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
       }
       state.universal = universal;
       state.project = projectToLegacy(universal);
+      state.revision += 1;
       synced.push('project');
     }
 
@@ -448,6 +477,7 @@ function handleComposePost(req: BridgeRequest, res: BridgeResponse): void {
           const loaded = await loadSongFile(result.path);
           state.universal = loaded.project;
           state.project = projectToLegacy(loaded.project);
+          state.revision += 1;
           broadcast('project', { project: loaded.project, path: loaded.path });
         }
         sendJson(req, res, 200, result);
@@ -468,6 +498,7 @@ function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
     const finish = (project: SessionState['universal'], source: string): void => {
       state.universal = project;
       state.project = projectToLegacy(project);
+      state.revision += 1;
       broadcast('project', { project, source });
       sendJson(req, res, 200, {
         ok: true,
@@ -641,6 +672,11 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'POST' && path === '/measure') {
+    handleMeasurePost(req, res);
+    return;
+  }
+
   if (method === 'POST' && path === '/dna') {
     handleDnaPost(req, res);
     return;
@@ -675,6 +711,7 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'POST /agent/action',
       'POST /agent/dna',
       'POST /agent/locks',
+      'POST /agent/measure',
       'POST /agent/compose',
       'POST /agent/load',
       'GET /api/library',

@@ -66,7 +66,7 @@ import { buildReverbBus, createVelvetReverbImpulse, type ReverbBus } from './rev
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
 import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
-import { analyserRmsDb } from './loudness';
+import { analyserRmsDb, shortTermLufs } from './loudness';
 import { WorkerTicker } from './workerTicker';
 import {
   planBarTransition,
@@ -805,8 +805,31 @@ export class AudioEngine {
    * v3.14 — Mix Doctor A/B listen switch. Applies only to the live graph;
    * the saved strip never changes. Null restores the saved strip.
    */
-  setChannelStripPreview(channelId: string, spec: ChannelStrip | null): void {
-    this.rack?.setStripPreview(channelId, spec);
+  setChannelStripPreview(channelId: string, spec: ChannelStrip | null, trimDb = 0): void {
+    this.rack?.setStripPreview(channelId, spec, trimDb);
+  }
+
+  /**
+   * Measure short-term loudness on a channel's post-strip tap, in LUFS.
+   * Used by Mix Doctor A/B to compute a loudness-matched monitor trim.
+   */
+  async measureChannelLoudness(channelId: string, windows = 6): Promise<number | null> {
+    const analyser = this.rack?.getAnalyser(channelId) ?? null;
+    if (!analyser) return null;
+    const chunk = new Float32Array(analyser.fftSize);
+    const total = new Float32Array(chunk.length * Math.max(2, windows));
+    let written = 0;
+    for (let index = 0; index < Math.max(2, windows); index += 1) {
+      analyser.getFloatTimeDomainData(chunk);
+      total.set(chunk, index * chunk.length);
+      written += chunk.length;
+      if (index < Math.max(2, windows) - 1) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 40));
+      }
+    }
+    const sampleRate = analyser.context.sampleRate;
+    const lufs = shortTermLufs([total.subarray(0, written)], sampleRate, written / sampleRate);
+    return Number.isFinite(lufs) ? lufs : null;
   }
 
   /**

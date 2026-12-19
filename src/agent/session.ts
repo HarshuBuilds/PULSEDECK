@@ -57,6 +57,8 @@ export interface SessionState {
   /** Recently applied actions, newest last (the handbook shows the last few). */
   history: AgentAction[];
   seq: number;
+  /** Monotonic project revision, bumped whenever the document changes. */
+  revision: number;
 }
 
 export function cloneProject(project: SongProject): SongProject {
@@ -92,6 +94,7 @@ export function createSession(options: SessionOptions = {}): SessionState {
     dna: options.dna ?? createDefaultDna(),
     history: [],
     seq: 0,
+    revision: 0,
   };
 }
 
@@ -255,6 +258,7 @@ export function applyActions(
     state.history.push(action);
     if (state.history.length > 40) state.history.shift();
     state.seq += 1;
+    state.revision += 1;
     applied.push(action.type);
     onApplied?.(action, state.seq);
   }

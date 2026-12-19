@@ -18,6 +18,7 @@ import {
   auditTool,
   mixDoctorTool,
   improveTool,
+  measureTool,
   compileScriptTool,
   composeTool,
   editTool,
@@ -133,6 +134,9 @@ PulseDeck — compose and render music from a command line.
     --audio  --json
   mix-doctor <song.json>  Mix Doctor fault scan on a rendered bounce
     --channel <id>  --fix (apply pin patches and save)  --seed <n>
+  measure <song.json>   Objective offline measurement (LUFS, peak, stereo, pins)
+    --channel <id> (proposed strip fix + matched trim)  --audio (ears)
+    --lufs <target>  --seed <n>  --json
   improve <song.json>   Audit, repair and save in one pass
     --style <id>  --seed <n>  --live  --json
   edit <song.json>      Apply structured operations
@@ -392,6 +396,31 @@ export function printHuman(command: string, result: Record<string, unknown>): vo
     return;
   }
 
+  if (command === 'measure') {
+    const metrics = result.metrics as Record<string, unknown> | undefined;
+    write(`PULSEDECK · measured ${String(result.title)}`);
+    write(
+      `  ${String(metrics?.integratedLufs ?? 'silent')} LUFS · peak ${String(metrics?.peakDb)} dBFS · rms ${String(metrics?.rmsDb)} dBFS · crest ${String(metrics?.crestFactorDb)} dB`,
+    );
+    write(
+      `  stereo corr ${String(metrics?.stereoCorrelation)} · width ${String(metrics?.stereoWidth)} · clipping ${String(metrics?.clippingSamples)} · snapshot ${String(result.snapshotHash)}`,
+    );
+    const pins = (result.pins as Array<Record<string, unknown>>) ?? [];
+    write(`  mix doctor: ${pins.length === 0 ? 'clean' : pins.map((pin) => String(pin.label)).join(', ')}`);
+    if (result.proposedFix) {
+      const fix = result.proposedFix as Record<string, unknown>;
+      const match = fix.levelMatch as Record<string, unknown> | undefined;
+      write(`  proposed fix: ${String(fix.name)} · ${match ? String(match.label) : 'no match'}`);
+    }
+    if (result.audio) {
+      const ears = result.audio as Record<string, unknown>;
+      write(
+        `  ears: hook ${String(ears.hookPresenceDb)} dB · inaudible notes ${String(ears.inaudibleNotes)} · masking pairs ${((ears.maskingPairs as unknown[]) ?? []).length}`,
+      );
+    }
+    return;
+  }
+
   if (command === 'edit') {
     write(`PULSEDECK · edited ${String(result.path)}`);
     write(`  applied: ${(result.applied as string[]).join(', ') || 'none'}`);
@@ -439,6 +468,19 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
       const song = positionals[0] ?? text(flags, 'song');
       if (!song) throw new Error('audit needs a song path: npm run deck -- audit <song.json>');
       result = await auditTool({ song, audio: flags.audio === true });
+      break;
+    }
+
+    case 'measure': {
+      const song = positionals[0] ?? text(flags, 'song');
+      if (!song) throw new Error('measure needs a song path: npm run deck -- measure <song.json>');
+      result = await measureTool({
+        song,
+        channelId: text(flags, 'channel'),
+        seed: number(flags, 'seed'),
+        normalizeLufs: number(flags, 'lufs') ?? number(flags, 'target-lufs'),
+        audio: flags.audio === true || flags.ears === true,
+      });
       break;
     }
 

@@ -26,6 +26,7 @@ import {
   instrumentsTool,
   listTool,
   loadTool,
+  measureTool,
   pushProjectToBridge,
   renderTool,
   scriptGuideTool,
@@ -307,6 +308,22 @@ export const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: 'pulsedeck_measure',
+    description:
+      'Measure a saved song (or posted project) offline: integrated/short-term LUFS, sample peak, RMS, headroom, crest factor, clipping samples, stereo correlation/width, Mix Doctor pins, optional loudness-matched trim for a proposed strip fix (channelId) and optional audio-level ears (audio=true: note audibility, hook presence, masking pairs, silent bars, repeat similarity). Returns the measured snapshotHash.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        song: { type: 'string', description: 'Song file path (or library title).' },
+        project: { type: 'object', description: 'A schema-2 project snapshot instead of a file.' },
+        seed: { type: 'number', description: 'Deterministic render seed.' },
+        normalizeLufs: { type: 'number', description: 'Also normalise to this LUFS target and report pre/post.' },
+        channelId: { type: 'string', description: 'Propose the Mix Doctor strip fix for this channel and report its level-matched trim.' },
+        audio: { type: 'boolean', description: 'Run the audio-level ears (stems, note audibility, masking, silent bars).' },
+      },
+    },
+  },
+  {
     name: 'pulsedeck_improve',
     description:
       'Audit, deterministically repair and save a song in one call. Returns the repairs applied, before/after audits and remaining recommendations. Set live=true to push the improved song into the open studio.',
@@ -357,6 +374,8 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       return auditTool(args);
     case 'pulsedeck_mix_doctor':
       return mixDoctorTool(args);
+    case 'pulsedeck_measure':
+      return measureTool(args);
     case 'pulsedeck_improve': {
       const result = await improveTool(args);
       if (args.live === true && typeof result.path === 'string') {

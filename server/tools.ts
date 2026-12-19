@@ -6,9 +6,19 @@
  * a terminal command always do exactly the same thing.
  */
 
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { analyzeAudioMetrics, type AudioMetrics } from '../src/audio/audioMetrics';
+import {
+  auditAudio,
+  noteAudibility,
+  type AudioAuditSummary,
+  type ChannelStem,
+  type NoteAudibilityInput,
+} from '../src/audio/audioAudit';
+import { computeLevelMatch, describeLevelMatch, type LevelMatchResult } from '../src/audio/levelMatch';
 import { catalogSummary, getInstrument, rankInstruments } from '../src/audio/instrumentCatalog';
 import {
   analyzeProject,
@@ -46,6 +56,7 @@ import {
 import { scriptGuidePayload } from '../src/music/scriptGuide';
 import { GENRE_TEMPLATES } from '../src/music/recipes';
 import { describeChannels } from '../src/agent/session';
+import { migrateProject } from '../src/state/migrations';
 import { addTrackChannel, removeTrackChannel, updateTrackChannel } from '../src/state/universalProject';
 import {
   ACOUSTIC_SPACES,
@@ -66,7 +77,13 @@ import {
   fixMoveDb,
   type MixFaultPin,
 } from '../src/audio/mixDoctor';
-import { decodeWavSamples, installOfflineContext, renderProjectToFiles, type RenderResult } from './render';
+import {
+  decodeWavSamples,
+  installOfflineContext,
+  renderProjectToFiles,
+  type RenderResult,
+  type WavSamples,
+} from './render';
 import {
   listSongFiles,
   loadSongFile,
@@ -365,6 +382,9 @@ export async function auditTool(args: Record<string, unknown> = {}): Promise<Rec
         quiet: render.analysis.rms < 0.02,
         headroomDb: Number((20 * Math.log10(Math.max(1e-6, 1 - render.analysis.peak))).toFixed(2)),
       };
+      const ears = await audioAuditForProject(loaded.project, { seed: loaded.meta.seed });
+      response.audioAudit = ears.summary;
+      response.audioRecommendations = ears.recommendations;
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -427,6 +447,373 @@ export async function improveTool(args: Record<string, unknown> = {}): Promise<R
     recommendations: buildRecommendations(after, finalProject),
     summary: summarizeProject(finalProject),
   };
+}
+
+/* ------------------------------------------------------------------ *
+ * Ears & Fair A/B (agentic Phase 1)
+ * ------------------------------------------------------------------ */
+
+/** Deterministic JSON with sorted keys, so snapshot hashes survive key order. */
+function stableValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (isRecord(value)) {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value).sort()) {
+      const entry = value[key];
+      if (entry !== undefined) out[key] = stableValue(entry);
+    }
+    return out;
+  }
+  return value;
+}
+
+/** Short stable hash of a project document — what `measure` reports it measured. */
+export function projectSnapshotHash(project: UniversalProject): string {
+  return createHash('sha256')
+    .update(JSON.stringify(stableValue(project)))
+    .digest('hex')
+    .slice(0, 16);
+}
+
+interface RenderSamplesOptions {
+  seed?: number;
+  onlyChannelIds?: readonly string[] | null;
+  onlyLegacyLane?: TrackId | null;
+  normalizeLufs?: number | null;
+  dryStem?: boolean;
+  tailSec?: number;
+}
+
+/** Render offline (no file writes) and decode to PCM for measurement. */
+async function renderSamples(
+  project: UniversalProject,
+  options: RenderSamplesOptions = {},
+): Promise<{ samples: WavSamples; wavBytes: Uint8Array }> {
+  installOfflineContext();
+  const result = await renderUniversalExport(project, {
+    seed: options.seed,
+    headless: true,
+    onlyChannelIds: options.onlyChannelIds,
+    onlyLegacyLane: options.onlyLegacyLane,
+    normalizeLufs: options.normalizeLufs ?? null,
+    dryStem: options.dryStem,
+    tailSec: options.tailSec,
+  });
+  const wavBytes = new Uint8Array(await result.wav.arrayBuffer());
+  return { samples: decodeWavSamples(wavBytes), wavBytes };
+}
+
+/** First bar offset the exporter places audio at (its START_OFFSET_SEC). */
+const RENDER_LEAD_IN_SEC = 0.03;
+
+interface RenderedChannelStem extends ChannelStem {
+  samples: Float32Array;
+  channelId: string;
+  name: string;
+  role: string;
+}
+
+function writtenNoteSeconds(
+  project: UniversalProject,
+  bars: number,
+): Map<string, NoteAudibilityInput[]> {
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const songTicks = bars * barTicks;
+  const bpm = Math.max(1, project.musical.bpm);
+  const out = new Map<string, NoteAudibilityInput[]>();
+  let budget = 320;
+
+  for (const channel of project.tracks) {
+    if (channel.legacyTrackId || channel.mute || channel.notes.length === 0) continue;
+    const list: NoteAudibilityInput[] = [];
+    const loop = Math.max(1, channel.loopTicks || songTicks);
+    const reps = Math.max(1, Math.ceil(songTicks / loop));
+    for (let rep = 0; rep < reps && budget > 0; rep += 1) {
+      for (const note of channel.notes) {
+        if (budget <= 0) break;
+        const tick = rep * loop + note.tick;
+        if (tick >= songTicks) continue;
+        // Sample a chord's notes (up to two voices) so a dense pad stays cheap.
+        for (const pitch of note.pitch.slice(0, 2)) {
+          if (budget <= 0) break;
+          budget -= 1;
+          list.push({
+            id: `${channel.id}:${note.id}:${rep}`,
+            channelId: channel.id,
+            pitch,
+            startSec: RENDER_LEAD_IN_SEC + (tick / TICKS_PER_QUARTER) * (60 / bpm),
+            durationSec: Math.max(0.08, (note.durationTicks / TICKS_PER_QUARTER) * (60 / bpm)),
+          });
+        }
+      }
+    }
+    out.set(channel.id, list);
+  }
+  return out;
+}
+
+/** Run the audio-level "ears" over a project snapshot. No file writes. */
+export async function audioAuditForProject(
+  project: UniversalProject,
+  options: { seed?: number; stems?: boolean } = {},
+): Promise<{
+  summary: AudioAuditSummary;
+  recommendations: Array<{ action: string; reason: string; channelId?: string }>;
+  sampleRate: number;
+  bars: number;
+}> {
+  const seed =
+    options.seed ?? project.variationSeed ?? (project.title ? project.title.length + 1 : 1);
+  const bars = Math.max(1, project.sections.reduce((sum, section) => sum + section.bars, 0));
+  const barTicks = ticksPerBar(project.musical.timeSignature);
+  const barSec = (barTicks / TICKS_PER_QUARTER) * (60 / Math.max(1, project.musical.bpm));
+  const master = await renderSamples(project, { seed });
+  const mix = master.samples.mono;
+  const sampleRate = master.samples.sampleRate;
+
+  const channelIds = project.tracks
+    .filter((channel) => !channel.legacyTrackId && !channel.mute && channel.notes.length > 0)
+    .map((channel) => channel.id);
+
+  const stems: RenderedChannelStem[] = [];
+  if (options.stems !== false) {
+    for (const channelId of channelIds.slice(0, 8)) {
+      const channel = project.tracks.find((entry) => entry.id === channelId)!;
+      const rendered = await renderSamples(project, {
+        seed,
+        onlyChannelIds: [channelId],
+        onlyLegacyLane: null,
+      });
+      stems.push({
+        channelId,
+        name: channel.name,
+        role: channel.role,
+        samples: rendered.samples.mono,
+      });
+    }
+  }
+
+  const hook =
+    stems.find((stem) => stem.role === 'melody') ??
+    stems.find((stem) => stem.role !== 'drums' && stem.role !== 'percussion') ??
+    null;
+
+  const base = auditAudio({
+    mix,
+    sampleRate,
+    barSec,
+    bars,
+    offsetSec: RENDER_LEAD_IN_SEC,
+    hookStem: hook?.samples ?? null,
+    stems: stems.map(({ channelId, name, samples: stemSamples }) => ({
+      channelId,
+      name,
+      samples: stemSamples,
+    })),
+  });
+
+  // Per-channel note audibility against that channel's own stem.
+  const written = writtenNoteSeconds(project, bars);
+  const notes = [];
+  for (const stem of stems) {
+    const list = written.get(stem.channelId);
+    if (!list || list.length === 0) continue;
+    notes.push(...noteAudibility(list, stem.samples, mix, sampleRate));
+  }
+  const summary: AudioAuditSummary = {
+    ...base,
+    notes,
+    inaudibleNotes: notes.filter((note) => !note.heard).length,
+  };
+
+  const recommendations: Array<{ action: string; reason: string; channelId?: string }> = [];
+  if (summary.silentBars.length > 0) {
+    recommendations.push({
+      action: 'fill_silent_bars',
+      reason: `Audio is silent in bar(s) ${summary.silentBars
+        .slice(0, 6)
+        .map((entry) => entry.bar + 1)
+        .join(', ')}.`,
+    });
+  }
+  if (hook && summary.hookPresenceDb < -18) {
+    recommendations.push({
+      action: 'raise_hook',
+      channelId: hook.channelId,
+      reason: `Hook (${hook.name}) sits at ${summary.hookPresenceDb} dB against the mix — lift it or thin the backing.`,
+    });
+  }
+  for (const pair of summary.maskingPairs.slice(0, 3)) {
+    const a = stems.find((stem) => stem.channelId === pair.a)?.name ?? pair.a;
+    const b = stems.find((stem) => stem.channelId === pair.b)?.name ?? pair.b;
+    recommendations.push({
+      action: 'reduce_masking',
+      channelId: pair.b,
+      reason: `${a} and ${b} mask each other (${Math.round(pair.similarity * 100)}% band overlap at ${pair.overlapHz.join('/')} Hz).`,
+    });
+  }
+  for (const note of notes.filter((entry) => !entry.heard).slice(0, 4)) {
+    recommendations.push({
+      action: 'renotate',
+      ...(note.channelId ? { channelId: note.channelId } : {}),
+      reason: `Note ${note.pitch} at ${note.startSec}s is ${note.status} (stem ${note.stemDb} dB, mix ${note.mixDb} dB).`,
+    });
+  }
+
+  return { summary, recommendations, sampleRate, bars };
+}
+
+/** Serialisable pin row for measurement reports. */
+function pinRow(pin: MixFaultPin): Record<string, unknown> {
+  return {
+    id: pin.id,
+    kind: pin.kind,
+    hz: pin.hz,
+    label: pin.label,
+    severity: pin.severity,
+    fixDeltaDb: pin.fixDeltaDb,
+    patchPrompt: pin.patchPrompt,
+    fixPatch: faultFixPatch(pin),
+  };
+}
+
+function metricsOf(samples: WavSamples): AudioMetrics {
+  return analyzeAudioMetrics(samples.channels, samples.sampleRate);
+}
+
+/** Options for `measureProject` (used by the bridge over an open snapshot). */
+export interface MeasureProjectOptions {
+  seed?: number;
+  /** Render at this LUFS target too and report the pre/post numbers. */
+  normalizeLufs?: number | null;
+  /** Include the audio "ears" (stems + note audibility). */
+  audio?: boolean;
+  /** Measure one channel stem + propose its Mix Doctor fix with matched trim. */
+  channelId?: string;
+  /** Project revision from the bridge, echoed back so callers know what was measured. */
+  revision?: number;
+  /** Path echoed for convenience when measuring a library file. */
+  path?: string;
+}
+
+/**
+ * Measure a project snapshot offline: objective metrics on the final exported
+ * buffer, Mix Doctor pins, an optional loudness-matched trim for a proposed
+ * strip fix, and optional audio-level "ears". Never writes files and never
+ * mutates the project.
+ *
+ * `wavExporter` does not normalise unless a LUFS target is requested; when one
+ * is, `metrics` are the final post-normalisation/post-limiter buffer and
+ * `preNormalization` reports the raw master for comparison.
+ */
+export async function measureProject(
+  project: UniversalProject,
+  options: MeasureProjectOptions = {},
+): Promise<Record<string, unknown>> {
+  const seed = options.seed ?? project.variationSeed ?? 1;
+  const raw = await renderSamples(project, { seed });
+  const rawMetrics = metricsOf(raw.samples);
+  const rawPins = analyzeMixFaults(raw.samples.mono, raw.samples.sampleRate);
+
+  let finalMetrics = rawMetrics;
+  let preNormalization: AudioMetrics | undefined;
+  let normalizeTarget: number | undefined;
+  if (typeof options.normalizeLufs === 'number' && Number.isFinite(options.normalizeLufs)) {
+    normalizeTarget = options.normalizeLufs;
+    const normalized = await renderSamples(project, { seed, normalizeLufs: normalizeTarget });
+    finalMetrics = metricsOf(normalized.samples);
+    preNormalization = rawMetrics;
+  }
+
+  const report: Record<string, unknown> = {
+    ok: true,
+    title: project.title,
+    ...(options.path ? { path: options.path } : {}),
+    snapshotHash: projectSnapshotHash(project),
+    ...(options.revision !== undefined ? { projectRevision: options.revision } : {}),
+    seed,
+    method: 'offline canonical render (same voices, strips and master chain as export)',
+    metrics: finalMetrics,
+    ...(preNormalization
+      ? { preNormalization, normalizeLufs: normalizeTarget }
+      : {}),
+    pins: rawPins.map(pinRow),
+    bars: project.sections.reduce((sum, section) => sum + section.bars, 0),
+    durationSec: rawMetrics.durationSec,
+  };
+
+  // Optional proposed strip fix on one channel, with a loudness-matched trim
+  // for its A/B preview (monitor side only — the project is not changed).
+  if (options.channelId) {
+    const channel = project.tracks.find((entry) => entry.id === options.channelId);
+    if (!channel) throw new Error(`measure: no channel with id ${options.channelId}.`);
+    const stem = await renderSamples(project, {
+      seed,
+      onlyChannelIds: [channel.id],
+      onlyLegacyLane: null,
+    });
+    const stemPins = analyzeMixFaults(stem.samples.mono, stem.samples.sampleRate);
+    const before = channelStripOf(channel);
+    const merged = { ...before };
+    for (const pin of stemPins) Object.assign(merged, faultFixPatch(pin));
+    const proposed = {
+      ...project,
+      tracks: project.tracks.map((entry) =>
+        entry.id === channel.id ? { ...entry, strip: merged } : entry,
+      ),
+    };
+    const after = await renderSamples(proposed, { seed });
+    const beforeLufs = rawMetrics.integratedLufs;
+    const afterLufs = metricsOf(after.samples).integratedLufs;
+    const match: LevelMatchResult = computeLevelMatch(afterLufs, beforeLufs);
+    report.proposedFix = {
+      channelId: channel.id,
+      name: channel.name,
+      strip: merged,
+      stemPins: stemPins.map(pinRow),
+      stemMetrics: analyzeAudioMetrics(stem.samples.channels, stem.samples.sampleRate),
+      afterMetrics: metricsOf(after.samples),
+      levelMatch: {
+        ...match,
+        label: describeLevelMatch(match),
+        monitorSide: 'proposed fix preview',
+      },
+    };
+  }
+
+  if (options.audio === true) {
+    const audio = await audioAuditForProject(project, { seed });
+    report.audio = audio.summary;
+    report.audioRecommendations = audio.recommendations;
+    report.audioSampleRate = audio.sampleRate;
+  }
+
+  return report;
+}
+
+/** CLI / MCP entry: measure a saved song file or a posted project snapshot. */
+export async function measureTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const snapshot = isRecord(args.project) ? args.project : undefined;
+  let project: UniversalProject;
+  let path: string | undefined;
+  if (snapshot) {
+    const normalized = migrateProject(snapshot, { source: 'measure' }).project;
+    project = normalized;
+  } else {
+    const target = asString(args.song ?? args.path);
+    if (!target) throw new Error('measure needs a "song" path or a "project" snapshot.');
+    const loaded = await loadSongFile(target);
+    project = loaded.project;
+    path = loaded.path;
+  }
+  return measureProject(project, {
+    seed: asNumber(args.seed),
+    normalizeLufs: asNumber(args.normalizeLufs ?? args.targetLufs),
+    audio: args.audio === true || args.stems === true,
+    channelId: asString(args.channelId ?? args.channel),
+    revision: asNumber(args.revision),
+    path,
+  });
 }
 
 /* ------------------------------------------------------------------ *
