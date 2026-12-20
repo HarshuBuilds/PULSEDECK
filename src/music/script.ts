@@ -33,6 +33,7 @@ import {
 } from '../types/universal';
 import type { GrooveTemplateId, PersonaId, ScaleName } from '../types/studio';
 import { migrateProject } from '../state/migrations';
+import { applyReferenceGuide, type ReferenceGuide } from './referenceGuide';
 import { addTrackChannel } from '../state/universalProject';
 import { GENRE_ENSEMBLES, type EnsembleId } from './genreEnsembles';
 import {
@@ -198,6 +199,8 @@ export interface SongScript {
   notes?: string;
   /** Agentic Phase 3 — performance randomness model; absent = legacy. */
   performance?: 'legacy' | 'v2';
+  /** Agentic Phase 9 — optional local reference guide built from user-owned MIDI. */
+  reference?: ReferenceGuide;
 }
 
 export interface ScriptWarning {
@@ -587,6 +590,9 @@ export function validateSongScript(raw: unknown): { script: SongScript; warnings
     humanize: clamp(Number(raw.humanize ?? 0.35), 0, 1),
     notes: text(raw.notes, 500),
     ...(performance !== undefined ? { performance } : {}),
+    ...(isRecord(raw.reference) && Array.isArray(raw.reference.melody)
+      ? { reference: raw.reference as unknown as ReferenceGuide }
+      : {}),
   };
 
   return { script, warnings };
@@ -1692,6 +1698,9 @@ export function compileSongScript(raw: unknown): CompileScriptResult {
   // energy/humanize pass as `composeSong`, so a script and a brief share one
   // engine. The pass is seeded, so compilation stays deterministic.
   project = refineComposedProject(project, style ?? '', seed);
+  if (script.reference) {
+    project = applyReferenceGuide(project, script.reference).project;
+  }
 
   const stats = sectionStats(project);
   const notes = stats.reduce((sum, section) => sum + section.notes, 0);

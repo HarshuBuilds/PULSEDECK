@@ -65,6 +65,10 @@ interface ToolDefinition {
 }
 
 export const BRIEF_PROPERTIES = {
+  reference: {
+    type: 'string',
+    description: 'Optional path to a user-owned MIDI file used as a local reference guide for the melody.',
+  },
   title: { type: 'string', description: 'Song title.' },
   style: {
     type: 'string',

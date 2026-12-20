@@ -19,6 +19,7 @@ import {
 import { spectralClash } from '../patternSearch';
 import { laneRepeatSimilarity } from '../arrangement';
 import type { SongScript } from '../script';
+import { evaluateReferenceGuide } from '../referenceGuide';
 
 export interface SongAudit {
   bars: number;
@@ -40,6 +41,8 @@ export interface SongAudit {
   outOfRange: number;
   /** v3.18 — adjacent 4-bar repeat similarity per lane (0…1). */
   repeatSimilarity?: number;
+  /** v3.18 — guide alignment/coverage when the script carries a reference guide. */
+  reference?: { alignment: number; coverage: number; pass: boolean };
 }
 
 export function auditTemplate(script: SongScript, project: UniversalProject): SongAudit {
@@ -97,6 +100,18 @@ export function auditTemplate(script: SongScript, project: UniversalProject): So
     parts: sounding.length,
     outOfRange,
     repeatSimilarity: projectRepeatSimilarity(project, barTicks),
+    ...(script.reference
+      ? (() => {
+          const evaluated = evaluateReferenceGuide(project, script.reference!);
+          return {
+            reference: {
+              alignment: evaluated.alignment,
+              coverage: evaluated.coverage,
+              pass: evaluated.pass,
+            },
+          };
+        })()
+      : {}),
   };
 }
 
@@ -128,6 +143,8 @@ export const TEMPLATE_GATES = {
   maxSilentBars: 0,
   maxOutOfRange: 0,
   maxRepeatSimilarity: 0.95,
+  minReferenceAlignment: 0.5,
+  minReferenceCoverage: 0.5,
 } as const;
 
 export interface GateFailure {
@@ -154,6 +171,20 @@ export function auditFailures(audit: SongAudit): GateFailure[] {
       audit.repeatSimilarity <= TEMPLATE_GATES.maxRepeatSimilarity,
       audit.repeatSimilarity,
       '≤0.95',
+    );
+  }
+  if (audit.reference) {
+    check(
+      'referenceAlignment',
+      audit.reference.alignment >= TEMPLATE_GATES.minReferenceAlignment,
+      audit.reference.alignment,
+      '≥0.50',
+    );
+    check(
+      'referenceCoverage',
+      audit.reference.coverage >= TEMPLATE_GATES.minReferenceCoverage,
+      audit.reference.coverage,
+      '≥0.50',
     );
   }
   return failures;

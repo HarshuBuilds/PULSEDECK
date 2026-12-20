@@ -114,6 +114,7 @@ PulseDeck — compose and render music from a command line.
     --bpm <60-200>          --meter <4/4|3/4|6/8>
     --key <D|F|A|C|minor|dorian|phrygian|pentatonic>
     --bars <n>              --structure <intro,theme,solo,outro>
+    --reference <file.mid>  Guide the melody from a user-owned MIDI file
     --instrument <id>       (repeatable, adds catalog instruments)
     --lead <instrumentId>   --density <0.1-1>
     --seed <n>              --title <name>
@@ -457,6 +458,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
         out: text(flags, 'out'),
         render: flags.render === true,
         autoRepair: flags['auto-repair'] === true,
+        reference: text(flags, 'reference'),
       });
       if (live && typeof result.path === 'string') {
         const loaded = await loadSongFile(result.path);

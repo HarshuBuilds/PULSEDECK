@@ -7,7 +7,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { analyzeAudioMetrics, type AudioMetrics } from '../src/audio/audioMetrics';
@@ -27,6 +27,7 @@ import {
   type AuditRecommendation,
 } from '../src/music/analysis/analyze';
 import { autoRepairProject } from '../src/music/repair';
+import { applyReferenceGuide, buildReferenceGuideFromMidi, evaluateReferenceGuide } from '../src/music/referenceGuide';
 import {
   editNotesAt,
   humanizeNotesInRange,
@@ -270,6 +271,24 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
     project = repaired.project;
     repairs = repaired.repairs;
   }
+  // v3.18 — optional user-owned MIDI reference guide (local file only).
+  let referenceReport: Record<string, unknown> | undefined;
+  if (typeof args.reference === 'string' && args.reference.trim() !== '') {
+    const bytes = await readFile(args.reference);
+    const guide = buildReferenceGuideFromMidi(bytes, args.reference);
+    const before = evaluateReferenceGuide(project, guide);
+    const applied = applyReferenceGuide(project, guide);
+    project = applied.project;
+    referenceReport = {
+      source: args.reference,
+      bars: guide.bars,
+      melodyNotes: guide.melody.length,
+      chordRoots: guide.chordRoots.length,
+      channelId: applied.channelId,
+      before: { alignment: before.alignment, coverage: before.coverage, pass: before.pass },
+      after: applied.evaluation,
+    };
+  }
   const path = songPath(asString(args.out) ?? project.title);
   const saved = await saveSongFile(project, {
     path,
@@ -288,6 +307,7 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
         ? summaryFor(project, result.summary as Record<string, unknown>)
         : result.summary,
     warnings: result.warnings,
+    ...(referenceReport ? { reference: referenceReport } : {}),
     ...(args.autoRepair === true
       ? { repairs, audit: analyzeProject(project) }
       : {}),
