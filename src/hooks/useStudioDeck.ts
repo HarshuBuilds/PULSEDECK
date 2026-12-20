@@ -1741,6 +1741,14 @@ export function useStudioDeck() {
         return;
       }
 
+      case 'direct_show': {
+        applyUniversalDocument(
+          { ...universalRef.current, show: { preset: action.preset } },
+          { mixOnly: true, record: `Cued ${action.preset} stage show` },
+        );
+        pushPill(action.note ?? `🎬 Cueing the ${action.preset} stage show`, 'info');
+        return;
+      }
       case 'set_spatial': {
         if (currentLocks.mix?.spatial) {
           blocked('🔒 Blocked · the spatial stage is locked by you');

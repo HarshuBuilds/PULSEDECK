@@ -26,6 +26,7 @@
 import { SCALES, degreeToMidi } from '../music/scales';
 import { STARTER_PRESETS } from '../music/presets';
 import { hasAutomation, normalizeAutomation } from '../audio/automation';
+import { isShowPresetId } from '../stage/showPresets';
 import type {
   ChannelMix,
   PersonaId,
@@ -808,6 +809,14 @@ function sanitizeUniversalProject(
       role: parseRole(entry.role, lane?.role ?? 'melody'),
       volume: clamp(finiteOr(entry.volume, 1), 0, 1.5),
       pan: clamp(finiteOr(entry.pan, 0), -1, 1),
+      ...(isRecord(entry.spatialPlacement)
+        ? {
+            spatialPlacement: {
+              azimuthDeg: clamp(finiteOr((entry.spatialPlacement as Record<string, unknown>).azimuthDeg, 0), -90, 90),
+              depth: clamp01(finiteOr((entry.spatialPlacement as Record<string, unknown>).depth, 0)),
+            },
+          }
+        : {}),
       reverbSend: clamp01(finiteOr(entry.reverbSend, 0)),
       sidechainAmount: clamp01(finiteOr(entry.sidechainAmount, 1)),
       mute: entry.mute === true,
@@ -887,6 +896,7 @@ function sanitizeUniversalProject(
     ...(hasAutomation(automation) ? { automation } : {}),
     ...(masterFx.units.length > 0 ? { masterFx } : {}),
     ...(spatial ? { spatial } : {}),
+    ...(isRecord(raw.show) && isShowPresetId(raw.show.preset) ? { show: { preset: raw.show.preset } } : {}),
     ...(raw.performance === 'v2' || raw.performance === 'legacy'
       ? { performance: raw.performance }
       : {}),

@@ -254,6 +254,12 @@ export function applyAction(state: SessionState, action: AgentAction): void {
       break;
     }
 
+    case 'direct_show': {
+      state.universal = { ...state.universal, show: { preset: action.preset } };
+      state.project = projectToLegacy(state.universal);
+      break;
+    }
+
     case 'develop_section':
     case 'add_response': {
       const variation = action.type === 'add_response' ? 'answer' : action.variation;

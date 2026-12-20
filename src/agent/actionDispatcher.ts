@@ -244,6 +244,8 @@ export function targetForAction(
       return 'fx-rack';
     case 'set_spatial':
       return 'space';
+    case 'direct_show':
+      return 'stage';
     case 'develop_section':
     case 'add_response':
       return `section-${action.sectionIndex}`;
@@ -376,6 +378,12 @@ export function describeAction(action: AgentAction): {
                 : '✨ Rebuilding the master FX rack'),
         tone: 'action',
         label: 'FX',
+      };
+    case 'direct_show':
+      return {
+        message: action.note ?? `🎬 Cueing the ${action.preset} stage show`,
+        tone: 'action',
+        label: 'SHOW',
       };
     case 'set_spatial':
       return {

@@ -32,6 +32,7 @@ import {
 import { ChannelInstrument } from './HybridVoiceManager';
 import { buildVoicePolishChain, type VoicePolishChain } from './voices/voicePolishChain';
 import { voicePolishOf } from '../types/universal';
+import { channelPanFor } from './channelPlacement';
 import { computeSidechainReleaseSec } from './fxBuses';
 import { getInstrument } from './instrumentCatalog';
 import { createVelvetReverbImpulse } from './reverbImpulse';
@@ -224,7 +225,7 @@ export class ChannelRack {
     const strip = buildChannelStrip(this.ctx, stripSpec(channel), this.routing.delay ?? null);
 
     const pan = this.ctx.createStereoPanner();
-    pan.pan.value = channel.pan;
+    pan.pan.value = channelPanFor(channel);
 
     const send = this.ctx.createGain();
     send.gain.value = channel.reverbSend;

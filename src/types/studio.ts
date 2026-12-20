@@ -381,6 +381,12 @@ export type AgentAction =
       note?: string;
     }
   | {
+      /** Agentic Phase 10 — cue a stage show preset (camera + light + orbit). */
+      type: 'direct_show';
+      preset: 'opening' | 'hero' | 'booth' | 'orbit' | 'build' | 'drop' | 'finale';
+      note?: string;
+    }
+  | {
       /** Agentic Phase 2 — write a compact score line, drum pattern or chord line onto a channel. */
       type: 'write_notation';
       trackId: string;

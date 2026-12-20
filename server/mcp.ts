@@ -338,16 +338,18 @@ export const TOOLS: ToolDefinition[] = [
   {
     name: 'pulsedeck_mix',
     description:
-      'Read the mix/effects model (strip and compressor ranges, FX unit types, defaults, presets, actions) and the current master FX rack and channel strips of a saved song or project snapshot. Optional op=set_strip or op=set_fx validates and applies one mix edit through the same normalized action pipeline as the studio.',
+      'Read the mix/effects model (strip and compressor ranges, FX unit types, defaults, presets, actions) and the current master FX rack and channel strips of a saved song or project snapshot. Optional op=set_strip, set_fx, set_spatial or intent validates and applies one mix edit through the same normalized action pipeline as the studio.',
     inputSchema: {
       type: 'object',
       properties: {
         song: { type: 'string', description: 'Song file path (or library title).' },
         project: { type: 'object', description: 'A schema-2 project snapshot instead of a file.' },
-        op: { type: 'string', enum: ['info', 'set_strip', 'set_fx'], description: 'Operation; default info.' },
+        op: { type: 'string', enum: ['info', 'set_strip', 'set_fx', 'set_spatial', 'intent'], description: 'Operation; default info.' },
         trackId: { type: 'string', description: 'Channel id for set_strip.' },
         strip: { type: 'object', description: 'Strip/compressor patch for set_strip.' },
         fx: { type: 'object', description: 'set_fx fields: { op, preset?, units?, index?, bypass? }.' },
+        spatial: { type: 'object', description: 'set_spatial fields: { preset?, clear?, mode?, azimuthDeg?, ... }.' },
+        text: { type: 'string', description: 'Natural-language FX/spatial request for op=intent, e.g. "add a stereo chorus".' },
       },
     },
   },

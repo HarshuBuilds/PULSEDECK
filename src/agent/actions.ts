@@ -38,6 +38,7 @@ import {
   type FxUnitType,
   type TrackRole,
 } from '../types/universal';
+import { isShowPresetId, SHOW_PRESET_IDS } from '../stage/showPresets';
 import {
   TRACK_IDS,
   type AgentAction,
@@ -502,6 +503,15 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action as ActionOf<'set_spatial'>;
     }
 
+    case 'direct_show': {
+      if (typeof raw.preset !== 'string' || !isShowPresetId(raw.preset)) {
+        throw new ActionError(`direct_show.preset must be one of ${SHOW_PRESET_IDS.join(', ')}.`);
+      }
+      const action: ActionOf<'direct_show'> = { type: 'direct_show', preset: raw.preset };
+      if (raw.note !== undefined) action.note = String(raw.note);
+      return action as ActionOf<'direct_show'>;
+    }
+
     case 'write_notation': {
       const trackId = textIn(raw.trackId, 64);
       if (!trackId) throw new ActionError('write_notation needs a "trackId" (a channel id).');
@@ -769,7 +779,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, set_spatial, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, set_spatial, direct_show, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -890,6 +900,10 @@ export const ACTION_SCHEMA = {
     units: 'FxUnit[] — { type: chorus|phaser|tremolo|lofi, bypass?, params? } (op set)',
     index: 'integer 0–7 (op bypass)',
     bypass: 'boolean (op bypass)',
+    note: 'optional',
+  },
+  direct_show: {
+    preset: SHOW_PRESET_IDS,
     note: 'optional',
   },
   set_spatial: {

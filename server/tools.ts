@@ -60,6 +60,7 @@ import { describeChannels } from '../src/agent/session';
 import { normalizeAction } from '../src/agent/actions';
 import { applyChannelStripPatch, applyFxAction } from '../src/agent/mixAction';
 import { applySpatialAction } from '../src/agent/spatialAction';
+import { parseFxIntent } from '../src/agent/fxIntent';
 import { mixInfoFor } from './mixInfo';
 import { migrateProject } from '../src/state/migrations';
 import { addTrackChannel, removeTrackChannel, updateTrackChannel } from '../src/state/universalProject';
@@ -867,7 +868,38 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
 
   let applied: Record<string, unknown> | undefined;
   const op = asString(args.op);
-  if (op === 'set_strip' || op === 'set_fx' || op === 'set_spatial') {
+  if (op === 'intent') {
+    const text = asString(args.text ?? args.prompt ?? args.intent) ?? '';
+    const intents = parseFxIntent(text).map((entry) => normalizeAction(entry));
+    if (intents.length === 0) {
+      throw new Error(
+        `No FX or spatial intent found in "${text}". Try "add a stereo chorus", "add a phaser", "tape lofi", "orbit 8d" or "clear fx".`,
+      );
+    }
+    const results: Array<Record<string, unknown>> = [];
+    for (const action of intents) {
+      if (action.type === 'set_fx') {
+        const result = applyFxAction(project, action);
+        project = result.project;
+        results.push({ type: action.type, op: action.op, rack: result.rack });
+      } else if (action.type === 'set_spatial') {
+        const result = applySpatialAction(project, action);
+        project = result.project;
+        results.push({ type: action.type, spatial: result.spatial });
+      }
+    }
+    applied = { type: 'intent', text, actions: results };
+    if (loadedPath) {
+      const saved = await saveSongFile(project, {
+        path: loadedPath,
+        id: meta.id,
+        brief: meta.brief,
+        seed: meta.seed,
+        persona: project.metadata.persona,
+      });
+      loadedPath = saved.path;
+    }
+  } else if (op === 'set_strip' || op === 'set_fx' || op === 'set_spatial') {
     const raw =
       op === 'set_strip'
         ? {
@@ -903,7 +935,7 @@ export async function mixTool(args: Record<string, unknown> = {}): Promise<Recor
       loadedPath = saved.path;
     }
   } else if (op && op !== 'info') {
-    throw new Error('mix.op must be info, set_strip, set_fx or set_spatial.');
+    throw new Error('mix.op must be info, set_strip, set_fx, set_spatial or intent.');
   }
 
   return {

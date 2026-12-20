@@ -667,6 +667,8 @@ export interface TrackChannel {
   volume: number;
   /** -1 hard left … 1 hard right. */
   pan: number;
+  /** v3.18 — optional per-channel spatial placement (azimuth + depth). */
+  spatialPlacement?: { azimuthDeg: number; depth: number };
   /** Reverb bus send, 0–1. */
   reverbSend: number;
   /** How much the kick duck affects this channel, 0–1. */
@@ -1093,6 +1095,8 @@ export interface UniversalProject {
   masterFx?: MasterFxRack;
   /** v3.18 — optional spatial / 8D master stage (post-FX, pre-limiter). */
   spatial?: SpatialConfig;
+  /** v3.18 — last show preset cued by an agent (`direct_show`). */
+  show?: { preset: string };
 }
 
 /* ------------------------------------------------------------------ *
