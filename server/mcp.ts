@@ -26,12 +26,18 @@ import {
   instrumentsTool,
   listTool,
   loadTool,
+  measureTool,
   pushProjectToBridge,
   renderTool,
   scriptGuideTool,
   stylesTool,
   templatesTool,
   validateScriptTool,
+  mixTool,
+  liveActionTool,
+  previewTool,
+  liveMeasureTool,
+  revertTool,
 } from './tools';
 import { genreTemplate } from '../src/music/recipes';
 import { loadSongFile } from './songFiles';
@@ -59,6 +65,10 @@ interface ToolDefinition {
 }
 
 export const BRIEF_PROPERTIES = {
+  reference: {
+    type: 'string',
+    description: 'Optional path to a user-owned MIDI file used as a local reference guide for the melody.',
+  },
   title: { type: 'string', description: 'Song title.' },
   style: {
     type: 'string',
@@ -307,6 +317,84 @@ export const TOOLS: ToolDefinition[] = [
     },
   },
   {
+    name: 'pulsedeck_measure',
+    description:
+      'Measure a saved song (or posted project) offline, or the open studio snapshot with live=true: integrated/short-term LUFS, sample peak, RMS, headroom, crest factor, clipping samples, stereo correlation/width, Mix Doctor pins, optional loudness-matched trim for a proposed strip fix (channelId) and optional audio-level ears (audio=true: note audibility, hook presence, masking pairs, silent bars, repeat similarity). Returns the measured snapshotHash.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        song: { type: 'string', description: 'Song file path (or library title).' },
+        project: { type: 'object', description: 'A schema-2 project snapshot instead of a file.' },
+        seed: { type: 'number', description: 'Deterministic render seed.' },
+        normalizeLufs: { type: 'number', description: 'Also normalise to this LUFS target and report pre/post.' },
+        channelId: { type: 'string', description: 'Propose the Mix Doctor strip fix for this channel and report its level-matched trim.' },
+        audio: { type: 'boolean', description: 'Run the audio-level ears (stems, note audibility, masking, silent bars).' },
+        live: { type: 'boolean', description: "Measure the open studio's latest synced snapshot instead of a saved song." },
+        projectRevision: { type: 'number', description: 'Live only: fail if the synced revision moved.' },
+        snapshotHash: { type: 'string', description: 'Live only: fail if the snapshot hash moved.' },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_mix',
+    description:
+      'Read the mix/effects model (strip and compressor ranges, FX unit types, defaults, presets, actions) and the current master FX rack and channel strips of a saved song or project snapshot. Optional op=set_strip, set_fx, set_spatial or intent validates and applies one mix edit through the same normalized action pipeline as the studio.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        song: { type: 'string', description: 'Song file path (or library title).' },
+        project: { type: 'object', description: 'A schema-2 project snapshot instead of a file.' },
+        op: { type: 'string', enum: ['info', 'set_strip', 'set_fx', 'set_spatial', 'intent'], description: 'Operation; default info.' },
+        trackId: { type: 'string', description: 'Channel id for set_strip.' },
+        strip: { type: 'object', description: 'Strip/compressor patch for set_strip.' },
+        fx: { type: 'object', description: 'set_fx fields: { op, preset?, units?, index?, bypass? }.' },
+        spatial: { type: 'object', description: 'set_spatial fields: { preset?, clear?, mode?, azimuthDeg?, ... }.' },
+        text: { type: 'string', description: 'Natural-language FX/spatial request for op=intent, e.g. "add a stereo chorus".' },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_action',
+    description:
+      'Apply validated AgentActions to the open PulseDeck studio (the same normalizeAction pipeline as POST /agent/action). Accepts one action object or an actions array. Returns a clear error when no studio is open.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'object', description: 'One AgentAction, e.g. { type: "set_stage", bpm: 138 }.' },
+        actions: { type: 'array', items: { type: 'object' }, description: 'Batch of up to 32 AgentActions.' },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_preview',
+    description:
+      'Preview AgentActions on a cloned session without mutating or broadcasting the open studio. Returns a compact diff (tracks/strip/FX/spatial/notation/variation fields touched) and, with measure=true, before/after loudness, pins and matched trim from a deterministic offline render.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'object', description: 'One AgentAction to preview.' },
+        actions: { type: 'array', items: { type: 'object' }, description: 'Batch of AgentActions to preview.' },
+        measure: { type: 'boolean', description: 'Measure before/after loudness and Mix Doctor pins.' },
+        seed: { type: 'number', description: 'Deterministic render seed.' },
+        normalizeLufs: { type: 'number', description: 'Optional LUFS target for measured renders.' },
+        audio: { type: 'boolean', description: 'Include audio-level ears in the preview measure.' },
+        channelId: { type: 'string', description: 'Measure one channel stem.' },
+      },
+    },
+  },
+  {
+    name: 'pulsedeck_revert',
+    description:
+      'Restore the open studio to a snapshot seq from the bounded ring (last 20 states), broadcast through SSE. Revert is subject to the current locks and never restores locks, tokens or DNA.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        toSeq: { type: 'number', description: 'Snapshot seq from GET /agent snapshots list.' },
+      },
+      required: ['toSeq'],
+    },
+  },
+  {
     name: 'pulsedeck_improve',
     description:
       'Audit, deterministically repair and save a song in one call. Returns the repairs applied, before/after audits and remaining recommendations. Set live=true to push the improved song into the open studio.',
@@ -357,6 +445,19 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
       return auditTool(args);
     case 'pulsedeck_mix_doctor':
       return mixDoctorTool(args);
+    case 'pulsedeck_measure':
+      if (args.live === true || (!args.song && !args.project)) {
+        return liveMeasureTool(args);
+      }
+      return measureTool(args);
+    case 'pulsedeck_action':
+      return liveActionTool(args);
+    case 'pulsedeck_preview':
+      return previewTool(args);
+    case 'pulsedeck_revert':
+      return revertTool(args);
+    case 'pulsedeck_mix':
+      return mixTool(args);
     case 'pulsedeck_improve': {
       const result = await improveTool(args);
       if (args.live === true && typeof result.path === 'string') {
@@ -425,7 +526,7 @@ async function handle(request: JsonRpcRequest): Promise<void> {
         capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
         serverInfo: { name: 'pulsedeck', version: '2.1.0' },
         instructions:
-          'PulseDeck composes and renders music locally. Fast path: pulsedeck_styles → pulsedeck_compose (style, mood, key, bpm, bars) → pulsedeck_inspect → pulsedeck_render. Precise path: pulsedeck_script_guide → write a SongScript (form + harmony + parts + patterns) → pulsedeck_validate_script → pulsedeck_compile_script → pulsedeck_render. Use the returned absolute WAV path. Prefer compose/scripts over inventing note arrays; use pulsedeck_edit for small changes.',
+          'PulseDeck composes and renders music locally. Fast path: pulsedeck_styles → pulsedeck_compose (style, mood, key, bpm, bars) → pulsedeck_inspect → pulsedeck_render. Precise path: pulsedeck_script_guide → write a SongScript (form + harmony + parts + patterns) → pulsedeck_validate_script → pulsedeck_compile_script → pulsedeck_render. Use the returned absolute WAV path. Prefer compose/scripts over inventing note arrays; use pulsedeck_edit for small changes. Live closed loop: pulsedeck_measure (live) → pulsedeck_preview (measure=true) → pulsedeck_action → pulsedeck_measure (live) → pulsedeck_revert if worse; revert respects current locks.',
       });
       break;
     }

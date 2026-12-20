@@ -26,6 +26,7 @@
 import { SCALES, degreeToMidi } from '../music/scales';
 import { STARTER_PRESETS } from '../music/presets';
 import { hasAutomation, normalizeAutomation } from '../audio/automation';
+import { isShowPresetId } from '../stage/showPresets';
 import type {
   ChannelMix,
   PersonaId,
@@ -49,6 +50,9 @@ import {
   channelLoopSteps,
   channelStripOf,
   createNoteEvent,
+  normalizeFxRack,
+  normalizeSpatialConfig,
+  normalizeVoicePolish,
   drumMidiForVelocity,
   meterLabel,
   normalizeNoteEvents,
@@ -784,7 +788,8 @@ function sanitizeUniversalProject(
       strip.hpfHz > 0 ||
       strip.lpfHz > 0 ||
       strip.delaySend > 0 ||
-      strip.drive > 0;
+      strip.drive > 0 ||
+      strip.compressor !== undefined;
     const backend: ChannelBackend | undefined =
       entry.backend === 'SMPLR' || entry.backend === 'LOCAL' || entry.backend === 'DSP'
         ? entry.backend
@@ -804,6 +809,14 @@ function sanitizeUniversalProject(
       role: parseRole(entry.role, lane?.role ?? 'melody'),
       volume: clamp(finiteOr(entry.volume, 1), 0, 1.5),
       pan: clamp(finiteOr(entry.pan, 0), -1, 1),
+      ...(isRecord(entry.spatialPlacement)
+        ? {
+            spatialPlacement: {
+              azimuthDeg: clamp(finiteOr((entry.spatialPlacement as Record<string, unknown>).azimuthDeg, 0), -90, 90),
+              depth: clamp01(finiteOr((entry.spatialPlacement as Record<string, unknown>).depth, 0)),
+            },
+          }
+        : {}),
       reverbSend: clamp01(finiteOr(entry.reverbSend, 0)),
       sidechainAmount: clamp01(finiteOr(entry.sidechainAmount, 1)),
       mute: entry.mute === true,
@@ -814,6 +827,9 @@ function sanitizeUniversalProject(
       instrumentSettings: {
         backend: settingsRaw.backend === 'sampled' ? 'sampled' : 'procedural',
         voice: parseVoice(settingsRaw.voice, lane?.settings.voice ?? 'pad'),
+        ...(normalizeVoicePolish(settingsRaw.polish)
+          ? { polish: normalizeVoicePolish(settingsRaw.polish) }
+          : {}),
         ...(isRecord(settingsRaw.params)
           ? {
               params: Object.fromEntries(
@@ -844,6 +860,8 @@ function sanitizeUniversalProject(
   const channelIds = tracks.map((channel) => channel.id);
   const acousticsId = parseAcoustics(raw.acoustics, DEFAULT_ACOUSTIC_SPACE);
   const automation = normalizeAutomation(raw.automation);
+  const masterFx = normalizeFxRack(raw.masterFx);
+  const spatial = normalizeSpatialConfig(raw.spatial);
 
   const project: UniversalProject = {
     schemaVersion: PROJECT_SCHEMA_VERSION,
@@ -876,6 +894,12 @@ function sanitizeUniversalProject(
       ...(masterRaw.transitions === true || raw.transitions === true ? { transitions: true } : {}),
     },
     ...(hasAutomation(automation) ? { automation } : {}),
+    ...(masterFx.units.length > 0 ? { masterFx } : {}),
+    ...(spatial ? { spatial } : {}),
+    ...(isRecord(raw.show) && isShowPresetId(raw.show.preset) ? { show: { preset: raw.show.preset } } : {}),
+    ...(raw.performance === 'v2' || raw.performance === 'legacy'
+      ? { performance: raw.performance }
+      : {}),
     metadata: {
       createdAt: Math.round(finiteOr(metadataRaw.createdAt, now)),
       updatedAt: Math.round(finiteOr(metadataRaw.updatedAt, now)),
@@ -1030,6 +1054,7 @@ export function projectToLegacy(project: UniversalProject): SongProject {
   if (project.master.transitions === true) legacy.transitions = true;
   if (project.musical.grooveTemplate) legacy.grooveTemplate = project.musical.grooveTemplate;
   if (typeof project.musical.humanize === 'number') legacy.humanize = project.musical.humanize;
+  if (project.performance) legacy.performance = project.performance;
 
   return legacy;
 }

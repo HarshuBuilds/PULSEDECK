@@ -51,6 +51,7 @@ import {
 import { ChannelRack } from './channelRack';
 import { buildPingPongDelayBus, computeSidechainReleaseSec } from './fxBuses';
 import { applyMasterGlue, buildMasterConditioning } from './masterBus';
+import { buildMasterFxChain } from './masterFx';
 import { buildReverbBus } from './reverbImpulse';
 import { SmplrLoader } from './smplrLoader';
 import { audibleDynamicIds, sectionActivity } from './sectionCasting';
@@ -63,14 +64,19 @@ import {
   masterDriveGain,
 } from './automation';
 import { integratedLoudness, normalizeToLufs, peakOf } from './loudness';
+import { processSpatialBlock } from './spatialCore';
+import { spatialOf } from '../types/universal';
 import { LIMITER_CEILING_DB, applyLookaheadLimiter } from './limiter';
 import { createZip, type ZipEntry } from './zipExport';
 import { exportProjectToMidi } from './midiExporter';
 import {
   dynamicChannels as projectDynamicChannels,
   meterLabel,
+  hasActiveMasterFx,
   type AcousticSpace,
   type ArrangementAutomation,
+  type MasterFxRack,
+  type SpatialConfig,
   type UniversalProject,
 } from '../types/universal';
 import {
@@ -205,6 +211,12 @@ export interface RenderExportOptions {
   acoustics?: AcousticSpace;
   /** Bypass master tape shaper, glue compressor, limiter, and crackle (for dry stems). */
   dryStem?: boolean;
+  /** v3.18 — performance model override; defaults to the project's own field. */
+  performance?: 'legacy' | 'v2';
+  /** v3.18 — master FX rack override; defaults to the document's rack. */
+  masterFx?: MasterFxRack;
+  /** v3.18 — spatial / 8D config override; defaults to the document's config. */
+  spatial?: SpatialConfig;
 }
 
 /** `MIDNIGHT PHONK` → `midnight-phonk`. */
@@ -407,7 +419,12 @@ function buildMasterBus(
   project: SongProject,
   crackle: boolean,
   random: Rng,
-  options: { acoustics?: AcousticSpace; dryStem?: boolean } = {},
+  options: {
+    acoustics?: AcousticSpace;
+    dryStem?: boolean;
+    masterFx?: MasterFxRack;
+    seed?: number;
+  } = {},
 ): MasterBus {
   const dryStem = options.dryStem === true;
   const tapeShaper = ctx.createWaveShaper();
@@ -433,7 +450,17 @@ function buildMasterBus(
     masterDrive.connect(masterFilter).connect(ctx.destination);
   } else {
     masterDrive.connect(tapeShaper);
-    tapeShaper.connect(masterFilter).connect(compressor).connect(ctx.destination);
+    tapeShaper.connect(masterFilter);
+    // v3.18 — serial master FX rack, inserted before the glue compressor.
+    // Empty or fully bypassed racks are not built at all (legacy byte identity).
+    if (hasActiveMasterFx(options.masterFx)) {
+      const fx = buildMasterFxChain(ctx, options.masterFx, project.bpm, options.seed ?? 1);
+      masterFilter.connect(fx.input);
+      fx.output.connect(compressor);
+    } else {
+      masterFilter.connect(compressor);
+    }
+    compressor.connect(ctx.destination);
   }
 
   // v3.10 — same conditioning as the live engine: 25 Hz guard, < 120 Hz mono.
@@ -585,6 +612,9 @@ export async function renderUniversalExport(
     dynamicChannels: projectDynamicChannels(project),
     sectionActivity: sectionActivity(project),
     transitions: options.transitions ?? project.master.transitions === true,
+    performance: options.performance ?? project.performance,
+    masterFx: options.masterFx ?? project.masterFx,
+    spatial: options.spatial ?? project.spatial,
     automation: options.automation ?? project.automation,
     acoustics: options.acoustics ?? project.acoustics,
   });
@@ -702,6 +732,8 @@ export async function renderSongExport(
   } = buildMasterBus(ctx, project, crackle, random, {
     acoustics: options.acoustics,
     dryStem: options.dryStem,
+    masterFx: options.masterFx,
+    seed: options.seed ?? project.variationSeed ?? 1,
   });
 
   // v3.2 — the drawn envelopes, resolved by the same module the live engine
@@ -767,6 +799,7 @@ export async function renderSongExport(
       humanize: project.humanize ?? 0,
       seed: options.seed ?? project.variationSeed ?? 1,
       stepsPerBar: barSteps,
+      performance: options.performance ?? project.performance ?? 'legacy',
     });
     await rack.preload();
   }
@@ -984,8 +1017,20 @@ export async function renderSongExport(
   }
 
   const rendered = await ctx.startRendering();
-  const left = rendered.getChannelData(0);
-  const right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+  let left = rendered.getChannelData(0);
+  let right = rendered.numberOfChannels > 1 ? rendered.getChannelData(1) : left;
+
+  // v3.18 — spatial / 8D master post-pass (post-FX, pre-normalise/limiter).
+  // Absent/off config leaves the rendered buffers untouched (byte-identical).
+  const spatial = spatialOf({ spatial: options.spatial });
+  if (spatial) {
+    const processed = processSpatialBlock(left, right, sampleRate, spatial, {
+      bpm: project.bpm,
+      startSec: 0,
+    });
+    left = processed.left;
+    right = processed.right;
+  }
 
   const bitDepth: 16 | 24 = options.bitDepth === 24 ? 24 : 16;
   const bypassLimiter = options.dryStem === true;

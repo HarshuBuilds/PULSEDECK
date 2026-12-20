@@ -16,6 +16,8 @@ const COWBELL_RATIO = 1.4815;
 const VIBRATO_HZ = 5.5;
 const GLIDE_SEC = 0.09;
 
+import { velocityBrightness } from '../velocityTimbre';
+
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
@@ -25,10 +27,7 @@ export function bendTarget(hz: number, bendSemitones = 0): number {
   return hz * 2 ** (clamp(bendSemitones, -2, 2) / 12);
 }
 
-/** Filter peak multiplier for a velocity (soft notes stay dark). */
-export function velocityBrightness(velocity: number): number {
-  return 0.45 + clamp01(velocity) * 1.1;
-}
+export { velocityBrightness } from '../velocityTimbre';
 
 export type HookVoice = 'cowbell' | 'fm' | 'saw';
 

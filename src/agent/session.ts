@@ -48,6 +48,10 @@ import {
   padFromDegrees,
   sanitizeSections,
 } from './actionDispatcher';
+import { applyWriteNotation } from './notationAction';
+import { applySectionVariation } from './arrangementAction';
+import { applyChannelStripPatch, applyFxAction } from './mixAction';
+import { applySpatialAction } from './spatialAction';
 
 export interface SessionState {
   project: SongProject;
@@ -57,6 +61,8 @@ export interface SessionState {
   /** Recently applied actions, newest last (the handbook shows the last few). */
   history: AgentAction[];
   seq: number;
+  /** Monotonic project revision, bumped whenever the document changes. */
+  revision: number;
 }
 
 export function cloneProject(project: SongProject): SongProject {
@@ -92,6 +98,7 @@ export function createSession(options: SessionOptions = {}): SessionState {
     dna: options.dna ?? createDefaultDna(),
     history: [],
     seq: 0,
+    revision: 0,
   };
 }
 
@@ -212,6 +219,60 @@ export function applyAction(state: SessionState, action: AgentAction): void {
       };
       break;
 
+    case 'write_notation': {
+      const result = applyWriteNotation(state.universal, {
+        trackId: action.trackId,
+        score: action.score,
+        kind: action.kind,
+        startBar: action.startBar,
+        bars: action.bars,
+        replace: action.replace,
+      });
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'set_channel_strip': {
+      const result = applyChannelStripPatch(state.universal, action.trackId, action.strip);
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'set_fx': {
+      const result = applyFxAction(state.universal, action);
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'set_spatial': {
+      const result = applySpatialAction(state.universal, action);
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
+    case 'direct_show': {
+      state.universal = { ...state.universal, show: { preset: action.preset } };
+      state.project = projectToLegacy(state.universal);
+      break;
+    }
+
+    case 'develop_section':
+    case 'add_response': {
+      const variation = action.type === 'add_response' ? 'answer' : action.variation;
+      const result = applySectionVariation(state.universal, {
+        sectionIndex: action.sectionIndex,
+        variation,
+        trackId: action.trackId,
+      });
+      state.universal = result.project;
+      state.project = projectToLegacy(result.project);
+      break;
+    }
+
     case 'arrange_timeline':
       project.sections = sanitizeSections(action.sections);
       break;
@@ -255,6 +316,7 @@ export function applyActions(
     state.history.push(action);
     if (state.history.length > 40) state.history.shift();
     state.seq += 1;
+    state.revision += 1;
     applied.push(action.type);
     onApplied?.(action, state.seq);
   }

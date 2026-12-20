@@ -30,6 +30,9 @@ import {
   type StripGraph,
 } from './channelStrip';
 import { ChannelInstrument } from './HybridVoiceManager';
+import { buildVoicePolishChain, type VoicePolishChain } from './voices/voicePolishChain';
+import { voicePolishOf } from '../types/universal';
+import { channelPanFor } from './channelPlacement';
 import { computeSidechainReleaseSec } from './fxBuses';
 import { getInstrument } from './instrumentCatalog';
 import { createVelvetReverbImpulse } from './reverbImpulse';
@@ -56,8 +59,12 @@ interface ChannelNodes {
   instrument: ChannelInstrument;
   /** v3.2 — EQ / filters / saturation / delay send for this channel. */
   strip: StripGraph;
+  /** v3.18 — optional voice polish chain (ladder/saturation/room glue). */
+  polish: VoicePolishChain | null;
   /** v3.13 — post-strip FFT tap for the Mix Doctor spectrum. */
   analyser: AnalyserNode;
+  /** Monitor-only level trim for A/B loudness matching (1 = none). */
+  previewTrim: GainNode;
   /** v3.2 — automation swell at the bar being scheduled (1 = none). */
   swell: number;
   /** Admitted by the section cast for the step being scheduled. */
@@ -68,6 +75,8 @@ interface ChannelNodes {
    * the strip, so a preview also changes what a scan hears.
    */
   stripPreview: ChannelStrip | null;
+  /** Trim (dB) applied to the preview playback path only. */
+  stripPreviewTrimDb: number;
   /** Final mute/solo/section verdict, so ducking never lifts a silent channel. */
   audible: boolean;
   /** Per-channel sidechain envelope bookkeeping, so overlapping ducks never snap or leak across channels. */
@@ -103,6 +112,8 @@ export class ChannelRack {
   private grooveTemplate: GrooveTemplateId | null = null;
   private humanize = 0;
   private songSeed = 1;
+  /** v3.18 — performance model for tracker expansion. */
+  private performance: 'legacy' | 'v2' = 'legacy';
   /** Steps in a bar, from the project meter. */
   private stepsPerBar = 16;
 
@@ -124,8 +135,10 @@ export class ChannelRack {
     for (const entry of this.nodes) {
       entry.instrument.dispose();
       disposeChannelStrip(entry.strip);
+      entry.polish?.dispose();
       try {
         entry.analyser.disconnect();
+        entry.previewTrim.disconnect();
         entry.send.disconnect();
         entry.pan.disconnect();
         entry.gain.disconnect();
@@ -167,10 +180,12 @@ export class ChannelRack {
     humanize?: number;
     seed?: number;
     stepsPerBar?: number;
+    performance?: 'legacy' | 'v2';
   }): void {
     this.grooveTemplate = context.grooveTemplate ?? null;
     this.humanize = clamp01(context.humanize ?? 0);
     this.songSeed = Math.max(1, Math.round(context.seed ?? 1));
+    this.performance = context.performance === 'v2' ? 'v2' : 'legacy';
     if (context.stepsPerBar) this.stepsPerBar = Math.max(1, Math.round(context.stepsPerBar));
   }
 
@@ -210,7 +225,7 @@ export class ChannelRack {
     const strip = buildChannelStrip(this.ctx, stripSpec(channel), this.routing.delay ?? null);
 
     const pan = this.ctx.createStereoPanner();
-    pan.pan.value = channel.pan;
+    pan.pan.value = channelPanFor(channel);
 
     const send = this.ctx.createGain();
     send.gain.value = channel.reverbSend;
@@ -222,13 +237,29 @@ export class ChannelRack {
     analyser.fftSize = 2048;
     analyser.smoothingTimeConstant = 0.75;
 
+    // A/B loudness matching trims the monitor side only; unity when idle.
+    const previewTrim = this.ctx.createGain();
+    previewTrim.gain.value = 1;
+
     gain.connect(strip.input);
-    strip.output.connect(analyser).connect(pan);
+    strip.output.connect(previewTrim).connect(analyser).connect(pan);
     pan.connect(channel.role === 'drums' ? this.routing.dry : this.routing.sidechain);
     pan.connect(send);
     send.connect(this.routing.reverb);
 
-    const instrument = new ChannelInstrument(this.ctx, gain, channel, this.loader, this.onKick);
+    // v3.18 — optional voice polish before the channel gain. Absent polish leaves
+    // the destination as the plain gain, so legacy renders stay byte-identical.
+    const polishSettings = voicePolishOf(channel.instrumentSettings);
+    const polish = polishSettings
+      ? buildVoicePolishChain(this.ctx, gain, polishSettings)
+      : null;
+    const instrument = new ChannelInstrument(
+      this.ctx,
+      polish ? polish.input : gain,
+      channel,
+      this.loader,
+      this.onKick,
+    );
     return {
       channel,
       gain,
@@ -236,11 +267,14 @@ export class ChannelRack {
       send,
       instrument,
       strip,
+      polish,
       analyser,
+      previewTrim,
       swell: 1,
       sectionAudible: true,
       audible: !channel.mute,
       stripPreview: null,
+      stripPreviewTrimDb: 0,
       duckUntil: 0,
       lastDuckDepth: 1,
     };
@@ -260,11 +294,15 @@ export class ChannelRack {
    * v3.14 — A/B preview, live only. `spec` null restores the saved strip;
    * a neutral spec plays the raw channel. The saved project never changes.
    */
-  setStripPreview(channelId: string, spec: ChannelStrip | null): void {
+  setStripPreview(channelId: string, spec: ChannelStrip | null, trimDb = 0): void {
     const entry = this.nodes.find((node) => node.channel.id === channelId);
     if (!entry) return;
     entry.stripPreview = spec;
-    applyChannelStrip(entry.strip, spec ?? stripSpec(entry.channel), this.ctx.currentTime);
+    // Never mutate the saved strip: the trim lives on the monitor gain only.
+    entry.stripPreviewTrimDb = spec ? clamp(trimDb, -24, 12) : 0;
+    const now = this.ctx.currentTime;
+    applyChannelStrip(entry.strip, spec ?? stripSpec(entry.channel), now);
+    entry.previewTrim.gain.setTargetAtTime(10 ** (entry.stripPreviewTrimDb / 20), now, 0.02);
   }
 
   /** Current live preview for a channel, if any. */
@@ -342,6 +380,11 @@ export class ChannelRack {
       entry.audible = audible;
       // v3.2 — strip edits are live, ramped, and never rebuild the voice.
       applyChannelStrip(entry.strip, entry.stripPreview ?? stripSpec(next), now);
+      entry.previewTrim.gain.setTargetAtTime(
+        10 ** ((entry.stripPreview ? entry.stripPreviewTrimDb : 0) / 20),
+        now,
+        0.02,
+      );
       entry.gain.gain.setTargetAtTime(
         audible ? next.volume * entry.swell : 0,
         now,
@@ -450,6 +493,7 @@ export class ChannelRack {
             stepSeconds,
             groove: this.grooveTemplate,
             humanize: this.humanize,
+            performance: this.performance,
           },
         );
         if (!expanded.fires) continue;

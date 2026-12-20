@@ -3,6 +3,29 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
+## [3.18.0] — Agentic Music Platform (Phases 1–10)
+
+### Added
+- **Audio ears & A/B preview (Phase 1)** — deterministic audio audit metrics, level-matched A/B monitoring and Mix Doctor recommendations (`src/audio/audioAudit.ts`, `src/audio/audioMetrics.ts`, `src/audio/levelMatch.ts`, `src/audio/mixDoctor.ts`).
+- **Notation & score writing (Phase 2)** — compact note/drum/chord notation (`C4/F#3`, `C5+E5`, `:N`, `~`, `/`, `!`, `?`, `>`, `|`), `write_notation` action, SongScript `parts[].score` / `answer` and `harmony.chords` (`src/music/scoreNotation.ts`, `src/agent/notationAction.ts`).
+- **Deterministic performance model (Phase 3)** — seeded per-part RNG, `humanizeDriftV2`, articulation shapes, velocity timbre and `performance: 'legacy'|'v2'` (new projects default `v2`, absent stays legacy) (`src/music/articulation.ts`, `src/music/random.ts`, `src/audio/velocityTimbre.ts`).
+- **Arrangement variation (Phase 4)** — `develop_section` / `add_response` actions, `src/music/arrangement.ts` transforms, repeat-similarity recommendation and SongScript `form[].variation` / `answer`.
+- **Mix FX rack & compressor (Phase 5)** — per-channel compressor on `ChannelStrip`, serial master FX rack (chorus/phaser/tremolo/lo-fi) with presets, `set_channel_strip` / `set_fx` actions, `GET /agent/mix`, `pulsedeck_mix`, MixerWorkspace FX/Space panels (`src/audio/masterFx.ts`, `src/agent/mixAction.ts`, `server/mixInfo.ts`).
+- **Voice polish (Phase 6)** — pure ladder filter, Karplus-Strong pluck, saturation and FDN room-glue cores, optional `InstrumentSettings.polish`, native chain and `public/worklets/ladder-filter.js` worklet (`src/audio/dsp/*`, `src/audio/voices/voicePolishChain.ts`, `karplusVoice.ts`).
+- **Spatial / 8D engine (Phase 7)** — pure spatial core (ITD/ILD/head shadow/crossfeed/bass-mono/early reflections/orbit), `set_spatial` action, presets, offline master post-pass, stage-sync phase helper and `THIRD_PARTY_NOTICES.md` for the AudTato MIT reference (`src/audio/spatialCore.ts`, `src/agent/spatialAction.ts`).
+- **Closed agent loop (Phase 8)** — `POST /agent/preview` (cloned diff + optional measure, no mutation/broadcast/writes), revision/hash-guarded `POST /agent/measure`, bounded 20-state snapshot ring with lock-aware `POST /agent/revert`, route rate limits, and MCP `pulsedeck_action` / `pulsedeck_preview` / `pulsedeck_measure` (live) / `pulsedeck_revert` (`server/agentBridge.ts`, `server/tools.ts`, `server/mcp.ts`).
+- **Reference-guided composition (Phase 9)** — MIDI reference guide extraction, contour/rhythm alignment and coverage gates, `applyReferenceGuide`, SongScript `reference`, CLI `--reference` and MCP compose `reference` (`src/music/referenceGuide.ts`, `src/music/analysis/analyze.ts`).
+- **Later extensions (Phase 10)** — pure mic cleanup chain, natural-language FX intents (`mix.op='intent'`), stage show presets with `direct_show`, and per-channel spatial placement (`src/audio/micCleanup.ts`, `src/agent/fxIntent.ts`, `src/stage/showPresets.ts`, `src/audio/channelPlacement.ts`).
+
+### Changed
+- **Mixer** — channel strips gain compressor ratio/threshold/enable controls; master FX rack and Space preset panels drive the live document (`src/workspaces/MixerWorkspace.tsx`, `src/hooks/useStudioDeck.ts`).
+- **SongScript & composer** — new scripts default to performance `v2`; `form[].variation` / `answer`, `parts[].score` / `answer` and `reference` are supported (`src/music/script.ts`, `src/music/composer.ts`).
+- **Docs & skills** — README, `docs/SONG-SCRIPT.md`, `skills/pulsedeck/*` and the `GET /agent` handbook now describe the live loop, notation, presets, new routes and actions.
+
+### Fixed
+- **Project sanitisation** — `sanitizeUniversalProject` preserves `performance`, `masterFx`, `spatial`, `show`, compressor strips, voice `polish` and `spatialPlacement`.
+- **Legacy renders** — absent/off optional fields keep legacy renders byte-identical (tests assert neutral spatial export bytes and bypassed FX/compressor paths).
+
 ## [3.17.0-beta.1] — 20-Track Album Replaces the 50-Track Sample Album (Beta / Testing)
 
 ### Added

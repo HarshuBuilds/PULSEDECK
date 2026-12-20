@@ -421,3 +421,63 @@ export function genreTemplate(id: string): GenreTemplate | undefined {
 export function genreTemplateScript(id: string): SongScript | undefined {
   return genreTemplate(id)?.script;
 }
+
+
+/**
+ * v3.18 — original motif + answer starter lines (fresh for PulseDeck, not
+ * sourced from any third-party songbook). Each entry pairs a compact call
+ * `score` with its `answer`; drop them into a SongScript part to seed a hook
+ * and then develop it with `form[].variation` or `develop_section`.
+ */
+export interface MotifAnswerStarter {
+  style: string;
+  title: string;
+  score: string;
+  answer: string;
+  why: string;
+}
+
+export const MOTIF_ANSWER_STARTERS: readonly MotifAnswerStarter[] = [
+  {
+    style: 'jazz',
+    title: 'Smoke Ring Turnaround',
+    score: 'C5:2 E5 D5 | G4:2 A4 Bb4 | A4:2 C5 E5 | D5 C5 Bb4 G4',
+    answer: 'G5:2 E5 D5 | C5:2 E5 G5 | A4:2 C5 D5 | E5 D5 C5 G4',
+    why: 'ii-V colour notes with a falling answer that resolves to the fifth.',
+  },
+  {
+    style: 'lofi',
+    title: 'Rainy Window Loop',
+    score: 'E4:2 G4 B4 | A4:2 C5 B4 | G4:2 E4 D4 | E4:2 G4 A4',
+    answer: 'B4:2 G4 E4 | D4:2 E4 G4 | A4:2 B4 C5 | B4 G4 E4 D4',
+    why: 'Small pentatonic cell; the answer inverts and lands an octave lower.',
+  },
+  {
+    style: 'phonk',
+    title: 'Night Drive Bell',
+    score: 'C4 G4 C5 G4 | Bb3 F4 Bb4 F4 | Ab3 Eb4 Ab4 Eb4 | G3 D4 G4 D4',
+    answer: 'G4 C5 G4 E4 | F4 Bb4 F4 D4 | Eb4 Ab4 Eb4 C4 | D4 G4 D4 B3',
+    why: 'Four-chord minor bell hook; response shifts each hit to the third.',
+  },
+  {
+    style: 'house',
+    title: 'Strobe Chorus',
+    score: 'A4:2 C5 E5 | D5:2 C5 A4 | F4:2 A4 C5 | E5:2 D5 B4',
+    answer: 'E5:2 C5 A4 | A4:2 C5 E5 | C5:2 A4 F4 | B4:2 D5 E5',
+    why: 'Minor hook with a call in bars 1–2 and a rising answer in 3–4.',
+  },
+  {
+    style: 'rock',
+    title: 'Open Road Riff',
+    score: 'D4:2 A4 D5 | C5:2 A4 G4 | F4:2 G4 A4 | C5:2 A4 D4',
+    answer: 'A4:2 D5 A4 | G4:2 C5 A4 | A4:2 F4 G4 | D5:2 C5 A4',
+    why: 'Root-fifth riff with a descending answer that keeps the same rhythm.',
+  },
+  {
+    style: 'pop',
+    title: 'Neon Chorus Lift',
+    score: 'G4 A4 C5:2 | D5:2 C5 A4 | F4 G4 A4:2 | C5:2 D5 E5',
+    answer: 'C5:2 A4 G4 | G4:2 A4 C5 | A4:2 G4 F4 | E5:2 D5 C5',
+    why: 'Stepwise verse motif answered by a mirrored chorus contour.',
+  },
+] as const;

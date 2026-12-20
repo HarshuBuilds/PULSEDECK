@@ -15,6 +15,8 @@
 import {
   NEUTRAL_CHANNEL_STRIP,
   channelStripOf,
+  compressorOf,
+  type ChannelCompressor,
   type ChannelStrip,
   type TrackChannel,
   type TrackRole,
@@ -46,6 +48,10 @@ export interface StripGraph {
   lpf: BiquadFilterNode;
   drivePre: GainNode;
   shaper: WaveShaperNode;
+  /** v3.18 — optional compressor (connected only while active). */
+  compressor: DynamicsCompressorNode;
+  compMakeup: GainNode;
+  compressorEnabled: boolean;
   delaySend: GainNode;
   /** Last drive amount baked into `shaper.curve`. */
   curveDrive: number;
@@ -244,6 +250,26 @@ export function softClipCurve(amount: number): Float32Array<ArrayBuffer> {
   return curve;
 }
 
+/** Write compressor settings onto the nodes; direct at build, ramped live. */
+function applyCompressorParams(
+  compressor: DynamicsCompressorNode,
+  makeup: GainNode,
+  spec: ChannelCompressor,
+  time?: number,
+  smoothing = 0.02,
+): void {
+  const set = (param: AudioParam, value: number): void => {
+    if (time === undefined) param.value = value;
+    else param.setTargetAtTime(value, time, smoothing);
+  };
+  set(compressor.threshold, clamp(spec.thresholdDb, -60, 0));
+  set(compressor.ratio, clamp(spec.ratio, 1, 20));
+  set(compressor.attack, clamp(spec.attackMs, 0.1, 200) / 1000);
+  set(compressor.release, clamp(spec.releaseMs, 5, 2000) / 1000);
+  set(compressor.knee, 6);
+  set(makeup.gain, 10 ** (clamp(spec.makeupDb, -12, 24) / 20));
+}
+
 /**
  * Build a channel's strip in any context — a live `AudioContext` or an
  * `OfflineAudioContext`. `delayBus` is optional: a context without the shared
@@ -295,6 +321,13 @@ export function buildChannelStrip(
   const delaySend = ctx.createGain();
   delaySend.gain.value = strip.delaySend;
 
+  // v3.18 — compressor. When absent/bypassed the shaper connects straight to
+  // the output exactly like the legacy graph, so neutral renders stay identical.
+  const compressor = ctx.createDynamicsCompressor();
+  const compMakeup = ctx.createGain();
+  compMakeup.gain.value = 1;
+  const activeCompressor = compressorOf(strip);
+  let compressorEnabled = false;
   input.connect(hpf);
   hpf.connect(low);
   low.connect(mid);
@@ -302,7 +335,13 @@ export function buildChannelStrip(
   high.connect(lpf);
   lpf.connect(drivePre);
   drivePre.connect(shaper);
-  shaper.connect(output);
+  if (activeCompressor) {
+    applyCompressorParams(compressor, compMakeup, activeCompressor);
+    shaper.connect(compressor).connect(compMakeup).connect(output);
+    compressorEnabled = true;
+  } else {
+    shaper.connect(output);
+  }
   if (delayBus) output.connect(delaySend).connect(delayBus);
 
   return {
@@ -315,6 +354,9 @@ export function buildChannelStrip(
     lpf,
     drivePre,
     shaper,
+    compressor,
+    compMakeup,
+    compressorEnabled,
     delaySend,
     curveDrive: strip.drive,
     maxHz,
@@ -347,6 +389,32 @@ export function applyChannelStrip(
     graph.shaper.curve = softClipCurve(strip.drive);
     graph.curveDrive = strip.drive;
   }
+
+  const activeCompressor = compressorOf(strip);
+  if (activeCompressor && !graph.compressorEnabled) {
+    try {
+      graph.shaper.disconnect();
+    } catch {
+      // Never connected directly.
+    }
+    graph.shaper.connect(graph.compressor);
+    graph.compressor.connect(graph.compMakeup);
+    graph.compMakeup.connect(graph.output);
+    graph.compressorEnabled = true;
+  } else if (!activeCompressor && graph.compressorEnabled) {
+    try {
+      graph.shaper.disconnect();
+      graph.compressor.disconnect();
+      graph.compMakeup.disconnect();
+    } catch {
+      // Already rewired.
+    }
+    graph.shaper.connect(graph.output);
+    graph.compressorEnabled = false;
+  }
+  if (activeCompressor) {
+    applyCompressorParams(graph.compressor, graph.compMakeup, activeCompressor, time, smoothing);
+  }
 }
 
 /** Tear a strip down without throwing on an already-disconnected graph. */
@@ -360,6 +428,8 @@ export function disposeChannelStrip(graph: StripGraph): void {
     graph.lpf,
     graph.drivePre,
     graph.shaper,
+    graph.compressor,
+    graph.compMakeup,
     graph.output,
     graph.delaySend,
   ]) {
@@ -383,5 +453,9 @@ export function describeStrip(strip: ChannelStrip): string {
   if (strip.lpfHz > 0) parts.push(`LPF ${Math.round(strip.lpfHz)}`);
   if (strip.delaySend > 0) parts.push(`DLY ${Math.round(strip.delaySend * 100)}%`);
   if (strip.drive > 0) parts.push(`DRV ${Math.round(strip.drive * 100)}%`);
+  const comp = compressorOf(strip);
+  if (comp) {
+    parts.push(`COMP ${comp.ratio}:1 @ ${Math.round(comp.thresholdDb)} dB`);
+  }
   return parts.length > 0 ? parts.join(' · ') : 'flat';
 }

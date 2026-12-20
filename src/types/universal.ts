@@ -451,6 +451,59 @@ export interface InstrumentSettings {
   voice: ChannelVoice;
   /** Instrument-specific settings, kept generic on purpose for 1.2/1.3. */
   params?: Record<string, number | string | boolean>;
+  /** v3.18 — optional voice polish (ladder, Karplus-Strong, saturation, glue). */
+  polish?: VoicePolishSettings;
+}
+
+/**
+ * v3.18 — optional per-instrument voice polish. Every feature defaults to off,
+ * so a document without `polish` renders exactly like before.
+ */
+export interface VoicePolishSettings {
+  /** 4-pole resonant ladder low-pass (native 24 dB/oct fallback offline). */
+  ladder?: boolean;
+  ladderCutoffHz?: number;
+  ladderResonance?: number;
+  /** Use the Karplus-Strong plucked-string voice instead of the stock voice. */
+  karplus?: boolean;
+  /** Soft-clip saturation amount, 0…1. */
+  saturation?: number;
+  /** Short FDN room glue decay in seconds, 0…1.5 (0 = off). */
+  roomGlue?: number;
+  /** Seeded crackle/room seed (defaults to 1). */
+  seed?: number;
+}
+
+/** Clamp a partial polish spec; returns undefined when nothing is active. */
+export function normalizeVoicePolish(raw: unknown): VoicePolishSettings | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const numeric = (key: string, fallback: number, min: number, max: number): number => {
+    const n = Number(value[key]);
+    return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+  };
+  const polish: VoicePolishSettings = {
+    ...(value.ladder === true ? { ladder: true } : {}),
+    ladderCutoffHz: numeric('ladderCutoffHz', 1800, 40, 12000),
+    ladderResonance: numeric('ladderResonance', 0.25, 0, 0.95),
+    ...(value.karplus === true ? { karplus: true } : {}),
+    saturation: numeric('saturation', 0, 0, 1),
+    roomGlue: numeric('roomGlue', 0, 0, 1.5),
+    seed: Math.round(numeric('seed', 1, 0, 0xffffffff)),
+  };
+  const active =
+    polish.ladder === true ||
+    polish.karplus === true ||
+    (polish.saturation ?? 0) > 0 ||
+    (polish.roomGlue ?? 0) > 0;
+  return active ? polish : undefined;
+}
+
+/** Active polish for a channel's settings, or null when neutral/absent. */
+export function voicePolishOf(
+  settings: Pick<InstrumentSettings, 'polish'> | null | undefined,
+): VoicePolishSettings | null {
+  return normalizeVoicePolish(settings?.polish) ?? null;
 }
 
 /**
@@ -475,6 +528,65 @@ export interface ChannelStrip {
   delaySend: number;
   /** Soft saturation amount, 0 … 1. */
   drive: number;
+  /** v3.18 — optional per-channel compressor; absent = bypassed. */
+  compressor?: ChannelCompressor;
+}
+
+/**
+ * v3.18 — per-channel compressor. Optional on the strip: a missing object
+ * leaves the channel's old graph untouched (byte-identical renders).
+ */
+export interface ChannelCompressor {
+  /** False bypasses the compressor without deleting its settings. */
+  enabled?: boolean;
+  /** Threshold in dBFS, −60 … 0. */
+  thresholdDb: number;
+  /** Ratio, 1 … 20. */
+  ratio: number;
+  /** Attack in milliseconds, 0.1 … 200. */
+  attackMs: number;
+  /** Release in milliseconds, 5 … 2000. */
+  releaseMs: number;
+  /** Make-up gain in dB, −12 … +24. */
+  makeupDb: number;
+}
+
+export const NEUTRAL_COMPRESSOR: ChannelCompressor = {
+  enabled: false,
+  thresholdDb: -18,
+  ratio: 4,
+  attackMs: 10,
+  releaseMs: 120,
+  makeupDb: 0,
+};
+
+/** Normalise a partial compressor spec into legal, clamped values. */
+export function normalizeCompressor(raw: unknown): ChannelCompressor | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const number = (key: string, fallback: number, min: number, max: number): number => {
+    const numeric = Number(value[key]);
+    return clamp(Number.isFinite(numeric) ? numeric : fallback, min, max);
+  };
+  return {
+    enabled: value.enabled !== false,
+    thresholdDb: number('thresholdDb', NEUTRAL_COMPRESSOR.thresholdDb, -60, 0),
+    ratio: number('ratio', NEUTRAL_COMPRESSOR.ratio, 1, 20),
+    attackMs: number('attackMs', NEUTRAL_COMPRESSOR.attackMs, 0.1, 200),
+    releaseMs: number('releaseMs', NEUTRAL_COMPRESSOR.releaseMs, 5, 2000),
+    makeupDb: number('makeupDb', NEUTRAL_COMPRESSOR.makeupDb, -12, 24),
+  };
+}
+
+/** Active compressor for a strip, or null when off/missing/ratio 1. */
+export function compressorOf(strip: ChannelStrip | null | undefined): ChannelCompressor | null {
+  const compressor = strip?.compressor;
+  if (!compressor || compressor.enabled === false || compressor.ratio <= 1) return null;
+  return compressor;
+}
+
+export function hasActiveCompressor(strip: ChannelStrip | null | undefined): boolean {
+  return compressorOf(strip) !== null;
 }
 
 export const NEUTRAL_CHANNEL_STRIP: ChannelStrip = {
@@ -495,6 +607,7 @@ export function channelStripOf(channel: Pick<TrackChannel, 'strip'> | undefined)
     const numeric = Number(value) || 0;
     return numeric <= 0 ? 0 : clamp(numeric, 20, max);
   };
+  const compressor = normalizeCompressor(raw?.compressor);
   return {
     lowDb: eq(raw?.lowDb),
     midDb: eq(raw?.midDb),
@@ -503,6 +616,7 @@ export function channelStripOf(channel: Pick<TrackChannel, 'strip'> | undefined)
     lpfHz: cutoff(raw?.lpfHz, 20000),
     delaySend: clamp01(Number(raw?.delaySend) || 0),
     drive: clamp01(Number(raw?.drive) || 0),
+    ...(compressor ? { compressor } : {}),
   };
 }
 
@@ -515,7 +629,8 @@ export function isNeutralStrip(strip: ChannelStrip): boolean {
     strip.hpfHz === 0 &&
     strip.lpfHz === 0 &&
     strip.delaySend === 0 &&
-    strip.drive === 0
+    strip.drive === 0 &&
+    !hasActiveCompressor(strip)
   );
 }
 
@@ -552,6 +667,8 @@ export interface TrackChannel {
   volume: number;
   /** -1 hard left … 1 hard right. */
   pan: number;
+  /** v3.18 — optional per-channel spatial placement (azimuth + depth). */
+  spatialPlacement?: { azimuthDeg: number; depth: number };
   /** Reverb bus send, 0–1. */
   reverbSend: number;
   /** How much the kick duck affects this channel, 0–1. */
@@ -631,6 +748,178 @@ export interface MasterBusConfig {
   transitions?: boolean;
 }
 
+/* ------------------------------------------------------------------ *
+ * v3.18 — master FX rack (Phase 5)
+ * ------------------------------------------------------------------ */
+
+export type FxUnitType = 'chorus' | 'phaser' | 'tremolo' | 'lofi';
+
+export const FX_UNIT_TYPES: readonly FxUnitType[] = ['chorus', 'phaser', 'tremolo', 'lofi'] as const;
+
+export interface FxUnitParams {
+  /** LFO / modulation speed in Hz. */
+  rateHz?: number;
+  /** Modulation depth, 0…1 (or tone/sweep amount per unit). */
+  depth?: number;
+  /** Wet/dry mix, 0…1. */
+  mix?: number;
+  /** Chorus voices, 2 or 3. */
+  voices?: number;
+  /** Stereo LFO phase offset in degrees, 0…180. */
+  stereoPhase?: number;
+  /** Tremolo stereo autopan amount, 0…1. */
+  stereo?: number;
+  /** Phaser feedback, 0…0.9. */
+  feedback?: number;
+  /** Phaser all-pass stages, 2…8. */
+  stages?: number;
+  /** Lo-fi tone low-pass cutoff in Hz, 200…20000. */
+  toneHz?: number;
+  /** Lo-fi waveshaper drive, 0…1. */
+  drive?: number;
+  /** Lo-fi deterministic crackle amount, 0…1. */
+  crackle?: number;
+}
+
+export interface FxUnit {
+  type: FxUnitType;
+  bypass: boolean;
+  params: FxUnitParams;
+}
+
+export interface MasterFxRack {
+  units: FxUnit[];
+}
+
+export const MAX_MASTER_FX_UNITS = 8;
+
+export const FX_DEFAULTS: Record<FxUnitType, Required<FxUnitParams>> = {
+  chorus: { rateHz: 0.55, depth: 0.55, mix: 0.35, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  phaser: { rateHz: 0.35, depth: 0.7, mix: 0.5, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0.35, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  tremolo: { rateHz: 4.5, depth: 0.6, mix: 1, voices: 3, stereoPhase: 90, stereo: 1, feedback: 0, stages: 4, toneHz: 6000, drive: 0.3, crackle: 0.1 },
+  lofi: { rateHz: 0.55, depth: 0.55, mix: 1, voices: 3, stereoPhase: 90, stereo: 0, feedback: 0, stages: 4, toneHz: 3400, drive: 0.35, crackle: 0.15 },
+};
+
+const fxClamp = (value: unknown, fallback: number, min: number, max: number): number => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? clamp(numeric, min, max) : fallback;
+};
+
+/** Normalise one FX unit's parameters to the legal range for its type. */
+export function normalizeFxUnit(type: FxUnitType, rawParams: unknown, bypass = false): FxUnit {
+  const raw = typeof rawParams === 'object' && rawParams !== null ? (rawParams as Record<string, unknown>) : {};
+  const defaults = FX_DEFAULTS[type] ?? FX_DEFAULTS.chorus;
+  let params: FxUnitParams;
+  switch (type) {
+    case 'chorus':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.05, 8),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+        voices: Math.round(fxClamp(raw.voices, defaults.voices, 2, 3)),
+        stereoPhase: fxClamp(raw.stereoPhase, defaults.stereoPhase, 0, 180),
+      };
+      break;
+    case 'phaser':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.05, 8),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        feedback: fxClamp(raw.feedback, defaults.feedback, 0, 0.9),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+        stages: Math.round(fxClamp(raw.stages, defaults.stages, 2, 8)),
+      };
+      break;
+    case 'tremolo':
+      params = {
+        rateHz: fxClamp(raw.rateHz, defaults.rateHz, 0.1, 20),
+        depth: fxClamp(raw.depth, defaults.depth, 0, 1),
+        stereo: fxClamp(raw.stereo, defaults.stereo, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+      };
+      break;
+    case 'lofi':
+    default:
+      params = {
+        toneHz: fxClamp(raw.toneHz, defaults.toneHz, 200, 20000),
+        drive: fxClamp(raw.drive, defaults.drive, 0, 1),
+        crackle: fxClamp(raw.crackle, defaults.crackle, 0, 1),
+        mix: fxClamp(raw.mix, defaults.mix, 0, 1),
+      };
+      break;
+  }
+  return { type, bypass: bypass === true, params };
+}
+
+/** Sanitise a rack or an array of units; unknown types are dropped. */
+export function normalizeFxRack(raw: unknown): MasterFxRack {
+  const source = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'object' && raw !== null && Array.isArray((raw as { units?: unknown }).units)
+      ? (raw as { units: unknown[] }).units
+      : [];
+  const units: FxUnit[] = [];
+  for (const entry of source.slice(0, MAX_MASTER_FX_UNITS)) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const record = entry as Record<string, unknown>;
+    const type = record.type;
+    if (typeof type !== 'string' || !(FX_UNIT_TYPES as readonly string[]).includes(type)) continue;
+    units.push(normalizeFxUnit(type as FxUnitType, record.params, record.bypass === true));
+  }
+  return { units };
+}
+
+/** Read the project's rack with defaults; absent = empty. */
+export function masterFxOf(project: Pick<UniversalProject, 'masterFx'> | null | undefined): MasterFxRack {
+  return normalizeFxRack(project?.masterFx);
+}
+
+/** True when at least one unit is present and not bypassed. */
+export function hasActiveMasterFx(rack: MasterFxRack | null | undefined): boolean {
+  return Boolean(rack && rack.units.some((unit) => !unit.bypass));
+}
+
+export interface MasterFxPreset {
+  id: string;
+  name: string;
+  detail: string;
+  rack: MasterFxRack;
+}
+
+export const FX_PRESETS: Record<string, MasterFxPreset> = {
+  'wide-chorus': {
+    id: 'wide-chorus',
+    name: 'Wide chorus',
+    detail: 'three-voice stereo chorus',
+    rack: { units: [normalizeFxUnit('chorus', { rateHz: 0.45, depth: 0.6, mix: 0.42, voices: 3, stereoPhase: 120 })] },
+  },
+  'classic-phaser': {
+    id: 'classic-phaser',
+    name: 'Classic phaser',
+    detail: 'four-stage sweep with feedback',
+    rack: { units: [normalizeFxUnit('phaser', { rateHz: 0.3, depth: 0.75, feedback: 0.4, mix: 0.5, stages: 4 })] },
+  },
+  'stereo-autopan': {
+    id: 'stereo-autopan',
+    name: 'Stereo autopan',
+    detail: 'slow tremolo drifting left and right',
+    rack: { units: [normalizeFxUnit('tremolo', { rateHz: 0.8, depth: 0.35, stereo: 1, mix: 1 })] },
+  },
+  'wobble-tremolo': {
+    id: 'wobble-tremolo',
+    name: 'Wobble tremolo',
+    detail: 'fast amplitude pulse',
+    rack: { units: [normalizeFxUnit('tremolo', { rateHz: 6, depth: 0.75, stereo: 0, mix: 1 })] },
+  },
+  'tape-lofi': {
+    id: 'tape-lofi',
+    name: 'Tape lo-fi',
+    detail: 'dark tone, soft drive, seeded crackle',
+    rack: { units: [normalizeFxUnit('lofi', { toneHz: 2800, drive: 0.45, crackle: 0.22, mix: 0.9 })] },
+  },
+};
+
+export const FX_PRESET_LIST: readonly MasterFxPreset[] = Object.values(FX_PRESETS);
+
 export interface ProjectMetadata {
   createdAt: number;
   updatedAt: number;
@@ -643,6 +932,149 @@ export interface ProjectMetadata {
 }
 
 /** The canonical v1.1 song document. */
+/* ------------------------------------------------------------------ *
+ * v3.18 — Spatial / 8D master stage (Phase 7)
+ * ------------------------------------------------------------------ */
+
+export type SpatialMode = 'off' | 'spatial' | 'hall' | 'crossfeed' | 'orbit';
+export type SpatialOrbitPattern = 'circle' | 'figure8' | 'pendulum' | 'spiral';
+
+export interface SpatialConfig {
+  mode: SpatialMode;
+  /** Static azimuth in degrees, −90 (left) … +90 (right). */
+  azimuthDeg: number;
+  /** Stereo width 0…2 (1 = neutral). */
+  width: number;
+  /** Early-reflection / head-shadow depth 0…1. */
+  depth: number;
+  /** Crossfeed mix 0…1. */
+  crossfeed: number;
+  /** Orbit LFO rate in Hz (0 = static azimuth). */
+  orbitRateHz: number;
+  orbitPattern: SpatialOrbitPattern;
+  /** Bass-mono crossover in Hz (0 = off, max 400). */
+  bassMono: number;
+  /** Preset id that last produced this config (informational). */
+  preset?: string;
+  /** Derive orbit phase from musical time so stage and audio orbit together. */
+  syncToStage?: boolean;
+}
+
+export const NEUTRAL_SPATIAL: SpatialConfig = {
+  mode: 'off',
+  azimuthDeg: 0,
+  width: 1,
+  depth: 0,
+  crossfeed: 0,
+  orbitRateHz: 0,
+  orbitPattern: 'circle',
+  bassMono: 0,
+  syncToStage: false,
+};
+
+export const SPATIAL_PRESETS: Record<string, SpatialConfig> = {
+  off: { ...NEUTRAL_SPATIAL, preset: 'off' },
+  'spatial-3d': {
+    mode: 'spatial',
+    azimuthDeg: -18,
+    width: 1.25,
+    depth: 0.5,
+    crossfeed: 0.12,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 120,
+    preset: 'spatial-3d',
+    syncToStage: false,
+  },
+  'concert-hall-3d': {
+    mode: 'hall',
+    azimuthDeg: 0,
+    width: 1.5,
+    depth: 0.8,
+    crossfeed: 0.22,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 160,
+    preset: 'concert-hall-3d',
+    syncToStage: false,
+  },
+  'audiophile-crossfeed': {
+    mode: 'crossfeed',
+    azimuthDeg: 0,
+    width: 1,
+    depth: 0.3,
+    crossfeed: 0.35,
+    orbitRateHz: 0,
+    orbitPattern: 'circle',
+    bassMono: 100,
+    preset: 'audiophile-crossfeed',
+    syncToStage: false,
+  },
+  'orbit-8d': {
+    mode: 'orbit',
+    azimuthDeg: 0,
+    width: 1,
+    depth: 0.45,
+    crossfeed: 0.14,
+    orbitRateHz: 0.12,
+    orbitPattern: 'circle',
+    bassMono: 110,
+    preset: 'orbit-8d',
+    syncToStage: true,
+  },
+};
+
+export const SPATIAL_PRESET_LIST: { id: string; name: string; detail: string; config: SpatialConfig }[] = [
+  { id: 'spatial-3d', name: 'Spatial 3D', detail: 'Open binaural stage with mild crossfeed', config: SPATIAL_PRESETS['spatial-3d']! },
+  { id: 'concert-hall-3d', name: 'Concert Hall 3D', detail: 'Wide hall depth and early reflections', config: SPATIAL_PRESETS['concert-hall-3d']! },
+  { id: 'audiophile-crossfeed', name: 'Audiophile Crossfeed', detail: 'Gentle speaker-like crossfeed', config: SPATIAL_PRESETS['audiophile-crossfeed']! },
+  { id: 'orbit-8d', name: 'Orbit 8D', detail: 'Slow 8D orbit synced to stage orbit', config: SPATIAL_PRESETS['orbit-8d']! },
+];
+
+const SPATIAL_MODES: SpatialMode[] = ['off', 'spatial', 'hall', 'crossfeed', 'orbit'];
+const SPATIAL_PATTERNS: SpatialOrbitPattern[] = ['circle', 'figure8', 'pendulum', 'spiral'];
+
+/** Normalise a partial spatial config; clamps every field to legal ranges. */
+export function normalizeSpatialConfig(raw: unknown): SpatialConfig | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const value = raw as Record<string, unknown>;
+  const num = (key: string, fallback: number, min: number, max: number): number => {
+    const n = Number(value[key]);
+    return Number.isFinite(n) ? clamp(n, min, max) : fallback;
+  };
+  const mode = SPATIAL_MODES.includes(value.mode as SpatialMode)
+    ? (value.mode as SpatialMode)
+    : 'spatial';
+  const pattern = SPATIAL_PATTERNS.includes(value.orbitPattern as SpatialOrbitPattern)
+    ? (value.orbitPattern as SpatialOrbitPattern)
+    : 'circle';
+  return {
+    mode,
+    azimuthDeg: num('azimuthDeg', 0, -90, 90),
+    width: num('width', 1, 0, 2),
+    depth: num('depth', 0.4, 0, 1),
+    crossfeed: num('crossfeed', 0, 0, 1),
+    orbitRateHz: num('orbitRateHz', 0, 0, 2),
+    orbitPattern: pattern,
+    bassMono: num('bassMono', 0, 0, 400),
+    ...(typeof value.preset === 'string' ? { preset: value.preset.slice(0, 40) } : {}),
+    ...(typeof value.syncToStage === 'boolean' ? { syncToStage: value.syncToStage } : {}),
+  };
+}
+
+/** Active spatial config for a project, or null when off/absent. */
+export function spatialOf(
+  project: Pick<UniversalProject, 'spatial'> | { spatial?: SpatialConfig } | null | undefined,
+): SpatialConfig | null {
+  const config = normalizeSpatialConfig(project?.spatial);
+  if (!config || config.mode === 'off') return null;
+  return config;
+}
+
+export function isSpatialActive(project: Pick<UniversalProject, 'spatial'> | null | undefined): boolean {
+  return spatialOf(project) !== null;
+}
+
 export interface UniversalProject {
   schemaVersion: typeof PROJECT_SCHEMA_VERSION;
   id: string;
@@ -657,6 +1089,14 @@ export interface UniversalProject {
   variationSeed?: number;
   /** v3.2 — drawable filter / drive / volume automation over the bar grid. */
   automation?: ArrangementAutomation;
+  /** v3.18 — performance model; absent/legacy keeps old renders byte-identical. */
+  performance?: 'legacy' | 'v2';
+  /** v3.18 — optional serial master FX rack (chorus/phaser/tremolo/lofi). */
+  masterFx?: MasterFxRack;
+  /** v3.18 — optional spatial / 8D master stage (post-FX, pre-limiter). */
+  spatial?: SpatialConfig;
+  /** v3.18 — last show preset cued by an agent (`direct_show`). */
+  show?: { preset: string };
 }
 
 /* ------------------------------------------------------------------ *

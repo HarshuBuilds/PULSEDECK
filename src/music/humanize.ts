@@ -11,7 +11,7 @@
  * roll, so a bar never differs between playback, the MIDI file and the WAV.
  */
 
-import { createRng } from './random';
+import { bellJitter, createRng } from './random';
 
 const HUMANIZE_BY_STYLE: Record<string, number> = {
   jazz: 0.55,
@@ -111,4 +111,32 @@ export function humanizeDrift(
     velocityScale:
       amount * HUMANIZE_VELOCITY * seededDrift(songSeed, barIndex, stepInBar, trackId, 2),
   };
+}
+
+/**
+ * Performance model v2 drift: same bounds as `humanizeDrift`, but each part
+ * gets its own seed stream and a bell-curved distribution. Old projects keep
+ * the legacy model so their renders stay byte-identical.
+ */
+export function humanizeDriftV2(
+  songSeed: number,
+  barIndex: number,
+  stepInBar: number,
+  trackId: string,
+  humanize: number,
+): HumanizeDrift {
+  const amount = clamp(humanize, 0, 1);
+  return {
+    timeSteps:
+      amount * HUMANIZE_TIME_STEPS * bellJitter(songSeed, trackId, barIndex, stepInBar, 1),
+    velocityScale:
+      amount * HUMANIZE_VELOCITY * bellJitter(songSeed, trackId, barIndex, stepInBar, 2),
+  };
+}
+
+export type PerformanceModel = 'legacy' | 'v2';
+
+/** Resolve an optional performance model; missing means legacy. */
+export function performanceModelOf(value: unknown): PerformanceModel {
+  return value === 'v2' ? 'v2' : 'legacy';
 }

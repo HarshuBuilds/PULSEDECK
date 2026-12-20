@@ -97,6 +97,17 @@ npm run deck -- render songs/signal.json --out renders --midi
 8. **Render and report.** Run `render --midi`. Give absolute `.wav`, `_beats.json`,
    and `.mid` paths, duration, peak, RMS. Never claim you listened.
 
+## Notation, variation and reference guide
+
+- `parts[].score` / `answer` accept compact notation (`C4:2 D4 E4! F4? | G4> A4:2 Bb4:2~ C5/`), dyads
+  (`C5+E5`), rests `.`/`_`, ties `~`, ornaments `/`, accents `!`, ghosts `?`, glides `>`, bars `|`.
+  Drum parts use the alphabet `k r s t h o c y` with `!` / `?`.
+- `harmony.chords` accepts chord symbols such as `Cmaj9`, `Am7`, `G/B`.
+- `form[]` blocks accept `variation` (`repeat|answer|invert|octave|displace|thin`) and `answer: true`.
+- `performance: 'v2'` opts into seeded performance articulation; new scripts default to `v2`.
+- `reference` accepts a `ReferenceGuide` built from user-owned MIDI; the CLI `compose --reference path.mid`
+  applies it to the melody. Audits report alignment/coverage gates at 0.50.
+
 ## Minimal script
 
 ```json

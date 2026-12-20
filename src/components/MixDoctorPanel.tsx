@@ -16,6 +16,7 @@ import {
   type MixFixVerdict,
 } from '../audio/mixDoctor';
 import { channelStripOf, NEUTRAL_CHANNEL_STRIP, type ChannelStrip, type TrackChannel } from '../types/universal';
+import { computeLevelMatch, describeLevelMatch, type LevelMatchResult } from '../audio/levelMatch';
 
 const LOG_MIN = Math.log10(MIX_MIN_HZ);
 const LOG_MAX = Math.log10(MIX_MAX_HZ);
@@ -92,6 +93,8 @@ export function MixDoctorPanel({
   /** v3.14 — A/B listen: 'saved' plays the saved strip, 'raw' bypasses it,
    * 'fixed' previews the merged fault fixes without writing them. */
   const [listen, setListen] = useState<'saved' | 'raw' | 'fixed'>('saved');
+  /** Loudness-matched A/B trim (monitor side only; saved strip never changes). */
+  const [levelMatch, setLevelMatch] = useState<LevelMatchResult | null>(null);
   const [scanning, setScanning] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const binsRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
@@ -132,16 +135,33 @@ export function MixDoctorPanel({
     return merged;
   };
 
-  const applyListen = (mode: 'saved' | 'raw' | 'fixed') => {
+  const applyListen = async (mode: 'saved' | 'raw' | 'fixed') => {
     setListen(mode);
     if (!channel) return;
-    if (mode === 'raw') {
-      engine.setChannelStripPreview(channel.id, { ...NEUTRAL_CHANNEL_STRIP, drive: strip.drive, delaySend: strip.delaySend });
-    } else if (mode === 'fixed') {
-      engine.setChannelStripPreview(channel.id, fixedPreviewSpec());
-    } else {
-      engine.setChannelStripPreview(channel.id, null);
+    if (mode === 'saved') {
+      engine.setChannelStripPreview(channel.id, null, 0);
+      setLevelMatch(null);
+      return;
     }
+    const spec =
+      mode === 'raw'
+        ? { ...NEUTRAL_CHANNEL_STRIP, drive: strip.drive, delaySend: strip.delaySend }
+        : fixedPreviewSpec();
+    // Measure the saved strip first, then the preview, and trim only the
+    // monitor path so the A/B comparison is fair without touching the mix.
+    engine.setChannelStripPreview(channel.id, null, 0);
+    const savedLufs =
+      typeof engine.measureChannelLoudness === 'function'
+        ? await engine.measureChannelLoudness(channel.id)
+        : null;
+    engine.setChannelStripPreview(channel.id, spec, 0);
+    const previewLufs =
+      typeof engine.measureChannelLoudness === 'function'
+        ? await engine.measureChannelLoudness(channel.id)
+        : null;
+    const match = computeLevelMatch(previewLufs, savedLufs);
+    engine.setChannelStripPreview(channel.id, spec, match.matched ? match.trimDb : 0);
+    setLevelMatch(match);
   };
 
   // Leave no preview behind: pick the master, or unmount the panel.
@@ -151,7 +171,7 @@ export function MixDoctorPanel({
   useEffect(() => {
     const id = channel?.id;
     return () => {
-      if (id) engine.setChannelStripPreview(id, null);
+      if (id) engine.setChannelStripPreview(id, null, 0);
     };
   }, [engine, channel?.id]);
 
@@ -452,7 +472,7 @@ export function MixDoctorPanel({
               <button
                 key={mode}
                 type="button"
-                onClick={() => applyListen(mode)}
+                onClick={() => void applyListen(mode)}
                 disabled={mode === 'fixed' && pins.length === 0}
                 className="rounded-full border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                 style={{
@@ -476,6 +496,20 @@ export function MixDoctorPanel({
             ))}
             {listen === 'fixed' ? (
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-warn">preview only</span>
+            ) : null}
+            {listen !== 'saved' && levelMatch ? (
+              <span
+                className="font-mono text-[9px] uppercase tracking-[0.1em]"
+                style={{ color: levelMatch.matched ? 'var(--color-ok)' : 'var(--color-muted)' }}
+                title={
+                  levelMatch.matched
+                    ? `Loudness-matched preview (${levelMatch.sourceLufs} → ${levelMatch.targetLufs} LUFS, trim applied to monitor path only)`
+                    : 'No level match: one side is silent or below the loudness floor'
+                }
+                aria-label="Level match status"
+              >
+                {describeLevelMatch(levelMatch)}
+              </span>
             ) : null}
           </span>
         ) : null}

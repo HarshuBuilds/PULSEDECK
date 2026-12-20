@@ -7,7 +7,7 @@
  * section, a taste profile or an agent command.
  */
 
-import type { NoteEvent, TrackRole, UniversalProject } from './universal';
+import type { ChannelCompressor, FxUnit, NoteEvent, TrackRole, UniversalProject } from './universal';
 
 /** The twelve chromatic roots the studio can compose in. */
 export type ScaleRoot =
@@ -56,6 +56,19 @@ export interface ChannelState {
 
 export type ChannelMix = Record<TrackId, ChannelState>;
 
+/** v3.18 — validated partial strip update used by `set_channel_strip`. */
+export interface ChannelStripPatch {
+  lowDb?: number;
+  midDb?: number;
+  highDb?: number;
+  hpfHz?: number;
+  lpfHz?: number;
+  delaySend?: number;
+  drive?: number;
+  /** Compressor patch; `null` removes the compressor. */
+  compressor?: Partial<ChannelCompressor> | null;
+}
+
 /** Lockable gateways the human can close to the agent. */
 export interface StudioLocks {
   /** Per-lane pattern + instrument writes. */
@@ -64,6 +77,15 @@ export interface StudioLocks {
   arrangement: boolean;
   /** Macro automation writes. */
   macros: Record<'drive' | 'sidechain' | 'swing' | 'filter', boolean>;
+  /**
+   * v3.18 — mix locks: per-channel strip ids and the master FX rack. Optional so
+   * older persisted lock objects load unchanged.
+   */
+  mix?: {
+    strips?: Record<string, boolean>;
+    fx?: boolean;
+    spatial?: boolean;
+  };
 }
 
 export function createEmptyLocks(): StudioLocks {
@@ -71,6 +93,7 @@ export function createEmptyLocks(): StudioLocks {
     tracks: { drums: false, bass808: false, hook: false, pad: false },
     arrangement: false,
     macros: { drive: false, sidechain: false, swing: false, filter: false },
+    mix: { strips: {}, fx: false, spatial: false },
   };
 }
 
@@ -160,6 +183,8 @@ export interface SongProject {
   grooveTemplate?: GrooveTemplateId;
   /** v3.10 — seeded timing/velocity humanisation, 0–1. */
   humanize?: number;
+  /** v3.18 — performance model; missing/legacy keeps old renders byte-identical. */
+  performance?: 'legacy' | 'v2';
 }
 
 /** The grid every lane is edited on. */
@@ -320,6 +345,71 @@ export type AgentAction =
       /** v1.7 — choose an acoustic space. */
       type: 'set_acoustics';
       space: 'dry' | 'studio' | 'room' | 'hall' | 'plate' | 'cathedral';
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 5 — update one channel's mix strip (EQ, filters, drive, compressor). */
+      type: 'set_channel_strip';
+      trackId: string;
+      strip: ChannelStripPatch;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 5 — set, clear or bypass the serial master FX rack. */
+      type: 'set_fx';
+      op: 'set' | 'clear' | 'bypass' | 'preset';
+      preset?: string;
+      units?: FxUnit[];
+      index?: number;
+      bypass?: boolean;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 7 — set the spatial / 8D master stage. */
+      type: 'set_spatial';
+      clear?: boolean;
+      preset?: string;
+      mode?: 'off' | 'spatial' | 'hall' | 'crossfeed' | 'orbit';
+      azimuthDeg?: number;
+      width?: number;
+      depth?: number;
+      crossfeed?: number;
+      orbitRateHz?: number;
+      orbitPattern?: 'circle' | 'figure8' | 'pendulum' | 'spiral';
+      bassMono?: number;
+      syncToStage?: boolean;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 10 — cue a stage show preset (camera + light + orbit). */
+      type: 'direct_show';
+      preset: 'opening' | 'hero' | 'booth' | 'orbit' | 'build' | 'drop' | 'finale';
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 2 — write a compact score line, drum pattern or chord line onto a channel. */
+      type: 'write_notation';
+      trackId: string;
+      score: string;
+      kind?: 'notes' | 'drums' | 'chords';
+      startBar?: number;
+      bars?: number;
+      replace?: boolean;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 4 — vary/develop one section (answer, invert, octave, displace, thin). */
+      type: 'develop_section';
+      sectionIndex: number;
+      variation: 'repeat' | 'answer' | 'invert' | 'octave' | 'displace' | 'thin';
+      trackId?: string;
+      note?: string;
+    }
+  | {
+      /** Agentic Phase 4 — add a call-and-response answer section from the previous section. */
+      type: 'add_response';
+      sectionIndex: number;
+      trackId?: string;
       note?: string;
     }
   | { type: 'arrange_timeline'; sections: SongSection[]; note?: string }

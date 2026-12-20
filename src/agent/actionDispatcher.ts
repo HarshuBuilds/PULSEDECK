@@ -34,6 +34,9 @@ export type AgentTarget =
   | `knob-${'drive' | 'sidechain' | 'swing' | 'filter'}`
   | `track-${TrackId}`
   | `section-${number}`
+  | `channel-${string}`
+  | 'fx-rack'
+  | 'space'
   | 'transport'
   | 'stage';
 
@@ -233,6 +236,19 @@ export function targetForAction(
       // Dynamic tracks have no fixed pad in the shipped four-lane deck, so the
       // Ghost Cursor narrates from the stage instead of pointing at a lane.
       return 'stage';
+    case 'write_notation':
+      return `channel-${action.trackId}`;
+    case 'set_channel_strip':
+      return `channel-${action.trackId}`;
+    case 'set_fx':
+      return 'fx-rack';
+    case 'set_spatial':
+      return 'space';
+    case 'direct_show':
+      return 'stage';
+    case 'develop_section':
+    case 'add_response':
+      return `section-${action.sectionIndex}`;
     case 'arrange_timeline':
       return 'section-0';
     case 'load_project':
@@ -336,6 +352,62 @@ export function describeAction(action: AgentAction): {
         message: action.note ?? `🏛 Setting the acoustic space to ${action.space}`,
         tone: 'action',
         label: 'SPACE',
+      };
+    case 'write_notation':
+      return {
+        message: action.note ?? `✍️ Writing ${action.kind ?? 'notes'} onto ${action.trackId}`,
+        tone: 'action',
+        label: 'SCORE',
+      };
+    case 'set_channel_strip':
+      return {
+        message: action.note ?? `🎚 Updating ${action.trackId}'s mix strip`,
+        tone: 'action',
+        label: 'STRIP',
+      };
+    case 'set_fx':
+      return {
+        message:
+          action.note ??
+          (action.op === 'preset' && action.preset
+            ? `✨ Loading the ${action.preset} FX preset`
+            : action.op === 'clear'
+              ? '✨ Clearing the master FX rack'
+              : action.op === 'bypass'
+                ? `✨ ${action.bypass ? 'Bypassing' : 'Enabling'} FX unit ${(action.index ?? 0) + 1}`
+                : '✨ Rebuilding the master FX rack'),
+        tone: 'action',
+        label: 'FX',
+      };
+    case 'direct_show':
+      return {
+        message: action.note ?? `🎬 Cueing the ${action.preset} stage show`,
+        tone: 'action',
+        label: 'SHOW',
+      };
+    case 'set_spatial':
+      return {
+        message:
+          action.note ??
+          (action.clear
+            ? '🌌 Turning the spatial stage off'
+            : action.preset
+              ? `🌌 Loading the ${action.preset} spatial preset`
+              : `🌌 Setting spatial stage to ${action.mode ?? 'spatial'}`),
+        tone: 'action',
+        label: 'SPACE',
+      };
+    case 'develop_section':
+      return {
+        message: action.note ?? `🧬 Developing section ${action.sectionIndex + 1} (${action.variation})`,
+        tone: 'action',
+        label: 'DEVELOP',
+      };
+    case 'add_response':
+      return {
+        message: action.note ?? `💬 Answering section ${Math.max(0, action.sectionIndex)} with a response`,
+        tone: 'action',
+        label: 'RESPONSE',
       };
     case 'arrange_timeline': {
       const bars = action.sections.reduce((total, section) => total + section.bars, 0);

@@ -13,16 +13,32 @@
 
 import { sanitizeSections } from './actionDispatcher';
 import { migrateProject } from '../state/migrations';
+import {
+  firstNotationError,
+  parseChordSymbol,
+  parseDrumPattern,
+  parseNoteLine,
+  NOTATION_MAX_LENGTH,
+} from '../music/scoreNotation';
 import { getInstrument } from '../audio/instrumentCatalog';
 import { ENSEMBLE_IDS, getEnsemble } from '../music/genreEnsembles';
 import { SCALES } from '../music/scales';
 import {
   ACOUSTIC_SPACES,
+  FX_PRESETS,
+  FX_UNIT_TYPES,
+  MAX_MASTER_FX_UNITS,
+  SPATIAL_PRESETS,
+  normalizeSpatialConfig,
   TIME_SIGNATURES,
   TRACK_ROLES,
+  normalizeFxUnit,
   normalizeNoteEvents,
+  type FxUnit,
+  type FxUnitType,
   type TrackRole,
 } from '../types/universal';
+import { isShowPresetId, SHOW_PRESET_IDS } from '../stage/showPresets';
 import {
   TRACK_IDS,
   type AgentAction,
@@ -393,6 +409,322 @@ export function normalizeAction(raw: unknown): AgentAction {
       return action;
     }
 
+    case 'set_spatial': {
+      const action: ActionOf<'set_spatial'> = { type: 'set_spatial' };
+      const hasParams =
+        raw.mode !== undefined ||
+        raw.azimuthDeg !== undefined ||
+        raw.width !== undefined ||
+        raw.depth !== undefined ||
+        raw.crossfeed !== undefined ||
+        raw.orbitRateHz !== undefined ||
+        raw.orbitPattern !== undefined ||
+        raw.bassMono !== undefined ||
+        raw.syncToStage !== undefined;
+      if (raw.clear === true) {
+        action.clear = true;
+      } else if (typeof raw.preset === 'string') {
+        if (!(raw.preset in SPATIAL_PRESETS)) {
+          throw new ActionError(
+            `Unknown spatial preset "${raw.preset}". Known: ${Object.keys(SPATIAL_PRESETS).join(', ')}.`,
+          );
+        }
+        action.preset = raw.preset;
+        if (hasParams) {
+          const parsed = normalizeSpatialConfig({ ...SPATIAL_PRESETS[raw.preset], ...raw });
+          if (parsed) {
+            action.mode = parsed.mode;
+            action.azimuthDeg = parsed.azimuthDeg;
+            action.width = parsed.width;
+            action.depth = parsed.depth;
+            action.crossfeed = parsed.crossfeed;
+            action.orbitRateHz = parsed.orbitRateHz;
+            action.orbitPattern = parsed.orbitPattern;
+            action.bassMono = parsed.bassMono;
+            action.syncToStage = parsed.syncToStage;
+          }
+          delete action.preset;
+        }
+      } else if (hasParams) {
+        const mode = raw.mode;
+        if (
+          mode !== undefined &&
+          mode !== 'off' &&
+          mode !== 'spatial' &&
+          mode !== 'hall' &&
+          mode !== 'crossfeed' &&
+          mode !== 'orbit'
+        ) {
+          throw new ActionError('set_spatial.mode must be off, spatial, hall, crossfeed or orbit.');
+        }
+        const pattern = raw.orbitPattern;
+        if (
+          pattern !== undefined &&
+          pattern !== 'circle' &&
+          pattern !== 'figure8' &&
+          pattern !== 'pendulum' &&
+          pattern !== 'spiral'
+        ) {
+          throw new ActionError('set_spatial.orbitPattern must be circle, figure8, pendulum or spiral.');
+        }
+        const num = (key: string, min: number, max: number): number | undefined => {
+          const value = raw[key];
+          if (value === undefined) return undefined;
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            throw new ActionError(`set_spatial.${key} must be a finite number.`);
+          }
+          return Math.min(max, Math.max(min, value));
+        };
+        const parsed = normalizeSpatialConfig({
+          mode: mode ?? 'spatial',
+          ...(raw.azimuthDeg !== undefined ? { azimuthDeg: raw.azimuthDeg } : {}),
+          ...(raw.width !== undefined ? { width: raw.width } : {}),
+          ...(raw.depth !== undefined ? { depth: raw.depth } : {}),
+          ...(raw.crossfeed !== undefined ? { crossfeed: raw.crossfeed } : {}),
+          ...(raw.orbitRateHz !== undefined ? { orbitRateHz: raw.orbitRateHz } : {}),
+          ...(raw.orbitPattern !== undefined ? { orbitPattern: raw.orbitPattern } : {}),
+          ...(raw.bassMono !== undefined ? { bassMono: raw.bassMono } : {}),
+          syncToStage: raw.syncToStage === true,
+        });
+        if (!parsed) throw new ActionError('set_spatial received invalid parameters.');
+        if (mode !== undefined) action.mode = parsed.mode;
+        action.azimuthDeg = num('azimuthDeg', -90, 90) ?? parsed.azimuthDeg;
+        action.width = num('width', 0, 2) ?? parsed.width;
+        action.depth = num('depth', 0, 1) ?? parsed.depth;
+        action.crossfeed = num('crossfeed', 0, 1) ?? parsed.crossfeed;
+        action.orbitRateHz = num('orbitRateHz', 0, 2) ?? parsed.orbitRateHz;
+        action.orbitPattern = parsed.orbitPattern;
+        action.bassMono = num('bassMono', 0, 400) ?? parsed.bassMono;
+        if (raw.syncToStage !== undefined) action.syncToStage = raw.syncToStage === true;
+      } else {
+        throw new ActionError('set_spatial needs clear, a preset or mode/parameter fields.');
+      }
+      if (raw.note !== undefined) action.note = String(raw.note);
+      return action as ActionOf<'set_spatial'>;
+    }
+
+    case 'direct_show': {
+      if (typeof raw.preset !== 'string' || !isShowPresetId(raw.preset)) {
+        throw new ActionError(`direct_show.preset must be one of ${SHOW_PRESET_IDS.join(', ')}.`);
+      }
+      const action: ActionOf<'direct_show'> = { type: 'direct_show', preset: raw.preset };
+      if (raw.note !== undefined) action.note = String(raw.note);
+      return action as ActionOf<'direct_show'>;
+    }
+
+    case 'write_notation': {
+      const trackId = textIn(raw.trackId, 64);
+      if (!trackId) throw new ActionError('write_notation needs a "trackId" (a channel id).');
+      if (typeof raw.score !== 'string' || raw.score.trim() === '') {
+        throw new ActionError('write_notation needs a non-empty "score" string.');
+      }
+      if (raw.score.length > NOTATION_MAX_LENGTH) {
+        throw new ActionError(`write_notation.score is limited to ${NOTATION_MAX_LENGTH} characters.`);
+      }
+      const kind =
+        raw.kind === 'notes' || raw.kind === 'drums' || raw.kind === 'chords'
+          ? raw.kind
+          : undefined;
+      if (raw.kind !== undefined && kind === undefined) {
+        throw new ActionError('write_notation.kind must be notes, drums or chords.');
+      }
+      // Validate tokens now so a bad notation string never reaches a studio.
+      if (kind === 'chords') {
+        const tokens = raw.score.split(/\s+/).filter((token) => token && token !== '|');
+        tokens.forEach((token, index) => {
+          if (!parseChordSymbol(token)) {
+            throw new ActionError(
+              `write_notation bar ${index + 1}: unknown chord symbol "${token}".`,
+            );
+          }
+        });
+      } else if (kind === 'drums') {
+        const parsed = parseDrumPattern(raw.score);
+        const firstError = firstNotationError(parsed);
+        if (firstError) throw new ActionError(`write_notation: ${firstError}`);
+      } else if (kind === 'notes') {
+        const parsed = parseNoteLine(raw.score);
+        const firstError = firstNotationError(parsed);
+        if (firstError) throw new ActionError(`write_notation: ${firstError}`);
+      } else {
+        // Kind omitted: accept either a note line or a drum alphabet grid.
+        const parsedNotes = parseNoteLine(raw.score);
+        const parsedDrums = parseDrumPattern(raw.score);
+        if (firstNotationError(parsedNotes) && firstNotationError(parsedDrums)) {
+          throw new ActionError(`write_notation: ${firstNotationError(parsedNotes)}`);
+        }
+      }
+      const action: ActionOf<'write_notation'> = {
+        type: 'write_notation',
+        trackId,
+        score: raw.score.trim(),
+      };
+      if (kind) action.kind = kind;
+      const startBar = numberIn(raw.startBar, 0, 255);
+      const bars = numberIn(raw.bars, 1, 256);
+      if (startBar !== undefined) action.startBar = Math.round(startBar);
+      if (bars !== undefined) action.bars = Math.round(bars);
+      if (raw.replace === false) action.replace = false;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'set_channel_strip': {
+      const trackId = textIn(raw.trackId, 64);
+      if (!trackId) throw new ActionError('set_channel_strip needs a \"trackId\" (a channel id).');
+      if (!isRecord(raw.strip)) {
+        throw new ActionError('set_channel_strip needs a \"strip\" object of fields to change.');
+      }
+      const source = raw.strip;
+      const strip: NonNullable<ActionOf<'set_channel_strip'>['strip']> = {};
+      const eq = (key: 'lowDb' | 'midDb' | 'highDb'): void => {
+        const value = numberIn(source[key], -18, 18);
+        if (value !== undefined) strip[key] = value;
+      };
+      eq('lowDb'); eq('midDb'); eq('highDb');
+      const hpf = numberIn(source.hpfHz, 0, 20000);
+      if (hpf !== undefined) strip.hpfHz = hpf;
+      const lpf = numberIn(source.lpfHz, 0, 20000);
+      if (lpf !== undefined) strip.lpfHz = lpf;
+      const delay = numberIn(source.delaySend, 0, 1);
+      if (delay !== undefined) strip.delaySend = delay;
+      const drive = numberIn(source.drive, 0, 1);
+      if (drive !== undefined) strip.drive = drive;
+      if (source.compressor === null) {
+        strip.compressor = null;
+      } else if (source.compressor !== undefined) {
+        if (!isRecord(source.compressor)) {
+          throw new ActionError('set_channel_strip.compressor must be an object or null.');
+        }
+        const compRaw = source.compressor;
+        const compressor: NonNullable<Exclude<typeof strip.compressor, null | undefined>> = {};
+        if (typeof compRaw.enabled === 'boolean') compressor.enabled = compRaw.enabled;
+        const threshold = numberIn(compRaw.thresholdDb, -60, 0);
+        if (threshold !== undefined) compressor.thresholdDb = threshold;
+        const ratio = numberIn(compRaw.ratio, 1, 20);
+        if (ratio !== undefined) compressor.ratio = ratio;
+        const attack = numberIn(compRaw.attackMs, 0.1, 200);
+        if (attack !== undefined) compressor.attackMs = attack;
+        const release = numberIn(compRaw.releaseMs, 5, 2000);
+        if (release !== undefined) compressor.releaseMs = release;
+        const makeup = numberIn(compRaw.makeupDb, -12, 24);
+        if (makeup !== undefined) compressor.makeupDb = makeup;
+        if (Object.keys(compressor).length === 0) {
+          throw new ActionError('set_channel_strip.compressor needs at least one setting.');
+        }
+        strip.compressor = compressor;
+      }
+      if (Object.keys(strip).length === 0) {
+        throw new ActionError('set_channel_strip.strip needs at least one field to change.');
+      }
+      const action: ActionOf<'set_channel_strip'> = {
+        type: 'set_channel_strip',
+        trackId,
+        strip,
+      };
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'set_fx': {
+      const hasPreset = typeof raw.preset === 'string';
+      const inferred: ActionOf<'set_fx'>['op'] =
+        raw.clear === true
+          ? 'clear'
+          : hasPreset
+            ? 'preset'
+            : raw.bypass !== undefined && raw.units === undefined
+              ? 'bypass'
+              : 'set';
+      const op = raw.op === undefined ? inferred : raw.op;
+      if (op !== 'set' && op !== 'clear' && op !== 'bypass' && op !== 'preset') {
+        throw new ActionError('set_fx.op must be set, clear, bypass or preset.');
+      }
+      const action: ActionOf<'set_fx'> = { type: 'set_fx', op };
+      if (op === 'preset') {
+        if (!hasPreset) throw new ActionError('set_fx preset needs a \"preset\" id.');
+        const preset = String(raw.preset);
+        if (!(preset in FX_PRESETS)) {
+          throw new ActionError(
+            `Unknown FX preset \"${preset}\". Known: ${Object.keys(FX_PRESETS).join(', ')}.`,
+          );
+        }
+        action.preset = preset;
+      } else if (op === 'set') {
+        if (!Array.isArray(raw.units) || raw.units.length === 0) {
+          throw new ActionError('set_fx with op \"set\" needs a non-empty \"units\" array.');
+        }
+        if (raw.units.length > MAX_MASTER_FX_UNITS) {
+          throw new ActionError(`set_fx accepts at most ${MAX_MASTER_FX_UNITS} units.`);
+        }
+        const units: FxUnit[] = [];
+        raw.units.forEach((entry, index) => {
+          if (!isRecord(entry)) {
+            throw new ActionError(`set_fx.units[${index}] must be an object.`);
+          }
+          const type = entry.type;
+          if (typeof type !== 'string' || !(FX_UNIT_TYPES as readonly string[]).includes(type)) {
+            throw new ActionError(
+              `set_fx.units[${index}].type must be one of ${FX_UNIT_TYPES.join(', ')}.`,
+            );
+          }
+          units.push(normalizeFxUnit(type as FxUnitType, entry.params, entry.bypass === true));
+        });
+        action.units = units;
+      } else if (op === 'bypass') {
+        const index = numberIn(raw.index, 0, MAX_MASTER_FX_UNITS - 1);
+        if (index === undefined) {
+          throw new ActionError('set_fx bypass needs an "index" (0–7).');
+        }
+        if (typeof raw.bypass !== 'boolean') {
+          throw new ActionError('set_fx bypass needs a boolean "bypass".');
+        }
+        action.index = Math.round(index);
+        action.bypass = raw.bypass;
+      }
+      if (raw.units !== undefined && op !== 'set') {
+        throw new ActionError('set_fx.units is only valid with op "set".');
+      }
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'develop_section': {
+      const sectionIndex = Math.round(numberIn(raw.sectionIndex, 0, 63) ?? 0);
+      const validVariations = ['repeat', 'answer', 'invert', 'octave', 'displace', 'thin'] as const;
+      const variation = validVariations.includes(raw.variation as (typeof validVariations)[number])
+        ? (raw.variation as (typeof validVariations)[number])
+        : 'answer';
+      if (raw.variation !== undefined && variation !== raw.variation) {
+        throw new ActionError(
+          `develop_section.variation must be one of ${validVariations.join(', ')}.`,
+        );
+      }
+      const action: ActionOf<'develop_section'> = {
+        type: 'develop_section',
+        sectionIndex,
+        variation,
+      };
+      const trackId = textIn(raw.trackId, 64);
+      if (trackId) action.trackId = trackId;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
+    case 'add_response': {
+      const sectionIndex = Math.round(numberIn(raw.sectionIndex, 0, 63) ?? 0);
+      const action: ActionOf<'add_response'> = { type: 'add_response', sectionIndex };
+      const trackId = textIn(raw.trackId, 64);
+      if (trackId) action.trackId = trackId;
+      const note = noteOf(raw);
+      if (note) action.note = note;
+      return action;
+    }
+
     case 'arrange_timeline': {
       const sections = parseSections(raw.sections);
       if (!sections) {
@@ -447,7 +779,7 @@ export function normalizeAction(raw: unknown): AgentAction {
 
     default:
       throw new ActionError(
-        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, arrange_timeline, load_project, transport, narrate.`,
+        `Unknown action type "${String(raw.type)}". Valid types: set_stage, sculpt_drums, lay_bassline, add_hook, add_pad, set_macros, add_track, remove_track, add_instrument, swap_instrument, load_ensemble, set_meter, set_acoustics, write_notation, set_channel_strip, set_fx, set_spatial, direct_show, develop_section, add_response, arrange_timeline, load_project, transport, narrate.`,
       );
   }
 }
@@ -529,6 +861,74 @@ export const ACTION_SCHEMA = {
   },
   set_acoustics: {
     space: Object.keys(ACOUSTIC_SPACES),
+    note: 'optional',
+  },
+  write_notation: {
+    trackId: 'a dynamic channel id from now.channels',
+    score: 'compact notation string (max 4000 chars): notes "C4:2 D4 E4! | G4> A4" or drums "k - h k | s - h k" or chords "Cmaj9 Am7"',
+    kind: ['notes', 'drums', 'chords'],
+    startBar: 'integer 0–255 (default 0)',
+    bars: 'integer 1–256 (default: parsed line length; tiles to fill)',
+    replace: 'boolean (default true; false appends)',
+    note: 'optional',
+  },
+  set_channel_strip: {
+    trackId: 'a channel id from now.channels',
+    strip: {
+      lowDb: '−18…18 dB (optional)',
+      midDb: '−18…18 dB (optional)',
+      highDb: '−18…18 dB (optional)',
+      hpfHz: '0 (bypass) or 20…20000 Hz (optional)',
+      lpfHz: '0 (bypass) or 20…20000 Hz (optional)',
+      delaySend: '0…1 (optional)',
+      drive: '0…1 (optional)',
+      compressor: {
+        enabled: 'boolean (optional)',
+        thresholdDb: '−60…0 (optional)',
+        ratio: '1…20 (optional)',
+        attackMs: '0.1…200 (optional)',
+        releaseMs: '5…2000 (optional)',
+        makeupDb: '−12…24 (optional)',
+        remove: 'send compressor: null to remove it',
+      },
+    },
+    note: 'optional',
+  },
+  set_fx: {
+    op: ['set', 'clear', 'bypass', 'preset'],
+    preset: Object.keys(FX_PRESETS),
+    units: 'FxUnit[] — { type: chorus|phaser|tremolo|lofi, bypass?, params? } (op set)',
+    index: 'integer 0–7 (op bypass)',
+    bypass: 'boolean (op bypass)',
+    note: 'optional',
+  },
+  direct_show: {
+    preset: SHOW_PRESET_IDS,
+    note: 'optional',
+  },
+  set_spatial: {
+    clear: 'true removes the spatial stage',
+    preset: Object.keys(SPATIAL_PRESETS),
+    mode: ['off', 'spatial', 'hall', 'crossfeed', 'orbit'],
+    azimuthDeg: '−90…90',
+    width: '0…2',
+    depth: '0…1',
+    crossfeed: '0…1',
+    orbitRateHz: '0…2',
+    orbitPattern: ['circle', 'figure8', 'pendulum', 'spiral'],
+    bassMono: '0…400 Hz',
+    syncToStage: 'boolean',
+    note: 'optional',
+  },
+  develop_section: {
+    sectionIndex: 'integer 0–63 — index into the project sections',
+    variation: ['repeat', 'answer', 'invert', 'octave', 'displace', 'thin'],
+    trackId: 'optional channel id; omitted = every cast channel in the section',
+    note: 'optional',
+  },
+  add_response: {
+    sectionIndex: 'integer 0–63 — target section; answers the previous section call',
+    trackId: 'optional channel id',
     note: 'optional',
   },
   arrange_timeline: {

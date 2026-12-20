@@ -581,6 +581,7 @@ export function syncUniversalFromLegacy(
     tracks,
     sections: sections.length > 0 ? sections : base.sections,
     variationSeed: legacy.variationSeed,
+    ...(legacy.performance ? { performance: legacy.performance } : {}),
     metadata: {
       ...base.metadata,
       persona: options.persona ?? base.metadata.persona,

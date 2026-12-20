@@ -44,8 +44,11 @@ import {
   stepsPerBar as stepsInMeter,
   type AcousticSpace,
   type ArrangementAutomation,
+  hasActiveMasterFx,
+  normalizeFxRack,
   type ChannelBackend,
   type ChannelStrip,
+  type MasterFxRack,
   type TimeSignature,
   type TrackChannel,
 } from '../types/universal';
@@ -62,11 +65,12 @@ import { ChannelRack } from './channelRack';
 import { buildPingPongDelayBus, computeSidechainReleaseSec, type PingPongDelayBus } from './fxBuses';
 import { buildSoftCeilingLimiter, prepareLimiterWorklet } from './limiter';
 import { applyMasterGlue, buildMasterConditioning, type MasterConditioning } from './masterBus';
+import { buildMasterFxChain, type MasterFxChain } from './masterFx';
 import { buildReverbBus, createVelvetReverbImpulse, type ReverbBus } from './reverbImpulse';
 import { ChannelInstrument } from './HybridVoiceManager';
 import { SmplrLoader, type SampleLoadState } from './smplrLoader';
 import { channelDefaultsFor, getInstrument } from './instrumentCatalog';
-import { analyserRmsDb } from './loudness';
+import { analyserRmsDb, shortTermLufs } from './loudness';
 import { WorkerTicker } from './workerTicker';
 import {
   planBarTransition,
@@ -205,6 +209,9 @@ export class AudioEngine {
   private tapeShaper!: WaveShaperNode;
   private masterFilter!: BiquadFilterNode;
   private compressor!: DynamicsCompressorNode;
+  /** v3.18 — optional master FX rack between the DJ filter and the glue comp. */
+  private masterFxRack: MasterFxRack = { units: [] };
+  private masterFxChain: MasterFxChain | null = null;
   /** v3.10 — soft-ceiling limiter right before the analyser (−1.0 dBTP). */
   private limiter!: WaveShaperNode;
   /** v3.10 — lookahead worklet that replaces the shaper when it loads. */
@@ -528,6 +535,7 @@ export class AudioEngine {
       humanize: this.project.humanize ?? 0,
       seed: this.project.variationSeed ?? 1,
       stepsPerBar: this.stepsPerBar,
+      performance: this.project.performance ?? 'legacy',
     });
   }
 
@@ -563,6 +571,36 @@ export class AudioEngine {
         this.ctx.currentTime,
       );
     }
+    this.emit(this.getSnapshot());
+  }
+
+  /** Route masterFilter → FX rack (when active) → glue compressor. */
+  private connectMasterFilter(ctx: BaseAudioContext): void {
+    try {
+      this.masterFilter.disconnect();
+    } catch {
+      // Not connected yet.
+    }
+    this.masterFxChain?.dispose();
+    this.masterFxChain = null;
+    if (hasActiveMasterFx(this.masterFxRack)) {
+      this.masterFxChain = buildMasterFxChain(
+        ctx,
+        this.masterFxRack,
+        this.project.bpm,
+        this.project.variationSeed ?? 1,
+      );
+      this.masterFilter.connect(this.masterFxChain.input);
+      this.masterFxChain.output.connect(this.compressor);
+    } else {
+      this.masterFilter.connect(this.compressor);
+    }
+  }
+
+  /** v3.18 — replace the master FX rack live; empty/bypassed short-circuits. */
+  setMasterFx(rack: MasterFxRack | null): void {
+    this.masterFxRack = normalizeFxRack(rack);
+    if (this.ctx) this.connectMasterFilter(this.ctx);
     this.emit(this.getSnapshot());
   }
 
@@ -805,8 +843,31 @@ export class AudioEngine {
    * v3.14 — Mix Doctor A/B listen switch. Applies only to the live graph;
    * the saved strip never changes. Null restores the saved strip.
    */
-  setChannelStripPreview(channelId: string, spec: ChannelStrip | null): void {
-    this.rack?.setStripPreview(channelId, spec);
+  setChannelStripPreview(channelId: string, spec: ChannelStrip | null, trimDb = 0): void {
+    this.rack?.setStripPreview(channelId, spec, trimDb);
+  }
+
+  /**
+   * Measure short-term loudness on a channel's post-strip tap, in LUFS.
+   * Used by Mix Doctor A/B to compute a loudness-matched monitor trim.
+   */
+  async measureChannelLoudness(channelId: string, windows = 6): Promise<number | null> {
+    const analyser = this.rack?.getAnalyser(channelId) ?? null;
+    if (!analyser) return null;
+    const chunk = new Float32Array(analyser.fftSize);
+    const total = new Float32Array(chunk.length * Math.max(2, windows));
+    let written = 0;
+    for (let index = 0; index < Math.max(2, windows); index += 1) {
+      analyser.getFloatTimeDomainData(chunk);
+      total.set(chunk, index * chunk.length);
+      written += chunk.length;
+      if (index < Math.max(2, windows) - 1) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 40));
+      }
+    }
+    const sampleRate = analyser.context.sampleRate;
+    const lufs = shortTermLufs([total.subarray(0, written)], sampleRate, written / sampleRate);
+    return Number.isFinite(lufs) ? lufs : null;
   }
 
   /**
@@ -1369,9 +1430,9 @@ export class AudioEngine {
 
     this.limiter = buildSoftCeilingLimiter(ctx);
 
-    this.tapeShaper
-      .connect(this.masterFilter)
-      .connect(this.compressor)
+    this.tapeShaper.connect(this.masterFilter);
+    this.connectMasterFilter(ctx);
+    this.compressor
       .connect(this.limiter)
       .connect(this.analyser)
       .connect(this.masterGain)
@@ -1468,6 +1529,7 @@ export class AudioEngine {
       humanize: this.project.humanize ?? 0,
       seed: this.project.variationSeed ?? 1,
       stepsPerBar: this.stepsPerBar,
+      performance: this.project.performance ?? 'legacy',
     });
 
     // v3.0 — the rack owns the four shipped lanes' procedural DSP, so live

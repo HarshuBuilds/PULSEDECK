@@ -11,6 +11,9 @@
  *   GET  /agent/song        the current canonical schema-2 document (JSON)
  *   GET  /agent/stream      SSE channel pushing every applied action
  *   POST /agent/action      validate + apply one action, a bare array, or {actions}
+ *   POST /agent/preview     cloned apply + compact diff (+ optional measure), no mutation/broadcast/writes
+ *   POST /agent/measure     offline measure of the open studio snapshot with revision/hash guard
+ *   POST /agent/revert      restore a bounded snapshot seq via SSE, subject to current locks
  *   POST /agent/dna         browser → bridge sync of { dna, project }
  *
  * The validation and state machine live in `src/agent/{actions,session}.ts`, so
@@ -39,6 +42,7 @@ import { SCALES } from '../src/music/scales';
 import { migrateProject, projectToLegacy } from '../src/state/migrations';
 import { stepsPerBar } from '../src/types/universal';
 import type { PersonaId } from '../src/types/studio';
+import type { UniversalProject } from '../src/types/universal';
 import { resolve } from 'node:path';
 import { readFile, readdir, unlink } from 'node:fs/promises';
 import {
@@ -49,7 +53,8 @@ import {
   isInsideDir,
 } from './securityInfo';
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
-import { composeTool } from './tools';
+import { composeTool, measureProject, projectSnapshotHash } from './tools';
+import { mixInfoFor } from './mixInfo';
 
 export { isInsideDir };
 
@@ -79,11 +84,188 @@ const state: SessionState = createSession({ source: 'bridge' });
 /** Every open SSE response. */
 const clients = new Set<BridgeResponse>();
 
-/**
- * v3.6 — the browser's write locks, so an agent can see them before it writes.
- * Null until the studio reports them; the locks stay authoritative in the page.
- */
-let studioLocks: { tracks: Record<string, boolean>; arrangement: boolean } | null = null;
+/** v3.6 — the browser's write locks, so an agent can see them before it writes. Null until synced. */
+interface BridgeLocks {
+  tracks?: Record<string, boolean>;
+  arrangement?: boolean;
+  macros?: Record<string, boolean>;
+  mix?: {
+    strips?: Record<string, boolean>;
+    fx?: boolean;
+    spatial?: boolean;
+  };
+}
+let studioLocks: BridgeLocks | null = null;
+
+/** v3.18 — bounded project snapshot ring (last 20) for preview/revert. */
+interface ProjectSnapshot {
+  seq: number;
+  revision: number;
+  at: number;
+  label: string;
+  title: string;
+  project: UniversalProject;
+}
+const SNAPSHOT_LIMIT = 20;
+const snapshots: ProjectSnapshot[] = [];
+let snapshotSeq = 0;
+let lastProjectSyncAt = Date.now();
+let hasProjectSnapshot = false;
+
+function cloneUniversal(project: UniversalProject): UniversalProject {
+  return JSON.parse(JSON.stringify(project)) as UniversalProject;
+}
+
+function recordSnapshot(label: string): ProjectSnapshot {
+  snapshotSeq += 1;
+  const snapshot: ProjectSnapshot = {
+    seq: snapshotSeq,
+    revision: state.revision,
+    at: Date.now(),
+    label,
+    title: state.universal.title,
+    project: cloneUniversal(state.universal),
+  };
+  snapshots.push(snapshot);
+  if (snapshots.length > SNAPSHOT_LIMIT) {
+    snapshots.splice(0, snapshots.length - SNAPSHOT_LIMIT);
+  }
+  return snapshot;
+}
+
+/** Simple in-process sliding-window rate limiter for expensive bridge routes. */
+const rateBuckets = new Map<string, number[]>();
+function rateLimited(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const bucket = (rateBuckets.get(key) ?? []).filter((at) => now - at < windowMs);
+  if (bucket.length >= limit) {
+    rateBuckets.set(key, bucket);
+    return true;
+  }
+  bucket.push(now);
+  rateBuckets.set(key, bucket);
+  return false;
+}
+
+/** Reject a promise that takes too long, clearing the timer afterwards. */
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return new Promise<T>((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms.`)), ms);
+    promise.then(
+      (value) => {
+        if (timer) clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        if (timer) clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+function trackChangedFields(before: UniversalProject, after: UniversalProject, trackId: string): string[] {
+  const a = before.tracks.find((track) => track.id === trackId);
+  const b = after.tracks.find((track) => track.id === trackId);
+  if (!a && !b) return [];
+  if (!a || !b) return ['track'];
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  keys.delete('id');
+  const changed: string[] = [];
+  for (const key of keys) {
+    if (JSON.stringify((a as unknown as Record<string, unknown>)[key]) !== JSON.stringify((b as unknown as Record<string, unknown>)[key])) {
+      changed.push(key);
+    }
+  }
+  return changed.sort();
+}
+
+/** Compact document diff for preview: top-level fields plus per-track changes. */
+function buildPreviewDiff(before: UniversalProject, after: UniversalProject, applied: string[]) {
+  const topLevelFields = ['title', 'musical', 'sections', 'acoustics', 'master', 'performance', 'variationSeed'];
+  const topLevel: string[] = [];
+  for (const field of topLevelFields) {
+    if (JSON.stringify((before as unknown as Record<string, unknown>)[field]) !== JSON.stringify((after as unknown as Record<string, unknown>)[field])) {
+      topLevel.push(field);
+    }
+  }
+  const masterFx = JSON.stringify(before.masterFx ?? null) !== JSON.stringify(after.masterFx ?? null);
+  const spatial = JSON.stringify(before.spatial ?? null) !== JSON.stringify(after.spatial ?? null);
+  if (masterFx) topLevel.push('masterFx');
+  if (spatial) topLevel.push('spatial');
+  if (JSON.stringify(before.automation ?? null) !== JSON.stringify(after.automation ?? null)) topLevel.push('automation');
+
+  const beforeIds = new Set(before.tracks.map((track) => track.id));
+  const afterIds = new Set(after.tracks.map((track) => track.id));
+  const added = after.tracks.filter((track) => !beforeIds.has(track.id)).map((track) => ({ id: track.id, name: track.name }));
+  const removed = before.tracks.filter((track) => !afterIds.has(track.id)).map((track) => ({ id: track.id, name: track.name }));
+  const changed: Array<{ id: string; name: string; fields: string[] }> = [];
+  const stripsChanged: string[] = [];
+  for (const track of after.tracks) {
+    if (!beforeIds.has(track.id)) continue;
+    const fields = trackChangedFields(before, after, track.id);
+    if (fields.length === 0) continue;
+    changed.push({ id: track.id, name: track.name, fields });
+    if (fields.includes('strip')) stripsChanged.push(track.id);
+  }
+  const touched = JSON.stringify(before.tracks) !== JSON.stringify(after.tracks);
+  const notation = applied.some((type) => type === 'write_notation' || type === 'edit_notes') ? changed.map((entry) => entry.id) : [];
+  const variation = applied.some((type) => type === 'develop_section' || type === 'add_response' || type === 'arrange_timeline');
+  return {
+    topLevel,
+    tracks: { added, removed, changed },
+    strips: stripsChanged,
+    compressor: stripsChanged,
+    fx: masterFx,
+    spatial,
+    notation,
+    variation,
+    tracksChanged: touched,
+    summary: applied,
+  };
+}
+
+/** Trim a measureProject report into the compact numbers preview reports compare. */
+function measurementSummary(report: Record<string, unknown>) {
+  const metrics = isRecordLike(report.metrics) ? report.metrics : {};
+  const num = (key: string): number | null => {
+    const value = metrics[key];
+    return typeof value === 'number' && Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
+  };
+  const pins = Array.isArray(report.pins) ? report.pins : [];
+  return {
+    integratedLufs: num('integratedLufs'),
+    peakDb: num('samplePeakDb') ?? num('truePeakDb') ?? num('peakDb'),
+    rmsDb: num('rmsDb'),
+    clippingSamples: num('clippingSamples'),
+    stereoCorrelation: num('stereoCorrelation'),
+    pins: pins.length,
+    pinSeverities: pins.filter((pin) => isRecordLike(pin) && pin.severity === 'critical').length,
+    ...(report.audio !== undefined ? { audio: report.audio } : {}),
+    snapshotHash: report.snapshotHash,
+  };
+}
+
+function measurePreviewDelta(before: ReturnType<typeof measurementSummary>, after: ReturnType<typeof measurementSummary>) {
+  const diff = (a: number | null, b: number | null): number | null =>
+    a === null || b === null ? null : Math.round((a - b) * 100) / 100;
+  return {
+    lufs: diff(after.integratedLufs, before.integratedLufs),
+    peakDb: diff(after.peakDb, before.peakDb),
+    rmsDb: diff(after.rmsDb, before.rmsDb),
+    clippingSamples: diff(after.clippingSamples, before.clippingSamples),
+    stereoCorrelation: diff(after.stereoCorrelation, before.stereoCorrelation),
+    pins: after.pins - before.pins,
+    matchedTrimDb:
+      before.integratedLufs !== null && after.integratedLufs !== null
+        ? Math.round((before.integratedLufs - after.integratedLufs) * 100) / 100
+        : null,
+  };
+}
+
+recordSnapshot('initial');
+lastProjectSyncAt = Date.now();
 
 /* ------------------------------------------------------------------ *
  * HTTP plumbing
@@ -232,6 +414,17 @@ export function buildHandbook(): Record<string, unknown> {
     status: 'live',
     listeners: clients.size,
     locks: studioLocks,
+    snapshots: snapshots.map((snap) => ({
+      seq: snap.seq,
+      revision: snap.revision,
+      at: snap.at,
+      label: snap.label,
+      title: snap.title,
+    })),
+    workflow: [
+      'compose → audit → measure (record projectRevision) → preview with measure:true → apply actions → measure again → revert if worse → render',
+      'Preview never changes the open studio; revert restores the last good snapshot through SSE and respects current locks.',
+    ],
     bridge: {
       origin: 'http://localhost:4400',
       transport: 'HTTP REST + Server-Sent Events',
@@ -242,13 +435,17 @@ export function buildHandbook(): Record<string, unknown> {
         'GET /agent/ensembles': 'curated ensembles with meter, tempo and track lists',
         'GET /agent/styles': 'compose styles (ensembles + scales + personas)',
         'GET /agent/song': 'the current canonical schema-2 song document',
+        'GET /agent/mix': 'mix strip/compressor/FX ranges, presets, actions and the current rack',
         'GET /agent/security': 'token, bind and path-scope facts for this bridge',
         'GET /agent/stream': 'SSE: every applied action as event "action"',
         'GET /api/library': 'disk song library (.pulsedeck/songs)',
         'POST /api/library': 'write browser projects to the disk song library',
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
+        'POST /agent/preview': 'apply actions to a cloned session and return a compact diff (and optional measure report); never mutates, broadcasts or writes',
         'POST /agent/dna': 'browser → bridge sync of { dna, project }',
-        'POST /agent/locks': 'browser → bridge sync of the track and arrangement locks',
+        'POST /agent/locks': 'browser → bridge sync of the track, arrangement, macro and mix locks',
+        'POST /agent/measure': 'measure the open studio snapshot offline: LUFS/peak/stereo, Mix Doctor pins, optional fix level-match and audio ears; returns projectRevision + snapshotHash',
+        'POST /agent/revert': 'restore a snapshot seq from the bounded ring through SSE, subject to current locks (never restores locks, tokens or DNA)',
         'POST /agent/compose': 'compose a brief and push the song to the open studio (SSE event "project")',
         'POST /agent/load': 'load a saved song path or a schema-2 project into the open studio',
       },
@@ -296,6 +493,7 @@ export function buildHandbook(): Record<string, unknown> {
     howToCompose: [
       'Read GET /agent and adopt the Sonic DNA (BPM range, preferred scale, vibe) — it is learned live.',
       'Prefer the CLI/MCP composer for a whole song: compose → inspect → render.',
+      'Close the live loop: compose → audit → measure → preview → apply → measure → revert if worse → render.',
       'Send one POST /agent/action per idea — around 900 ms apart — so the user can watch the Ghost Cursor move.',
       'Build in this order: stage → drums → 808 → hook → pad → macros → arrangement → transport play.',
       'Every degree must stay inside −14…14; the bridge clamps anything else into the selected scale.',
@@ -330,12 +528,16 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
         broadcast('action', { seq, at: Date.now(), action }),
       );
 
+      hasProjectSnapshot = true;
+      lastProjectSyncAt = Date.now();
+      recordSnapshot(`action:${result.applied.join(',')}`);
       sendJson(req, res, 200, {
         ok: true,
         applied: result.applied.length === 1 ? result.applied[0] : result.applied,
         count: result.count,
         bpm: state.project.bpm,
         scale: state.project.scale,
+        revision: state.revision,
         listeners: clients.size,
       });
     } catch (error) {
@@ -344,6 +546,292 @@ function handleActionPost(req: BridgeRequest, res: BridgeResponse): void {
         error: error instanceof Error ? error.message : 'Invalid action payload.',
       });
     }
+  });
+}
+
+/** POST /agent/measure — objective report on the open studio snapshot (no writes). */
+function handleMeasurePost(req: BridgeRequest, res: BridgeResponse): void {
+  if (rateLimited('measure', 40, 60_000)) {
+    sendJson(req, res, 429, { ok: false, error: 'Too many measure requests — wait a minute and retry.' });
+    return;
+  }
+  readJson(req, res, (body) => {
+    const args = isRecordLike(body) ? body : {};
+    if (!hasProjectSnapshot) {
+      sendJson(req, res, 409, {
+        ok: false,
+        error: 'No open studio has synced a project yet — open the studio or POST /agent/dna first.',
+      });
+      return;
+    }
+    const currentHash = projectSnapshotHash(state.universal);
+    const requestedRevision =
+      typeof args.projectRevision === 'number'
+        ? args.projectRevision
+        : typeof args.revision === 'number'
+          ? args.revision
+          : undefined;
+    if (requestedRevision !== undefined && requestedRevision !== state.revision) {
+      sendJson(req, res, 409, {
+        ok: false,
+        error: `Stale projectRevision ${requestedRevision}; the open studio snapshot is at revision ${state.revision}.`,
+        projectRevision: state.revision,
+        snapshotHash: currentHash,
+      });
+      return;
+    }
+    if (typeof args.snapshotHash === 'string' && args.snapshotHash !== currentHash) {
+      sendJson(req, res, 409, {
+        ok: false,
+        error: 'Stale snapshotHash — the open studio snapshot changed; remeasure the current revision.',
+        projectRevision: state.revision,
+        snapshotHash: currentHash,
+      });
+      return;
+    }
+    const seed = typeof args.seed === 'number' && Number.isFinite(args.seed) ? args.seed : undefined;
+    const normalizeLufs =
+      typeof args.normalizeLufs === 'number' && Number.isFinite(args.normalizeLufs)
+        ? args.normalizeLufs
+        : undefined;
+    const channelId = typeof args.channelId === 'string' ? args.channelId : undefined;
+    const snapshotAt = lastProjectSyncAt;
+    void withTimeout(
+      measureProject(state.universal, {
+        seed,
+        normalizeLufs,
+        audio: args.audio === true,
+        channelId,
+        revision: state.revision,
+      }),
+      60_000,
+      'Measure',
+    )
+      .then((result) =>
+        sendJson(req, res, 200, {
+          ...result,
+          projectRevision: state.revision,
+          snapshotHash: currentHash,
+          snapshotAt,
+          snapshotAgeMs: Date.now() - snapshotAt,
+          snapshotSource: 'open-studio-sync',
+        }),
+      )
+      .catch((error: unknown) =>
+        sendJson(req, res, 400, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Measure failed.',
+        }),
+      );
+  });
+}
+
+/** POST /agent/preview — apply actions to a cloned session and report the diff, never mutating or broadcasting. */
+function handlePreviewPost(req: BridgeRequest, res: BridgeResponse): void {
+  if (rateLimited('preview', 40, 60_000)) {
+    sendJson(req, res, 429, { ok: false, error: 'Too many preview requests — wait a minute and retry.' });
+    return;
+  }
+  readJson(req, res, (body) => {
+    const args = isRecordLike(body) ? body : {};
+    const incoming = actionsFromBody(args.actions !== undefined ? args.actions : args.action !== undefined ? args.action : body);
+    if (!Array.isArray(incoming) || incoming.length === 0) {
+      sendJson(req, res, 400, { ok: false, error: 'preview needs an action, an actions array, or {"actions":[...]}.' });
+      return;
+    }
+    const preview: SessionState = {
+      project: state.project,
+      universal: cloneUniversal(state.universal),
+      dna: state.dna,
+      history: [...state.history],
+      seq: state.seq,
+      revision: state.revision,
+    };
+    let applied: string[];
+    try {
+      applied = applyActions(preview, incoming).applied;
+    } catch (error) {
+      sendJson(req, res, 400, {
+        ok: false,
+        error: error instanceof Error ? error.message : 'Invalid preview action payload.',
+      });
+      return;
+    }
+    const diff = buildPreviewDiff(state.universal, preview.universal, applied);
+    const snapshotSeqAtBase = snapshotSeq;
+    const respond = (measureReport?: Record<string, unknown>) => {
+      sendJson(req, res, 200, {
+        ok: true,
+        preview: true,
+        baseRevision: state.revision,
+        revision: preview.revision,
+        snapshotSeq: snapshotSeqAtBase,
+        actions: applied,
+        count: applied.length,
+        diff,
+        ...(measureReport ? { measure: measureReport } : {}),
+        mutated: false,
+        broadcast: false,
+        note: 'Preview only: nothing was applied, broadcast or written.',
+      });
+    };
+    if (args.measure !== true) {
+      respond();
+      return;
+    }
+    const seed = typeof args.seed === 'number' && Number.isFinite(args.seed) ? args.seed : undefined;
+    const normalizeLufs =
+      typeof args.normalizeLufs === 'number' && Number.isFinite(args.normalizeLufs)
+        ? args.normalizeLufs
+        : undefined;
+    const channelId = typeof args.channelId === 'string' ? args.channelId : undefined;
+    const audio = args.audio === true;
+    const measureOptions = { seed, normalizeLufs, channelId, audio };
+    void withTimeout(
+      Promise.all([
+        measureProject(state.universal, { ...measureOptions, revision: state.revision }),
+        measureProject(preview.universal, { ...measureOptions, revision: preview.revision }),
+      ]),
+      45_000,
+      'Preview measure',
+    )
+      .then(([beforeReport, afterReport]) => {
+        const before = measurementSummary(beforeReport);
+        const after = measurementSummary(afterReport);
+        respond({
+          before,
+          after,
+          delta: measurePreviewDelta(before, after),
+          audibility: afterReport.audio ?? null,
+          deterministic: 'offline canonical render (same seed)',
+        });
+      })
+      .catch((error: unknown) =>
+        sendJson(req, res, 400, {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Preview measure failed.',
+        }),
+      );
+  });
+}
+
+/** POST /agent/revert — restore a bounded snapshot through SSE, enforcing current locks. */
+function handleRevertPost(req: BridgeRequest, res: BridgeResponse): void {
+  if (rateLimited('revert', 20, 60_000)) {
+    sendJson(req, res, 429, { ok: false, error: 'Too many revert requests — wait a minute and retry.' });
+    return;
+  }
+  readJson(req, res, (body) => {
+    const args = isRecordLike(body) ? body : {};
+    const toSeq = args.toSeq;
+    if (typeof toSeq !== 'number' || !Number.isFinite(toSeq) || Math.floor(toSeq) !== toSeq) {
+      sendJson(req, res, 400, {
+        ok: false,
+        error: 'revert needs an integer "toSeq" from the handbook/snapshot list.',
+        available: snapshots.map((snap) => snap.seq),
+      });
+      return;
+    }
+    const target = snapshots.find((snap) => snap.seq === toSeq);
+    if (!target) {
+      sendJson(req, res, 404, {
+        ok: false,
+        error: `Unknown snapshot seq ${toSeq}. The bounded ring keeps the last ${SNAPSHOT_LIMIT} states.`,
+        available: snapshots.map((snap) => snap.seq),
+      });
+      return;
+    }
+    const current = state.universal;
+    const beforeJson = JSON.stringify(current);
+    const targetJson = JSON.stringify(target.project);
+    if (beforeJson === targetJson) {
+      sendJson(req, res, 200, {
+        ok: true,
+        revertedTo: toSeq,
+        unchanged: true,
+        seq: snapshotSeq,
+        revision: state.revision,
+        title: state.project.title,
+        listeners: clients.size,
+        note: 'The open studio already matches this snapshot; nothing to restore.',
+      });
+      return;
+    }
+    const locks = studioLocks;
+    const blockers: string[] = [];
+    const trackIds = new Set([...current.tracks.map((track) => track.id), ...target.project.tracks.map((track) => track.id)]);
+    for (const id of trackIds) {
+      const fields = trackChangedFields(current, target.project, id);
+      if (fields.length === 0) continue;
+      if (locks?.tracks?.[id] === true) blockers.push(`track:${id}`);
+      if (fields.includes('strip') && locks?.mix?.strips?.[id] === true) blockers.push(`strip:${id}`);
+    }
+    if (JSON.stringify(current.sections) !== JSON.stringify(target.project.sections) && locks?.arrangement === true) {
+      blockers.push('arrangement');
+    }
+    if (
+      JSON.stringify(current.master) !== JSON.stringify(target.project.master) &&
+      locks?.macros &&
+      Object.values(locks.macros).some(Boolean)
+    ) {
+      blockers.push('macros');
+    }
+    if (
+      JSON.stringify(current.masterFx ?? null) !== JSON.stringify(target.project.masterFx ?? null) &&
+      locks?.mix?.fx === true
+    ) {
+      blockers.push('mix.fx');
+    }
+    if (
+      JSON.stringify(current.spatial ?? null) !== JSON.stringify(target.project.spatial ?? null) &&
+      locks?.mix?.spatial === true
+    ) {
+      blockers.push('mix.spatial');
+    }
+    if (blockers.length > 0) {
+      sendJson(req, res, 423, {
+        ok: false,
+        error: `Revert blocked by current locks: ${blockers.join(', ')}.`,
+        blocked: blockers,
+        revertedTo: null,
+        revision: state.revision,
+        listeners: clients.size,
+      });
+      return;
+    }
+    state.universal = cloneUniversal(target.project);
+    state.project = projectToLegacy(state.universal);
+    state.revision += 1;
+    hasProjectSnapshot = true;
+    lastProjectSyncAt = Date.now();
+    const restored = recordSnapshot(`revert->${toSeq}`);
+    broadcast('revert', {
+      ok: true,
+      toSeq,
+      seq: restored.seq,
+      revision: state.revision,
+      at: restored.at,
+    });
+    broadcast('project', {
+      project: state.universal,
+      source: 'revert',
+      toSeq,
+      seq: restored.seq,
+      revision: state.revision,
+    });
+    sendJson(req, res, 200, {
+      ok: true,
+      revertedTo: toSeq,
+      seq: restored.seq,
+      revision: state.revision,
+      title: state.project.title,
+      bpm: state.project.bpm,
+      scale: state.project.scale,
+      listeners: clients.size,
+      project: state.universal,
+      locks: studioLocks,
+      note: 'Restored through SSE. Locks, tokens and DNA were not changed.',
+    });
   });
 }
 
@@ -376,14 +864,30 @@ function handleLocksPost(req: BridgeRequest, res: BridgeResponse): void {
       sendJson(req, res, 400, { ok: false, error: 'Expected a JSON object.' });
       return;
     }
-    const record = body as { tracks?: unknown; arrangement?: unknown };
-    const tracks: Record<string, boolean> = {};
-    if (record.tracks && typeof record.tracks === 'object' && !Array.isArray(record.tracks)) {
-      for (const [key, value] of Object.entries(record.tracks as Record<string, unknown>)) {
-        if (typeof value === 'boolean') tracks[key] = value;
+    const record = body as { locks?: unknown; tracks?: unknown; arrangement?: unknown; macros?: unknown; mix?: unknown };
+    const source = isRecordLike(record.locks) ? record.locks : record;
+    const booleanRecord = (value: unknown): Record<string, boolean> | undefined => {
+      if (!isRecordLike(value)) return undefined;
+      const out: Record<string, boolean> = {};
+      for (const [key, entry] of Object.entries(value)) {
+        if (typeof entry === 'boolean') out[key] = entry;
       }
+      return out;
+    };
+    const locks: BridgeLocks = {
+      tracks: booleanRecord(source.tracks) ?? {},
+      arrangement: source.arrangement === true,
+    };
+    const macros = booleanRecord(source.macros);
+    if (macros) locks.macros = macros;
+    if (isRecordLike(source.mix)) {
+      locks.mix = {};
+      const strips = booleanRecord(source.mix.strips);
+      if (strips) locks.mix.strips = strips;
+      if (typeof source.mix.fx === 'boolean') locks.mix.fx = source.mix.fx;
+      if (typeof source.mix.spatial === 'boolean') locks.mix.spatial = source.mix.spatial;
     }
-    studioLocks = { tracks, arrangement: record.arrangement === true };
+    studioLocks = locks;
     sendJson(req, res, 200, { ok: true, locks: studioLocks, listeners: clients.size });
   });
 }
@@ -394,10 +898,8 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
       sendJson(req, res, 400, { ok: false, error: 'Expected a JSON object.' });
       return;
     }
-
     const record = body as Record<string, unknown>;
     const synced: string[] = [];
-
     if (record.dna !== undefined) {
       state.dna = normalizeDna(record.dna);
       synced.push('dna');
@@ -410,9 +912,12 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
       }
       state.universal = universal;
       state.project = projectToLegacy(universal);
+      state.revision += 1;
+      hasProjectSnapshot = true;
+      lastProjectSyncAt = Date.now();
+      recordSnapshot('sync');
       synced.push('project');
     }
-
     sendJson(req, res, 200, {
       ok: true,
       synced,
@@ -424,7 +929,7 @@ function handleDnaPost(req: BridgeRequest, res: BridgeResponse): void {
   });
 }
 
-export /* ------------------------------------------------------------------ *
+/* ------------------------------------------------------------------ *
  * v3.7 — compose and load straight into the open studio
  * ------------------------------------------------------------------ */
 
@@ -448,6 +953,10 @@ function handleComposePost(req: BridgeRequest, res: BridgeResponse): void {
           const loaded = await loadSongFile(result.path);
           state.universal = loaded.project;
           state.project = projectToLegacy(loaded.project);
+          state.revision += 1;
+          hasProjectSnapshot = true;
+          lastProjectSyncAt = Date.now();
+          recordSnapshot('compose');
           broadcast('project', { project: loaded.project, path: loaded.path });
         }
         sendJson(req, res, 200, result);
@@ -468,6 +977,10 @@ function handleLoadPost(req: BridgeRequest, res: BridgeResponse): void {
     const finish = (project: SessionState['universal'], source: string): void => {
       state.universal = project;
       state.project = projectToLegacy(project);
+      state.revision += 1;
+      hasProjectSnapshot = true;
+      lastProjectSyncAt = Date.now();
+      recordSnapshot(source);
       broadcast('project', { project, source });
       sendJson(req, res, 200, {
         ok: true,
@@ -619,6 +1132,15 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'GET' && path === '/mix') {
+    if (!state.universal) {
+      sendJson(req, res, 404, { ok: false, error: 'No open studio has synced a project yet.' });
+      return;
+    }
+    sendJson(req, res, 200, { ok: true, mix: mixInfoFor(state.universal) });
+    return;
+  }
+
   if (method === 'GET' && path === '/song') {
     sendJson(req, res, 200, {
       ok: true,
@@ -638,6 +1160,21 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
 
   if (method === 'POST' && path === '/action') {
     handleActionPost(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/measure') {
+    handleMeasurePost(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/preview') {
+    handlePreviewPost(req, res);
+    return;
+  }
+
+  if (method === 'POST' && path === '/revert') {
+    handleRevertPost(req, res);
     return;
   }
 
@@ -670,11 +1207,15 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'GET /agent/ensembles',
       'GET /agent/styles',
       'GET /agent/song',
+      'GET /agent/mix',
       'GET /agent/security',
       'GET /agent/stream',
       'POST /agent/action',
       'POST /agent/dna',
       'POST /agent/locks',
+      'POST /agent/measure',
+      'POST /agent/preview',
+      'POST /agent/revert',
       'POST /agent/compose',
       'POST /agent/load',
       'GET /api/library',
