@@ -5,8 +5,8 @@ PulseDeck is a local-first Vite + React 19 + TypeScript + Three.js (`@pixiv/thre
 
 ## Architecture & Module Boundaries
 - `src/types/` — Single source of truth for data models (`studio.ts`, `instruments.ts`, `universal.ts`). Update types here first before changing consumers.
-- `src/music/` — Pure music theory, scales, groove, harmony, and composition logic. Keep this layer free of DOM/React/Web Audio side effects so unit tests stay fast and deterministic.
-- `src/audio/` — Web Audio API engine (`AudioEngine.ts`), synth/sampler voices (`voices/`, including `acid303.ts`), and exporters (`wavExporter.ts`, `midiExporter.ts`, `zipExport.ts`).
+- `src/music/` — Pure music theory, scales, groove, harmony, notation, arrangement, reference guide and composition logic. Keep this layer free of DOM/React/Web Audio side effects so unit tests stay fast and deterministic.
+- `src/audio/` — Web Audio API engine (`AudioEngine.ts`), synth/sampler voices (`voices/`, including `acid303.ts` and `karplusVoice.ts`), pure DSP cores (`dsp/`), master FX (`masterFx.ts`), spatial core (`spatialCore.ts`), mic cleanup (`micCleanup.ts`), and exporters (`wavExporter.ts`, `midiExporter.ts`, `zipExport.ts`).
 - `src/state/` — IndexedDB persistence, migrations, and cross-tab/disk sync (`projectLibrary.ts`, `librarySync.ts`, `migrations.ts`).
 - `src/stage/` & `src/components/ClubStage3D.tsx` — Three.js / VRM 3D stage and director.
 - `src/agent/` — Agent action dispatcher, session, and demo agent.

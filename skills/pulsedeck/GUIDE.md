@@ -207,8 +207,10 @@ lock in `.tmp/build-tool.lock` with build logs redirected to stderr).
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
-`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_push_to_studio`,
-`pulsedeck_render`, `pulsedeck_list_songs`, `pulsedeck_load_song`.
+`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_mix_doctor`, `pulsedeck_mix`,
+`pulsedeck_push_to_studio`, `pulsedeck_action`, `pulsedeck_preview`,
+`pulsedeck_measure` (pass `live: true` or no song/project for the open studio),
+`pulsedeck_revert`, `pulsedeck_render`, `pulsedeck_list_songs`, `pulsedeck_load_song`.
 
 Resources: `pulsedeck://guide` (this manual) and `pulsedeck://templates` (the
 library index; read `pulsedeck://templates/<id>` for one script).
@@ -220,7 +222,11 @@ library index; read `pulsedeck://templates/<id>` for one script).
 | `GET /agent` | live handbook |
 | `GET /agent/styles`, `/agent/instruments`, `/agent/ensembles` | discovery |
 | `GET /agent/song`, `GET /agent/stream` | state and SSE |
-| `POST /agent/action` | validated actions |
+| `GET /agent/mix` | mix strip/compressor/FX/spatial info and current rack |
+| `POST /agent/action` | validated actions (including `write_notation`, `set_channel_strip`, `set_fx`, `set_spatial`, `develop_section`, `add_response`, `direct_show`) |
+| `POST /agent/preview` | cloned apply + compact diff (+ optional `measure:true`), never mutates |
+| `POST /agent/measure` | measure open studio snapshot; returns `projectRevision` + `snapshotHash`, 409 on stale guards |
+| `POST /agent/revert` | restore snapshot `toSeq` through SSE, subject to current locks |
 | `POST /agent/render` | project → WAV + beats.json |
 | `GET /api/songs`, `/api/song?path=` | library |
 | `POST /api/compose`, `/api/inspect` | brief path |
@@ -286,3 +292,28 @@ verified headlessly.
 - Four root letters are no longer a limit (12 roots × 8 modes since 2.5), but
   microtonal and non-Western tuning systems beyond bhairav are not modelled.
 - The gate proves structure and levels; a human still has to listen.
+
+
+## 15. Agentic music features (v3.18)
+
+- **Mix rack**: per-channel compressor on `ChannelStrip`; master FX rack presets (`wide-chorus`,
+  `classic-phaser`, `stereo-autopan`, `wobble-tremolo`, `tape-lofi`). Actions `set_channel_strip` and `set_fx`;
+  `pulsedeck_mix` (`op: info|set_strip|set_fx|set_spatial|intent`) and `GET /agent/mix`.
+- **Space**: spatial/8D master stage presets (`spatial-3d`, `concert-hall-3d`, `audiophile-crossfeed`,
+  `orbit-8d`), `set_spatial`; orbit phase can sync to stage orbit; offline render post-pass.
+- **Voices**: optional `InstrumentSettings.polish` (ladder, Karplus-Strong, saturation, room glue) with pure
+  cores and worklet/native paths; absent polish keeps legacy renders unchanged.
+- **Agent loop**: `compose → audit → measure → preview → apply → measure → revert if worse → render`.
+  Snapshots keep the last 20 states; revert never restores locks/tokens/DNA; preview never mutates or writes.
+- **Reference guide**: user-owned MIDI → `ReferenceGuide`; CLI `compose --reference file.mid`;
+  SongScript `reference`; audit alignment/coverage gates (0.50).
+- **Extras**: mic cleanup chain (`processMicCleanupBlock`), natural-language FX intents, `direct_show`
+  presets (`opening`, `hero`, `booth`, `orbit`, `build`, `drop`, `finale`) and per-channel `spatialPlacement`.
+
+### Honest limitations
+
+- Headless offline rendering uses pure-core/native fallbacks for worklet DSP; parity is deterministic but not
+  bit-identical to a browser AudioWorklet run.
+- Audio reference transcription is not implemented (MIDI reference guides only, local user files only).
+- The WebSocket meter stream and audio-quality CI job from the optional Phase 10 list are not implemented yet;
+  SSE `/agent/stream` remains the live event channel.

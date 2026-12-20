@@ -188,3 +188,36 @@ curl -s localhost:4400/api/script/compile \
 - Deterministic output: same script + seed compiles to the same project
   (timestamps excluded).
 - `sectionStats()` reports notes, notes/bar and cast per section.
+
+
+## Agentic additions (v3.18)
+
+### Score notation on parts
+
+`parts[].score` (call) and `parts[].answer` (response) accept the compact notation format:
+
+- Pitches: `C4`, `F#3`, `Bb5`, dyads `C5+E5`, rests `.` / `_`.
+- Timing: `:N` holds, `~` ties to the next note, `|` separates bars.
+- Expression: `!` accent, `?` ghost, `/` ornament, `>` glide/legato.
+- Drum alphabet (drum parts): `k` kick, `r` rim/snare, `s` snare, `t` tom, `h` hat, `o` open hat, `c` crash, `y` clap with `!` / `?`.
+- Chord symbols under `harmony.chords`: `Cmaj9`, `Am7`, `G/B` (slash bass).
+
+### Form variation and response
+
+`form[]` blocks accept `variation` (`repeat | answer | invert | octave | displace | thin`) and `answer: true`
+to generate the next block as a response to the previous one. The `develop_section` and `add_response`
+actions apply the same transforms live.
+
+### Performance
+
+`performance: 'v2'` enables the deterministic seeded performance model (per-part RNG, accent/staccato/
+ghost/legato/tenuto articulation, velocity timbre, glide). New scripts default to `v2`; documents without
+the field render with the legacy model. `humanize` still controls timing/velocity depth.
+
+### Reference guide
+
+A SongScript may carry `reference: ReferenceGuide` (built from user-owned MIDI with
+`buildReferenceGuideFromMidi`). Compilation applies its melody contour and rhythm to the melody channel
+in the project register. The audit reports `reference.alignment` / `reference.coverage` and adds
+`referenceAlignment` / `referenceCoverage` gates (thresholds 0.50). The CLI accepts `--reference path.mid`
+on `compose`; the MCP compose brief accepts `reference`.

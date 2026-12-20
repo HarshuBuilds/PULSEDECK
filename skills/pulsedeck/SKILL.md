@@ -21,7 +21,11 @@ route for open-ended requests.
    Call `pulsedeck_instruments` only when you need a specific instrument id.
 2. **Compose** — call `pulsedeck_compose` with a brief. One call produces a
    complete arrangement: sections, parts, notes, mix and acoustics.
-3. **Check** — read the returned `summary` and `warnings`, or run
+3. **Live loop** — when a studio is open: `pulsedeck_measure` (live, record `projectRevision`),
+   `pulsedeck_preview` (`measure: true`) to see the diff and loudness delta, `pulsedeck_action` to apply,
+   `pulsedeck_measure` again, and `pulsedeck_revert { toSeq }` if it got worse. Revert respects the
+   studio's current locks and never restores locks, tokens or DNA.
+4. **Check** — read the returned `summary` and `warnings`, or run
    `pulsedeck_audit` (`audio: true` measures peak/RMS/clipping in a temp dir
    without leaving stray WAVs in `.pulsedeck/renders/`). Fix real problems
    (wrong bars, missing lead) with `pulsedeck_edit` or `pulsedeck_improve`;
@@ -30,11 +34,20 @@ route for open-ended requests.
    passing song, it keeps the original song instead of saving the regression.
    Run `pulsedeck_audit` (`audio: true`) on the final song after every edit,
    including after `pulsedeck_improve` and `mix-doctor --fix`.
-4. **Render** — call `pulsedeck_render` (`midi: true` / CLI `--midi` also writes
+5. **Render** — call `pulsedeck_render` (`midi: true` / CLI `--midi` also writes
    a `.mid` file). It returns an absolute `.wav` path, a `_beats.json` path,
    duration, peak, RMS and a checksum.
-5. **Report** — give the user the title, style, key, tempo, bars, duration and
+6. **Report** — give the user the title, style, key, tempo, bars, duration and
    the absolute paths. Say what was not verified (you cannot listen).
+
+## Live mix, spatial and show tools
+
+- `GET /agent/mix` and `pulsedeck_mix` expose strip/compressor/FX/spatial ranges, presets and the current rack.
+- `set_channel_strip`, `set_fx`, `set_spatial` and `direct_show` are validated actions; `pulsedeck_mix` with
+  `op: 'intent'` maps short phrases like "add a stereo chorus" or "orbit 8d" to validated actions.
+- `POST /agent/preview` never mutates, broadcasts or writes; `POST /agent/revert` uses the bounded 20-state
+  snapshot ring; `POST /agent/measure` rejects stale `projectRevision` / `snapshotHash` with 409.
+- `pulsedeck_audit` accepts `reference` (MIDI path) and SongScript `reference` guides add alignment/coverage gates.
 
 ## Brief fields
 

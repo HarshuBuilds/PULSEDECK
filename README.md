@@ -80,9 +80,10 @@ npm run mcp
 Tools: `pulsedeck_styles`, `pulsedeck_instruments`, `pulsedeck_compose`,
 `pulsedeck_templates`, `pulsedeck_script_guide`, `pulsedeck_validate_script`,
 `pulsedeck_compile_script`, `pulsedeck_inspect`, `pulsedeck_edit`,
-`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_mix_doctor`,
-`pulsedeck_push_to_studio`, `pulsedeck_render`, `pulsedeck_list_songs`,
-`pulsedeck_load_song`.
+`pulsedeck_audit`, `pulsedeck_improve`, `pulsedeck_mix_doctor`, `pulsedeck_mix`,
+`pulsedeck_push_to_studio`, `pulsedeck_action`, `pulsedeck_preview`,
+`pulsedeck_measure` (live), `pulsedeck_revert`, `pulsedeck_render`,
+`pulsedeck_list_songs`, `pulsedeck_load_song`.
 Resources: `pulsedeck://guide` and `pulsedeck://templates`.
 
 The one authoritative scripter skill lives in
@@ -96,6 +97,7 @@ Instructions for the agent live in [`skills/pulsedeck/SKILL.md`](skills/pulsedec
 ```bash
 npm run deck -- styles
 npm run deck -- compose --style orchestral --mood dark --meter 3/4 --bars 32 --out songs/film.json
+npm run deck -- compose --style phonk --bars 16 --reference my-melody.mid --out songs/hooked.json
 npm run deck -- render songs/film.json --out renders
 npm run deck -- inspect songs/film.json
 npm run deck -- guide
@@ -186,7 +188,11 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 | `GET /agent/stream` | SSE stream of applied actions |
 | `POST /agent/compose` | compose from brief and optionally load live |
 | `POST /agent/load` | load a saved song JSON into the live session |
+| `GET /agent/mix` | mix strip/compressor/FX/spatial ranges, presets and current rack |
 | `POST /agent/action` | validated `AgentAction` (one, array, or `{actions}`) |
+| `POST /agent/preview` | cloned action diff (+ optional measure), no mutation/broadcast/writes |
+| `POST /agent/measure` | offline measure of the open studio snapshot (revision/hash guarded) |
+| `POST /agent/revert` | restore a snapshot seq via SSE, subject to current locks |
 | `POST /agent/dna` | browser → bridge sync |
 | `POST /agent/locks` | browser → bridge write-lock state |
 | `POST /agent/render` | `{song}` or `{project}` → WAV + beats.json |
