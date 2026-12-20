@@ -305,8 +305,14 @@ verified headlessly.
   cores and worklet/native paths; absent polish keeps legacy renders unchanged.
 - **Agent loop**: `compose → audit → measure → preview → apply → measure → revert if worse → render`.
   Snapshots keep the last 20 states; revert never restores locks/tokens/DNA; preview never mutates or writes.
-- **Reference guide**: user-owned MIDI → `ReferenceGuide`; CLI `compose --reference file.mid`;
-  SongScript `reference`; audit alignment/coverage gates (0.50).
+- **Reference guide**: user-owned MIDI or WAV → `ReferenceGuide`; MIDI via `buildReferenceGuideFromMidi`
+  (CLI `compose --reference file.mid`), WAV via `transcribeWavToGuide` (CLI `compose --reference-audio
+  file.wav`, MCP compose `referenceAudio`, approximate monophonic autocorrelation); SongScript `reference`;
+  audit alignment/coverage gates (0.50).
+- **Live meters & quality CI**: browser posts analyser levels to `POST /agent/meters`; `GET /agent/meters`
+  returns the latest snapshot; `ws://localhost:4400/agent/meters` pushes 250 ms JSON frames (minimal RFC 6455,
+  `PULSEDECK_TOKEN` via header or `?token=`). `npm run quality:ci` renders a composed fixture headlessly and
+  gates loudness window, peak ceiling, zero clipping, stereo sanity and seed determinism.
 - **Extras**: mic cleanup chain (`processMicCleanupBlock`), natural-language FX intents, `direct_show`
   presets (`opening`, `hero`, `booth`, `orbit`, `build`, `drop`, `finale`) and per-channel `spatialPlacement`.
 
@@ -314,6 +320,9 @@ verified headlessly.
 
 - Headless offline rendering uses pure-core/native fallbacks for worklet DSP; parity is deterministic but not
   bit-identical to a browser AudioWorklet run.
-- Audio reference transcription is not implemented (MIDI reference guides only, local user files only).
-- The WebSocket meter stream and audio-quality CI job from the optional Phase 10 list are not implemented yet;
-  SSE `/agent/stream` remains the live event channel.
+- Audio reference transcription is local and approximate: monophonic autocorrelation on PCM/WAV (8/16/24/32-bit
+  PCM and 32-bit float). Polyphonic mixes, drums and heavy effects degrade accuracy — review the guide before
+  relying on it. MIDI reference guides are exact. Only user-owned local files are read.
+- The meter WebSocket follows the bridge's local auth model and is served by Vite dev/preview and the standalone
+  server; hosted static deployments without the bridge receive no meter stream. SSE `/agent/stream` remains the
+  live action/event channel.

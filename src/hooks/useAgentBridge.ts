@@ -235,6 +235,51 @@ export function useAgentBridge(input: AgentBridgeInput) {
     return () => window.clearTimeout(timer);
   }, [bridgeStatus, dna, project, dynamicChannels, bridgeToken, universalRef]);
 
+  // v3.18 — post live analyser levels to the bridge for `ws://.../agent/meters`.
+  useEffect(() => {
+    if (bridgeStatus !== 'online') return;
+    let disposed = false;
+    const postMeters = () => {
+      if (disposed) return;
+      const snapshot = engine.getSnapshot();
+      const channels = universalRef.current.tracks.slice(0, 64).map((track) => ({
+        id: track.id,
+        name: track.name,
+        levelDb: engine.getChannelLevelDb(track.id),
+        volume: track.volume,
+        pan: track.pan,
+      }));
+      const tracks = {
+        drums: { levelDb: engine.getTrackLevelDb('drums') },
+        bass808: { levelDb: engine.getTrackLevelDb('bass808') },
+        hook: { levelDb: engine.getTrackLevelDb('hook') },
+        pad: { levelDb: engine.getTrackLevelDb('pad') },
+      };
+      const payload = {
+        meters: {
+          playing: snapshot.playing,
+          masterPeak: engine.getMasterPeak(),
+          masterLufs: engine.getMasterLufs(),
+          bpm: snapshot.bpm,
+          bar: snapshot.bar,
+          section: snapshot.sectionName,
+          channels,
+          tracks,
+        },
+      };
+      void fetch('/agent/meters', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...bridgeAuthHeaders(bridgeToken) },
+        body: JSON.stringify(payload),
+      }).catch(() => undefined);
+    };
+    const timer = window.setInterval(postMeters, 250);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+    };
+  }, [bridgeStatus, bridgeToken, engine, universalRef]);
+
   const runDemo = useCallback(() => {
     setDemoRunning(true);
     setAgentPaused(false);

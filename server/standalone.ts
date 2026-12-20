@@ -19,6 +19,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { handleBridge, handleLibrary } from './agentBridge';
+import { attachMeterWebSocket } from './meterStream';
 import {
   checkWorkspaceSongPath,
   corsHeadersFor,
@@ -376,6 +377,8 @@ const server = createServer(async (req, res) => {
     sendJson(req, res, 500, { ok: false, error: error instanceof Error ? error.message : 'Server error' });
   }
 });
+
+attachMeterWebSocket(server);
 
 server.listen(PORT, HOST, () => {
   process.stdout.write(`PulseDeck listening on http://${HOST}:${PORT}\n`);

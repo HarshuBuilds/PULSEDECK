@@ -28,6 +28,7 @@ import {
 } from '../src/music/analysis/analyze';
 import { autoRepairProject } from '../src/music/repair';
 import { applyReferenceGuide, buildReferenceGuideFromMidi, evaluateReferenceGuide } from '../src/music/referenceGuide';
+import { transcribeWavToGuide } from '../src/audio/referenceTranscription';
 import {
   editNotesAt,
   humanizeNotesInRange,
@@ -272,22 +273,33 @@ export async function composeTool(args: Record<string, unknown> = {}): Promise<R
     project = repaired.project;
     repairs = repaired.repairs;
   }
-  // v3.18 — optional user-owned MIDI reference guide (local file only).
+  // v3.18 — optional user-owned MIDI or WAV reference guide (local file only).
   let referenceReport: Record<string, unknown> | undefined;
-  if (typeof args.reference === 'string' && args.reference.trim() !== '') {
-    const bytes = await readFile(args.reference);
-    const guide = buildReferenceGuideFromMidi(bytes, args.reference);
+  const referencePath = typeof args.reference === 'string' && args.reference.trim() !== '' ? args.reference : null;
+  const referenceAudioPath =
+    typeof args.referenceAudio === 'string' && args.referenceAudio.trim() !== '' ? args.referenceAudio : null;
+  if (referencePath || referenceAudioPath) {
+    const sourceName = referenceAudioPath ?? referencePath!;
+    const bytes = await readFile(sourceName);
+    const guide = referenceAudioPath
+      ? transcribeWavToGuide(bytes, { sourceName })
+      : buildReferenceGuideFromMidi(bytes, sourceName);
     const before = evaluateReferenceGuide(project, guide);
     const applied = applyReferenceGuide(project, guide);
     project = applied.project;
     referenceReport = {
-      source: args.reference,
+      source: sourceName,
+      kind: referenceAudioPath ? 'audio' : 'midi',
+      bpm: guide.bpm,
       bars: guide.bars,
       melodyNotes: guide.melody.length,
       chordRoots: guide.chordRoots.length,
       channelId: applied.channelId,
       before: { alignment: before.alignment, coverage: before.coverage, pass: before.pass },
       after: applied.evaluation,
+      ...(referenceAudioPath
+        ? { caveat: 'Audio transcription is approximate (monophonic autocorrelation); check the result.' }
+        : {}),
     };
   }
   const path = songPath(asString(args.out) ?? project.title);

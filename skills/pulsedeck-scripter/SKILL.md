@@ -106,7 +106,9 @@ npm run deck -- render songs/signal.json --out renders --midi
 - `form[]` blocks accept `variation` (`repeat|answer|invert|octave|displace|thin`) and `answer: true`.
 - `performance: 'v2'` opts into seeded performance articulation; new scripts default to `v2`.
 - `reference` accepts a `ReferenceGuide` built from user-owned MIDI; the CLI `compose --reference path.mid`
-  applies it to the melody. Audits report alignment/coverage gates at 0.50.
+  applies it to the melody. `compose --reference-audio path.wav` (MCP `referenceAudio`) transcribes a local WAV
+  first with `transcribeWavToGuide` (approximate monophonic pitch tracking). Audits report
+  alignment/coverage gates at 0.50.
 
 ## Minimal script
 

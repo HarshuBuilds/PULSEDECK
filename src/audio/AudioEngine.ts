@@ -1174,6 +1174,16 @@ export class AudioEngine {
     return rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
   }
 
+  /** Short-term master loudness from the master analyser tap (LUFS), or null. */
+  getMasterLufs(): number | null {
+    if (!this.analyser) return null;
+    const buffer = new Float32Array(this.analyser.fftSize);
+    this.analyser.getFloatTimeDomainData(buffer);
+    const sampleRate = this.analyser.context.sampleRate;
+    const lufs = shortTermLufs([buffer], sampleRate, buffer.length / Math.max(1, sampleRate));
+    return Number.isFinite(lufs) ? Math.round(lufs * 10) / 10 : null;
+  }
+
   /** True peak of the master bus over the current window, linear 0…n. */
   getMasterPeak(): number {
     if (!this.analyser) return 0;

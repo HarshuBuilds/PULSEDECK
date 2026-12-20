@@ -220,4 +220,5 @@ A SongScript may carry `reference: ReferenceGuide` (built from user-owned MIDI w
 `buildReferenceGuideFromMidi`). Compilation applies its melody contour and rhythm to the melody channel
 in the project register. The audit reports `reference.alignment` / `reference.coverage` and adds
 `referenceAlignment` / `referenceCoverage` gates (thresholds 0.50). The CLI accepts `--reference path.mid`
-on `compose`; the MCP compose brief accepts `reference`.
+or `--reference-audio path.wav` on `compose` (WAV is transcribed locally with `transcribeWavToGuide`, an
+approximate monophonic pitch tracker); the MCP compose brief accepts `reference` and `referenceAudio`.
