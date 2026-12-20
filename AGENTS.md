@@ -6,13 +6,13 @@ PulseDeck is a local-first Vite + React 19 + TypeScript + Three.js (`@pixiv/thre
 ## Architecture & Module Boundaries
 - `src/types/` — Single source of truth for data models (`studio.ts`, `instruments.ts`, `universal.ts`). Update types here first before changing consumers.
 - `src/music/` — Pure music theory, scales, groove, harmony, notation, arrangement, reference guide and composition logic. Keep this layer free of DOM/React/Web Audio side effects so unit tests stay fast and deterministic.
-- `src/audio/` — Web Audio API engine (`AudioEngine.ts`), synth/sampler voices (`voices/`, including `acid303.ts` and `karplusVoice.ts`), pure DSP cores (`dsp/`), master FX (`masterFx.ts`), spatial core (`spatialCore.ts`), mic cleanup (`micCleanup.ts`), and exporters (`wavExporter.ts`, `midiExporter.ts`, `zipExport.ts`).
+- `src/audio/` — Web Audio API engine (`AudioEngine.ts`), synth/sampler voices (`voices/`, including `acid303.ts` and `karplusVoice.ts`), pure DSP cores (`dsp/`), master FX (`masterFx.ts`), spatial core (`spatialCore.ts`), mic cleanup (`micCleanup.ts`), audio reference transcription/WAV decode (`referenceTranscription.ts`, `wavDecoder.ts`), and exporters (`wavExporter.ts`, `midiExporter.ts`, `zipExport.ts`).
 - `src/state/` — IndexedDB persistence, migrations, and cross-tab/disk sync (`projectLibrary.ts`, `librarySync.ts`, `migrations.ts`).
 - `src/stage/` & `src/components/ClubStage3D.tsx` — Three.js / VRM 3D stage and director.
 - `src/agent/` — Agent action dispatcher, session, and demo agent.
 - `src/hooks/` — Studio state orchestration (`useStudioDeck.ts`) and focused hooks (`useEnginePlayhead.ts`, `useModalFocusTrap.ts`, `useStudioShortcuts.ts`, `useExportActions.ts`, `useAgentBridge.ts`, `useProjectLibraryState.ts`, `useDeckHistory.ts`, `stageNarration.ts`, `deckEffects.ts`).
 - `src/workspaces/` & `src/components/` — Studio UI and workspaces.
-- `server/` — Local Agent Bridge (`agentBridge.ts`), MCP (`mcp.ts`), and standalone server.
+- `server/` — Local Agent Bridge (`agentBridge.ts`), MCP (`mcp.ts`), live meter WebSocket (`meterStream.ts`), and standalone server.
 - `cli/` — CLI entrypoints (`dist-tool/` is its build output).
 - `templates/` — Built and audited via `npm run templates:build` / `npm run templates:audit`.
 - `tests/` — Unit tests (`*.test.ts`) and Playwright E2E suites (`scripts/e2e-studio.mjs`, `tests/e2e/followups.mjs`, `tests/e2e/worklets-and-tracker.mjs`, `tests/e2e/stage-and-studio.mjs`).
@@ -31,6 +31,7 @@ PulseDeck is a local-first Vite + React 19 + TypeScript + Three.js (`@pixiv/thre
 ## Commands
 - `npm run typecheck` — TypeScript check (`tsc -b --pretty false`)
 - `npm test` — Run test suite (`node scripts/run-tests.mjs`; pass `--unit-only` for unit/integration suites only)
+- `npm run quality:ci` — Headless render music-quality gates (`scripts/quality-gates.mjs`)
 - `npm run build` — Typecheck + Vite production build
 - `npm run e2e:visual` — Playwright visual E2E
 - `npm run browser:libs` / `npm run browser:deps` — provision the libraries and

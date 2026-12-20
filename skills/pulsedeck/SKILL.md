@@ -48,6 +48,7 @@ route for open-ended requests.
 - `POST /agent/preview` never mutates, broadcasts or writes; `POST /agent/revert` uses the bounded 20-state
   snapshot ring; `POST /agent/measure` rejects stale `projectRevision` / `snapshotHash` with 409.
 - `pulsedeck_audit` accepts `reference` (MIDI path) and SongScript `reference` guides add alignment/coverage gates.
+- Compose also accepts `referenceAudio` (local WAV path, approximate transcription); `GET /agent/meters` and `WS /agent/meters` expose live meter snapshots; `npm run quality:ci` runs the headless music-quality gates.
 
 ## Brief fields
 

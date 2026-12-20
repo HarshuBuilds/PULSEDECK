@@ -55,6 +55,13 @@ import {
 import { listSongFiles, loadSongFile, saveSongFile, songPath, songsDir } from './songFiles';
 import { composeTool, measureProject, projectSnapshotHash } from './tools';
 import { mixInfoFor } from './mixInfo';
+import {
+  attachMeterWebSocket,
+  currentMeterSnapshot,
+  publishMeters,
+  registerMeterProvider,
+  METER_WS_PATH,
+} from './meterStream';
 
 export { isInsideDir };
 
@@ -80,6 +87,7 @@ interface BridgeResponse {
 const MAX_BODY_BYTES = 200_000;
 
 const state: SessionState = createSession({ source: 'bridge' });
+registerMeterProvider(() => currentMeterSnapshot(state.universal, state.revision));
 
 /** Every open SSE response. */
 const clients = new Set<BridgeResponse>();
@@ -438,6 +446,8 @@ export function buildHandbook(): Record<string, unknown> {
         'GET /agent/mix': 'mix strip/compressor/FX ranges, presets, actions and the current rack',
         'GET /agent/security': 'token, bind and path-scope facts for this bridge',
         'GET /agent/stream': 'SSE: every applied action as event "action"',
+        'GET /agent/meters': 'latest live meter snapshot (also WebSocket /agent/meters, 250 ms JSON frames)',
+        'POST /agent/meters': 'browser → bridge live meter snapshot (channels, tracks, master peak/LUFS)',
         'GET /api/library': 'disk song library (.pulsedeck/songs)',
         'POST /api/library': 'write browser projects to the disk song library',
         'POST /agent/action': 'apply one action, a bare array, or {"actions":[...]}',
@@ -1158,6 +1168,25 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
     return;
   }
 
+  if (method === 'GET' && path === '/meters') {
+    sendJson(req, res, 200, {
+      ok: true,
+      transport: 'websocket',
+      wsPath: METER_WS_PATH,
+      frameMs: 250,
+      snapshot: currentMeterSnapshot(state.universal, state.revision),
+    });
+    return;
+  }
+
+  if (method === 'POST' && path === '/meters') {
+    readJson(req, res, (body) => {
+      const snapshot = publishMeters(body, state.universal, state.revision);
+      sendJson(req, res, 200, { ok: true, snapshot });
+    });
+    return;
+  }
+
   if (method === 'POST' && path === '/action') {
     handleActionPost(req, res);
     return;
@@ -1210,6 +1239,9 @@ export function handleBridge(req: BridgeRequest, res: BridgeResponse): void {
       'GET /agent/mix',
       'GET /agent/security',
       'GET /agent/stream',
+      'GET /agent/meters',
+      'POST /agent/meters',
+      'WS /agent/meters',
       'POST /agent/action',
       'POST /agent/dna',
       'POST /agent/locks',
@@ -1454,9 +1486,11 @@ export function agentBridge(): Plugin {
     name: 'pulsedeck-agent-bridge',
     configureServer(server) {
       mountApiRoutes(server);
+      attachMeterWebSocket((server as unknown as { httpServer?: unknown }).httpServer);
     },
     configurePreviewServer(server) {
       mountApiRoutes(server);
+      attachMeterWebSocket((server as unknown as { httpServer?: unknown }).httpServer);
     },
   };
 }

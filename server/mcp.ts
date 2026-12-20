@@ -69,6 +69,11 @@ export const BRIEF_PROPERTIES = {
     type: 'string',
     description: 'Optional path to a user-owned MIDI file used as a local reference guide for the melody.',
   },
+  referenceAudio: {
+    type: 'string',
+    description:
+      'Optional path to a user-owned WAV file transcribed locally into a melody guide (approximate monophonic pitch tracking).',
+  },
   title: { type: 'string', description: 'Song title.' },
   style: {
     type: 'string',

@@ -98,6 +98,7 @@ Instructions for the agent live in [`skills/pulsedeck/SKILL.md`](skills/pulsedec
 npm run deck -- styles
 npm run deck -- compose --style orchestral --mood dark --meter 3/4 --bars 32 --out songs/film.json
 npm run deck -- compose --style phonk --bars 16 --reference my-melody.mid --out songs/hooked.json
+npm run deck -- compose --style phonk --bars 16 --reference-audio my-melody.wav --out songs/hooked.json
 npm run deck -- render songs/film.json --out renders
 npm run deck -- inspect songs/film.json
 npm run deck -- guide
@@ -186,6 +187,9 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 | `GET /agent/song` | current schema-2 document |
 | `GET /agent/security` | bridge host/auth/CORS posture |
 | `GET /agent/stream` | SSE stream of applied actions |
+| `GET /agent/meters` | latest live meter snapshot (channels, tracks, master peak/LUFS) |
+| `POST /agent/meters` | browser → bridge live meter snapshot |
+| `WS /agent/meters` | RFC 6455 meter stream, 250 ms JSON frames (`PULSEDECK_TOKEN` auth) |
 | `POST /agent/compose` | compose from brief and optionally load live |
 | `POST /agent/load` | load a saved song JSON into the live session |
 | `GET /agent/mix` | mix strip/compressor/FX/spatial ranges, presets and current rack |
@@ -224,7 +228,8 @@ docker run --rm -p 4400:4400 -v pulsedeck-data:/data pulsedeck
 ```bash
 npm run verify           # typecheck, suites, build, toolchain, live bridge, per-version table
 npm run verify:tool      # CLI + MCP + self-hosted server end to end
-# CI runs typecheck, npm test and build on every PR (.github/workflows/ci.yml)
+# CI runs typecheck, quality:ci, npm test and build on every PR (.github/workflows/ci.yml)
+npm run quality:ci       # headless render quality gates: loudness, peak, clipping, stereo, determinism
 npm run templates:audit  # the 13 templates against the quality gates
 npm run e2e:visual       # headless Chromium visual-regulation & stage/library suite
 npm run e2e:followups    # real MIDI/reference uploads, fake-mic take, Opus decode

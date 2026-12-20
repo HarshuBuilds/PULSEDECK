@@ -19,6 +19,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
+    "quality:ci": "node scripts/quality-gates.mjs",
     "test": "node scripts/run-tests.mjs",
     "e2e:visual": "node tests/e2e/stage-and-studio.mjs",
     "e2e:followups": "node tests/e2e/followups.mjs",
