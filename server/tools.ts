@@ -1611,6 +1611,107 @@ interface BridgeFetchLike {
   ): Promise<{ ok: boolean; status?: number; json(): Promise<unknown> }>;
 }
 
+
+/* ------------------------------------------------------------------ *
+ * Live closed-loop tools (v3.18, Phase 8)
+ * ------------------------------------------------------------------ */
+
+/** POST JSON to the open studio bridge; network failure returns a clear no-open-studio result. */
+export async function bridgeRequest(
+  path: string,
+  body: unknown = {},
+  options: { bridgeOrigin?: string; token?: string } = {},
+): Promise<Record<string, unknown>> {
+  const bridgeOrigin = options.bridgeOrigin ?? process.env.PULSEDECK_BRIDGE ?? 'http://localhost:4400';
+  const fetchImpl = (globalThis as unknown as { fetch?: BridgeFetchLike }).fetch;
+  if (!fetchImpl) return { ok: false, error: 'This runtime has no fetch.' };
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  const token = (options.token ?? process.env.PULSEDECK_TOKEN)?.trim();
+  if (token) headers['x-pulsedeck-token'] = token;
+  try {
+    const response = await fetchImpl(`${bridgeOrigin}${path}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body ?? {}),
+    });
+    const parsed = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    const ok = response.ok && parsed.ok !== false;
+    if (!ok) {
+      return {
+        ...parsed,
+        ok: false,
+        status: response.status,
+        error:
+          typeof parsed.error === 'string'
+            ? parsed.error
+            : `Bridge rejected ${path} (HTTP ${response.status ?? 'error'}).`,
+        bridge: bridgeOrigin,
+      };
+    }
+    return { ...parsed, ok: true, bridge: bridgeOrigin };
+  } catch {
+    return {
+      ok: false,
+      error: `No open studio at ${bridgeOrigin}. Start the dev server (npm run dev), open the studio, then retry.`,
+      reason: 'no open studio',
+      bridge: bridgeOrigin,
+    };
+  }
+}
+
+/** pulsedeck_action — validated AgentActions to the open studio. */
+export async function liveActionTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const incoming = args.actions !== undefined ? args.actions : args.action;
+  if (incoming === undefined) {
+    return { ok: false, error: 'pulsedeck_action needs an "action" object or an "actions" array.' };
+  }
+  const actions = Array.isArray(incoming) ? incoming : [incoming];
+  if (actions.length === 0) {
+    return { ok: false, error: 'pulsedeck_action received an empty actions array.' };
+  }
+  return bridgeRequest('/agent/action', { actions });
+}
+
+/** pulsedeck_preview — cloned apply + compact diff (+ optional measure); never mutates. */
+export async function previewTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const incoming = args.actions !== undefined ? args.actions : args.action;
+  if (incoming === undefined) {
+    return { ok: false, error: 'pulsedeck_preview needs an "action" object or an "actions" array.' };
+  }
+  return bridgeRequest('/agent/preview', {
+    actions: Array.isArray(incoming) ? incoming : [incoming],
+    measure: args.measure === true,
+    ...(args.seed !== undefined ? { seed: args.seed } : {}),
+    ...(args.normalizeLufs !== undefined ? { normalizeLufs: args.normalizeLufs } : {}),
+    ...(args.audio !== undefined ? { audio: args.audio === true } : {}),
+    ...(args.channelId !== undefined ? { channelId: args.channelId } : {}),
+  });
+}
+
+/** pulsedeck_measure (live) — measure the open studio's latest synced snapshot. */
+export async function liveMeasureTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  return bridgeRequest('/agent/measure', {
+    ...(args.seed !== undefined ? { seed: args.seed } : {}),
+    ...(args.normalizeLufs !== undefined ? { normalizeLufs: args.normalizeLufs } : {}),
+    ...(args.audio !== undefined ? { audio: args.audio === true } : {}),
+    ...(args.channelId !== undefined ? { channelId: args.channelId } : {}),
+    ...(args.projectRevision !== undefined
+      ? { projectRevision: args.projectRevision }
+      : args.revision !== undefined
+        ? { projectRevision: args.revision }
+        : {}),
+    ...(args.snapshotHash !== undefined ? { snapshotHash: args.snapshotHash } : {}),
+  });
+}
+
+/** pulsedeck_revert — restore a snapshot seq through SSE, subject to current locks. */
+export async function revertTool(args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  if (args.toSeq === undefined) {
+    return { ok: false, error: 'pulsedeck_revert needs an integer "toSeq" (see the handbook snapshots list).' };
+  }
+  return bridgeRequest('/agent/revert', { toSeq: args.toSeq });
+}
+
 /**
  * Push a compiled or improved project into the open browser studio at
  * `PULSEDECK_BRIDGE`, forwarding `PULSEDECK_TOKEN` when configured.
