@@ -4,7 +4,14 @@ import {
   favoriteInstruments,
   type AdaptivePreferences,
 } from '../dna/adaptivePreferences';
-import { PERSONA_GUIDANCE, PERSONA_IDS, PERSONA_LABELS, SKINS, effectiveSkin, skinVariantsForPersona, type SkinVariantId } from '../dna/sonicDna';
+import {
+  PERSONA_IDS,
+  PERSONA_LABELS,
+  SKINS,
+  effectiveSkin,
+  skinVariantsForPersona,
+  type SkinVariantId,
+} from '../dna/sonicDna';
 import { STARTER_PRESETS } from '../music/presets';
 import { getScale } from '../music/scales';
 import type { PersonaId, SonicDNA, SongProject } from '../types/studio';
@@ -28,39 +35,16 @@ export interface DnaWorkspaceProps {
   preferences?: AdaptivePreferences;
 }
 
-const GENRES: { name: string; persona: PersonaId; presetIndex: number; detail: string }[] = [
-  {
-    name: 'Montagem Phonk',
-    persona: 'phonk',
-    presetIndex: 0,
-    detail: 'Aggressive sub, heavy drive, industrial percussion and orange LEDs.',
-  },
-  {
-    name: 'Hard Trap',
-    persona: 'phonk',
-    presetIndex: 3,
-    detail: 'Sparse violent drums, long 808 slides, dark minimal Redline Carbon.',
-  },
-  {
-    name: 'Lo-Fi Boom-Bap',
-    persona: 'lofi',
-    presetIndex: 1,
-    detail: 'Warm tape saturation, soft percussion, cream Warm Sampler faceplate.',
-  },
-  {
-    name: 'Synthwave',
-    persona: 'synthwave',
-    presetIndex: 2,
-    detail: 'Retro saw leads, wide pads, cyan CRT horizon.',
-  },
+const GENRES: { name: string; persona: PersonaId; presetIndex: number }[] = [
+  { name: 'Montagem Phonk', persona: 'phonk', presetIndex: 0 },
+  { name: 'Hard Trap', persona: 'phonk', presetIndex: 3 },
+  { name: 'Lo-Fi Boom-Bap', persona: 'lofi', presetIndex: 1 },
+  { name: 'Synthwave', persona: 'synthwave', presetIndex: 2 },
 ];
-
-const MACRO_LABEL = { drive: 'Drive', sidechain: 'Pump', swing: 'Swing', filter: 'Cut' } as const;
 
 export function DnaWorkspace({
   project,
   dna,
-  accent,
   dominant,
   skinPersona,
   previewing,
@@ -94,340 +78,289 @@ export function DnaWorkspace({
     Math.round(((project.bpm - 60) / 140) * 60 + (drumHits.length / 16) * 40),
   );
 
+  const heard = [
+    {
+      label: 'Tempo you settle on',
+      value: signals.bpmWeight > 0 ? `${Math.round(signals.bpmAverage)} bpm` : '—',
+      sentence:
+        signals.bpmWeight > 0
+          ? `Averaged over ${Math.round(signals.bpmWeight)} s of playback, weighted by how long you stayed with each tempo.`
+          : 'No evidence yet — it needs about three more listens before the number would mean anything.',
+    },
+    {
+      label: 'Comfortable range',
+      value: `${dna.favoriteBpmRange.min}–${dna.favoriteBpmRange.max} bpm`,
+      sentence:
+        signals.keeps > 0
+          ? 'Taken from the decks you kept, so it is your own choice rather than a guess.'
+          : 'Nothing kept yet — keep a deck you like and this range starts to narrow.',
+    },
+    {
+      label: 'Motifs kept',
+      value: `${signals.keeps}`,
+      sentence:
+        signals.keeps > 0
+          ? 'Each Keep tap is an explicit choice, so this is the strongest evidence on the page.'
+          : 'No keeps yet — tap Keep on a motif you want the studio to remember.',
+    },
+  ];
+
+  const measured = [
+    { label: 'Drum intensity', value: `${drumIntensity}%`, detail: `${drumHits.length} of 16 steps hit`, key: true },
+    { label: 'Percussion', value: `${percussion}%`, detail: 'ghost hits under 0.5', key: false },
+    { label: 'Bass intensity', value: `${bassIntensity}%`, detail: `${bassHits.length} of 16 steps`, key: false },
+    { label: 'Distortion', value: `${Math.round(project.drive * 100)}%`, detail: '808 waveshaper drive', key: false },
+    { label: 'Swing', value: `${Math.round(project.swing * 100)}%`, detail: '16th-note shuffle', key: false },
+    { label: 'Melodic complexity', value: `${uniqueNotes}`, detail: 'distinct hook + pad degrees', key: false },
+    { label: 'Atmosphere', value: `${wideChords}/${padHits.length}`, detail: 'wide chords per pad hit', key: false },
+    { label: 'Energy', value: `${energy}`, detail: `${project.bpm} bpm · ${drumHits.length} hits`, key: true },
+  ];
+
   return (
-    <div className="space-y-4">
-      <section
-        aria-label="Sonic DNA"
-        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Fingerprint size={15} style={{ color: accent }} />
-          <h2 className="text-[14px] font-semibold text-ink">Sonic DNA</h2>
-          <span className="font-mono text-[11px] text-muted">
-            {SKINS[skinPersona].name} skin · {effectiveSkin(skinPersona, skinVariant).name} finish · learning locally and reversibly
-          </span>
+    <div className="min-w-0 space-y-4">
+      <section aria-label="Sonic DNA" className="deck-skin pd-panel min-w-0 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+          <Fingerprint size={15} className="text-accent-soft" aria-hidden />
+          <p className="pd-label">Sonic DNA</p>
           <button
             type="button"
             onClick={onReset}
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
+            className="pd-btn pd-btn-ghost ml-auto"
             title="Reset the profile to a clean baseline"
           >
-            <RotateCcw size={12} />
+            <RotateCcw size={12} aria-hidden />
             Reset profile
           </button>
         </div>
 
-        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              Persona affinity
+        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <div className="min-w-0">
+            <p className="pd-display">{PERSONA_LABELS[dominant.persona]}</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="pd-num-lg">{dominant.confidence}%</span>
+              <span className="text-body text-ink-2">of your profile points here</span>
             </p>
-            <div className="mt-2.5 space-y-2.5">
+            <p className="pd-body mt-2 max-w-prose text-ink-2">
+              Out of everything the studio has heard so far, this is the character it would open
+              first. The share is how much of your listening it accounts for, not a prediction of
+              what you should make next.
+            </p>
+            <p className="pd-hint mt-1.5">
+              {SKINS[skinPersona].name} is on screen, with the{' '}
+              {effectiveSkin(skinPersona, skinVariant).name} finish. Learning happens on this device
+              only, and Reset profile erases every observation.
+            </p>
+          </div>
+
+          <div className="min-w-0">
+            <ul className="divide-y divide-hairline">
               {PERSONA_IDS.map((persona) => {
                 const score = dna.scores[persona] ?? 0;
                 const share = total > 0 ? Math.round((score / total) * 100) : 0;
                 const isDominant = persona === dominant.persona;
-                const isSkin = persona === skinPersona;
                 return (
-                  <div key={persona}>
-                    <div className="flex items-center gap-2 text-[12px]">
+                  <li key={persona} className="flex h-8 items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ background: SKINS[persona].accent }}
+                    />
+                    <span
+                      className={`min-w-0 truncate text-body ${
+                        isDominant ? 'font-semibold text-ink-1' : 'text-ink-2'
+                      }`}
+                    >
+                      {PERSONA_LABELS[persona]}
+                    </span>
+                    {isDominant ? (
+                      <span className="shrink-0 text-sm text-accent-soft">most like you</span>
+                    ) : null}
+                    <span className="ml-auto h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-surface-raised sm:w-24">
                       <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: SKINS[persona].accent }}
+                        className="block h-full rounded-full transition-[width] duration-state ease-settle"
+                        style={{ width: `${share}%`, background: SKINS[persona].accent }}
                       />
-                      <span className="font-medium text-ink">{PERSONA_LABELS[persona]}</span>
-                      {isDominant ? (
-                        <span className="font-mono text-[10px] uppercase" style={{ color: accent }}>
-                          dominant
-                        </span>
-                      ) : null}
-                      {isSkin ? (
-                        <span className="font-mono text-[10px] text-muted">on screen</span>
-                      ) : null}
-                      <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
-                        {share}%
-                      </span>
-                    </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${share}%`,
-                          background: SKINS[persona].accent,
-                          transition: 'width 400ms ease',
-                        }}
-                      />
-                    </div>
-                  </div>
+                    </span>
+                    <span className="pd-num w-9 shrink-0 text-right">{share}%</span>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
+            <p className="pd-hint mt-2">
+              Keeping a deck, or nudging a control towards it, raises that row; listening elsewhere
+              lowers it.
+            </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              {PERSONA_IDS.map((persona) => {
-                const active = skinPersona === persona;
-                return (
-                  <button
-                    key={persona}
-                    type="button"
-                    onClick={() => onPreview(active && previewing ? null : persona)}
-                    aria-pressed={active && previewing}
-                    className="h-8 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
-                    style={{
-                      borderColor:
-                        active && previewing
-                          ? `${SKINS[persona].accent}99`
-                          : 'rgba(255,255,255,0.12)',
-                      backgroundColor:
-                        active && previewing
-                          ? `${SKINS[persona].accent}1a`
-                          : 'rgba(255,255,255,0.03)',
-                      color:
-                        active && previewing ? SKINS[persona].accent : 'var(--color-ink)',
-                    }}
-                    title={`Preview the ${SKINS[persona].name} skin`}
-                  >
-                    {SKINS[persona].name}
+            <div className="mt-4">
+              <p className="text-sm text-ink-3">Preview a skin</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {PERSONA_IDS.map((persona) => {
+                  const active = skinPersona === persona;
+                  return (
+                    <PickerChip
+                      key={persona}
+                      pressed={active && previewing}
+                      onClick={() => onPreview(active && previewing ? null : persona)}
+                      title={`Preview the ${SKINS[persona].name} skin`}
+                      dot={SKINS[persona].accent}
+                    >
+                      {SKINS[persona].name}
+                    </PickerChip>
+                  );
+                })}
+                {previewing ? (
+                  <button type="button" onClick={() => onPreview(null)} className="pd-btn pd-btn-ghost">
+                    Follow DNA
                   </button>
-                );
-              })}
-              {previewing ? (
-                <button
-                  type="button"
-                  onClick={() => onPreview(null)}
-                  className="h-8 rounded-lg border border-white/[0.16] bg-white/[0.04] px-2.5 text-[11px] font-medium text-ink/85 transition-colors hover:border-white/30 hover:text-ink"
-                >
-                  Follow DNA
-                </button>
-              ) : null}
+                ) : null}
+              </div>
             </div>
 
             {onSelectSkinVariant && skinVariantsForPersona(skinPersona).length > 0 ? (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Finish
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onSelectSkinVariant(null)}
-                  aria-pressed={!skinVariant}
-                  className="h-8 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
-                  style={{
-                    borderColor: !skinVariant ? `${accent}99` : 'rgba(255,255,255,0.12)',
-                    backgroundColor: !skinVariant ? `${accent}1a` : 'rgba(255,255,255,0.03)',
-                    color: !skinVariant ? accent : 'var(--color-ink)',
-                  }}
-                >
-                  Standard
-                </button>
-                {skinVariantsForPersona(skinPersona).map((variant) => {
-                  const selected = skinVariant === variant.id;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      onClick={() => onSelectSkinVariant(selected ? null : variant.id)}
-                      aria-pressed={selected}
-                      title={variant.chassis}
-                      className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
-                      style={{
-                        borderColor: selected ? `${variant.accent}99` : 'rgba(255,255,255,0.12)',
-                        backgroundColor: selected ? `${variant.accent}1a` : 'rgba(255,255,255,0.03)',
-                        color: selected ? variant.accent : 'var(--color-ink)',
-                      }}
-                    >
-                      <span
-                        aria-hidden
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: variant.accent }}
-                      />
-                      {variant.name}
-                    </button>
-                  );
-                })}
+              <div className="mt-3">
+                <p className="text-sm text-ink-3">Finish</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <PickerChip pressed={!skinVariant} onClick={() => onSelectSkinVariant(null)}>
+                    Standard
+                  </PickerChip>
+                  {skinVariantsForPersona(skinPersona).map((variant) => {
+                    const selected = skinVariant === variant.id;
+                    return (
+                      <PickerChip
+                        key={variant.id}
+                        pressed={selected}
+                        onClick={() => onSelectSkinVariant(selected ? null : variant.id)}
+                        title={variant.chassis}
+                        dot={variant.accent}
+                      >
+                        {variant.name}
+                      </PickerChip>
+                    );
+                  })}
+                </div>
               </div>
             ) : null}
-          </div>
-
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              What the studio has observed
-            </p>
-            <dl className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <Signal
-                label="BPM gravity"
-                value={
-                  signals.bpmWeight > 0
-                    ? `${Math.round(signals.bpmAverage)} bpm`
-                    : 'no evidence'
-                }
-                detail={`${Math.round(signals.bpmWeight)}s listened`}
-              />
-              <Signal
-                label="Favourite range"
-                value={`${dna.favoriteBpmRange.min}–${dna.favoriteBpmRange.max}`}
-                detail="from kept decks"
-              />
-              <Signal
-                label="Preferred key"
-                value={getScale(dna.preferredScale).label}
-                detail="last chosen"
-              />
-              <Signal
-                label="Kept motifs"
-                value={`${signals.keeps}`}
-                detail="explicit keeps"
-              />
-              {(['drive', 'sidechain', 'swing', 'filter'] as const).map((macro) => (
-                <Signal
-                  key={macro}
-                  label={MACRO_LABEL[macro]}
-                  value={
-                    macro === 'filter'
-                      ? `${(signals.macroBias.filterHz / 1000).toFixed(2)} kHz`
-                      : `${Math.round(signals.macroBias[macro] * 100)}%`
-                  }
-                  detail="smoothed bias"
-                />
-              ))}
-              <Signal
-                label="Pad width"
-                value={`${Math.round(signals.macroBias.padWidth * 100)}%`}
-                detail="4-note share"
-              />
-            </dl>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
-              Signals only move while you listen or adjust controls. Nothing is uploaded, and Reset
-              profile erases every observation.
-            </p>
           </div>
         </div>
       </section>
 
-      <section
-        aria-label="Preferences"
-        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Gauge size={15} style={{ color: accent }} />
-          <h2 className="text-[14px] font-semibold text-ink">
-            Preferences · measured from this project
-          </h2>
-          <span className="ml-auto font-mono text-[11px] text-muted">
-            live · nothing predicted
-          </span>
+      <section aria-label="What the studio heard" className="deck-skin pd-panel min-w-0 p-4">
+        <h2 className="pd-head">What the studio heard</h2>
+        <p className="pd-hint mt-1">
+          These move only while you listen or adjust a control; nothing leaves this device.
+        </p>
+        <ul className="mt-2 divide-y divide-hairline">
+          {heard.map((row) => (
+            <li key={row.label} className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,15rem)_auto]">
+              <span className="text-body text-ink-1">{row.label}</span>
+              <span className="pd-num-lg sm:justify-self-start">{row.value}</span>
+              <span className="text-sm leading-relaxed text-ink-2 sm:col-span-2">{row.sentence}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-label="Preferences" className="deck-skin pd-panel min-w-0 p-4">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <Gauge size={15} className="text-accent-soft" aria-hidden />
+          <h2 className="pd-head">What it measured in this project</h2>
+          <span className="pd-hint ml-auto">Recalculated on every edit — nothing predicted.</span>
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <Signal label="Drum intensity" value={`${drumIntensity}%`} detail={`${drumHits.length} of 16 steps hit`} />
-          <Signal label="Percussion density" value={`${percussion}%`} detail="ghost hits under 0.5" />
-          <Signal label="Bass intensity" value={`${bassIntensity}%`} detail={`${bassHits.length} of 16 steps`} />
-          <Signal label="Distortion" value={`${Math.round(project.drive * 100)}%`} detail="808 waveshaper drive" />
-          <Signal label="Swing" value={`${Math.round(project.swing * 100)}%`} detail="16th-note shuffle" />
-          <Signal label="Melodic complexity" value={`${uniqueNotes}`} detail="distinct hook + pad degrees" />
-          <Signal label="Atmosphere" value={`${wideChords}/${padHits.length}`} detail="wide chords per pad hit" />
-          <Signal label="Energy" value={`${energy}`} detail={`${project.bpm} bpm · ${drumHits.length} hits`} />
+          {measured.map((entry) => (
+            <div
+              key={entry.label}
+              className={`min-w-0 rounded-card px-3 py-2 ${
+                entry.key ? 'border border-accent bg-surface-raised' : ''
+              }`}
+            >
+              <dt className="text-sm text-ink-2">{entry.label}</dt>
+              <dd className={`mt-0.5 ${entry.key ? 'pd-num-lg' : 'pd-num'}`}>{entry.value}</dd>
+              <dd className="mt-0.5 text-sm text-ink-3">{entry.detail}</dd>
+            </div>
+          ))}
         </dl>
-        <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
-          Calculated directly from the open project on every edit. Learned signals above only move while you listen.
+        <p className="pd-hint mt-2">
+          The eight numbers come straight from the open project; the two outlined ones are the
+          signature of how it plays.
         </p>
       </section>
 
       {preferences ? (
         <section
           aria-label="Learned instrument preferences"
-          className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
+          className="deck-skin pd-panel min-w-0 p-4"
         >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <WandSparkles size={15} style={{ color: accent }} />
-            <h2 className="text-[14px] font-semibold text-ink">
-              Learned choices · instrument vault
-            </h2>
-            <span className="ml-auto font-mono text-[11px] text-muted">
-              local · transparent
-            </span>
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <WandSparkles size={15} className="text-accent-soft" aria-hidden />
+            <h2 className="pd-head">Learned choices</h2>
+            <span className="pd-hint ml-auto">From the instrument vault, kept locally.</span>
           </div>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                Favourite instruments
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {favoriteInstruments(preferences, 6).length === 0 ? (
-                  <span className="text-[12px] text-muted">
-                    Add an instrument from the rack to begin.
-                  </span>
-                ) : (
-                  favoriteInstruments(preferences, 6).map((entry) => (
-                    <span
-                      key={entry.instrumentId}
-                      className="rounded-md border border-white/[0.12] bg-deck-950/60 px-2.5 py-1 font-mono text-[11px] text-ink"
-                    >
-                      {entry.instrumentId} ×{entry.score}
-                    </span>
-                  ))
-                )}
-              </div>
+            <div className="min-w-0">
+              <h3 className="text-body font-semibold text-ink-1">Favourite instruments</h3>
+              {favoriteInstruments(preferences, 6).length === 0 ? (
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                  Nothing here yet — add an instrument from the rack and the first choice appears.
+                </p>
+              ) : (
+                <ul className="mt-1.5 space-y-1">
+                  {favoriteInstruments(preferences, 6).map((entry) => (
+                    <li key={entry.instrumentId} className="flex items-baseline gap-2 text-sm">
+                      <span className="min-w-0 truncate text-ink-1">{entry.instrumentId}</span>
+                      <span className="pd-num">×{entry.score}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                Ensembles and macros
-              </p>
-              <p className="mt-2 text-[12px] leading-relaxed text-muted">
+            <div className="min-w-0">
+              <h3 className="text-body font-semibold text-ink-1">Ensembles and macros</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
                 {describePreferences(preferences).join(' ') ||
-                  'No choices observed yet — load an ensemble or move a macro.'}
+                  'No ensemble or macro choices observed yet — load an ensemble or move a macro and they appear here.'}
               </p>
             </div>
           </div>
         </section>
       ) : null}
 
-      <section
-        aria-label="Genre profiles"
-        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Sparkles size={15} style={{ color: accent }} />
-          <h2 className="text-[14px] font-semibold text-ink">Genre profiles</h2>
-          <span className="ml-auto font-mono text-[11px] text-muted">
-            loads a real deck · never rearranges the studio
-          </span>
+      <section aria-label="Genre profiles" className="deck-skin pd-panel min-w-0 p-4">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <Sparkles size={15} className="text-accent-soft" aria-hidden />
+          <h2 className="pd-head">Genre profiles</h2>
+          <span className="pd-hint ml-auto">Loads a real deck; it never rearranges the studio.</span>
         </div>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {GENRES.map((genre) => {
             const preset = STARTER_PRESETS[genre.presetIndex];
             const active = currentPreset === genre.presetIndex;
-            const skin = SKINS[genre.persona];
             return (
               <article
                 key={genre.name}
-                className="flex flex-col rounded-xl border p-3.5"
-                style={{
-                  borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.08)',
-                  background: active ? `${skin.accent}12` : 'rgba(255,255,255,0.02)',
-                }}
+                className={`flex flex-col rounded-card border bg-surface-raised p-3 ${
+                  active ? 'border-accent' : 'border-hairline'
+                }`}
               >
-                <h3 className="truncate text-[13px] font-semibold text-ink">{genre.name}</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{genre.detail}</p>
-                <p className="mt-1.5 font-mono text-[10px] text-muted/85">
-                  {PERSONA_GUIDANCE[genre.persona]}
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ background: SKINS[genre.persona].accent }}
+                  />
+                  <h3 className="pd-head">{genre.name}</h3>
+                </div>
+                <p className="pd-num-lg mt-1">
+                  {preset ? `${preset.project.bpm} bpm · ${getScale(preset.project.scale).label}` : 'Not bundled'}
                 </p>
                 <button
                   type="button"
                   onClick={() => onLoadPreset(genre.presetIndex)}
                   disabled={!preset}
-                  className="mt-auto pt-3"
+                  className={`pd-btn pd-btn-secondary mt-3 w-full ${active ? 'border-accent text-accent-soft' : ''}`}
                 >
-                  <span
-                    className="flex h-8 w-full items-center justify-center rounded-lg border text-[12px] font-semibold transition-colors"
-                    style={{
-                      borderColor: active ? `${skin.accent}88` : 'rgba(255,255,255,0.14)',
-                      backgroundColor: active ? `${skin.accent}1a` : 'rgba(255,255,255,0.03)',
-                      color: active ? skin.accent : 'var(--color-ink)',
-                    }}
-                  >
-                    {active ? 'Loaded' : 'Load'}
-                  </span>
+                  {active ? 'Loaded' : 'Load'}
                 </button>
               </article>
             );
@@ -438,20 +371,36 @@ export function DnaWorkspace({
   );
 }
 
-function Signal({
-  label,
-  value,
-  detail,
+/** The one picker control in this workspace: 32px, selected is accent-as-location. */
+function PickerChip({
+  pressed,
+  onClick,
+  title,
+  dot,
+  children,
 }: {
-  label: string;
-  value: string;
-  detail: string;
+  pressed: boolean;
+  onClick: () => void;
+  title?: string;
+  dot?: string;
+  children: string;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{label}</dt>
-      <dd className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-ink">{value}</dd>
-      <dd className="mt-0.5 text-[10px] text-muted">{detail}</dd>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      title={title}
+      className={`flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control border px-2.5 text-sm font-medium transition-colors ${
+        pressed
+          ? 'border-accent bg-surface-raised text-accent-soft'
+          : 'border-hairline bg-surface-raised/40 text-ink-2 hover:border-deck-600 hover:text-ink-1'
+      }`}
+    >
+      {dot ? (
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
+      ) : null}
+      {children}
+    </button>
   );
 }
