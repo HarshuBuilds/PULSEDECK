@@ -362,7 +362,7 @@ export function ProjectsWorkspace({
                     style={{ backgroundColor: skin.accent }}
                     aria-hidden
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-full sm:basis-0">
                     {renamingId === entry.id ? (
                       <input
                         autoFocus
