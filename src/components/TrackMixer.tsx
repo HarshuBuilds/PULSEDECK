@@ -635,7 +635,7 @@ export function TrackMixer({
                   <button
                     type="button"
                     onClick={() => onOpenEditor(trackId)}
-                    title={`Open the ${meta.name} editor`}
+                    title={`Open the ${meta.name} instrument editor`}
                     className="pd-btn pd-btn-ghost h-8 px-2.5"
                   >
                     Edit
