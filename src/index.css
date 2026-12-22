@@ -474,7 +474,7 @@ body {
  * the page footer qualifies: dialog footers carry `data-dialog-footer`, and a
  * lane card's footer sits inside its `<article>` on an opaque panel, where the
  * light ink ramp is already correct. */
-:root[data-persona='lofi'] footer:not([data-dialog-footer]):not(article footer) {
+:root[data-persona='lofi'] footer:not([data-dialog-footer]):not(.deck-panel *):not(.pd-panel *) {
   --color-muted: var(--ink-page-2);
   color: var(--ink-page-1);
   border-color: color-mix(in oklab, var(--ink-page-1) 16%, transparent);
