@@ -586,6 +586,41 @@ input[type='range']:disabled::-webkit-slider-thumb {
 }
 }
 
+/*
+ * The Warm Sampler skin puts cream around anodised-aluminium modules. This is
+ * the one correction that must beat component utilities, so it is deliberately
+ * unlayered: nearly every panel carries a translucent `bg-deck-900/80` utility
+ * that would otherwise win the background, and every ink utility reads the
+ * `--color-*` aliases, which are computed once on :root and do not follow a
+ * deeper `--ink-*` override. Three things happen inside a panel:
+ *
+ *   1. It goes opaque, so its text keeps the 4.5:1 floor over the cream page.
+ *   2. The hardware ink ramp replaces the page ramp.
+ *   3. The ink aliases are re-declared so `text-ink` / `text-muted` pick up (2).
+ *
+ * `vintage-tape` is a variant of `lofi`, so it inherits all three.
+ */
+:root[data-persona='lofi'] .deck-panel,
+:root[data-persona='lofi'] .pd-panel {
+  background-color: var(--surface-panel);
+  border-color: var(--hairline);
+
+  --ink-1: #f2f3f7;
+  --ink-2: #a8adba;
+  --ink-3: #7b818f;
+  --ink-page-1: var(--ink-1);
+  --ink-page-2: var(--ink-2);
+  --ink-page-3: var(--ink-3);
+  --color-ink: var(--ink-1);
+  --color-muted: var(--ink-2);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-page-ink-1: var(--ink-1);
+  --color-page-ink-2: var(--ink-2);
+  --color-page-ink-3: var(--ink-3);
+}
+
 /* --------------------------------------------------------------------------
  * Role classes — the small shared vocabulary every seam may use instead of
  * re-deriving the same Tailwind string. Plain CSS so utilities can still
@@ -611,27 +646,6 @@ input[type='range']:disabled::-webkit-slider-thumb {
   box-shadow: var(--shadow-panel);
 }
 
-/*
- * The Warm Sampler skin puts cream around anodised-aluminium modules. Two rules
- * keep it honest, and both key on the panel itself rather than on any element
- * type, so a new panel cannot be forgotten:
- *
- *   1. A translucent panel would wash out over the light page and pull its
- *      secondary text under the 4.5:1 floor, so panels go opaque.
- *   2. The page ramp goes dark (above), so the hardware ramp is re-declared
- *      inside every panel. Text asks one question: is there a panel behind me?
- *
- * `vintage-tape` is a variant of `lofi`, so it inherits both.
- */
-:root[data-persona='lofi'] .deck-panel,
-:root[data-persona='lofi'] .pd-panel {
-  background-color: var(--surface-panel);
-  border-color: var(--hairline);
-
-  --ink-1: #f2f3f7;
-  --ink-2: #a8adba;
-  --ink-3: #7b818f;
-}
 
 .dna-pulse {
   animation: dna-pulse 900ms var(--ease-settle);
