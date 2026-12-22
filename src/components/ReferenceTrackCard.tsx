@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react';
-import { AudioWaveform, Lock, Upload } from 'lucide-react';
-import { analyzeReference, REFERENCE_MATCH_MIN_CONFIDENCE, referenceMatchGate, type ReferenceAnalysis } from '../audio/referenceAnalysis';
+import { Lock, Upload } from 'lucide-react';
+import {
+  analyzeReference,
+  REFERENCE_MATCH_MIN_CONFIDENCE,
+  referenceMatchGate,
+  type ReferenceAnalysis,
+} from '../audio/referenceAnalysis';
 import type { ScaleName } from '../types/studio';
 
 export interface ReferenceTrackCardProps {
@@ -47,21 +52,44 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
     }
   };
 
+  const rows = analysis
+    ? [
+        {
+          label: 'Tempo',
+          value: analysis.bpm > 0 ? `${analysis.bpm} BPM` : 'no pulse',
+          low: analysis.tempoConfidence < REFERENCE_MATCH_MIN_CONFIDENCE,
+        },
+        {
+          label: 'Key',
+          value: analysis.keyLabel,
+          low: analysis.keyConfidence < REFERENCE_MATCH_MIN_CONFIDENCE,
+        },
+        { label: 'Length', value: `${analysis.durationSec}s`, low: false },
+        { label: 'Peak', value: `${Math.round(analysis.peak * 100)}%`, low: false },
+      ]
+    : [];
+  const gate = analysis ? referenceMatchGate(analysis) : null;
+
   return (
     <section
       aria-label="Reference track"
-      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
+      className="deck-skin pd-panel p-lg"
     >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <AudioWaveform size={15} style={{ color: accent }} />
-        <h2 className="text-[13px] font-semibold tracking-tight text-ink">Reference track</h2>
+      <div className="flex flex-wrap items-center gap-sm">
+        <h2 className="pd-head">Reference track</h2>
+        <span className="pd-num">
+          {analysis
+            ? `${analysis.bpm > 0 ? analysis.bpm : '—'} BPM · ${analysis.keyLabel} · ${analysis.durationSec}s`
+            : 'no file loaded'}
+        </span>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-40"
+          className="pd-btn pd-btn-secondary ml-auto"
         >
-          <Upload size={12} /> {busy ? 'Reading…' : 'Load audio'}
+          <Upload size={13} />
+          {busy ? 'Reading…' : 'Load audio'}
         </button>
         <input
           ref={inputRef}
@@ -78,76 +106,65 @@ export function ReferenceTrackCard({ accent, onApply }: ReferenceTrackCardProps)
       </div>
 
       {error ? (
-        <p role="status" className="mt-2.5 text-[12px] leading-relaxed text-[color:var(--color-warn)]">
-          {error}
+        <p role="alert" className="mt-md rounded-control border border-danger px-md py-sm text-body text-danger">
+          {error} Nothing was read — load the file again, or try a WAV.
         </p>
       ) : analysis ? (
         <>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              ['Tempo', analysis.bpm > 0 ? `${analysis.bpm} BPM` : 'no pulse', analysis.tempoConfidence],
-              ['Key', analysis.keyLabel, analysis.keyConfidence],
-              ['Length', `${analysis.durationSec}s`, 1],
-              ['Peak', `${Math.round(analysis.peak * 100)}%`, 1],
-            ].map(([label, value, confidence]) => (
+          <div className="mt-md grid grid-cols-2 gap-x-lg sm:grid-cols-4">
+            {rows.map((row) => (
               <div
-                key={String(label)}
-                className="rounded-lg border border-white/[0.07] bg-deck-950/65 px-3 py-2"
+                key={row.label}
+                className="flex items-baseline justify-between gap-xs border-b border-hairline py-xs"
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{label}</p>
-                <p className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-ink">{value}</p>
-                {Number(confidence) < REFERENCE_MATCH_MIN_CONFIDENCE ? (
-                  <p className="mt-0.5 font-mono text-[9px] uppercase text-[color:var(--color-warn)]">
-                    low confidence
-                  </p>
-                ) : null}
+                <span className="flex items-center gap-xs text-sm text-ink-2">
+                  {row.low ? <span className="pd-lamp pd-lamp-warn" aria-hidden /> : null}
+                  {row.label}
+                </span>
+                <span className="pd-num-lg">{row.value}</span>
               </div>
             ))}
           </div>
-          <div className="mt-2.5 flex h-6 items-end gap-1 rounded-lg bg-deck-950/50 p-1.5" aria-label="Reference energy shape">
+
+          <div
+            className="mt-md flex h-8 items-end gap-xs rounded-control border border-hairline bg-surface-well p-xs"
+            aria-label="Reference energy shape"
+          >
             {analysis.energyCurve.map((value, index) => (
               <span
                 key={index}
-                className="flex-1 rounded-sm"
+                className="flex-1 rounded-tag"
                 style={{ height: `${Math.max(10, value * 100)}%`, background: `${accent}bb` }}
               />
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2.5">
-            <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-muted">
-              {fileName} · local estimate. Low confidence means the song has little pulse or an
-              ambiguous key.
+
+          <div className="mt-md flex flex-wrap items-center gap-md">
+            <p className="min-w-0 flex-1 text-sm leading-snug text-ink-3">
+              {fileName} · estimated in this tab. A low-confidence value means the song has little
+              pulse or an ambiguous key.
             </p>
             {onApply ? (
-              referenceMatchGate(analysis).allowed && analysis.bpm > 0 ? (
+              gate?.allowed && analysis.bpm > 0 ? (
                 <button
                   type="button"
                   onClick={() => onApply(analysis.bpm, analysis.key)}
-                  className="h-8 rounded-lg border px-3 text-[12px] font-semibold transition-colors hover:opacity-90"
-                  style={{
-                    borderColor: `${accent}88`,
-                    backgroundColor: `${accent}1a`,
-                    color: accent,
-                  }}
+                  className="pd-btn pd-btn-secondary"
                 >
-                  Match tempo & key
+                  Match tempo &amp; key
                 </button>
               ) : (
-                <span
-                  role="status"
-                  title={referenceMatchGate(analysis).message}
-                  className="flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-white/[0.15] px-3 text-[12px] font-medium text-muted"
-                >
+                <span role="status" className="flex items-center gap-xs text-sm text-warn">
                   <Lock size={12} aria-hidden />
-                  {referenceMatchGate(analysis).message}
+                  {gate?.message}
                 </span>
               )
             ) : null}
           </div>
         </>
       ) : (
-        <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          Load an audio file to estimate its tempo, key, and energy shape. Nothing is uploaded.
+        <p className="mt-sm text-sm leading-snug text-ink-2">
+          Load an audio file to estimate its tempo, key and energy shape. Nothing is uploaded.
         </p>
       )}
     </section>
