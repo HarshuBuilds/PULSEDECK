@@ -236,6 +236,8 @@ export function TopBar({
             aria-valuemin={60}
             aria-valuemax={200}
             aria-valuenow={bpm}
+            aria-orientation="vertical"
+            aria-valuetext={`${bpm} BPM`}
             onPointerDown={startScrub}
             onPointerMove={scrub}
             onPointerUp={endScrub}
@@ -249,7 +251,7 @@ export function TopBar({
                 onBpmChange(clampBpm(bpm - 1));
               }
             }}
-            className="flex h-7 cursor-ns-resize touch-none select-none items-baseline gap-1 rounded-tag px-1 outline-none transition-colors hover:bg-surface-raised"
+            className="flex h-7 cursor-ns-resize touch-none select-none items-baseline gap-1 rounded-tag px-1 transition-colors hover:bg-surface-raised"
             title="Drag up/down to scrub tempo"
           >
             <span className="pd-num-lg text-ink-1">{bpm}</span>
@@ -536,7 +538,7 @@ function ScaleSelect({
           }
           handleListNavKey(event);
         }}
-        className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-tag px-1.5 text-sm font-semibold text-ink-1 outline-none transition-colors hover:bg-surface-raised ${
+        className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-tag px-1.5 text-sm font-semibold text-ink-1 transition-colors hover:bg-surface-raised ${
           open ? 'bg-surface-raised' : ''
         }`}
       >
@@ -568,7 +570,7 @@ function ScaleSelect({
                 onKeyDown={handleListNavKey}
                 placeholder="Search key or mode…"
                 aria-label="Filter scales"
-                className="pd-well h-8 w-full pl-8 pr-8 text-body text-ink-1 outline-none placeholder:text-ink-3"
+                className="pd-well h-8 w-full pl-8 pr-8 text-body text-ink-1 placeholder:text-ink-3 focus-visible:border-accent-soft"
               />
               {query ? (
                 <button
