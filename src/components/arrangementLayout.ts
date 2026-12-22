@@ -2,7 +2,7 @@ import type { ScaleDefinition } from '../music/scales';
 import type { ScaleRoot } from '../types/studio';
 
 /** Minimum readable width (px) for a single arrangement section card on horizontal timelines. */
-export const MIN_SECTION_CARD_PX = 176;
+export const MIN_SECTION_CARD_PX = 200;
 /** Maximum baseline width (px) before flex-grow handles extra space on very long sections. */
 export const MAX_SECTION_BASIS_PX = 420;
 /** Baseline width per bar (px) used to keep longer sections visibly wider than shorter ones. */
