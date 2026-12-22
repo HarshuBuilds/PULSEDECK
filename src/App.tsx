@@ -1,4 +1,4 @@
-import { Suspense, lazy, type CSSProperties } from 'react';
+import { Suspense, lazy, useEffect, type CSSProperties } from 'react';
 import { useStudioDeck } from './hooks/useStudioDeck';
 import { exportBaseName } from './audio/wavExporter';
 import { AppHeader } from './components/AppHeader';
@@ -46,6 +46,18 @@ export default function App() {
     setVault, setWorkspace, shareProject, shortcutsHelpOpen, setShortcutsHelpOpen, skin, skinPersona, skinVariant, setSkinVariant, skinPreview, snapshot, stageExpanded, stageFeedback, stepMs, stopAgent, swapInstrument, syncLibrary, toggleArrangementLock, toggleFavorite, toggleMacroLock,
     toggleTrackLock, toggleTransitions, toggleTransport, toggleUiSounds, trackMix, uiSounds, undo, universalRef, arrangementAutomation, vault, palette, paletteCommands, setPalette, previewPrompt, previewEnsembleSamples, workspace,
   } = useStudioDeck();
+
+  // The Ghost rail is a 272px column on a wide screen and a full overlay below 1280.
+  // Collapse it when the viewport cannot hold it, so it never covers the shell.
+  useEffect(() => {
+    const narrow = window.matchMedia('(max-width: 1279px)');
+    const sync = () => {
+      if (narrow.matches) setGhostOpen(false);
+    };
+    sync();
+    narrow.addEventListener('change', sync);
+    return () => narrow.removeEventListener('change', sync);
+  }, [setGhostOpen]);
 
   const editor = selectedTrack ? (
     selectedTrack === 'bass808' ? (
@@ -115,7 +127,10 @@ export default function App() {
         onToggleShortcutsHelp={() => setShortcutsHelpOpen((open) => !open)}
       />
 
-      <div className="mx-auto max-w-[1680px] px-3 pb-24 pt-3 sm:px-5">
+      <div
+        className="mx-auto max-w-[1680px] px-3 sm:px-5"
+        style={{ paddingBottom: 'calc(var(--master-bar-h) + 2.25rem)' }}
+      >
         <TopBar
           accent={persona.accent}
           engineState={snapshot.contextState}
@@ -160,10 +175,17 @@ export default function App() {
           onResetDna={resetDna}
         />
 
-        <div className="mt-3.5 flex flex-col gap-3.5 xl:flex-row">
-          <main className="min-w-0 flex-1 space-y-3.5">
+        <div className="mt-3 flex flex-col gap-3.5 xl:flex-row">
+          <main className="min-w-0 flex-1">
             {workspace === 'studio' ? (
-              <>
+              <div className="space-y-4">
+                <PromptComposerBar
+                  accent={persona.accent}
+                  busy={exporting}
+                  onCompose={composePrompt}
+                  onPreview={previewPrompt}
+                />
+
                 <VisualStage
                   engine={engine}
                   playing={snapshot.playing}
@@ -198,6 +220,7 @@ export default function App() {
                   onPracticeTempo={changeTempo}
                 />
 
+                <div className="mt-6 space-y-4">
                 <ArrangementTimeline
                   sections={project.sections}
                   selectedId={selectedSectionId}
@@ -273,7 +296,9 @@ export default function App() {
                     }}
                   />
                 </div>
+                </div>
 
+                <div className="mt-8 space-y-3">
                 <EnsembleBar
                   accent={persona.accent}
                   meter={universalRef.current.musical.timeSignature}
@@ -284,21 +309,13 @@ export default function App() {
                   onPreviewInstruments={previewEnsembleSamples}
                 />
 
-                <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[minmax(0,1fr)_400px]">
-                  <PromptComposerBar
-                    accent={persona.accent}
-                    busy={exporting}
-                    onCompose={composePrompt}
-                    onPreview={previewPrompt}
-                  />
-                  <SongAuditBadge
-                    project={universalRef.current}
-                    accent={persona.accent}
-                    onRepair={repairSong}
-                    repairing={repairing}
-                    repairs={repairs}
-                  />
-                </div>
+                <SongAuditBadge
+                  project={universalRef.current}
+                  accent={persona.accent}
+                  onRepair={repairSong}
+                  repairing={repairing}
+                  repairs={repairs}
+                />
 
                 <PracticeTools
                   engine={engine}
@@ -343,10 +360,11 @@ export default function App() {
                 ) : null}
 
                 {editor}
-              </>
+                </div>
+              </div>
             ) : null}
 
-            <Suspense fallback={null}>
+            <Suspense fallback={<SurfaceSkeleton />}>
               {workspace === 'mixer' ? (
                 <MixerWorkspace
                   engine={engine}
@@ -549,6 +567,16 @@ export default function App() {
           />
         ) : null}
       </Suspense>
+    </div>
+  );
+}
+
+/** A 120ms skeleton so a workspace chunk load never paints an empty frame. */
+function SurfaceSkeleton() {
+  return (
+    <div aria-hidden className="pd-panel p-4">
+      <div className="h-4 w-44 rounded-tag bg-surface-raised" />
+      <div className="mt-3 h-24 rounded-card bg-surface-raised/60" />
     </div>
   );
 }
