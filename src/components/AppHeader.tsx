@@ -214,7 +214,7 @@ export function AppHeader({
               }}
               maxLength={48}
               aria-label="Project name"
-              className="pd-well h-8 w-full min-w-0 px-2 text-body font-semibold text-ink-1 outline-none"
+              className="pd-well h-8 w-full min-w-0 px-2 text-body font-semibold text-ink-1 focus-visible:border-accent-soft"
             />
           ) : (
             <button
