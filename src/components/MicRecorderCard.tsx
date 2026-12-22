@@ -15,6 +15,8 @@ interface Take {
   name: string;
 }
 
+const EMPTY_MESSAGE = 'Nothing recorded yet. Press Record and the take lands here.';
+
 function pickMime(): string | null {
   if (typeof MediaRecorder === 'undefined') return null;
   const check = (MediaRecorder as unknown as { isTypeSupported?: (type: string) => boolean })
@@ -32,10 +34,10 @@ function pickMime(): string | null {
  * note-based. It captures a real take for sampling, voice-over or practice,
  * and downloads it. Nothing leaves the browser.
  */
-export function MicRecorderCard({ accent }: MicRecorderCardProps) {
+export function MicRecorderCard(_props: MicRecorderCardProps) {
   const [state, setState] = useState<MicState>('idle');
   const [seconds, setSeconds] = useState(0);
-  const [message, setMessage] = useState('Microphone takes stay in this browser.');
+  const [message, setMessage] = useState(EMPTY_MESSAGE);
   const [takes, setTakes] = useState<Take[]>([]);
   const takesRef = useRef<Take[]>([]);
   takesRef.current = takes;
@@ -60,16 +62,21 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
   const start = async () => {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setState('unsupported');
-      setMessage('This browser has no microphone capture.');
+      setMessage(
+        'This browser has no microphone capture. Open PulseDeck in Chrome or Edge to record a take.',
+      );
       return;
     }
     const mime = pickMime();
     if (mime === null) {
       setState('unsupported');
-      setMessage('This browser has no audio recorder.');
+      setMessage(
+        'This browser has no audio recorder. Open PulseDeck in Chrome or Edge to record a take.',
+      );
       return;
     }
     setState('requesting');
+    setMessage('Waiting for the microphone — allow it in the browser prompt, then the take starts.');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -95,9 +102,9 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
             for (const dropped of current.slice(4)) URL.revokeObjectURL(dropped.url);
             return next;
           });
-          setMessage('Take captured. Play it below or download it.');
+          setMessage('Take captured. Play it below, or download it.');
         } else {
-          setMessage('The recorder returned an empty take.');
+          setMessage('The recorder returned an empty take. Press Record and stop a moment later.');
         }
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
@@ -116,7 +123,11 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
         ((error as { name?: string }).name === 'NotAllowedError' ||
           (error as { name?: string }).name === 'SecurityError');
       setState(denied ? 'denied' : 'error');
-      setMessage(denied ? 'Microphone permission was denied.' : 'The microphone could not start.');
+      setMessage(
+        denied
+          ? 'Microphone permission was denied. Allow the microphone in your browser’s site settings, then press Record again.'
+          : 'The microphone could not start. Check it is connected and not in use by another app, then press Record again.',
+      );
     }
   };
 
@@ -124,48 +135,48 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
     recorderRef.current?.stop();
   };
 
+  const recording = state === 'recording';
+  const value = recording
+    ? `rec ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    : takes.length > 0
+      ? `${takes.length} ${takes.length === 1 ? 'take' : 'takes'}`
+      : 'WebM · Opus';
+
   return (
     <section
       aria-label="Microphone recorder"
-      className="deck-skin rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5"
+      className="deck-skin rounded-card border border-hairline bg-surface-panel p-md"
     >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Mic size={14} style={{ color: accent }} />
-        <h2 className="text-[13px] font-semibold tracking-tight text-ink">Mic take</h2>
-        <span className="font-mono text-[11px] tabular-nums text-muted">
-          {state === 'recording'
-            ? `rec ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-            : 'WebM/Opus'}
-        </span>
+      <div className="flex flex-wrap items-center gap-md">
+        {recording ? <span className="pd-lamp pd-lamp-danger" aria-hidden /> : null}
+        <h2 className="text-body font-semibold text-ink-1">Mic take</h2>
+        <span className={`pd-num ${recording ? 'text-danger' : ''}`}>{value}</span>
+        <p role="status" className="min-w-0 flex-1 text-sm leading-snug text-ink-2">
+          {message}
+        </p>
         <button
           type="button"
-          onClick={() => void (state === 'recording' ? stop() : start())}
+          onClick={() => void (recording ? stop() : start())}
           disabled={state === 'requesting'}
-          className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-medium transition-colors disabled:opacity-40"
-          style={{
-            borderColor: state === 'recording' ? `${accent}88` : 'rgba(255,255,255,0.14)',
-            backgroundColor: state === 'recording' ? `${accent}18` : 'rgba(255,255,255,0.03)',
-            color: state === 'recording' ? accent : 'var(--color-ink)',
-          }}
+          className="pd-btn pd-btn-secondary"
         >
-          {state === 'recording' ? <Square size={11} /> : <Mic size={12} />}
-          {state === 'recording' ? 'Stop & save' : 'Record'}
+          {recording ? <Square size={12} /> : <Mic size={13} />}
+          {recording ? 'Stop & save' : 'Record'}
         </button>
       </div>
-      <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{message}</p>
+
       {takes.length > 0 ? (
-        <ul aria-label="Recorded takes" className="mt-2.5 space-y-2">
+        <ul aria-label="Recorded takes" className="mt-md space-y-xs">
           {takes.map((take, index) => (
             <li
               key={take.id}
-              className="flex flex-wrap items-center gap-2.5 rounded-lg border border-white/[0.08] bg-deck-900/70 px-3 py-2"
+              className="flex flex-wrap items-center gap-md rounded-control border border-hairline bg-surface-raised px-md py-sm"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-semibold text-ink">
-                  Take {takes.length - index}
-                </span>
-                <span className="block font-mono text-[10px] uppercase text-muted">
-                  {(take.blob.size / 1024).toFixed(0)} KB · {take.blob.type.includes('ogg') ? 'OGG' : 'WEBM'}
+                <span className="block text-body text-ink-1">Take {takes.length - index}</span>
+                <span className="pd-num block">
+                  {(take.blob.size / 1024).toFixed(0)} KB ·{' '}
+                  {take.blob.type.includes('ogg') ? 'OGG' : 'WEBM'}
                 </span>
               </span>
               <audio
@@ -179,9 +190,9 @@ export function MicRecorderCard({ accent }: MicRecorderCardProps) {
                 type="button"
                 onClick={() => downloadBlob(take.blob, take.name)}
                 aria-label={`Download take ${takes.length - index}`}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                className="pd-btn pd-btn-ghost h-8 w-8 px-0"
               >
-                <Download size={13} />
+                <Download size={14} />
               </button>
             </li>
           ))}
