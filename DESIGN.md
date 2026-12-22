@@ -181,6 +181,7 @@ A carbon booth, a warm signal, and a five-hue channel band that behaves like LED
 
 - **Accent** (#ff4500 for phonk; resolved per persona): exactly two jobs — the *one* primary action on a surface, and *current location* (active workspace tab, selected lane marker). It is a fill under dark text, never a text colour on a large body of copy.
 - **Accent-soft** (#ff8550): the accent when it must be read *as text* (link, active label, focus ring). 7.8:1 on a panel.
+- **On-accent** (`--on-accent`, `.pd-btn-primary`): the ink that sits *on* an accent fill, resolved per skin so it is always dark enough — 5.8:1 on Redline, 7.5:1 on Warm Sampler, 12.2:1 on Cyber-Analog. White on the accent is 1.4–3.4:1 depending on the skin, which is why it is banned.
 - **Accent is never**: a panel background, a border on an idle control, an icon on every header, or the colour of unfilled data.
 
 ### Signal & status (fixed across personas)
