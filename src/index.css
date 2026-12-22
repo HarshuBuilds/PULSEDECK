@@ -57,7 +57,6 @@
 
   /* --- accent (persona identity: one action, one location) -------------- */
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-alt);
   --color-accent-soft: var(--accent-soft);
   /* Ink for text that sits ON an accent fill. Never white: white on orange is
      3.67:1, and on the light accents it is worse than 1.6:1. */
@@ -112,18 +111,6 @@
   --radius-panel: 10px;
   --radius-sheet: 14px;
 
-  /* --- spacing rhythm -------------------------------------------------- */
-  --spacing-hair: 2px;
-  --spacing-xxs: 4px;
-  --spacing-xs: 6px;
-  --spacing-sm: 8px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 20px;
-  --spacing-2xl: 24px;
-  --spacing-3xl: 32px;
-  --spacing-4xl: 40px;
-
   /* --- elevation: declared once per element ---------------------------- */
   --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-float: 0 18px 44px -14px rgb(0 0 0 / 0.72), 0 2px 8px rgb(0 0 0 / 0.4);
@@ -157,10 +144,12 @@
   --ink-2: #a8adba;
   --ink-3: #7b818f;
 
-  /* Text on the page itself. Identical to the ink ramp on every dark skin. */
-  --ink-page-1: #f2f3f7;
-  --ink-page-2: #a8adba;
-  --ink-page-3: #7b818f;
+  /* Ink for text that sits on the room rather than on hardware. It follows the
+     ink ramp, which the cream skins flip at the page and un-flip inside a panel
+     (see the lofi block below), so there is one ramp, not two. */
+  --ink-page-1: var(--ink-1);
+  --ink-page-2: var(--ink-2);
+  --ink-page-3: var(--ink-3);
 
   --accent: #ff4500;
   --accent-alt: #ff7c43;
@@ -182,6 +171,20 @@
   --deck-glow: rgba(240, 90, 36, 0.12);
   --deck-texture: rgba(255, 255, 255, 0.01);
   --footer-accent: #ff4500;
+
+  /* Spacing rhythm. Plain custom properties on purpose: Tailwind's named
+     `--spacing-*` keys share a namespace with its container scale, and
+     declaring them there re-pointed `max-w-xl` at 20px. */
+  --space-hair: 2px;
+  --space-xxs: 4px;
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 40px;
 
   /* Shell geometry: published so nothing has to hard-code a sticky height. */
   --app-header-h: 48px;
@@ -234,11 +237,13 @@
   --surface-line-strong: #4b453a;
   --hairline: #3d382f;
 
-  /* The cream page is the one surface whose text must flip: ink on the room
-     goes dark, ink on the anodised hardware stays light. */
-  --ink-page-1: #1d1a15;
-  --ink-page-2: #4a443a;
-  --ink-page-3: #6d6558;
+  /* The cream page is the one surface whose text flips. The ramp below is the
+     page ramp; `.deck-panel` / `.pd-panel` re-declare the hardware ramp for
+     everything that sits on a module, so "is there a panel behind this text?"
+     is the only question a component has to answer. */
+  --ink-1: #1d1a15;
+  --ink-2: #4a443a;
+  --ink-3: #6d6558;
 
   --accent: #e89b2d;
   --accent-alt: #2a2825;
@@ -400,9 +405,9 @@
   --surface-line-strong: #534639;
   --hairline: #443a2f;
 
-  --ink-page-1: #211b14;
-  --ink-page-2: #4e4234;
-  --ink-page-3: #6a5c49;
+  --ink-1: #211b14;
+  --ink-2: #4e4234;
+  --ink-3: #6a5c49;
 
   --accent: #c89b5a;
   --accent-alt: #6b4a2e;
@@ -418,6 +423,7 @@
  * texture — the stage is the only lit object in the room.
  * ------------------------------------------------------------------------ */
 
+@layer base {
 html,
 body,
 #root {
@@ -439,49 +445,6 @@ body {
   accent-color: var(--accent);
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--duration-skin) var(--ease-standard);
-}
-
-/*
- * Only skin-carrying surfaces get the slow morph. Pads, LEDs and transport
- * states keep their snappy transitions so the deck still feels tactile.
- */
-.deck-skin {
-  transition:
-    background-color var(--duration-skin) var(--ease-standard),
-    border-color var(--duration-skin) var(--ease-standard),
-    color var(--duration-skin) var(--ease-standard),
-    box-shadow var(--duration-skin) var(--ease-standard);
-}
-
-/* Hardware module elevation: crisp top specular hairline + grounded edge.
-   Declared once — a panel is a hairline, never a hairline plus a wide shadow. */
-.deck-panel {
-  box-shadow: var(--shadow-panel);
-}
-
-/*
- * The Warm Sampler skin puts cream around anodised-aluminium modules. A
- * translucent panel would wash out over that light page and pull its secondary
- * text under the 4.5:1 floor, so on a light page every panel goes opaque.
- * (Applies to both cream finishes: `vintage-tape` is a variant of `lofi`.)
- */
-:root[data-persona='lofi'] .deck-panel {
-  background-color: var(--surface-panel);
-  border-color: var(--hairline);
-}
-
-/* The cream page needs dark text wherever prose sits on the room itself. Only
- * the page footer qualifies: dialog footers carry `data-dialog-footer`, and a
- * lane card's footer sits inside its `<article>` on an opaque panel, where the
- * light ink ramp is already correct. */
-:root[data-persona='lofi'] footer:not([data-dialog-footer]):not(.deck-panel *):not(.pd-panel *) {
-  --color-muted: var(--ink-page-2);
-  color: var(--ink-page-1);
-  border-color: color-mix(in oklab, var(--ink-page-1) 16%, transparent);
-}
-
-.dna-pulse {
-  animation: dna-pulse 900ms var(--ease-settle);
 }
 
 /* The Keep confirmation: one subtle DNA pulse on the status pill. */
@@ -621,6 +584,7 @@ input[type='range']:disabled::-webkit-slider-thumb {
   outline: 2px solid var(--accent-soft);
   outline-offset: 2px;
 }
+}
 
 /* --------------------------------------------------------------------------
  * Role classes — the small shared vocabulary every seam may use instead of
@@ -629,6 +593,50 @@ input[type='range']:disabled::-webkit-slider-thumb {
  * ------------------------------------------------------------------------ */
 
 @layer components {
+/*
+ * Only skin-carrying surfaces get the slow morph. Pads, LEDs and transport
+ * states keep their snappy transitions so the deck still feels tactile.
+ */
+.deck-skin {
+  transition:
+    background-color var(--duration-skin) var(--ease-standard),
+    border-color var(--duration-skin) var(--ease-standard),
+    color var(--duration-skin) var(--ease-standard),
+    box-shadow var(--duration-skin) var(--ease-standard);
+}
+
+/* Hardware module elevation: crisp top specular hairline + grounded edge.
+   Declared once — a panel is a hairline, never a hairline plus a wide shadow. */
+.deck-panel {
+  box-shadow: var(--shadow-panel);
+}
+
+/*
+ * The Warm Sampler skin puts cream around anodised-aluminium modules. Two rules
+ * keep it honest, and both key on the panel itself rather than on any element
+ * type, so a new panel cannot be forgotten:
+ *
+ *   1. A translucent panel would wash out over the light page and pull its
+ *      secondary text under the 4.5:1 floor, so panels go opaque.
+ *   2. The page ramp goes dark (above), so the hardware ramp is re-declared
+ *      inside every panel. Text asks one question: is there a panel behind me?
+ *
+ * `vintage-tape` is a variant of `lofi`, so it inherits both.
+ */
+:root[data-persona='lofi'] .deck-panel,
+:root[data-persona='lofi'] .pd-panel {
+  background-color: var(--surface-panel);
+  border-color: var(--hairline);
+
+  --ink-1: #f2f3f7;
+  --ink-2: #a8adba;
+  --ink-3: #7b818f;
+}
+
+.dna-pulse {
+  animation: dna-pulse 900ms var(--ease-settle);
+}
+
   /* A band: one job, one header, one surface. */
   .pd-panel {
     background-color: var(--surface-panel);
