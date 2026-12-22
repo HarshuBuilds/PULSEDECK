@@ -242,6 +242,16 @@ export function MixerWorkspace({
             />
           ))}
 
+          {dynamicChannels.length > 0 ? (
+            <p className="col-span-full mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-hairline pt-3">
+              <span className="pd-body font-semibold text-ink-1">Dynamic channels</span>
+              <span className="pd-num">{dynamicChannels.length}</span>
+              <span className="pd-hint">
+                layered players on the same master bus as the four core lanes
+              </span>
+            </p>
+          ) : null}
+
           {dynamicChannels.map((channel) => (
             <DynamicStrip
               key={channel.id}
