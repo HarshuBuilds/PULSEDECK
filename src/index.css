@@ -459,6 +459,25 @@ body {
   box-shadow: var(--shadow-panel);
 }
 
+/*
+ * The Warm Sampler skin puts cream around anodised-aluminium modules. A
+ * translucent panel would wash out over that light page and pull its secondary
+ * text under the 4.5:1 floor, so on a light page every panel goes opaque.
+ * (Applies to both cream finishes: `vintage-tape` is a variant of `lofi`.)
+ */
+:root[data-persona='lofi'] .deck-panel {
+  background-color: var(--surface-panel);
+  border-color: var(--hairline);
+}
+
+/* The cream page needs dark text wherever prose sits on the room itself — the
+ * footer is the one page-level surface that is not inside a panel. */
+:root[data-persona='lofi'] footer:not([data-dialog-footer]) {
+  --color-muted: var(--ink-page-2);
+  color: var(--ink-page-1);
+  border-color: color-mix(in oklab, var(--ink-page-1) 16%, transparent);
+}
+
 .dna-pulse {
   animation: dna-pulse 900ms var(--ease-settle);
 }
