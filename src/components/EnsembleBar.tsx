@@ -1,4 +1,4 @@
-import { Compass, Layers, Music, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { ENSEMBLE_IDS, GENRE_ENSEMBLES, type EnsembleId, type EnsembleMode } from '../music/genreEnsembles';
 import { ACOUSTIC_SPACES, TIME_SIGNATURES, type AcousticSpaceId, type TimeSignature } from '../types/universal';
 
@@ -28,110 +28,111 @@ export function EnsembleBar({
   onPreviewInstruments,
 }: EnsembleBarProps) {
   return (
-    <section
-      aria-label="Ensembles, meter and acoustic space"
-      className="deck-skin deck-panel rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
-    >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Sparkles size={14} style={{ color: accent }} />
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Orchestration</h2>
-        <span className="text-[11px] text-muted">Curated ensembles · meter · acoustic space</span>
+    <section aria-label="Ensembles, meter and acoustic space" className="pd-panel p-4 sm:p-5">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="pd-head flex items-center gap-2">
+          <Sparkles size={16} className="text-ink-3" aria-hidden />
+          Orchestration
+        </h2>
+        <p className="pd-hint text-ink-3">Start from a curated ensemble, then set the meter and the room.</p>
 
-        <div className="ml-auto flex items-center gap-1 rounded-xl border border-white/10 bg-deck-950/70 p-1">
-          {TIME_SIGNATURES.map((signature) => {
-            const active = meter === signature;
+        <div className="flex items-center gap-2 sm:ml-auto">
+          <span className="pd-hint text-ink-3">Meter</span>
+          <div
+            role="group"
+            aria-label="Time signature"
+            className="flex h-8 items-center divide-x divide-hairline overflow-hidden rounded-control border border-hairline"
+          >
+            {TIME_SIGNATURES.map((signature) => {
+              const active = meter === signature;
+              return (
+                <button
+                  key={signature}
+                  type="button"
+                  onClick={() => onMeter(signature)}
+                  aria-pressed={active}
+                  className={`h-full px-3 pd-num transition-colors ${
+                    active
+                      ? 'bg-surface-raised text-ink-1'
+                      : 'text-ink-2 hover:bg-surface-raised/60 hover:text-ink-1'
+                  }`}
+                >
+                  {signature}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="pd-hint text-ink-3">Room</span>
+        <div
+          role="group"
+          aria-label="Acoustic space"
+          className="deck-scroll flex h-8 max-w-full items-center overflow-x-auto rounded-control border border-hairline"
+        >
+          {Object.values(ACOUSTIC_SPACES).map((space) => {
+            const active = acoustic === space.id;
             return (
               <button
-                key={signature}
+                key={space.id}
                 type="button"
-                onClick={() => onMeter(signature)}
+                onClick={() => onAcoustic(space.id)}
                 aria-pressed={active}
-                className="rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums transition-colors"
-                style={{
-                  background: active ? `${accent}22` : 'transparent',
-                  color: active ? accent : 'var(--color-muted)',
-                }}
+                title={`${space.decaySec.toFixed(2)} s decay · ${Math.round(space.damping * 100)}% damping`}
+                className={`relative h-full shrink-0 px-3 text-body transition-colors ${
+                  active
+                    ? 'bg-surface-raised text-ink-1'
+                    : 'text-ink-2 hover:bg-surface-raised/60 hover:text-ink-1'
+                }`}
               >
-                {signature}
+                {space.name}
+                {active ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-2 bottom-0 h-0.5 rounded-full"
+                    style={{ background: accent }}
+                  />
+                ) : null}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
-          <Compass size={12} />
-          Space
-        </span>
-        {Object.values(ACOUSTIC_SPACES).map((space) => {
-          const active = acoustic === space.id;
-          return (
-            <button
-              key={space.id}
-              type="button"
-              onClick={() => onAcoustic(space.id)}
-              aria-pressed={active}
-              title={`${space.decaySec.toFixed(2)}s decay · ${Math.round(space.damping * 100)}% damping`}
-              className="rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors"
-              style={{
-                borderColor: active ? `${accent}88` : 'rgba(255,255,255,0.1)',
-                background: active ? `${accent}1a` : 'rgba(255,255,255,0.02)',
-                color: active ? '#ffffff' : 'var(--color-muted)',
-              }}
-            >
-              {space.name}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="deck-scroll mt-3 grid max-h-72 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="deck-scroll mt-4 grid max-h-80 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
         {ENSEMBLE_IDS.map((id) => {
           const ensemble = GENRE_ENSEMBLES[id];
           return (
             <article
               key={id}
-              className="flex flex-col rounded-xl border border-white/[0.08] bg-deck-950/65 p-3 transition-colors hover:border-white/16"
+              className="flex flex-col rounded-card border border-hairline bg-surface-raised/40 p-3 transition-colors hover:border-ink-3/40"
               onMouseEnter={() =>
                 onPreviewInstruments?.(ensemble.tracks.map((track) => track.instrumentId))
               }
+              onFocus={() =>
+                onPreviewInstruments?.(ensemble.tracks.map((track) => track.instrumentId))
+              }
             >
-              <div className="flex items-start gap-2">
-                <Layers size={14} style={{ color: accent }} className="mt-0.5 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[13px] font-semibold text-ink">{ensemble.name}</h3>
-                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted">
-                    {ensemble.tagline}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums text-muted">
-                <span className="flex items-center gap-1">
-                  <Music size={11} /> {ensemble.bpm} BPM
-                </span>
-                <span>·</span>
-                <span>{ensemble.timeSignature}</span>
-                <span>·</span>
-                <span>{ensemble.tracks.length} tracks</span>
-              </div>
+              <h3 className="truncate pd-head text-[15px]">{ensemble.name}</h3>
+              <p className="mt-0.5 line-clamp-1 pd-hint text-ink-2">{ensemble.tagline}</p>
+              <p className="mt-1 pd-num text-ink-2">
+                {ensemble.bpm} BPM · {ensemble.timeSignature} · {ensemble.tracks.length} tracks
+              </p>
               <div className="mt-2.5 flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onEnsemble(id, 'add')}
-                  className="h-8 flex-1 rounded-lg border border-white/15 bg-white/[0.03] text-[12px] font-medium text-ink transition-colors hover:border-white/30 hover:bg-white/[0.07]"
+                  className="pd-btn pd-btn-secondary h-8 flex-1"
                 >
                   Add
                 </button>
                 <button
                   type="button"
                   onClick={() => onEnsemble(id, 'replace')}
-                  className="h-8 flex-1 rounded-lg border text-[12px] font-semibold transition-colors"
-                  style={{
-                    borderColor: `${accent}66`,
-                    background: `${accent}14`,
-                    color: accent,
-                  }}
+                  title="Replace the dynamic arrangement; the four core lanes are muted, never deleted."
+                  className="pd-btn pd-btn-ghost h-8 flex-1 text-danger hover:bg-danger/10 hover:text-danger"
                 >
                   Replace
                 </button>
