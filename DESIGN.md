@@ -175,6 +175,7 @@ A carbon booth, a warm signal, and a five-hue channel band that behaves like LED
 - **Ink** (#f2f3f7): primary text and the value a person is reading. 16.9:1 on a panel.
 - **Ink-2** (#a8adba): secondary text, labels, resting control icons. 8.3:1.
 - **Ink-3** (#7b818f): tertiary — units, disabled text, timestamps. 4.8:1, and it is the floor.
+- **Page ink** (`--ink-page-1/2/3`, `.pd-on-page`): the same three roles for text that sits on the room rather than on hardware — the footer, a page-level heading, anything outside a panel. On the dark skins it equals the ink ramp; on the cream skins it flips to dark brown, because light ink on a cream page is 1.2:1. If you are unsure which ramp applies, the question is "is there a panel behind this text?"
 
 ### Accent (identity + one action)
 
