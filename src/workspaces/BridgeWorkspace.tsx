@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Check, Copy, KeyRound, Network, Plug, RefreshCw, Save, ShieldCheck, Terminal } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Check, ChevronRight, Copy, RefreshCw, Save } from 'lucide-react';
 import type { AgentEvent } from '../components/GhostProducerPanel';
 import type { SavedProject } from '../state/projectLibrary';
 import type { StudioLocks, TrackId, WorkspaceId } from '../types/studio';
@@ -84,6 +84,19 @@ const CLIENTS = [
   { name: 'curl / scripts', detail: 'plain JSON over localhost' },
 ];
 
+const LOCK_ROWS: { track: TrackId; label: string }[] = [
+  { track: 'drums', label: 'Kick & percussion' },
+  { track: 'bass808', label: 'Titan 808' },
+  { track: 'hook', label: 'Lead hook' },
+  { track: 'pad', label: 'Atmos pad' },
+];
+
+/** Never print an absolute host path: the folder name carries the meaning. */
+function basename(path: string): string {
+  const parts = path.split(/[\\/]/).filter(Boolean);
+  return parts[parts.length - 1] ?? path;
+}
+
 export function BridgeWorkspace({
   bridgeStatus,
   endpoint,
@@ -111,6 +124,7 @@ export function BridgeWorkspace({
   /** Bumped by "Re-check", so the panel can read the server again on demand. */
   const [reloadKey, setReloadKey] = useState(0);
   const [checking, setChecking] = useState(false);
+  const [readAt, setReadAt] = useState<number | null>(null);
   /** v3.6 — check the token the user pasted, without storing it or sending it anywhere else. */
   const [tokenTest, setTokenTest] = useState('');
   const [tokenStatus, setTokenStatus] = useState<number | null>(null);
@@ -178,6 +192,7 @@ export function BridgeWorkspace({
         if (cancelled) return;
         setSecurity(payload);
         setSecurityError(null);
+        setReadAt(Date.now());
         setChecking(false);
       })
       .catch(() => {
@@ -240,161 +255,214 @@ export function BridgeWorkspace({
   };
 
   const online = bridgeStatus === 'online';
+  const rootName = security ? basename(security.songScope.root) : null;
+
+  /** Keep any echoed server sentence free of the absolute host path. */
+  const scrub = (text: string) =>
+    security && rootName ? text.split(security.songScope.root).join(rootName) : text;
+
+  const liveTitle =
+    handbook?.now?.title ??
+    (typeof handbook?.studio === 'object' ? handbook.studio?.title : undefined);
+  const liveBpm =
+    handbook?.now?.bpm ?? (typeof handbook?.studio === 'object' ? handbook.studio?.bpm : undefined);
+
+  const statusWord = online
+    ? reachable === false
+      ? 'Connected, not answering'
+      : 'Connected'
+    : bridgeStatus === 'hosted'
+      ? 'Static build — no server'
+      : bridgeStatus === 'connecting'
+        ? 'Connecting'
+        : 'Offline';
+  const statusLamp = online ? (reachable === false ? 'pd-lamp-warn' : 'pd-lamp-live') : '';
+
+  const engineWord =
+    engineState === 'uninitialized'
+      ? 'not started'
+      : engineState === 'running'
+        ? 'running'
+        : engineState;
+
+  const connectSentence = online
+    ? `This is the door a local agent knocks on: it reads this studio and posts changes to it — tempo, patterns, sections — over plain HTTP on this machine.${
+        liveTitle ? ` Right now it sees ${liveTitle} at ${liveBpm ?? '—'} bpm.` : ''
+      }${lastSync ? ` Last state sync ${new Date(lastSync).toLocaleTimeString()}.` : ''}`
+    : bridgeStatus === 'hosted'
+      ? 'This build is static, so there is no server for an agent to reach. Run npm run dev to get the local endpoint; the demo producer still works here.'
+      : 'No server is answering yet. Run npm run dev, then point any agent at the endpoint above and press Re-check below.';
+
+  const probeSentence = (status: number | null, tokenRequired: boolean) => {
+    if (status === null) return 'could not be checked — the route did not answer.';
+    if (status === 401) return 'was refused (401), so the guard is enforced.';
+    if (status === 404) return 'returned 404 — the guarded route is not mounted on this server.';
+    if (status === 200)
+      return tokenRequired
+        ? 'was allowed without a token, so the guard is not enforced.'
+        : 'was allowed, as expected with no token set.';
+    return `returned status ${status}.`;
+  };
+
+  const readStatus = checking
+    ? 'Reading the bridge settings…'
+    : securityError
+      ? online
+        ? `${securityError} Press Re-check to try again.`
+        : `${securityError} Start the dev server, then press Re-check.`
+      : readAt
+        ? `Settings read at ${new Date(readAt).toLocaleTimeString()}.`
+        : 'Not read yet.';
 
   return (
-    <div className="min-w-0 space-y-4">
-      <section
-        aria-label="Agent bridge"
-        className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <Plug size={15} style={{ color: online ? 'var(--color-ok)' : 'var(--color-muted)' }} />
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">Agent bridge</h2>
-          <span
-            className="ml-auto flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-            style={{
-              borderColor: online ? 'rgba(92,214,141,0.45)' : 'rgba(255,255,255,0.14)',
-              backgroundColor: online ? 'rgba(92,214,141,0.1)' : 'transparent',
-              color: online ? 'var(--color-ok)' : 'var(--color-muted)',
-            }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                background: online ? 'var(--color-ok)' : 'rgba(255,255,255,0.28)',
-              }}
-            />
-            {online ? 'connected' : bridgeStatus}
+    <div className="min-w-0 space-y-xl">
+      <section aria-label="Agent bridge" className="deck-skin pd-panel min-w-0 p-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <p className="pd-label">Connect</p>
+          <span className="ml-auto flex items-center gap-1.5">
+            <span className={`pd-lamp ${statusLamp}`} aria-hidden />
+            <span className="text-body font-medium text-ink-1">{statusWord}</span>
           </span>
         </div>
+        <h2 className="pd-head mt-1">Agent bridge</h2>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-white/[0.08] bg-deck-950/80 px-3 py-2">
-          <Terminal size={14} className="shrink-0 text-muted" />
-          <code className="min-w-0 flex-1 break-all font-mono text-[12px] leading-relaxed text-ink">
-            {endpoint}
-          </code>
-          <button
-            type="button"
-            onClick={() => void copy()}
-            className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
-          >
-            {copied ? <Check size={12} /> : <Copy size={12} />}
+        <div className="pd-well mt-3 flex flex-wrap items-center gap-2 p-2 pl-3">
+          <code className="min-w-0 flex-1 break-all text-body text-ink-1">{endpoint}</code>
+          <button type="button" onClick={() => void copy()} className="pd-btn pd-btn-primary shrink-0">
+            {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
 
-        <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          <Stat label="Bridge version" value={handbook?.version ?? '—'} />
-          <Stat
-            label="Endpoint"
-            value={reachable === null ? 'checking' : reachable ? 'reachable' : 'unreachable'}
-          />
-          <Stat
-            label="Audio engine"
-            value={
-              engineState === 'uninitialized'
-                ? 'not started'
-                : engineState === 'running'
-                  ? 'running'
-                  : engineState
-            }
-          />
-          <Stat label="Session" value={new Date(sessionStartedAt).toLocaleTimeString()} />
-          <Stat label="Queued actions" value={String(queue)} />
-          <Stat
-            label="Last state sync"
-            value={lastSync ? new Date(lastSync).toLocaleTimeString() : '—'}
-          />
-        </dl>
+        <p className="pd-body mt-2.5 max-w-prose text-ink-2">{connectSentence}</p>
 
-        <p className="mt-3 text-[12px] leading-relaxed text-muted">
-          {online
-            ? `Live studio state: ${
-                handbook?.now?.title ?? (typeof handbook?.studio === 'object' ? handbook.studio?.title : undefined) ?? 'loading'
-              } · ${
-                handbook?.now?.bpm ?? (typeof handbook?.studio === 'object' ? handbook.studio?.bpm : undefined) ?? '—'
-              } bpm. This page and the agent share one server.`
-            : bridgeStatus === 'hosted'
-              ? 'This is a static build: there is no server part, so no bridge. Run npm run dev for the local endpoint — the demo producer still works here.'
-              : 'Start the dev server (npm run dev) to mount the bridge, then point any agent at the endpoint above.'}
-        </p>
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+          <Readout label="Bridge version" value={handbook?.version ?? '—'} />
+          <Readout label="Audio engine" value={engineWord} mono={false} />
+          <Readout label="Session started" value={new Date(sessionStartedAt).toLocaleTimeString()} />
+          <Readout label="Queued actions" value={String(queue)} />
+        </dl>
       </section>
 
-      <section
-        aria-label="Bridge security"
-        className="deck-skin deck-panel min-w-0 overflow-hidden rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <ShieldCheck
-            size={15}
-            style={{ color: security?.tokenRequired ? 'var(--color-ok)' : 'var(--color-muted)' }}
-          />
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">
-            Security &amp; LAN
-          </h2>
+      <section aria-label="Bridge security" className="deck-skin pd-panel min-w-0 overflow-hidden p-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <p className="pd-label">Bridge security</p>
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
             disabled={!online || checking}
-            className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-40"
+            className="pd-btn pd-btn-ghost ml-auto h-8 text-ink-2"
           >
-            <RefreshCw size={11} className={checking ? 'animate-spin' : undefined} />
-            {checking ? 'Checking' : 'Re-check'}
+            <RefreshCw size={13} className={checking ? 'animate-spin' : undefined} aria-hidden />
+            {checking ? 'Checking…' : 'Re-check'}
           </button>
-          <span
-            className="ml-auto rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]"
-            style={{
-              borderColor: security?.tokenRequired
-                ? 'rgba(92,214,141,0.45)'
-                : security && !security.loopbackOnly
-                  ? 'rgba(229,176,79,0.45)'
-                  : 'rgba(255,255,255,0.14)',
-              color: security?.tokenRequired
-                ? 'var(--color-ok)'
-                : security && !security.loopbackOnly
-                  ? 'var(--color-warn)'
-                  : 'var(--color-muted)',
-            }}
-          >
-            {security
-              ? security.tokenRequired
-                ? 'token required'
-                : security.loopbackOnly
-                  ? 'no token · local only'
-                  : 'no token · LAN open'
-              : 'reading'}
-          </span>
         </div>
+        <h2 className="pd-head mt-1">Permissions</h2>
+        <p role="status" aria-live="polite" className="pd-hint mt-1">
+          {readStatus}
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
+          <h3 className="text-body font-semibold text-ink-1">Agent writes</h3>
+          {onOpenWorkspace ? (
+            <button
+              type="button"
+              onClick={() => onOpenWorkspace('mixer')}
+              className="pd-btn pd-btn-ghost ml-auto h-8"
+            >
+              Open mixer
+            </button>
+          ) : null}
+        </div>
+        <p className="pd-hint mt-1">
+          A locked lane refuses agent writes before they reach the engine, and the refusal is logged
+          in the activity feed.
+        </p>
+        <ul className="mt-2 divide-y divide-hairline">
+          {LOCK_ROWS.map((row) => (
+            <li key={row.track}>
+              <button
+                type="button"
+                onClick={() => onToggleTrackLock(row.track)}
+                aria-pressed={locks.tracks[row.track]}
+                className="flex h-8 w-full items-center gap-2.5 text-left"
+              >
+                <span
+                  className={`pd-lamp ${locks.tracks[row.track] ? 'pd-lamp-warn' : ''}`}
+                  aria-hidden
+                />
+                <span className="text-body text-ink-1">{row.label}</span>
+                <span className="pd-hint ml-auto text-ink-2">
+                  {locks.tracks[row.track] ? 'Locked' : 'Open'}
+                </span>
+              </button>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              onClick={onToggleArrangementLock}
+              aria-pressed={locks.arrangement}
+              className="flex h-8 w-full items-center gap-2.5 text-left"
+            >
+              <span className={`pd-lamp ${locks.arrangement ? 'pd-lamp-warn' : ''}`} aria-hidden />
+              <span className="text-body text-ink-1">Timeline sections</span>
+              <span className="pd-hint ml-auto text-ink-2">
+                {locks.arrangement ? 'Locked' : 'Open'}
+              </span>
+            </button>
+          </li>
+        </ul>
+
+        <h3 className="mt-4 border-t border-hairline pt-3 text-body font-semibold text-ink-1">
+          What this server allows
+        </h3>
 
         {securityError ? (
-          <p className="mt-3 text-[12px] leading-relaxed text-[color:var(--color-warn)]">
-            {securityError} Start `npm run serve` to see the real token, bind and path-scope facts.
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">
+            Token, bind and path-scope facts stay hidden until the server answers.
           </p>
         ) : !security ? (
-          <p className="mt-3 text-[12px] text-muted">Reading the bridge settings…</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">Reading the bridge settings…</p>
         ) : (
-          <>
-            <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              <Stat label="Server" value={security.mode} />
-              <Stat label="Token" value={security.tokenRequired ? 'required' : 'not set'} />
-              <Stat label="Bind address" value={`${security.host}:${security.port}`} />
-              <Stat label="LAN" value={security.lanReachable ? 'reachable' : 'this machine only'} />
-              <Stat label="Auth check" value={probeLabel(probeStatus, security.tokenRequired)} />
-              <Stat label="Header name" value={security.authHeader} />
-            </dl>
+          <div className="mt-2 space-y-2">
+            <Fact lamp={security.tokenRequired ? 'pd-lamp-live' : security.loopbackOnly ? '' : 'pd-lamp-warn'}>
+              {security.mode === 'vite' ? 'This is the Vite dev server' : 'This is the standalone server'},
+              and it {security.tokenRequired ? 'requires a token on every guarded route' : 'has no token set'}.
+            </Fact>
+            <Fact lamp={security.loopbackOnly ? '' : security.lanReachable ? 'pd-lamp-warn' : ''}>
+              Listening {security.loopbackOnly ? 'on loopback only' : 'on every interface'}
+              {', '}
+              <span className="font-mono text-ink-1">
+                {security.host}:{security.port}
+              </span>
+              {security.loopbackOnly
+                ? ', so nothing outside this machine can reach it.'
+                : security.lanReachable
+                  ? ', so the LAN can reach it — anyone holding the token can connect.'
+                  : ', though the LAN cannot reach it.'}
+            </Fact>
+            <Fact lamp={probeStatus === 401 || probeStatus === 200 ? 'pd-lamp-live' : 'pd-lamp-warn'}>
+              A guarded read without a token {probeSentence(probeStatus, security.tokenRequired)}
+            </Fact>
+            <Fact lamp={security.tokenRequired ? 'pd-lamp-live' : ''}>
+              The secret itself is the PULSEDECK_TOKEN environment variable on this machine. It is
+              read by the server, never stored in this page, and never sent anywhere but here.
+            </Fact>
+            <Fact lamp={security.songScope.enforced ? 'pd-lamp-live' : 'pd-lamp-warn'}>
+              The api/song path scope is {security.songScope.enforced ? 'enforced' : 'not enforced'} —
+              songs are only read from and written to the{' '}
+              <span className="font-mono text-ink-1">{rootName}</span> folder, never anywhere else on
+              this machine.
+            </Fact>
+            <Fact>{scrub(security.songScope.note)}</Fact>
 
             {security.tokenRequired ? (
-              <div className="mt-3 min-w-0 rounded-lg border border-white/[0.08] bg-deck-950/75 p-3">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <KeyRound size={13} className="text-muted" />
-                  <span className="text-[12px] font-semibold text-ink">Test a token</span>
-                  <span className="text-[11px] text-muted">
-                    {tokenStatus === null
-                      ? 'A guarded read does not use the Projects token, so check yours here.'
-                      : probeLabel(tokenStatus, true)}
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+              <div className="pt-1">
+                <p className="pd-hint">
+                  A token can be checked here without being stored or sent anywhere else.
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <input
                     type="password"
                     value={tokenTest}
@@ -409,122 +477,250 @@ export function BridgeWorkspace({
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') void testToken();
                     }}
-                    className="h-9 min-w-0 flex-1 rounded-lg border border-white/[0.12] bg-deck-900 px-3 font-mono text-[12px] text-ink outline-none focus:border-white/30"
+                    className="h-8 min-w-0 flex-1 rounded-control border border-hairline bg-surface-well px-2.5 font-mono text-sm text-ink-1 shadow-well outline-none placeholder:text-ink-3 focus:border-accent"
                   />
                   <button
                     type="button"
                     onClick={() => void testToken()}
                     disabled={testingToken}
-                    className="h-9 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 disabled:opacity-40"
+                    className="pd-btn pd-btn-secondary h-8"
                   >
-                    {testingToken ? 'Checking' : 'Check token'}
+                    {testingToken ? 'Checking…' : 'Check token'}
                   </button>
                 </div>
+                {tokenStatus !== null ? (
+                  <p role="status" className="pd-hint mt-1.5">
+                    A read with that token {probeSentence(tokenStatus, true)}
+                  </p>
+                ) : null}
               </div>
             ) : null}
 
-            <div className="mt-3 flex min-w-0 items-start gap-2.5 rounded-lg border border-white/[0.08] bg-deck-950/75 px-3 py-2.5">
-              <Network size={14} className="mt-0.5 shrink-0 text-muted" />
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                  /api/song path scope
-                </p>
-                <p className="mt-0.5 break-all font-mono text-[12px] text-ink">
-                  {security.songScope.enforced ? 'enforced' : 'not enforced'} ·{' '}
-                  <span className="text-muted">{security.songScope.root}</span>
-                </p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                  {security.songScope.note}
-                </p>
-              </div>
-            </div>
+            {security.notes.length > 0 ? (
+              <ul className="space-y-1.5 border-t border-hairline pt-3">
+                {security.notes.map((note) => (
+                  <li key={note} className="text-sm leading-relaxed text-ink-2">
+                    {scrub(note)}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        )}
+      </section>
 
-            <div className="mt-3 min-w-0 rounded-lg border border-white/[0.08] bg-deck-950/75 p-3">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                <KeyRound size={14} className="text-muted" />
-                <span className="text-[12px] font-semibold text-ink">
-                  LAN / reverse proxy
-                </span>
-                <span className="text-[11px] text-muted">
-                  One secret. It stays on the server, never in this page.
-                </span>
+      <section className="deck-skin pd-panel min-w-0 p-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <h2 className="pd-head">Run it yourself</h2>
+          <button
+            type="button"
+            onClick={() => void copyCurl()}
+            aria-label="Copy curl commands for this bridge"
+            className="pd-btn pd-btn-secondary ml-auto h-8"
+          >
+            {copiedCurl ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
+            {copiedCurl ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+
+        <div className="pd-well mt-2.5 min-w-0 p-3">
+          <p className="pd-hint">
+            Reads the handbook: the agent&apos;s map of this studio, plus the live tempo and section.
+          </p>
+          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-sm leading-relaxed text-ink-1 select-all">
+            {curlHandbook}
+          </pre>
+          <p className="pd-hint mt-3">
+            Sets the tempo to 142 bpm with one action, through the same route an agent uses.
+          </p>
+          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-sm leading-relaxed text-ink-1 select-all">
+            {curlAction}
+          </pre>
+        </div>
+
+        <details className="group mt-3 border-t border-hairline pt-3">
+          <summary className="flex h-8 cursor-pointer list-none items-center gap-2 text-body font-medium text-ink-1 marker:content-none">
+            <ChevronRight
+              size={14}
+              className="text-ink-3 transition-transform duration-flicker ease-standard group-open:rotate-90"
+              aria-hidden
+            />
+            Running it over the LAN
+          </summary>
+          {security ? (
+            <div className="mt-2 space-y-2">
+              <p className="pd-hint">Start the server on every interface so another machine can reach it:</p>
+              <div className="pd-well flex flex-wrap items-center gap-2 p-2 pl-3">
+                <code className="min-w-0 flex-1 break-all font-mono text-sm text-ink-1">
+                  {security.lanCommand}
+                </code>
                 <button
                   type="button"
                   onClick={() => void copyLanCommand()}
                   aria-label="Copy the LAN start command"
-                  className="ml-auto flex h-7 items-center gap-1.5 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
+                  className="pd-btn pd-btn-secondary h-8 shrink-0"
                 >
-                  {copiedCommand ? <Check size={11} /> : <Copy size={11} />}
+                  {copiedCommand ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
                   {copiedCommand ? 'Copied' : 'Copy'}
                 </button>
               </div>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                Run this in a terminal on the host machine
+              <p className="pd-hint">
+                Behind a reverse proxy, forward the token as{' '}
+                <span className="font-mono text-ink-1">{security.reverseProxy.header}</span>.{' '}
+                {scrub(security.reverseProxy.note)}
               </p>
-              <code className="mt-1 block max-w-full select-all break-all rounded-md bg-black/35 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-ink">
-                {security.lanCommand}
-              </code>
-              <p className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                Reverse proxy header
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                {security.reverseProxy.note} Send the header {security.reverseProxy.header}.
-              </p>
-              <code className="mt-1 block max-w-full select-all break-all rounded-md bg-black/35 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-muted">
+              <pre className="pd-well select-all whitespace-pre-wrap break-all p-2 font-mono text-sm leading-relaxed text-ink-2">
                 {security.reverseProxy.example}
-              </code>
+              </pre>
             </div>
-
-            <ul className="mt-3 space-y-1">
-              {security.notes.map((note) => (
-                <li
-                  key={note}
-                  className="break-words text-[11px] leading-relaxed text-muted"
-                >
-                  · {note}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+          ) : (
+            <p className="pd-hint mt-2">
+              The LAN command appears once the bridge reports its settings.{' '}
+              {online ? 'Press Re-check in Permissions.' : 'Start the dev server first.'}
+            </p>
+          )}
+        </details>
       </section>
 
-      <section
-        aria-label="Restore points"
-        className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <Save size={15} className="text-muted" />
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">Restore points</h2>
-          <button
-            type="button"
-            onClick={onSaveRestorePoint}
-            className="ml-auto h-8 rounded-lg border border-white/[0.14] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-          >
+      <section className="deck-skin pd-panel min-w-0 p-4">
+        <details>
+          <summary className="flex h-8 cursor-pointer list-none items-center gap-2 marker:content-none">
+            <span className="pd-head">Reference</span>
+            <span className="pd-hint ml-auto text-right">
+              Endpoints, tools, clients and history
+            </span>
+          </summary>
+
+          <div className="mt-3 space-y-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink-1">Endpoints</h3>
+              <ul className="mt-1 divide-y divide-hairline">
+                {ENDPOINTS.map((entry) => (
+                  <li
+                    key={entry.path}
+                    className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5"
+                  >
+                    <span className="w-10 shrink-0 text-sm font-semibold text-ink-3">
+                      {entry.method}
+                    </span>
+                    <code className="min-w-0 break-all font-mono text-sm text-ink-1">{entry.path}</code>
+                    <span className="text-sm text-ink-2 sm:ml-auto sm:text-right">{entry.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-body font-semibold text-ink-1">Tools the agent can call</h3>
+              <ul className="mt-1 divide-y divide-hairline">
+                {TOOLS.map((tool) => (
+                  <li
+                    key={tool.name}
+                    className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5"
+                  >
+                    <code className="font-mono text-sm text-ink-1">{tool.name}</code>
+                    <span className="text-sm text-ink-3">{tool.group}</span>
+                    <span className="min-w-0 text-sm text-ink-2 sm:ml-auto sm:text-right">
+                      {tool.detail}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-body font-semibold text-ink-1">Clients that speak this contract</h3>
+              <ul className="mt-1 divide-y divide-hairline">
+                {CLIENTS.map((client) => (
+                  <li
+                    key={client.name}
+                    className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5"
+                  >
+                    <span className="text-sm font-medium text-ink-1">{client.name}</span>
+                    <span className="min-w-0 text-sm text-ink-2 sm:ml-auto sm:text-right">
+                      {client.detail}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="pd-hint mt-1.5">
+                Supported is not the same as connected —{' '}
+                {handbook?.listeners ?? 0} listener(s) on the action stream right now.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-body font-semibold text-ink-1">Execution history</h3>
+              {events.length === 0 ? (
+                <p className="pd-hint mt-1">
+                  Nothing has run this session. Anything an agent posts to /agent/action lands here
+                  as it happens, refused calls included.
+                </p>
+              ) : (
+                <ul className="mt-1 divide-y divide-hairline">
+                  {[...events].reverse().map((event) => (
+                    <li
+                      key={event.id}
+                      className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 py-1.5"
+                    >
+                      <span
+                        className={`pd-lamp ${
+                          event.status === 'completed'
+                            ? 'pd-lamp-live'
+                            : event.status === 'blocked'
+                              ? 'pd-lamp-warn'
+                              : event.status === 'failed'
+                                ? 'pd-lamp-danger'
+                                : ''
+                        }`}
+                        aria-hidden
+                      />
+                      <span className="font-mono text-sm text-ink-1">{event.label}</span>
+                      <span className="min-w-0 text-sm text-ink-2">{event.message}</span>
+                      <span className="pd-num shrink-0 sm:ml-auto">
+                        {new Date(event.at).toLocaleTimeString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section aria-label="Restore points" className="deck-skin pd-panel min-w-0 p-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <Save size={15} className="text-ink-3" aria-hidden />
+          <h2 className="pd-head">Restore points</h2>
+          <button type="button" onClick={onSaveRestorePoint} className="pd-btn pd-btn-secondary ml-auto">
             Save one now
           </button>
         </div>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          Snapshot the deck before an agent session. A restore point is a normal saved project,
-          so opening it writes it back to the library and, if it has one, to its song file.
+        <p className="pd-hint mt-1.5">
+          Snapshot the deck before an agent session. A restore point is a normal saved project, so
+          opening it writes it back to the library and, if it has one, to its song file.
         </p>
         {restorePoints.length === 0 ? (
-          <p className="mt-2 text-[12px] text-muted">No restore points yet.</p>
+          <div className="pd-well mt-2.5 px-3 py-3">
+            <p className="text-body text-ink-1">Nothing saved yet.</p>
+            <p className="pd-hint mt-1">
+              Save one now and this deck can be compared against whatever an agent does next.
+            </p>
+          </div>
         ) : (
-          <ul className="mt-2.5 space-y-1.5">
+          <ul className="mt-2 divide-y divide-hairline">
             {restorePoints.map((point) => (
-              <li
-                key={point.id}
-                className="flex items-center gap-2.5 rounded-lg border border-white/[0.08] bg-deck-950/60 px-3 py-2"
-              >
-                <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">
-                  {point.name}
+              <li key={point.id} className="flex items-center gap-2.5 py-1.5">
+                <span className="min-w-0 flex-1 truncate text-body text-ink-1">{point.name}</span>
+                <span className="pd-num shrink-0">
+                  {new Date(point.savedAt).toLocaleTimeString()}
                 </span>
                 <button
                   type="button"
                   onClick={() => onOpenRestorePoint(point.id)}
                   aria-label={`Open restore point ${point.name}`}
-                  className="h-7 shrink-0 rounded-md border border-white/[0.12] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
+                  className="pd-btn pd-btn-ghost h-8 shrink-0"
                 >
                   Open
                 </button>
@@ -533,251 +729,36 @@ export function BridgeWorkspace({
           </ul>
         )}
       </section>
-
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <section className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4">
-          <h3 className="text-[13px] font-semibold tracking-tight text-ink">
-            Connected clients
-          </h3>
-          <p className="mt-1 text-[11px] text-muted">
-            The server reports {handbook?.listeners ?? 0} listener(s) on the action stream.
-          </p>
-          <ul className="mt-2.5 space-y-2">
-            <li
-              className="flex items-center gap-2 rounded-lg border px-3 py-2 font-mono text-[11px]"
-              style={{
-                borderColor: online ? 'rgba(92,214,141,0.38)' : 'rgba(255,255,255,0.08)',
-                backgroundColor: online ? 'rgba(92,214,141,0.08)' : 'transparent',
-                color: online ? 'var(--color-ok)' : 'var(--color-muted)',
-              }}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  background: online ? 'var(--color-ok)' : 'rgba(255,255,255,0.22)',
-                }}
-              />
-              This browser · SSE
-              <span className="ml-auto text-muted">{online ? 'streaming' : 'closed'}</span>
-            </li>
-          </ul>
-
-          <h3 className="mt-4 text-[13px] font-semibold tracking-tight text-ink">
-            Supported clients
-          </h3>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-            Supported is not the same as connected. Only the rows above are live.
-          </p>
-          <ul className="mt-2.5 space-y-2">
-            {CLIENTS.map((client) => (
-              <li
-                key={client.name}
-                className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[12px] font-semibold text-ink">{client.name}</span>
-                  <span className="shrink-0 font-mono text-[10px] text-muted">
-                    not connected
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                  {client.detail}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4">
-          <h3 className="text-[13px] font-semibold tracking-tight text-ink">Endpoints</h3>
-          <ul className="mt-2.5 space-y-1.5">
-            {ENDPOINTS.map((entry) => (
-              <li
-                key={entry.path}
-                className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2"
-              >
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span
-                    className="shrink-0 font-mono text-[10px] font-semibold uppercase"
-                    style={{ color: entry.method === 'GET' ? '#5cd68d' : '#e5b04f' }}
-                  >
-                    {entry.method}
-                  </span>
-                  <code className="font-mono text-[12px] text-ink">{entry.path}</code>
-                  <span className="ml-auto text-right text-[11px] text-muted">
-                    {entry.detail}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-3 rounded-lg border border-white/[0.07] bg-deck-950/60 p-3">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="text-[12px] font-semibold text-ink">Test it in a terminal</span>
-              <button
-                type="button"
-                onClick={() => void copyCurl()}
-                aria-label="Copy curl commands for this bridge"
-                className="ml-auto flex h-7 items-center gap-1.5 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
-              >
-                {copiedCurl ? <Check size={11} /> : <Copy size={11} />}
-                {copiedCurl ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">
-              The first call reads the handbook. The second sets the tempo to 142 bpm. Run them in
-              the same folder as the server.
-            </p>
-            <div className="deck-scroll mt-2 min-w-0 max-w-full select-all overflow-x-auto rounded-md bg-black/35 px-2.5 py-2">
-              <pre className="font-mono text-[11px] leading-relaxed text-ink">
-                {curlHandbook}
-                {'\n\n'}
-                {curlAction}
-              </pre>
-            </div>
-          </div>
-
-          <h3 className="mt-4 text-[13px] font-semibold tracking-tight text-ink">
-            Tools · implemented
-          </h3>
-          <div className="deck-scroll mt-2 max-h-[210px] space-y-1.5 overflow-y-auto pr-1">
-            {TOOLS.map((tool) => (
-              <div
-                key={tool.name}
-                className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2"
-              >
-                <div className="flex items-baseline gap-2">
-                  <code className="font-mono text-[12px] font-medium text-ink">{tool.name}</code>
-                  <span className="shrink-0 rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10px] text-muted">
-                    {tool.group}
-                  </span>
-                </div>
-                <p className="mt-0.5 font-mono text-[11px] text-muted">{tool.detail}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <section className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4">
-          <h3 className="text-[13px] font-semibold tracking-tight text-ink">
-            Execution history
-          </h3>
-          {events.length === 0 ? (
-            <p className="mt-2 text-[12px] text-muted">
-              No tool calls recorded this session.
-            </p>
-          ) : (
-            <ul className="deck-scroll mt-2.5 max-h-[210px] space-y-1.5 overflow-y-auto pr-1">
-              {[...events].reverse().map((event) => (
-                <li
-                  key={event.id}
-                  className="flex items-baseline gap-2 rounded-lg border border-white/[0.07] bg-deck-950/60 px-2.5 py-1.5"
-                >
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{
-                      background:
-                        event.status === 'completed'
-                          ? 'var(--color-ok)'
-                          : event.status === 'blocked'
-                            ? 'var(--color-warn)'
-                            : 'rgba(255,255,255,0.3)',
-                    }}
-                  />
-                  <code className="shrink-0 font-mono text-[11px] text-ink">{event.label}</code>
-                  <span className="truncate text-[11px] text-muted">{event.message}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[10px] tabular-nums text-muted">
-                    {new Date(event.at).toLocaleTimeString()}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="deck-skin deck-panel min-w-0 rounded-xl border border-white/[0.08] bg-deck-900/80 p-4">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <h3 className="text-[13px] font-semibold tracking-tight text-ink">
-              Permission scopes
-            </h3>
-            {onOpenWorkspace ? (
-              <button
-                type="button"
-                onClick={() => onOpenWorkspace('mixer')}
-                className="ml-auto h-7 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
-              >
-                Open mixer
-              </button>
-            ) : null}
-          </div>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            The browser refuses locked writes before they reach the engine, and logs the refusal.
-            The same locks show beside each track in the mixer and are posted to the bridge.
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {(['drums', 'bass808', 'hook', 'pad'] as TrackId[]).map((trackId) => (
-              <button
-                key={trackId}
-                type="button"
-                onClick={() => onToggleTrackLock(trackId)}
-                aria-pressed={locks.tracks[trackId]}
-                className="flex h-8 items-center justify-between rounded-lg border px-3 font-mono text-[11px] uppercase transition-colors"
-                style={{
-                  borderColor: locks.tracks[trackId]
-                    ? 'rgba(229,176,79,0.5)'
-                    : 'rgba(255,255,255,0.1)',
-                  backgroundColor: locks.tracks[trackId]
-                    ? 'rgba(229,176,79,0.08)'
-                    : 'rgba(255,255,255,0.02)',
-                  color: locks.tracks[trackId] ? 'var(--color-warn)' : 'var(--color-muted)',
-                }}
-              >
-                {trackId === 'bass808' ? '808' : trackId}
-                {locks.tracks[trackId] ? ' locked' : ' open'}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={onToggleArrangementLock}
-              aria-pressed={locks.arrangement}
-              className="col-span-2 flex h-8 items-center justify-between rounded-lg border px-3 font-mono text-[11px] uppercase transition-colors"
-              style={{
-                borderColor: locks.arrangement
-                  ? 'rgba(229,176,79,0.5)'
-                  : 'rgba(255,255,255,0.1)',
-                backgroundColor: locks.arrangement
-                  ? 'rgba(229,176,79,0.08)'
-                  : 'rgba(255,255,255,0.02)',
-                color: locks.arrangement ? 'var(--color-warn)' : 'var(--color-muted)',
-              }}
-            >
-              arrangement
-              {locks.arrangement ? ' locked' : ' open'}
-            </button>
-          </div>
-        </section>
-      </div>
     </div>
   );
 }
 
-/** What the live probe got back, in words a user can act on. */
-function probeLabel(status: number | null, tokenRequired: boolean): string {
-  if (status === null) return 'check failed';
-  if (status === 401) return 'refused (401)';
-  if (status === 404) return 'not on this server';
-  if (status === 200) return tokenRequired ? 'allowed · token ignored' : 'allowed · no token';
-  return `status ${status}`;
+/** One compact readout: a plain caption and the value a person is reading. */
+function Readout({
+  label,
+  value,
+  mono = true,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="pd-hint">{label}</dt>
+      <dd className={`mt-0.5 truncate ${mono ? 'pd-num-lg' : 'text-body font-medium text-ink-1'}`}>
+        {value}
+      </dd>
+    </div>
+  );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+/** One security fact as a sentence with a leading lamp. */
+function Fact({ lamp = '', children }: { lamp?: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-lg border border-white/[0.07] bg-deck-950/60 px-3 py-2">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{label}</dt>
-      <dd className="mt-0.5 truncate font-mono text-[12px] font-medium text-ink">{value}</dd>
-    </div>
+    <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-2">
+      <span className={`pd-lamp mt-1.5 ${lamp}`} aria-hidden />
+      <span className="min-w-0">{children}</span>
+    </p>
   );
 }
