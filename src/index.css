@@ -35,6 +35,12 @@
   --color-ink-1: var(--ink-1);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  /* Ink that sits on the room itself rather than on hardware. On the dark
+     skins it equals ink-1..3; on the cream skins it flips, which is the only
+     reason `--surface-page` can be light at all. */
+  --color-page-ink-1: var(--ink-page-1);
+  --color-page-ink-2: var(--ink-page-2);
+  --color-page-ink-3: var(--ink-page-3);
   --color-hairline: var(--hairline);
 
   /* Legacy aliases: 17k lines of existing markup must keep compiling and
@@ -148,6 +154,11 @@
   --ink-2: #a8adba;
   --ink-3: #7b818f;
 
+  /* Text on the page itself. Identical to the ink ramp on every dark skin. */
+  --ink-page-1: #f2f3f7;
+  --ink-page-2: #a8adba;
+  --ink-page-3: #7b818f;
+
   --accent: #ff4500;
   --accent-alt: #ff7c43;
   --accent-soft: #ff8550;
@@ -217,6 +228,12 @@
   --surface-line: #3d382f;
   --surface-line-strong: #4b453a;
   --hairline: #3d382f;
+
+  /* The cream page is the one surface whose text must flip: ink on the room
+     goes dark, ink on the anodised hardware stays light. */
+  --ink-page-1: #1d1a15;
+  --ink-page-2: #4a443a;
+  --ink-page-3: #6d6558;
 
   --accent: #e89b2d;
   --accent-alt: #2a2825;
@@ -370,6 +387,10 @@
   --surface-line-strong: #534639;
   --hairline: #443a2f;
 
+  --ink-page-1: #211b14;
+  --ink-page-2: #4e4234;
+  --ink-page-3: #70624f;
+
   --accent: #c89b5a;
   --accent-alt: #6b4a2e;
   --accent-soft: #d8b183;
@@ -392,7 +413,7 @@ body,
 body {
   margin: 0;
   background-color: var(--surface-page);
-  color: var(--ink-1);
+  color: var(--ink-page-1);
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
@@ -660,6 +681,17 @@ input[type='range']:disabled::-webkit-slider-thumb {
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--ink-2);
+  }
+
+  /* For text that sits on the room instead of on a panel (page footer,
+     page-level headings). Identical to ink-1 on the dark skins and flips to
+     dark brown on the cream ones. */
+  .pd-on-page {
+    color: var(--ink-page-1);
+  }
+
+  .pd-on-page-muted {
+    color: var(--ink-page-2);
   }
 
   /* An LED in a bezel: 6px, solid, never carrying text. */
