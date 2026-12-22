@@ -3,7 +3,7 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
-## [3.19.0] — Design foundation: The Booth
+## [3.17.0-beta.1] — Design foundation: The Booth
 
 ### Added
 - **Design contract** — `DESIGN.md` names the visual world ("The Booth": matte hardware, silkscreened legends, one lit object — the stage) and carries the normative tokens: colour roles (surfaces, three ink levels, accent, on-accent, fixed signal/status, a five-hue channel band), eight type roles, four radius roles, ten spacing steps, three elevation levels and five motion durations, plus the named rules and the Do's and Don'ts every surface is held to.
