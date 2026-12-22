@@ -1,237 +1,387 @@
 @import "tailwindcss";
 
+/*
+ * PULSEDECK — design tokens (The Booth)
+ * ---------------------------------------------------------------------------
+ * One source of truth for the whole overhaul. Read DESIGN.md before changing
+ * anything here; every seam consumes these tokens and none of them extends
+ * them. The layer order is deliberate:
+ *
+ *   1. @theme          — Tailwind-visible names, so `bg-surface-panel`,
+ *                        `text-ink-2`, `rounded-card`, `text-body`, `ease-settle`
+ *                        all exist as utilities.
+ *   2. :root           — the semantic values themselves (persona-overridable).
+ *   3. persona blocks  — skins re-point surfaces and accent ONLY. Signal,
+ *                        status and the channel band stay fixed.
+ *   4. base            — element defaults that every surface inherits.
+ *   5. components      — the small set of role classes seams share (.pd-*).
+ *
+ * Colour is a signal, not a style. If a hue is on screen, something is
+ * happening or something has an identity.
+ */
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Hardware studio surface tokens — deep carbon, crisp hairline separation, readable contrast. */
-  --color-deck-950: #0c0d11;
-  --color-deck-900: #13141a;
-  --color-deck-850: #191b22;
-  --color-deck-800: #20232c;
-  --color-deck-700: #2b2f3b;
-  --color-deck-600: #3a3f4e;
-  --color-line: #2a2e39;
-  --color-ink: #f1f2f6;
-  --color-muted: #989ba8;
-  --color-accent: #f05a24;
-  --color-accent-2: #ff7c43;
-  --color-ok: #5cd68d;
-  --color-warn: #e5b04f;
+  /* --- surfaces (persona-resolved) ------------------------------------- */
+  --color-surface-page: var(--surface-page);
+  --color-surface-deep: var(--surface-deep);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-well: var(--surface-well);
+
+  /* --- ink ------------------------------------------------------------- */
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-hairline: var(--hairline);
+
+  /* Legacy aliases: 17k lines of existing markup must keep compiling and
+     must keep following the same palette. New work uses the role names. */
+  --color-deck-950: var(--surface-deep);
+  --color-deck-900: var(--surface-panel);
+  --color-deck-850: var(--surface-raised);
+  --color-deck-800: var(--surface-raised);
+  --color-deck-700: var(--surface-line);
+  --color-deck-600: var(--surface-line-strong);
+  --color-line: var(--hairline);
+  --color-ink: var(--ink-1);
+  --color-muted: var(--ink-2);
+
+  /* --- accent (persona identity: one action, one location) -------------- */
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-alt);
+  --color-accent-soft: var(--accent-soft);
+
+  /* --- status (fixed across every skin) -------------------------------- */
+  --color-live: var(--signal-live);
+  --color-ok: var(--signal-live);
+  --color-warn: var(--signal-warn);
+  --color-danger: var(--signal-danger);
+
+  /* --- channel identity band ------------------------------------------- */
+  --color-ch-drums: var(--ch-drums);
+  --color-ch-bass: var(--ch-bass);
+  --color-ch-hook: var(--ch-hook);
+  --color-ch-pad: var(--ch-pad);
+  --color-ch-aux: var(--ch-aux);
+
+  /* --- type scale (role names, not sizes) ------------------------------ */
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
+  --text-head: 1.0625rem;
+  --text-head--line-height: 1.35;
+  --text-head--letter-spacing: -0.01em;
+  --text-head--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0;
+  --text-sm: 0.78125rem;
+  --text-sm--line-height: 1.45;
+  --text-label: 0.71875rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.12em;
+  --text-label--font-weight: 600;
+  --text-num: 0.75rem;
+  --text-num--line-height: 1.35;
+  --text-num--letter-spacing: -0.01em;
+  --text-num-lg: 0.9375rem;
+  --text-num-lg--line-height: 1.25;
+  --text-num-lg--letter-spacing: -0.02em;
+
+  /* --- radius: four roles + pill --------------------------------------- */
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
+  --radius-sheet: 14px;
+
+  /* --- spacing rhythm -------------------------------------------------- */
+  --spacing-hair: 2px;
+  --spacing-xxs: 4px;
+  --spacing-xs: 6px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+  --spacing-4xl: 40px;
+
+  /* --- elevation: declared once per element ---------------------------- */
+  --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-float: 0 18px 44px -14px rgb(0 0 0 / 0.72), 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.5);
+
+  /* --- motion: needles settle ------------------------------------------ */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-flicker: 90ms;
+  --duration-state: 160ms;
+  --duration-sheet: 240ms;
+  --duration-skin: 500ms;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* The room and the hardware. `page` is the body; `deep` is the deepest
+     inset (sticky header, dialogs); `panel` is a band; `raised` is a control
+     mounted on a band; `well` is a recessed display. */
+  --surface-page: #0a0b0f;
+  --surface-deep: #0b0d11;
+  --surface-panel: #101218;
+  --surface-raised: #16191f;
+  --surface-well: #0b0d11;
+  --surface-line: #1d212a;
+  --surface-line-strong: #262b35;
+  --hairline: #21242c;
+
+  --ink-1: #f2f3f7;
+  --ink-2: #a8adba;
+  --ink-3: #7b818f;
+
+  --accent: #ff4500;
+  --accent-alt: #ff7c43;
+  --accent-soft: #ff8550;
+
+  --signal-live: #3ddc97;
+  --signal-warn: #e5b04f;
+  --signal-danger: #ff5d52;
+
+  --ch-drums: #e0b13a;
+  --ch-bass: #8b7cf6;
+  --ch-hook: #3fc4b0;
+  --ch-pad: #5aa9f0;
+  --ch-aux: #c9ceda;
+
+  /* Legacy skin hooks still read by components and the stage renderer. */
+  --deck-page: var(--surface-page);
+  --deck-glow: rgba(240, 90, 36, 0.12);
+  --deck-texture: rgba(255, 255, 255, 0.01);
+  --footer-accent: #ff4500;
+
+  /* Shell geometry: published so nothing has to hard-code a sticky height. */
+  --app-header-h: 48px;
+  --master-bar-h: 44px;
+
+  /* The one lit wash, reserved for the stage (DESIGN.md, e3). */
+  --stage-wash: color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
 /*
  * Dynamic hardware skins (v0.5)
  * ---------------------------------------------------------------------------
- * `data-persona` lives on <html> and on the deck root. It swaps the deck
- * palette tokens in place, so every existing `bg-deck-900` / `border-white/10`
- * surface re-skins itself without a single component knowing about skins.
+ * `data-persona` lives on <html> and on the deck root. A skin re-points the
+ * surfaces and the accent — nothing else. Status and channel hues are fixed so
+ * "green means playing" survives every skin, and a channel keeps its identity
+ * when the deck re-skins mid-session.
  */
-
-:root {
-  color-scheme: dark;
-
-  --accent: #f05a24;
-  --accent-alt: #ff7c43;
-  --deck-page: #0c0d11;
-  --deck-glow: rgba(240, 90, 36, 0.12);
-  --deck-texture: rgba(255, 255, 255, 0.01);
-  --footer-accent: #f05a24;
-
-  --color-deck-950: #0c0d11;
-  --color-deck-900: #13141a;
-  --color-deck-850: #191b22;
-  --color-deck-800: #20232c;
-  --color-deck-700: #2b2f3b;
-  --color-deck-600: #3a3f4e;
-}
 
 :root[data-persona='phonk'] {
   color-scheme: dark;
 
-  --accent: #f05a24;
-  --accent-alt: #ff7c43;
-  --deck-page: #0c0d11;
-  --deck-glow: rgba(240, 90, 36, 0.14);
-  --deck-texture: rgba(255, 255, 255, 0.01);
-  --footer-accent: #f05a24;
+  --surface-page: #0a0b0f;
+  --surface-deep: #0b0d11;
+  --surface-panel: #101218;
+  --surface-raised: #16191f;
+  --surface-well: #0b0d11;
+  --surface-line: #1d212a;
+  --surface-line-strong: #262b35;
+  --hairline: #21242c;
 
-  --color-deck-950: #0c0d11;
-  --color-deck-900: #13141a;
-  --color-deck-850: #191b22;
-  --color-deck-800: #20232c;
-  --color-deck-700: #2b2f3b;
-  --color-deck-600: #3a3f4e;
+  --accent: #ff4500;
+  --accent-alt: #ff7c43;
+  --accent-soft: #ff8550;
+  --deck-glow: rgba(255, 69, 0, 0.14);
+  --footer-accent: #ff4500;
 }
 
 :root[data-persona='lofi'] {
   color-scheme: light;
 
+  /* Cream is the page, not the modules. The hardware stays anodised so
+     light-on-light never happens; only the room gets warmer. */
+  --surface-page: #ece6dc;
+  --surface-deep: #1b1916;
+  --surface-panel: #262421;
+  --surface-raised: #2f2c27;
+  --surface-well: #1b1916;
+  --surface-line: #3d382f;
+  --surface-line-strong: #4b453a;
+  --hairline: #3d382f;
+
   --accent: #e89b2d;
   --accent-alt: #2a2825;
-  --deck-page: #ece6dc;
+  --accent-soft: #b8741a;
   --deck-glow: rgba(232, 155, 45, 0.24);
   --deck-texture: rgba(42, 40, 37, 0.035);
   --footer-accent: #8a5b12;
-
-  /* Cream is the page, not the modules: deck-950 is an inset surface and must
-     stay dark, otherwise the sticky header, dialogs, inputs and cards render
-     light-on-light against the light text tokens. */
-  --color-deck-950: #1b1916;
-  --color-deck-900: #262421;
-  --color-deck-850: #2f2c27;
-  --color-deck-800: #38342e;
-  --color-deck-700: #454037;
-  --color-deck-600: #564f44;
 }
 
 :root[data-persona='synthwave'] {
   color-scheme: dark;
 
+  --surface-page: #070912;
+  --surface-deep: #080a18;
+  --surface-panel: #0d1126;
+  --surface-raised: #141a33;
+  --surface-well: #080a18;
+  --surface-line: #1d2447;
+  --surface-line-strong: #2a3358;
+  --hairline: #232b52;
+
   --accent: #00e5ff;
   --accent-alt: #ff2bd1;
-  --deck-page: #080a18;
+  --accent-soft: #6ef0ff;
   --deck-glow: rgba(0, 229, 255, 0.16);
-  --deck-texture: rgba(255, 255, 255, 0.014);
   --footer-accent: #00e5ff;
-
-  --color-deck-950: #080a18;
-  --color-deck-900: #0d1126;
-  --color-deck-850: #121733;
-  --color-deck-800: #181e40;
-  --color-deck-700: #212852;
-  --color-deck-600: #2d3666;
 }
 
 :root[data-persona='jazz'] {
   color-scheme: dark;
 
+  --surface-page: #080f1c;
+  --surface-deep: #090f1b;
+  --surface-panel: #0e1729;
+  --surface-raised: #16213a;
+  --surface-well: #090f1b;
+  --surface-line: #1e2c48;
+  --surface-line-strong: #2b3d5e;
+  --hairline: #22304c;
+
   --accent: #5b8def;
   --accent-alt: #f2c14e;
-  --deck-page: #090f1b;
+  --accent-soft: #8fb3f5;
   --deck-glow: rgba(91, 141, 239, 0.17);
-  --deck-texture: rgba(242, 193, 78, 0.018);
   --footer-accent: #5b8def;
-
-  --color-deck-950: #090f1b;
-  --color-deck-900: #0e1729;
-  --color-deck-850: #141f36;
-  --color-deck-800: #1a2742;
-  --color-deck-700: #243558;
-  --color-deck-600: #30456e;
 }
 
 :root[data-persona='orchestral'] {
   color-scheme: dark;
 
+  --surface-page: #0c0a08;
+  --surface-deep: #0d0b08;
+  --surface-panel: #15120d;
+  --surface-raised: #1d1913;
+  --surface-well: #0d0b08;
+  --surface-line: #2a241a;
+  --surface-line-strong: #3a3226;
+  --hairline: #2e271c;
+
   --accent: #d4af37;
   --accent-alt: #f3ede1;
-  --deck-page: #0c0a08;
+  --accent-soft: #e6c96a;
   --deck-glow: rgba(212, 175, 55, 0.15);
-  --deck-texture: rgba(243, 237, 225, 0.015);
   --footer-accent: #d4af37;
-
-  --color-deck-950: #0c0a08;
-  --color-deck-900: #14110d;
-  --color-deck-850: #1c1812;
-  --color-deck-800: #252018;
-  --color-deck-700: #302a20;
-  --color-deck-600: #40382b;
 }
 
 :root[data-persona='world'] {
   color-scheme: dark;
 
+  --surface-page: #07110e;
+  --surface-deep: #08130f;
+  --surface-panel: #0b1814;
+  --surface-raised: #12241d;
+  --surface-well: #08130f;
+  --surface-line: #17342a;
+  --surface-line-strong: #21483a;
+  --hairline: #1b3b2f;
+
   --accent: #27c093;
   --accent-alt: #f97316;
-  --deck-page: #07110e;
+  --accent-soft: #5fd6b1;
   --deck-glow: rgba(39, 192, 147, 0.16);
-  --deck-texture: rgba(249, 115, 22, 0.018);
   --footer-accent: #27c093;
-
-  --color-deck-950: #07110e;
-  --color-deck-900: #0b1814;
-  --color-deck-850: #10211b;
-  --color-deck-800: #162b24;
-  --color-deck-700: #1e3a30;
-  --color-deck-600: #294c3f;
 }
 
 /*
- * v3.14 — Racksmith-style finish variants (item 10). A variant is pinned on
- * top of its persona: `data-skin-variant` swaps the same surface tokens.
- * Selectors carry both attributes, so a variant only ever paints under its
- * own persona (studio-dark under phonk, winamp-98 under synthwave, te-silver
- * under jazz, vintage-tape under lofi).
+ * v3.14 — finish variants. A variant is pinned on top of its persona and
+ * swaps the same surface tokens; it never invents a new hue family.
  */
 
 :root[data-persona='phonk'][data-skin-variant='studio-dark'] {
+  --surface-page: #08090d;
+  --surface-deep: #090a0f;
+  --surface-panel: #0e1016;
+  --surface-raised: #14161d;
+  --surface-well: #090a0f;
+  --surface-line: #1b1e27;
+  --surface-line-strong: #242833;
+  --hairline: #1d2028;
+
   --accent: #ff7a1a;
   --accent-alt: #3a3f4e;
-  --deck-page: #08090d;
+  --accent-soft: #ff9d55;
   --deck-glow: rgba(255, 122, 26, 0.12);
-  --deck-texture: rgba(255, 255, 255, 0.008);
   --footer-accent: #ff7a1a;
-
-  --color-deck-950: #08090d;
-  --color-deck-900: #101118;
-  --color-deck-850: #15161f;
-  --color-deck-800: #1b1c26;
-  --color-deck-700: #242633;
-  --color-deck-600: #333646;
 }
 
 :root[data-persona='synthwave'][data-skin-variant='winamp-98'] {
+  --surface-page: #0f1118;
+  --surface-deep: #12131a;
+  --surface-panel: #1a1c26;
+  --surface-raised: #21232f;
+  --surface-well: #12131a;
+  --surface-line: #2c3040;
+  --surface-line-strong: #3c4157;
+  --hairline: #2f3343;
+
   --accent: #00ff41;
   --accent-alt: #7a5cff;
-  --deck-page: #14161f;
+  --accent-soft: #6bffa0;
   --deck-glow: rgba(0, 255, 65, 0.12);
-  --deck-texture: rgba(255, 255, 255, 0.01);
   --footer-accent: #00ff41;
-
-  --color-deck-950: #12131a;
-  --color-deck-900: #1a1c26;
-  --color-deck-850: #21232f;
-  --color-deck-800: #2a2d3e;
-  --color-deck-700: #363a4f;
-  --color-deck-600: #4a4f68;
 }
 
 :root[data-persona='jazz'][data-skin-variant='te-silver'] {
   color-scheme: dark;
 
+  --surface-page: #101114;
+  --surface-deep: #121317;
+  --surface-panel: #191a1e;
+  --surface-raised: #222328;
+  --surface-well: #121317;
+  --surface-line: #2e3037;
+  --surface-line-strong: #3e4049;
+  --hairline: #2c2e35;
+
   --accent: #ff5a00;
   --accent-alt: #b9bdc4;
-  --deck-page: #121317;
+  --accent-soft: #ff8a4d;
   --deck-glow: rgba(255, 90, 0, 0.12);
-  --deck-texture: rgba(255, 255, 255, 0.012);
   --footer-accent: #ff5a00;
-
-  /* Brushed silver at reduced contrast: the faceplate names the finish but
-     the light-on-light trap the lofi skin guards against stays shut. */
-  --color-deck-950: #101114;
-  --color-deck-900: #191a1e;
-  --color-deck-850: #222328;
-  --color-deck-800: #2c2d33;
-  --color-deck-700: #3b3c44;
-  --color-deck-600: #55575f;
 }
 
 :root[data-persona='lofi'][data-skin-variant='vintage-tape'] {
+  --surface-page: #e7dfcf;
+  --surface-deep: #211c16;
+  --surface-panel: #2d261e;
+  --surface-raised: #383027;
+  --surface-well: #211c16;
+  --surface-line: #443a2f;
+  --surface-line-strong: #534639;
+  --hairline: #443a2f;
+
   --accent: #c89b5a;
   --accent-alt: #6b4a2e;
-  --deck-page: #e7dfcf;
+  --accent-soft: #d8b183;
   --deck-glow: rgba(200, 155, 90, 0.26);
   --deck-texture: rgba(74, 54, 32, 0.04);
   --footer-accent: #7a5220;
-
-  --color-deck-950: #211c16;
-  --color-deck-900: #2d261e;
-  --color-deck-850: #383027;
-  --color-deck-800: #443a2f;
-  --color-deck-700: #534639;
-  --color-deck-600: #685741;
 }
+
+/* --------------------------------------------------------------------------
+ * Base: what every surface inherits. Matte page, no decorative glow, no
+ * texture — the stage is the only lit object in the room.
+ * ------------------------------------------------------------------------ */
 
 html,
 body,
@@ -241,63 +391,41 @@ body,
 
 body {
   margin: 0;
-  background-color: var(--deck-page);
-  background-image:
-    radial-gradient(1100px 480px at 50% -12%, var(--deck-glow), transparent 70%),
-    repeating-linear-gradient(
-      180deg,
-      var(--deck-texture) 0px,
-      var(--deck-texture) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-  background-attachment: fixed;
-  color: var(--color-ink);
+  background-color: var(--surface-page);
+  color: var(--ink-1);
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  caret-color: var(--accent-soft);
+  accent-color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-skin) var(--ease-standard);
 }
 
 /*
- * Only skin-carrying surfaces get the slow 500 ms morph. Pads, LEDs and
- * transport states keep their snappy transitions so the deck still feels tactile.
+ * Only skin-carrying surfaces get the slow morph. Pads, LEDs and transport
+ * states keep their snappy transitions so the deck still feels tactile.
  */
 .deck-skin {
   transition:
-    background-color 500ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 500ms cubic-bezier(0.4, 0, 0.2, 1),
-    color 500ms cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 500ms cubic-bezier(0.4, 0, 0.2, 1);
+    background-color var(--duration-skin) var(--ease-standard),
+    border-color var(--duration-skin) var(--ease-standard),
+    color var(--duration-skin) var(--ease-standard),
+    box-shadow var(--duration-skin) var(--ease-standard);
 }
 
-/* Hardware module elevation: crisp top specular hairline + grounded shadow. */
+/* Hardware module elevation: crisp top specular hairline + grounded edge.
+   Declared once — a panel is a hairline, never a hairline plus a wide shadow. */
 .deck-panel {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 10px 28px -18px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--shadow-panel);
 }
 
-/*
- * The Warm Sampler skin puts cream around anodized-aluminum modules. Translucent
- * card surfaces would wash out over that light page, so its panels go opaque.
- */
-:root[data-persona='lofi'] .deck-panel {
-  background-color: var(--color-deck-900);
-  border-color: rgba(42, 40, 37, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 26px -16px rgba(42, 40, 37, 0.38);
-}
-
-/* The cream page needs darker secondary text than the dark skins (page footer only). */
-:root[data-persona='lofi'] footer:not([data-dialog-footer]) {
-  --color-muted: #575046;
-  color: #3e3932;
-  border-color: rgba(42, 40, 37, 0.16);
+.dna-pulse {
+  animation: dna-pulse 900ms var(--ease-settle);
 }
 
 /* The Keep confirmation: one subtle DNA pulse on the status pill. */
@@ -316,13 +444,9 @@ body {
   }
 }
 
-.dna-pulse {
-  animation: dna-pulse 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 ::selection {
-  background: color-mix(in oklab, var(--accent, #f05a24) 30%, transparent);
-  color: #ffffff;
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+  color: var(--ink-1);
 }
 
 :root[data-persona='lofi'] ::selection {
@@ -359,15 +483,15 @@ button:disabled {
 }
 
 /*
- * Hardware faders: tactile circular cap with crisp border and hover halo so
- * channel strips, bulk sliders and editors all read as the same studio control.
+ * Hardware faders: tactile circular cap with a crisp bezel so channel strips,
+ * bulk sliders and editors all read as the same studio control.
  */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in oklab, var(--ink-1) 14%, transparent);
   outline: none;
   cursor: pointer;
 }
@@ -379,32 +503,32 @@ input[type='range']::-webkit-slider-thumb {
   height: 13px;
   border-radius: 999px;
   background: var(--accent);
-  border: 2px solid #0e0f14;
+  border: 2px solid var(--surface-well);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 2px 6px rgba(0, 0, 0, 0.55);
+    0 0 0 1px color-mix(in oklab, var(--ink-1) 22%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.55);
   cursor: pointer;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  transition: transform var(--duration-flicker) var(--ease-standard), box-shadow var(--duration-flicker) var(--ease-standard);
 }
 
 input[type='range']:hover::-webkit-slider-thumb {
   transform: scale(1.12);
   box-shadow:
     0 0 0 3px color-mix(in oklab, var(--accent) 26%, transparent),
-    0 2px 6px rgba(0, 0, 0, 0.6);
+    0 2px 6px rgb(0 0 0 / 0.6);
 }
 
 input[type='range']::-moz-range-thumb {
   width: 13px;
   height: 13px;
-  border: 2px solid #0e0f14;
+  border: 2px solid var(--surface-well);
   border-radius: 999px;
   background: var(--accent);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 2px 6px rgba(0, 0, 0, 0.55);
+    0 0 0 1px color-mix(in oklab, var(--ink-1) 22%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.55);
   cursor: pointer;
-  transition: transform 140ms ease;
+  transition: transform var(--duration-flicker) var(--ease-standard);
 }
 
 input[type='range']:disabled {
@@ -413,26 +537,206 @@ input[type='range']:disabled {
 }
 
 input[type='range']:disabled::-webkit-slider-thumb {
-  background: #646775;
+  background: var(--ink-3);
 }
 
-/* Thin hardware-style scrollbars inside scrollable panels. */
+/* Thin hardware-style scrollbars, themed from the palette rather than the OS. */
 .deck-scroll::-webkit-scrollbar {
   height: 7px;
   width: 7px;
 }
 .deck-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in oklab, var(--ink-1) 14%, transparent);
   border-radius: 999px;
 }
 .deck-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: color-mix(in oklab, var(--ink-1) 24%, transparent);
 }
 .deck-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
+* {
+  scrollbar-color: color-mix(in oklab, var(--ink-1) 16%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
 :focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--accent, #f05a24) 75%, white);
+  outline: 2px solid var(--accent-soft);
   outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Role classes — the small shared vocabulary every seam may use instead of
+ * re-deriving the same Tailwind string. Plain CSS so utilities can still
+ * override any single property.
+ * ------------------------------------------------------------------------ */
+
+@layer components {
+  /* A band: one job, one header, one surface. */
+  .pd-panel {
+    background-color: var(--surface-panel);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* A recessed display: inputs, readouts, meter tracks, code, the stage frame. */
+  .pd-well {
+    background-color: var(--surface-well);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-well);
+  }
+
+  /* Floating layer: popovers, menus, dialogs, overlays. */
+  .pd-float {
+    background-color: var(--surface-panel);
+    border: 1px solid color-mix(in oklab, var(--ink-1) 9%, transparent);
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Silkscreen: one per panel, nouns only. */
+  .pd-label {
+    font-size: var(--text-label);
+    font-weight: var(--text-label--font-weight);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Measured values only. Never for words. */
+  .pd-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-num);
+    font-weight: 500;
+    letter-spacing: var(--text-num--letter-spacing);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  .pd-num-lg {
+    font-family: var(--font-mono);
+    font-size: var(--text-num-lg);
+    font-weight: 600;
+    letter-spacing: var(--text-num-lg--letter-spacing);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-1);
+  }
+
+  .pd-display {
+    font-size: var(--text-display);
+    font-weight: var(--text-display--font-weight);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    color: var(--ink-1);
+  }
+
+  .pd-title {
+    font-size: var(--text-title);
+    font-weight: var(--text-title--font-weight);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    color: var(--ink-1);
+  }
+
+  .pd-head {
+    font-size: var(--text-head);
+    font-weight: var(--text-head--font-weight);
+    line-height: var(--text-head--line-height);
+    letter-spacing: var(--text-head--letter-spacing);
+    color: var(--ink-1);
+  }
+
+  .pd-body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--ink-1);
+  }
+
+  .pd-hint {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--ink-2);
+  }
+
+  /* An LED in a bezel: 6px, solid, never carrying text. */
+  .pd-lamp {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ink-3);
+    box-shadow: 0 0 0 1px var(--surface-panel);
+    flex: none;
+  }
+
+  .pd-lamp-live {
+    background: var(--signal-live);
+  }
+
+  .pd-lamp-warn {
+    background: var(--signal-warn);
+  }
+
+  .pd-lamp-danger {
+    background: var(--signal-danger);
+  }
+
+  /* The three button tiers, so a surface can never invent a fourth. */
+  .pd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-flicker) var(--ease-standard),
+      border-color var(--duration-flicker) var(--ease-standard),
+      color var(--duration-flicker) var(--ease-standard);
+  }
+
+  .pd-btn-primary {
+    background-color: var(--accent);
+    /* Dark ink on the accent: white on orange is 3.67:1 and fails. */
+    color: var(--surface-page);
+    font-weight: 600;
+  }
+
+  .pd-btn-primary:hover {
+    background-color: color-mix(in oklab, var(--accent) 88%, var(--ink-1));
+  }
+
+  .pd-btn-secondary {
+    background-color: var(--surface-raised);
+    border: 1px solid var(--hairline);
+    color: var(--ink-1);
+  }
+
+  .pd-btn-secondary:hover {
+    background-color: color-mix(in oklab, var(--surface-raised) 80%, var(--ink-1));
+    border-color: var(--surface-line-strong);
+  }
+
+  .pd-btn-ghost {
+    background-color: transparent;
+    color: var(--ink-2);
+  }
+
+  .pd-btn-ghost:hover {
+    background-color: color-mix(in oklab, var(--ink-1) 5%, transparent);
+    color: var(--ink-1);
+  }
+
+  .pd-btn:disabled {
+    opacity: 0.4;
+    color: var(--ink-3);
+  }
 }
