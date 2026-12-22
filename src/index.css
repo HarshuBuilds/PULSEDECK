@@ -59,6 +59,9 @@
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-alt);
   --color-accent-soft: var(--accent-soft);
+  /* Ink for text that sits ON an accent fill. Never white: white on orange is
+     3.67:1, and on the light accents it is worse than 1.6:1. */
+  --color-on-accent: var(--on-accent);
 
   /* --- status (fixed across every skin) -------------------------------- */
   --color-live: var(--signal-live);
@@ -162,6 +165,7 @@
   --accent: #ff4500;
   --accent-alt: #ff7c43;
   --accent-soft: #ff8550;
+  --on-accent: #120803;
 
   --signal-live: #3ddc97;
   --signal-warn: #e5b04f;
@@ -211,6 +215,7 @@
   --accent: #ff4500;
   --accent-alt: #ff7c43;
   --accent-soft: #ff8550;
+  --on-accent: #120803;
   --deck-glow: rgba(255, 69, 0, 0.14);
   --footer-accent: #ff4500;
 }
@@ -238,6 +243,7 @@
   --accent: #e89b2d;
   --accent-alt: #2a2825;
   --accent-soft: #b8741a;
+  --on-accent: #23190b;
   --deck-glow: rgba(232, 155, 45, 0.24);
   --deck-texture: rgba(42, 40, 37, 0.035);
   --footer-accent: #8a5b12;
@@ -258,6 +264,7 @@
   --accent: #00e5ff;
   --accent-alt: #ff2bd1;
   --accent-soft: #6ef0ff;
+  --on-accent: #04141a;
   --deck-glow: rgba(0, 229, 255, 0.16);
   --footer-accent: #00e5ff;
 }
@@ -277,6 +284,7 @@
   --accent: #5b8def;
   --accent-alt: #f2c14e;
   --accent-soft: #8fb3f5;
+  --on-accent: #050b16;
   --deck-glow: rgba(91, 141, 239, 0.17);
   --footer-accent: #5b8def;
 }
@@ -296,6 +304,7 @@
   --accent: #d4af37;
   --accent-alt: #f3ede1;
   --accent-soft: #e6c96a;
+  --on-accent: #171205;
   --deck-glow: rgba(212, 175, 55, 0.15);
   --footer-accent: #d4af37;
 }
@@ -315,6 +324,7 @@
   --accent: #27c093;
   --accent-alt: #f97316;
   --accent-soft: #5fd6b1;
+  --on-accent: #04140e;
   --deck-glow: rgba(39, 192, 147, 0.16);
   --footer-accent: #27c093;
 }
@@ -337,6 +347,7 @@
   --accent: #ff7a1a;
   --accent-alt: #3a3f4e;
   --accent-soft: #ff9d55;
+  --on-accent: #140802;
   --deck-glow: rgba(255, 122, 26, 0.12);
   --footer-accent: #ff7a1a;
 }
@@ -354,6 +365,7 @@
   --accent: #00ff41;
   --accent-alt: #7a5cff;
   --accent-soft: #6bffa0;
+  --on-accent: #04140a;
   --deck-glow: rgba(0, 255, 65, 0.12);
   --footer-accent: #00ff41;
 }
@@ -373,6 +385,7 @@
   --accent: #ff5a00;
   --accent-alt: #b9bdc4;
   --accent-soft: #ff8a4d;
+  --on-accent: #140701;
   --deck-glow: rgba(255, 90, 0, 0.12);
   --footer-accent: #ff5a00;
 }
@@ -394,6 +407,7 @@
   --accent: #c89b5a;
   --accent-alt: #6b4a2e;
   --accent-soft: #d8b183;
+  --on-accent: #241c12;
   --deck-glow: rgba(200, 155, 90, 0.26);
   --deck-texture: rgba(74, 54, 32, 0.04);
   --footer-accent: #7a5220;
@@ -737,8 +751,8 @@ input[type='range']:disabled::-webkit-slider-thumb {
 
   .pd-btn-primary {
     background-color: var(--accent);
-    /* Dark ink on the accent: white on orange is 3.67:1 and fails. */
-    color: var(--surface-page);
+    /* Ink on the accent, per skin: white on orange is 3.67:1 and fails. */
+    color: var(--on-accent);
     font-weight: 600;
   }
 
