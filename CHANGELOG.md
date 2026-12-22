@@ -3,6 +3,23 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
+## [Unreleased] — Design foundation: The Booth
+
+### Added
+- **Design contract** — `DESIGN.md` names the visual world ("The Booth": matte hardware, silkscreened legends, one lit object — the stage) and carries the normative tokens: colour roles (surfaces, three ink levels, accent, on-accent, fixed signal/status, a five-hue channel band), eight type roles, four radius roles, ten spacing steps, three elevation levels and five motion durations, plus the named rules and the Do's and Don'ts every surface is held to.
+- **Product truth** — `PRODUCT.md` records the two first-class audiences (a human producer and a coding agent driving the same session over the bridge), positioning, operating context, capabilities and constraints, brand commitments and the accessibility floor.
+- **Token role classes** — `.pd-panel`, `.pd-well`, `.pd-float`, `.pd-label`, `.pd-num`, `.pd-display` / `.pd-title` / `.pd-head` / `.pd-body` / `.pd-hint`, `.pd-lamp`, `.pd-on-page` and `.pd-btn{,-primary,-secondary,-ghost}` in `src/index.css`, so surfaces stop re-deriving the same Tailwind string.
+
+### Changed
+- **Design tokens** — `src/index.css` is rebuilt around semantic roles (`--surface-{page,deep,panel,raised,well}`, `--ink-{1,2,3}`, `--ink-page-{1,2,3}`, `--signal-{live,warn,danger}`, `--ch-{drums,bass,hook,pad,aux}`, `--accent` / `--accent-soft` / `--on-accent`) exported to Tailwind through `@theme`; the legacy `deck-*` / `muted` / `ink` / `accent` names alias into the new layer so existing markup keeps compiling.
+- **Skins re-point surfaces only** — all six persona skins and four finish variants now override surfaces, accent and page ink; signal colours and the channel band stay fixed, so "green means playing" and a lane's identity survive a skin change.
+- **Matte page** — the decorative radial glow and scanline texture are gone (the stage is the only lit object), body text is 14px, focus rings use `accent-soft`, and range-input, scrollbar and selection chrome come from the palette.
+- **Shell geometry tokens** — `--app-header-h`, `--master-bar-h` and `--stage-wash` are published so no surface hard-codes a sticky height.
+
+### Fixed
+- **White on accent** — `--on-accent` resolves per skin (5.75–13.86:1) instead of a hard-coded white that failed AA in every persona (1.37–3.44:1).
+- **Cream-skin legibility** — the `lofi` / `vintage-tape` page turns text dark wherever prose sits on the page itself (13.97 / 7.76 / 4.89:1), panels stay opaque over cream, and the page footer no longer renders light-on-light.
+
 ## [3.18.0] — Agentic Music Platform (Phases 1–10)
 
 ### Added
