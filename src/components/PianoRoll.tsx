@@ -156,6 +156,8 @@ export function PianoRoll({
   const cursorRef = useRef(cursor);
   cursorRef.current = cursor;
   const [marquee, setMarquee] = useState<Marquee | null>(null);
+  /** Roving focus: the grid is one tab stop and the arrow keys move between cells. */
+  const [focusCell, setFocusCell] = useState<{ step: number; pitch: number } | null>(null);
   const [clipboard, setClipboard] = useState<NoteClipboard | null>(null);
   const [recording, setRecording] = useState(false);
   const [midiStatus, setMidiStatus] = useState<LiveInputStatus | null>(null);
@@ -456,6 +458,37 @@ export function PianoRoll({
       pitch >= Math.min(marquee.anchorPitch, marquee.pitch) &&
       pitch <= Math.max(marquee.anchorPitch, marquee.pitch)
     );
+  };
+
+  /** The single cell that carries tab order: the roving target, or the first cell. */
+  const focusTarget =
+    focusCell && focusCell.step < steps && rows.includes(focusCell.pitch)
+      ? focusCell
+      : { step: 0, pitch: rows[0] };
+
+  /** Arrow keys walk the grid instead of turning 1,400 cells into 1,400 tab stops. */
+  const moveCellFocus = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    step: number,
+    pitch: number,
+  ) => {
+    const deltas: Record<string, [number, number]> = {
+      ArrowUp: [0, 1],
+      ArrowDown: [0, -1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+    };
+    const delta = deltas[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    // The dialog also listens for arrows (cursor + transpose); inside the grid
+    // they only move focus, so the two motions never fight.
+    event.stopPropagation();
+    const grid = event.currentTarget.closest('[data-note-grid]');
+    const nextStep = Math.min(steps - 1, Math.max(0, step + delta[0]));
+    grid
+      ?.querySelector<HTMLElement>(`[data-step="${nextStep}"][data-pitch="${pitch + delta[1]}"]`)
+      ?.focus();
   };
 
   /** Notes the box would select, so the header can show a live count. */
@@ -848,6 +881,9 @@ export function PianoRoll({
 
         <div ref={scroller} className="deck-scroll min-h-0 flex-1 overflow-auto bg-surface-panel p-2 sm:p-3">
           <div
+            data-note-grid
+            role="group"
+            aria-label="Note grid — arrow keys move between cells, Enter draws a note"
             className="relative"
             style={{ width: '100%', minWidth: 88 + steps * 28 }}
             onPointerMove={(event) => {
@@ -968,6 +1004,11 @@ export function PianoRoll({
                           }}
                           aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
                           aria-pressed={active}
+                          tabIndex={
+                            focusTarget.step === step && focusTarget.pitch === pitch ? 0 : -1
+                          }
+                          onFocus={() => setFocusCell({ step, pitch })}
+                          onKeyDown={(event) => moveCellFocus(event, step, pitch)}
                           className="relative h-7 w-full border-l border-t border-transparent transition-colors hover:outline-solid hover:outline-1 hover:-outline-offset-1 hover:outline-ink-2/50 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-soft"
                           style={{
                             borderLeftColor: guideColor(step),
