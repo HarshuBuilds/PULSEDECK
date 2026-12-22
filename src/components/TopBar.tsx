@@ -15,8 +15,6 @@ import {
   Share2,
   Square,
   Terminal,
-  Volume2,
-  VolumeX,
   X,
   Zap,
 } from 'lucide-react';
@@ -102,14 +100,17 @@ const BRIDGE_LABEL: Record<BridgeStatus, string> = {
   hosted: 'Static build',
 };
 
-const BRIDGE_COLOR: Record<BridgeStatus, string> = {
-  connecting: '#a1a1aa',
-  online: '#4ade80',
-  offline: '#71717a',
-  hosted: '#71717a',
+const BRIDGE_LAMP: Record<BridgeStatus, string> = {
+  connecting: 'pd-lamp pd-lamp-warn',
+  online: 'pd-lamp pd-lamp-live',
+  offline: 'pd-lamp',
+  hosted: 'pd-lamp',
 };
 
 const clampBpm = (bpm: number): number => Math.min(200, Math.max(60, Math.round(bpm)));
+
+const FIELD_BTN = 'pd-btn pd-btn-secondary h-8 shrink-0 px-2.5 text-sm';
+const GHOST_BTN = 'pd-btn pd-btn-ghost h-8 shrink-0 px-2.5 text-sm';
 
 export function TopBar({
   accent,
@@ -133,8 +134,6 @@ export function TopBar({
   exporting,
   onExport,
   onShare,
-  uiSounds,
-  onToggleUiSounds,
   dna,
   dnaPulse,
   onPreviewDna,
@@ -199,96 +198,107 @@ export function TopBar({
   return (
     <section
       aria-label="Transport and deck controls"
-      className="deck-skin deck-panel relative z-30 rounded-2xl border border-white/[0.08] bg-deck-900/90 px-3 py-2 backdrop-blur-xl sm:px-3.5"
+      className="deck-skin pd-panel relative z-30 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1.5 px-2.5 py-0.5 sm:px-3.5 xl:h-11 xl:flex-nowrap xl:gap-x-4 xl:py-0"
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        {/* Group 1: Transport & Musical Clock */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            data-agent-target="transport"
-            onClick={onToggleTransport}
-            aria-label={playing ? 'Pause' : 'Play'}
-            aria-pressed={playing}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-150"
-            style={{
-              borderColor: playing ? accent : `${accent}99`,
-              background: playing ? accent : `${accent}1c`,
-              color: playing ? '#0b0c10' : accent,
-              boxShadow: playing ? `0 0 24px -6px ${accent}` : `0 2px 10px -4px ${accent}55`,
-            }}
-          >
-            {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="translate-x-px" />}
-          </button>
+      {/* Group 1 — playback and one engraved readout of what the deck is playing. */}
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          data-agent-target="transport"
+          onClick={onToggleTransport}
+          aria-label={playing ? 'Pause' : 'Play'}
+          aria-pressed={playing}
+          className="pd-btn h-10 w-10 shrink-0 border border-hairline bg-surface-raised p-0 text-ink-1 hover:border-ink-3 active:translate-y-px"
+        >
+          {playing ? (
+            <Pause size={18} strokeWidth={1.75} fill="currentColor" />
+          ) : (
+            <Play size={18} strokeWidth={1.75} fill="currentColor" className="translate-x-px" />
+          )}
+        </button>
 
-          <button
-            type="button"
-            onClick={onStop}
-            disabled={!playing}
-            aria-label="Stop"
-            title="Stop playback"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-35"
-          >
-            <Square size={11} fill="currentColor" />
-          </button>
+        <button
+          type="button"
+          onClick={onStop}
+          disabled={!playing}
+          aria-label="Stop"
+          title="Stop playback"
+          className="pd-btn pd-btn-ghost h-8 w-8 shrink-0 p-0"
+        >
+          <Square size={12} strokeWidth={1.75} fill="currentColor" />
+        </button>
 
-          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-deck-950/70 p-0.5">
-            <div
-              role="slider"
-              tabIndex={0}
-              aria-label="Tempo"
-              aria-valuemin={60}
-              aria-valuemax={200}
-              aria-valuenow={bpm}
-              onPointerDown={startScrub}
-              onPointerMove={scrub}
-              onPointerUp={endScrub}
-              onPointerCancel={endScrub}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowUp' || event.key === 'ArrowRight') {
-                  event.preventDefault();
-                  onBpmChange(clampBpm(bpm + 1));
-                } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
-                  event.preventDefault();
-                  onBpmChange(clampBpm(bpm - 1));
-                }
-              }}
-              className="flex cursor-ns-resize touch-none select-none items-baseline gap-1 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-white/[0.04]"
-              title="Drag up/down to scrub tempo"
-            >
-              <span className="font-mono text-[16px] font-semibold leading-none tabular-nums text-ink">
-                {bpm}
-              </span>
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
-                BPM
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={tap}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-ink"
-              title="Tap four times to set the tempo"
-            >
-              Tap
-            </button>
-          </div>
-
+        <div className="pd-well flex h-9 items-center gap-1.5 pl-2 pr-1">
           <div
-            aria-label="Time signature"
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-deck-950/70 px-2.5 py-1.5"
-            title={`Time signature ${meter} — ${stepsPerBar(meter)} sixteenth-note steps per bar`}
+            role="slider"
+            tabIndex={0}
+            aria-label="Tempo"
+            aria-valuemin={60}
+            aria-valuemax={200}
+            aria-valuenow={bpm}
+            onPointerDown={startScrub}
+            onPointerMove={scrub}
+            onPointerUp={endScrub}
+            onPointerCancel={endScrub}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowUp' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                onBpmChange(clampBpm(bpm + 1));
+              } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
+                event.preventDefault();
+                onBpmChange(clampBpm(bpm - 1));
+              }
+            }}
+            className="flex h-7 cursor-ns-resize touch-none select-none items-baseline gap-1 rounded-tag px-1 outline-none transition-colors hover:bg-surface-raised"
+            title="Drag up/down to scrub tempo"
           >
-            <span className="text-[11px] font-medium text-muted">Meter</span>
-            <span className="font-mono text-[12px] font-semibold tabular-nums text-ink">{meter}</span>
+            <span className="pd-num-lg text-ink-1">{bpm}</span>
+            <span className="hidden text-sm text-ink-3 sm:inline">BPM</span>
           </div>
-
-          <ScaleSelect value={scale} onChange={onScaleChange} accent={accent} />
+          <span aria-hidden className="text-ink-3">
+            ·
+          </span>
+          <span
+            aria-label="Time signature"
+            title={`Time signature ${meter} — ${stepsPerBar(meter)} sixteenth-note steps per bar`}
+            className="pd-num px-0.5 text-ink-1"
+          >
+            {meter}
+          </span>
+          <span aria-hidden className="text-ink-3">
+            ·
+          </span>
+          <ScaleSelect value={scale} onChange={onScaleChange} />
+          <button
+            type="button"
+            onClick={tap}
+            title="Tap four times to set the tempo"
+            className="hidden h-7 shrink-0 rounded-tag px-1.5 text-sm text-ink-2 transition-colors hover:bg-surface-raised hover:text-ink-1 sm:block"
+          >
+            Tap
+          </button>
         </div>
 
-        <span aria-hidden className="hidden h-6 w-px bg-white/[0.08] 2xl:block" />
+        <span
+          title={`Audio engine: ${engineState}`}
+          className="hidden items-center gap-1.5 pl-1 text-sm text-ink-3 2xl:flex"
+        >
+          <span
+            className={`pd-lamp ${
+              engineState === 'running'
+                ? 'pd-lamp-live'
+                : engineState === 'uninitialized'
+                  ? ''
+                  : 'pd-lamp-warn'
+            }`}
+          />
+          {engineState === 'running' ? 'Live' : engineState === 'suspended' ? 'Idle' : 'Standby'}
+        </span>
+      </div>
 
-        {/* Group 2: Quick Starter Decks */}
-        <div className="flex items-center gap-0.5 rounded-xl border border-white/10 bg-deck-950/70 p-0.5">
+      {/* Group 2 — where the music comes from: starter decks, persona, skin. */}
+      <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+        <div className="pd-well hidden items-center gap-0.5 p-0.5 lg:flex">
           {presets.map((preset, index) => {
             const selected = index === presetIndex;
             return (
@@ -298,19 +308,15 @@ export function TopBar({
                 onClick={() => onSelectPreset(index)}
                 aria-pressed={selected}
                 title={preset.title}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-[11.5px] font-medium transition-colors ${
+                className={`flex h-7 items-center gap-1.5 whitespace-nowrap rounded-tag px-2 text-sm font-medium transition-colors ${
                   selected
-                    ? 'bg-white/12 text-white shadow-sm'
-                    : 'text-muted hover:bg-white/[0.04] hover:text-ink'
+                    ? 'bg-surface-raised text-ink-1'
+                    : 'text-ink-2 hover:text-ink-1'
                 }`}
               >
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    background: preset.accent,
-                    opacity: selected ? 1 : 0.5,
-                    boxShadow: selected ? `0 0 8px ${preset.accent}` : undefined,
-                  }}
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={selected ? { background: preset.accent } : { background: 'var(--ink-3)' }}
                 />
                 {preset.label}
               </button>
@@ -318,131 +324,88 @@ export function TopBar({
           })}
         </div>
 
-        {/* Group 3: DNA, Agent, Share & Primary Export */}
-        <div className="flex flex-wrap items-center gap-1.5 xl:ml-auto">
-          <span
-            title={`Audio engine: ${engineState}`}
-            className="hidden items-center gap-1.5 px-1 text-[11px] font-medium text-muted 2xl:flex"
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                background:
-                  engineState === 'running'
-                    ? 'var(--color-ok)'
-                    : engineState === 'uninitialized'
-                      ? 'rgba(255,255,255,0.25)'
-                      : 'var(--color-warn)',
-              }}
-            />
-            {engineState === 'running' ? 'Live' : engineState === 'suspended' ? 'Idle' : 'Standby'}
-          </span>
+        <DnaPill
+          accent={accent}
+          summary={dna}
+          pulse={dnaPulse}
+          onPreview={onPreviewDna}
+          onSelectSkinVariant={onSelectSkinVariant}
+          onReset={onResetDna}
+        />
+      </div>
 
-          <DnaPill
-            accent={accent}
-            summary={dna}
-            pulse={dnaPulse}
-            onPreview={onPreviewDna}
-            onSelectSkinVariant={onSelectSkinVariant}
-            onReset={onResetDna}
+      {/* Group 3 — the agent, the share link, and the surface's one accent fill. */}
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 xl:gap-2">
+        <button
+          type="button"
+          data-agent-target="demo"
+          onClick={onRunDemo}
+          disabled={demoRunning}
+          title="Run the built-in Ghost Producer demo — no terminal needed, works hosted"
+          aria-busy={demoRunning}
+          className={`${FIELD_BTN} hidden sm:inline-flex`}
+        >
+          <Zap
+            size={14}
+            strokeWidth={1.75}
+            className={demoRunning || hosted ? 'text-accent-soft' : 'text-ink-3'}
           />
+          {demoRunning ? 'Producing' : 'Demo agent'}
+        </button>
 
-          <button
-            type="button"
-            data-agent-target="demo"
-            onClick={onRunDemo}
-            disabled={demoRunning}
-            title="Run the built-in Ghost Producer demo — no terminal needed, works hosted"
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[11.5px] font-medium transition-colors disabled:cursor-wait"
-            style={{
-              borderColor: demoRunning || hosted ? `${accent}88` : 'rgba(255,255,255,0.12)',
-              background: demoRunning ? `${accent}24` : hosted ? `${accent}14` : 'rgba(255,255,255,0.03)',
-              color: demoRunning || hosted ? accent : 'var(--color-ink)',
-            }}
-          >
-            <Zap size={12} />
-            {demoRunning ? 'Producing' : 'Demo agent'}
-          </button>
+        <button
+          type="button"
+          data-agent-target="connect"
+          onClick={() => setConnectOpen(true)}
+          title={
+            hosted
+              ? 'Static build · no terminal bridge. Run npm run dev for agents.'
+              : `${BRIDGE_LABEL[bridgeStatus]}${agentQueue > 0 ? ` · ${agentQueue} queued` : ''}`
+          }
+          className={`${FIELD_BTN} hidden sm:inline-flex`}
+        >
+          {hosted ? (
+            <Terminal size={14} strokeWidth={1.75} className="text-ink-3" />
+          ) : (
+            <Plug size={14} strokeWidth={1.75} className="text-ink-3" />
+          )}
+          {hosted ? 'Run locally' : 'Connect'}
+          <span className={BRIDGE_LAMP[bridgeStatus]} />
+        </button>
 
-          <button
-            type="button"
-            data-agent-target="connect"
-            onClick={() => setConnectOpen(true)}
-            title={
-              hosted
-                ? 'Static build · no terminal bridge. Run npm run dev for agents.'
-                : `${BRIDGE_LABEL[bridgeStatus]}${agentQueue > 0 ? ` · ${agentQueue} queued` : ''}`
-            }
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.03] px-2 text-[11.5px] font-medium text-muted transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-ink"
-          >
-            {hosted ? <Terminal size={12} /> : <Plug size={12} />}
-            {hosted ? 'Run locally' : 'Connect'}
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                background: BRIDGE_COLOR[bridgeStatus],
-                boxShadow: bridgeStatus === 'online' ? `0 0 7px ${BRIDGE_COLOR.online}` : undefined,
-              }}
-            />
-          </button>
+        <button
+          type="button"
+          data-agent-target="share"
+          onClick={() => void share()}
+          title="Copy the full song when it fits; oversized songs copy the four lanes and warn"
+          className={`${GHOST_BTN} hidden lg:inline-flex`}
+        >
+          {shared !== null ? (
+            <Check size={14} strokeWidth={1.75} className="text-live" />
+          ) : (
+            <Share2 size={14} strokeWidth={1.75} className="text-ink-3" />
+          )}
+          {shared === 'universal' ? 'Copied' : shared === 'legacy' ? '4 lanes' : 'Share'}
+        </button>
 
-          <button
-            type="button"
-            data-agent-target="share"
-            onClick={() => void share()}
-            title="Copy the full song when it fits; oversized songs copy the four lanes and warn"
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[11.5px] font-medium transition-colors"
-            style={{
-              borderColor: shared !== null ? `${accent}88` : 'rgba(255,255,255,0.12)',
-              background: shared !== null ? `${accent}18` : 'rgba(255,255,255,0.03)',
-              color: shared !== null ? accent : 'var(--color-ink)',
-            }}
-          >
-            {shared !== null ? <Check size={12} /> : <Share2 size={12} />}
-            {shared === 'universal' ? 'Full link' : shared === 'legacy' ? '4 lanes' : 'Share'}
-          </button>
-
-          <button
-            type="button"
-            data-agent-target="ui-sound"
-            onClick={onToggleUiSounds}
-            aria-pressed={uiSounds}
-            aria-label={uiSounds ? 'Mute interface clicks' : 'Enable interface clicks'}
-            title={uiSounds ? 'Interface clicks on' : 'Interface clicks muted'}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
-            style={{
-              borderColor: uiSounds ? `${accent}66` : 'rgba(255,255,255,0.12)',
-              background: uiSounds ? `${accent}16` : 'rgba(255,255,255,0.03)',
-              color: uiSounds ? accent : 'var(--color-muted)',
-            }}
-          >
-            {uiSounds ? <Volume2 size={12} /> : <VolumeX size={12} />}
-          </button>
-
-          <button
-            type="button"
-            data-agent-target="export"
-            onClick={onExport}
-            disabled={exporting}
-            title="Export the mastered WAV + Remotion beats.json — rendered offline, faster than realtime"
-            className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11.5px] font-semibold transition-all disabled:cursor-wait"
-            style={{
-              borderColor: `${accent}88`,
-              background: exporting ? `${accent}26` : `${accent}1c`,
-              color: '#ffffff',
-              boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12)`,
-            }}
-          >
-            <Download size={12} style={{ color: accent }} />
-            {exporting ? 'Rendering' : 'Export master'}
-          </button>
-        </div>
+        <button
+          type="button"
+          data-agent-target="export"
+          onClick={onExport}
+          disabled={exporting}
+          title="Export the mastered WAV + Remotion beats.json — rendered offline, faster than realtime"
+          aria-busy={exporting}
+          aria-label="Export master"
+          className="pd-btn pd-btn-primary h-9 shrink-0 px-2.5 sm:px-3.5"
+        >
+          <Download size={14} strokeWidth={2} />
+          <span className="hidden sm:inline">{exporting ? 'Rendering…' : 'Export master'}</span>
+        </button>
       </div>
 
       {connectOpen
         ? createPortal(
             <ConnectAgentModal
-              accent={accent}
               promptText={promptText}
               bridgeStatus={bridgeStatus}
               agentQueue={agentQueue}
@@ -463,11 +426,9 @@ export function TopBar({
 function ScaleSelect({
   value,
   onChange,
-  accent,
 }: {
   value: ScaleName;
   onChange: (value: ScaleName) => void;
-  accent: string;
 }) {
   const [open, setOpen] = useState(false);
   const [rootFilter, setRootFilter] = useState<ScaleRoot | 'ALL'>(() => keyRoot(value));
@@ -575,30 +536,27 @@ function ScaleSelect({
           }
           handleListNavKey(event);
         }}
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 outline-none transition-colors"
-        style={{
-          borderColor: open ? `${accent}99` : 'rgba(255,255,255,0.1)',
-          background: open ? `${accent}14` : 'rgba(12,13,17,0.7)',
-          boxShadow: open ? `0 0 0 1px ${accent}33` : undefined,
-        }}
+        className={`flex h-7 items-center gap-1 whitespace-nowrap rounded-tag px-1.5 text-sm font-semibold text-ink-1 outline-none transition-colors hover:bg-surface-raised ${
+          open ? 'bg-surface-raised' : ''
+        }`}
       >
-        <span className="text-[11px] font-medium text-muted">Key</span>
-        <span className="text-[12px] font-semibold text-ink">{current.label}</span>
+        {current.label}
         <ChevronDown
-          size={13}
-          className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+          size={14}
+          strokeWidth={1.75}
+          className={`shrink-0 text-ink-3 transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
         />
       </button>
 
       {open ? (
         <div
-          className="absolute left-0 top-[calc(100%+6px)] z-50 flex w-[316px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-white/12 bg-deck-900/98 shadow-2xl backdrop-blur-xl"
-          style={{ boxShadow: `0 26px 70px -34px ${accent}` }}
+          className="pd-float absolute left-0 top-[calc(100%+8px)] z-50 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden"
         >
-          {/* Sticky Search + Chromatic Root Filter */}
-          <div className="space-y-2 border-b border-white/[0.08] p-2">
+          <div className="space-y-2 border-b border-hairline p-2">
             <div className="relative flex items-center">
-              <Search size={12} className="pointer-events-none absolute left-2.5 text-muted" />
+              <Search size={14} strokeWidth={1.75} className="pointer-events-none absolute left-2.5 text-ink-3" />
               <input
                 ref={searchRef}
                 type="text"
@@ -610,7 +568,7 @@ function ScaleSelect({
                 onKeyDown={handleListNavKey}
                 placeholder="Search key or mode…"
                 aria-label="Filter scales"
-                className="w-full rounded-lg border border-white/10 bg-deck-950/90 py-1.5 pl-7 pr-7 text-[11px] text-ink placeholder:text-muted/70 outline-none focus:border-white/25"
+                className="pd-well h-8 w-full pl-8 pr-8 text-body text-ink-1 outline-none placeholder:text-ink-3"
               />
               {query ? (
                 <button
@@ -621,18 +579,16 @@ function ScaleSelect({
                     searchRef.current?.focus();
                   }}
                   aria-label="Clear scale search"
-                  className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded text-muted hover:text-ink"
+                  className="absolute right-0.5 flex h-7 w-7 items-center justify-center rounded-tag text-ink-3 transition-colors hover:text-ink-1"
                 >
-                  <X size={11} />
+                  <X size={14} strokeWidth={1.75} />
                 </button>
               ) : null}
             </div>
 
             <div>
               <div className="mb-1 flex items-center justify-between px-0.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                  Root note
-                </span>
+                <span className="pd-label">Root note</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -640,14 +596,11 @@ function ScaleSelect({
                     setQuery('');
                     setActive(0);
                   }}
-                  className="rounded px-1.5 py-0.5 font-mono text-[10px] transition-colors"
-                  style={{
-                    color: rootFilter === 'ALL' && !query ? accent : 'var(--color-muted)',
-                    background:
-                      rootFilter === 'ALL' && !query ? `${accent}1c` : 'rgba(255,255,255,0.04)',
-                  }}
+                  className={`h-6 rounded-tag px-1.5 text-sm transition-colors ${
+                    rootFilter === 'ALL' && !query ? 'text-ink-1' : 'text-ink-2 hover:text-ink-1'
+                  }`}
                 >
-                  All ({allOptions.length})
+                  All <span className="pd-num">{allOptions.length}</span>
                 </button>
               </div>
               <div className="grid grid-cols-6 gap-1">
@@ -666,16 +619,13 @@ function ScaleSelect({
                         setActive(Math.max(0, matchIdx));
                       }}
                       aria-pressed={isActiveRoot}
-                      className="rounded-md border py-1 font-mono text-[11px] font-semibold transition-colors"
-                      style={{
-                        borderColor: isActiveRoot
-                          ? `${accent}aa`
+                      className={`pd-num h-7 rounded-tag border transition-colors ${
+                        isActiveRoot
+                          ? 'border-accent-soft bg-surface-raised text-ink-1'
                           : isCurrentKeyRoot
-                            ? `${accent}44`
-                            : 'rgba(255,255,255,0.08)',
-                        background: isActiveRoot ? `${accent}20` : 'rgba(255,255,255,0.03)',
-                        color: isActiveRoot ? '#ffffff' : 'var(--color-ink)',
-                      }}
+                            ? 'border-hairline bg-surface-raised/60 text-ink-1'
+                            : 'border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1'
+                      }`}
                     >
                       {root.id}
                     </button>
@@ -691,10 +641,10 @@ function ScaleSelect({
             ref={listRef}
             role="listbox"
             aria-label="Scale"
-            className="max-h-[min(272px,44vh)] overflow-y-auto overscroll-contain p-1.5"
+            className="deck-scroll max-h-[min(272px,44vh)] overflow-y-auto overscroll-contain p-1.5"
           >
             {filteredOptions.length === 0 ? (
-              <p className="px-2.5 py-4 text-center text-[11px] text-muted">
+              <p className="px-2.5 py-4 text-center text-sm text-ink-2">
                 No matching scales for “{query}”.
               </p>
             ) : (
@@ -711,39 +661,26 @@ function ScaleSelect({
                     data-scale-index={index}
                     onPointerEnter={() => setActive(index)}
                     onClick={() => choose(index)}
-                    className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors"
-                    style={{
-                      background: highlighted
-                        ? 'rgba(255,255,255,0.07)'
+                    className={`flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left transition-colors ${
+                      highlighted
+                        ? 'bg-surface-raised'
                         : selected
-                          ? `${accent}12`
-                          : undefined,
-                    }}
+                          ? 'bg-surface-raised/50'
+                          : ''
+                    }`}
                   >
                     <span
-                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{
-                        background: selected
-                          ? accent
-                          : highlighted
-                            ? '#a1a1aa'
-                            : 'rgba(255,255,255,0.2)',
-                        boxShadow: selected ? `0 0 6px ${accent}` : undefined,
-                      }}
+                      aria-hidden
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        selected ? 'bg-accent-soft' : highlighted ? 'bg-ink-2' : 'bg-ink-3'
+                      }`}
                     />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-2">
-                        <span className="text-[12px] font-semibold text-ink">{entry.label}</span>
-                        <span className="font-mono text-[10px] text-muted">
-                          root {entry.rootLabel}
-                        </span>
-                      </span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-muted">
-                        {entry.character}
-                      </span>
+                    <span className="min-w-0 flex-1 truncate text-body font-semibold text-ink-1">
+                      {entry.label}
                     </span>
+                    <span className="pd-num shrink-0 text-ink-3">{entry.rootLabel}</span>
                     {selected ? (
-                      <Check size={13} className="mt-0.5 shrink-0" style={{ color: accent }} />
+                      <Check size={14} strokeWidth={1.75} className="shrink-0 text-accent-soft" />
                     ) : null}
                   </button>
                 );
@@ -751,9 +688,11 @@ function ScaleSelect({
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/[0.08] px-2.5 py-1.5 font-mono text-[10px] text-muted">
+          <div className="flex items-center justify-between border-t border-hairline px-2.5 py-1.5 text-sm text-ink-3">
             <span>↑↓ browse · Enter select</span>
-            <span>{filteredOptions.length} shown</span>
+            <span className="pd-num">
+              {filteredOptions.length} shown
+            </span>
           </div>
         </div>
       ) : null}
@@ -814,13 +753,12 @@ function DnaPill({
         aria-expanded={open}
         aria-label={`Sonic DNA: ${activeSkin.short}, ${summary.confidence}% confidence`}
         title="Sonic DNA — preview or reset the studio persona"
-        className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[11.5px] font-medium transition-colors"
-        style={{ borderColor: `${accent}55`, background: `${accent}14`, color: accent }}
+        className={`${FIELD_BTN} text-ink-1`}
       >
-        <Flame size={12} className="shrink-0" />
-        <span className="hidden sm:inline">{activeSkin.short}</span>
-        <span className="sm:hidden">DNA</span>
-        <span className="font-mono text-[11px] tabular-nums">{summary.confidence}%</span>
+        <Flame size={14} strokeWidth={1.75} className="shrink-0 text-accent-soft" />
+        <span className="hidden lg:inline">{activeSkin.short}</span>
+        <span className="lg:hidden">DNA</span>
+        <span className="pd-num text-ink-1">{summary.confidence}%</span>
         <span
           key={pulse}
           aria-hidden
@@ -833,20 +771,14 @@ function DnaPill({
         <div
           role="dialog"
           aria-label="Sonic DNA profile"
-          className="absolute left-0 top-full z-50 mt-2 max-h-[calc(100dvh-10rem)] w-[296px] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/12 bg-deck-900 p-4 shadow-2xl sm:left-auto sm:right-0"
-          style={{ boxShadow: `0 26px 70px -40px ${accent}` }}
+          className="pd-float absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-10rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain p-4"
         >
-          <div className="flex items-center gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Sonic DNA</p>
-            <span
-              className="ml-auto font-mono text-[12px] font-semibold tabular-nums"
-              style={{ color: accent }}
-            >
-              {summary.confidence}%
-            </span>
+          <div className="flex items-baseline gap-2">
+            <p className="pd-label">Sonic DNA</p>
+            <span className="pd-num-lg ml-auto text-ink-1">{summary.confidence}%</span>
           </div>
-          <p className="mt-1 text-[14px] font-semibold text-ink">{activeSkin.short}</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{activeSkin.chassis}</p>
+          <p className="pd-head mt-1">{activeSkin.short}</p>
+          <p className="pd-hint mt-0.5">{activeSkin.chassis}</p>
 
           <div className="mt-3 space-y-2">
             {PERSONA_IDS.map((persona) => {
@@ -857,23 +789,21 @@ function DnaPill({
                 <div key={persona}>
                   <div className="flex items-center gap-2">
                     <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: skin.accent, opacity: dominant ? 1 : 0.45 }}
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ background: skin.accent, opacity: dominant ? 1 : 0.4 }}
                     />
-                    <span className={`text-[12px] ${dominant ? 'font-medium text-ink' : 'text-muted'}`}>
+                    <span className={`text-sm ${dominant ? 'font-semibold text-ink-1' : 'text-ink-2'}`}>
                       {skin.name}
                     </span>
-                    <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
-                      {value}%
-                    </span>
+                    <span className="pd-num ml-auto text-ink-1">{value}%</span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-well">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full bg-surface-raised"
                       style={{
                         width: `${Math.max(2, value)}%`,
-                        background: skin.accent,
-                        transition: 'width 500ms ease',
+                        background: dominant ? skin.accent : 'var(--surface-line-strong)',
+                        transition: 'width 500ms var(--ease-settle)',
                       }}
                     />
                   </div>
@@ -882,20 +812,15 @@ function DnaPill({
             })}
           </div>
 
-          <p className="mt-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Preview studio
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <p className="pd-label mt-4">Preview studio</p>
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => onPreview(null)}
               aria-pressed={!summary.previewing}
-              className="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-              style={{
-                borderColor: summary.previewing ? 'rgba(255,255,255,0.12)' : `${accent}88`,
-                background: summary.previewing ? 'transparent' : `${accent}1c`,
-                color: summary.previewing ? 'var(--color-muted)' : '#ffffff',
-              }}
+              className={`pd-btn pd-btn-secondary h-8 text-sm ${
+                !summary.previewing ? 'border-accent-soft text-ink-1' : 'text-ink-2'
+              }`}
             >
               Auto · DNA
             </button>
@@ -908,12 +833,9 @@ function DnaPill({
                   type="button"
                   onClick={() => onPreview(persona)}
                   aria-pressed={selected}
-                  className="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-                  style={{
-                    borderColor: selected ? `${skin.accent}88` : 'rgba(255,255,255,0.12)',
-                    background: selected ? `${skin.accent}1c` : 'transparent',
-                    color: selected ? '#ffffff' : 'var(--color-muted)',
-                  }}
+                  className={`pd-btn pd-btn-secondary h-8 text-sm ${
+                    selected ? 'border-accent-soft text-ink-1' : 'text-ink-2'
+                  }`}
                 >
                   {persona === 'lofi' ? 'Lo-Fi' : skin.name.split(' ')[0]}
                 </button>
@@ -923,20 +845,15 @@ function DnaPill({
 
           {skinVariantsForPersona(summary.skin).length > 0 && onSelectSkinVariant ? (
             <>
-              <p className="mt-3.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Finish · {SKINS[summary.skin].name}
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
+              <p className="pd-label mt-4">Finish · {SKINS[summary.skin].name}</p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => onSelectSkinVariant(null)}
                   aria-pressed={!summary.skinVariant}
-                  className="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-                  style={{
-                    borderColor: !summary.skinVariant ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                    background: !summary.skinVariant ? `${accent}1c` : 'transparent',
-                    color: !summary.skinVariant ? '#ffffff' : 'var(--color-muted)',
-                  }}
+                  className={`pd-btn pd-btn-secondary h-8 text-sm ${
+                    !summary.skinVariant ? 'border-accent-soft text-ink-1' : 'text-ink-2'
+                  }`}
                 >
                   Standard
                 </button>
@@ -949,16 +866,13 @@ function DnaPill({
                       onClick={() => onSelectSkinVariant(selected ? null : variant.id)}
                       aria-pressed={selected}
                       title={variant.chassis}
-                      className="flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
-                      style={{
-                        borderColor: selected ? `${variant.accent}88` : 'rgba(255,255,255,0.12)',
-                        background: selected ? `${variant.accent}1c` : 'transparent',
-                        color: selected ? '#ffffff' : 'var(--color-muted)',
-                      }}
+                      className={`pd-btn pd-btn-secondary h-8 text-sm ${
+                        selected ? 'border-accent-soft text-ink-1' : 'text-ink-2'
+                      }`}
                     >
                       <span
                         aria-hidden
-                        className="h-2 w-2 shrink-0 rounded-full"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
                         style={{ background: variant.accent }}
                       />
                       {variant.name}
@@ -969,21 +883,22 @@ function DnaPill({
             </>
           ) : null}
 
-          <div className="mt-3 flex items-center gap-2 border-t border-white/[0.08] pt-3">
-            <p className="font-mono text-[11px] text-muted">
-              {summary.keeps} keeps · {summary.gravityBpm ?? '—'} BPM
+          <div className="mt-3 flex items-center gap-2 border-t border-hairline pt-2.5">
+            <p className="text-sm text-ink-3">
+              <span className="pd-num text-ink-2">{summary.keeps}</span> keeps ·{' '}
+              <span className="pd-num text-ink-2">{summary.gravityBpm ?? '—'}</span> BPM
             </p>
             <button
               type="button"
               onClick={onReset}
-              className="ml-auto flex items-center gap-1 rounded-lg border border-white/12 px-2 py-1 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
+              className="pd-btn pd-btn-ghost ml-auto h-7 px-2 text-sm"
             >
-              <RotateCcw size={11} />
+              <RotateCcw size={14} strokeWidth={1.75} />
               Reset DNA
             </button>
           </div>
 
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+          <p className="pd-hint mt-2">
             Learns from held tempo, macro positions, and Keep actions. Saved on this device.
           </p>
         </div>
@@ -993,13 +908,11 @@ function DnaPill({
 }
 
 function ConnectAgentModal({
-  accent,
   promptText,
   bridgeStatus,
   agentQueue,
   onClose,
 }: {
-  accent: string;
   promptText: string;
   bridgeStatus: BridgeStatus;
   agentQueue: number;
@@ -1050,24 +963,16 @@ function ConnectAgentModal({
         aria-modal="true"
         aria-label="Connect an agent to PulseDeck"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[86vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-white/12 bg-deck-900 p-5 shadow-2xl"
-        style={{ boxShadow: `0 30px 90px -40px ${accent}` }}
+        className="pd-float max-h-[86vh] w-full max-w-xl overflow-y-auto overscroll-contain p-5"
       >
         <div className="flex items-start gap-3">
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
-            style={{ borderColor: `${accent}55`, background: `${accent}16`, color: accent }}
-          >
-            {hosted ? <Terminal size={16} /> : <Plug size={16} />}
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-hairline bg-surface-raised text-accent-soft">
+            {hosted ? <Terminal size={18} strokeWidth={1.75} /> : <Plug size={18} strokeWidth={1.75} />}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Local agent bridge
-            </p>
-            <h2 className="mt-0.5 text-[16px] font-bold text-ink">
-              {hosted ? 'Run the studio locally' : 'Connect an agent'}
-            </h2>
-            <p className="mt-0.5 text-[12px] text-muted">
+            <p className="pd-label">Local agent bridge</p>
+            <h2 className="pd-head mt-0.5">{hosted ? 'Run the studio locally' : 'Connect an agent'}</h2>
+            <p className="pd-hint mt-0.5">
               {hosted ? 'Static host · no middleware here' : 'Same project state as the Ghost Producer'}
             </p>
           </div>
@@ -1075,32 +980,26 @@ function ConnectAgentModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 text-muted transition-colors hover:border-white/25 hover:text-ink"
+            className="pd-btn pd-btn-ghost ml-auto h-8 w-8 shrink-0 p-0"
           >
-            <X size={14} />
+            <X size={16} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-white/10 bg-deck-950/70 px-3.5 py-2.5">
+        <div className="pd-well mt-4 px-3.5 py-2.5">
           <div className="flex items-center gap-2">
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{
-                background: BRIDGE_COLOR[bridgeStatus],
-                boxShadow: bridgeStatus === 'online' ? `0 0 8px ${BRIDGE_COLOR.online}` : undefined,
-              }}
-            />
-            <span className="text-[11px] font-medium text-muted">
+            <span className={BRIDGE_LAMP[bridgeStatus]} />
+            <span className="text-sm text-ink-2">
               {hosted ? 'No terminal bridge on this host' : BRIDGE_LABEL[bridgeStatus]}
             </span>
             {agentQueue > 0 ? (
-              <span className="ml-auto shrink-0 font-mono text-[11px] text-amber-300">
+              <span className="pd-num ml-auto shrink-0 text-warn">
                 {agentQueue} queued
               </span>
             ) : null}
           </div>
           <div className="mt-1.5 flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">
+            <code className="pd-num min-w-0 flex-1 truncate text-ink-1">
               {hosted ? 'npm install && npm run dev' : 'http://localhost:4400/agent'}
             </code>
             <button
@@ -1113,62 +1012,50 @@ function ConnectAgentModal({
               }
               aria-label="Copy endpoint"
               title="Copy endpoint"
-              className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-white/12 px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
+              className="pd-btn pd-btn-secondary h-7 shrink-0 px-2.5 text-sm"
             >
-              {copiedKey === 'endpoint' ? <Check size={11} /> : <Copy size={11} />}
+              {copiedKey === 'endpoint' ? <Check size={14} strokeWidth={1.75} /> : <Copy size={14} strokeWidth={1.75} />}
               {copiedKey === 'endpoint' ? 'Copied' : 'Copy'}
             </button>
           </div>
         </div>
 
         {hosted ? (
-          <div
-            className="mt-4 rounded-xl border p-3.5"
-            style={{ borderColor: `${accent}44`, background: `${accent}10` }}
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: accent }}>
-              Hosted build · browser only
-            </p>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-ink">
+          <div className="mt-4 rounded-card border border-hairline bg-surface-raised p-3.5">
+            <p className="text-sm font-semibold text-accent-soft">Hosted build · browser only</p>
+            <p className="pd-body mt-1.5 text-ink-1">
               This static site has no local middleware, so nothing here is an error: use Demo agent
               to run the exact same dispatcher and Ghost Cursor with zero backend.
             </p>
-            <p className="mt-3 text-[11px] font-medium text-muted">Run locally for terminal agents</p>
-            <code className="mt-1.5 block select-all rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-ink">
+            <p className="pd-label mt-3">Run locally for terminal agents</p>
+            <code className="pd-num mt-1.5 block select-all rounded-control border border-hairline bg-surface-well px-3 py-2 text-ink-1">
               npm install && npm run dev
             </code>
-            <p className="mt-1.5 text-[11px] text-muted">
+            <p className="pd-hint mt-1.5">
               Then open http://localhost:4400/agent and curl the handbook.
             </p>
           </div>
         ) : (
           <>
             <div className="mt-4 flex items-center gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                Prompt for your agent
-              </p>
-              <span className="h-px flex-1 bg-white/[0.08]" />
+              <p className="pd-label">Prompt for your agent</p>
+              <span className="h-px flex-1 bg-hairline" />
             </div>
-            <div className="mt-2 rounded-xl border border-white/10 bg-deck-950/70 p-3">
-              <p className="select-all break-words font-mono text-[12px] leading-relaxed text-ink">
-                {promptText}
-              </p>
+            <div className="pd-well mt-2 p-3">
+              <p className="pd-num select-all break-words leading-relaxed text-ink-1">{promptText}</p>
               <button
                 type="button"
                 onClick={() => void copyText(promptText, 'prompt')}
-                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-[12px] font-semibold transition-colors"
-                style={{ borderColor: `${accent}66`, color: accent, background: `${accent}12` }}
+                className="pd-btn pd-btn-secondary mt-2.5 w-full text-sm"
               >
-                {copiedKey === 'prompt' ? <Check size={13} /> : <Copy size={13} />}
+                {copiedKey === 'prompt' ? <Check size={14} strokeWidth={1.75} /> : <Copy size={14} strokeWidth={1.75} />}
                 {copiedKey === 'prompt' ? 'Copied prompt' : 'Copy prompt'}
               </button>
             </div>
 
             <div className="mt-4 flex items-center gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                HTTP endpoints
-              </p>
-              <span className="h-px flex-1 bg-white/[0.08]" />
+              <p className="pd-label">HTTP endpoints</p>
+              <span className="h-px flex-1 bg-hairline" />
             </div>
             <ul className="mt-2 space-y-2">
               {[
@@ -1189,34 +1076,27 @@ function ConnectAgentModal({
                     `curl -s -X POST http://localhost:4400/agent/action -H 'content-type: application/json' -d '{"type":"lay_bassline","degrees":[0,-1,3,0]}'`,
                 },
               ].map((entry) => (
-                <li
-                  key={entry.label}
-                  className="rounded-xl border border-white/[0.08] bg-deck-950/70 px-3 py-2.5"
-                >
+                <li key={entry.label} className="rounded-card border border-hairline bg-surface-raised px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <span
-                      className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
-                      style={{
-                        borderColor:
-                          entry.method === 'POST' ? `${accent}66` : 'rgba(255,255,255,0.16)',
-                        color: entry.method === 'POST' ? accent : 'var(--color-muted)',
-                        background: entry.method === 'POST' ? `${accent}14` : undefined,
-                      }}
+                      className={`pd-num rounded-tag border px-1.5 py-0.5 text-ink-2 ${
+                        entry.method === 'POST' ? 'border-accent-soft text-accent-soft' : 'border-hairline'
+                      }`}
                     >
                       {entry.method}
                     </span>
-                    <span className="text-[12px] font-medium text-ink">{entry.label}</span>
+                    <span className="text-body font-medium text-ink-1">{entry.label}</span>
                     <button
                       type="button"
                       onClick={() => void copyText(entry.command, entry.label)}
                       aria-label={`Copy ${entry.label} command`}
                       title="Copy command"
-                      className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="pd-btn pd-btn-ghost ml-auto h-7 w-7 p-0"
                     >
-                      {copiedKey === entry.label ? <Check size={12} /> : <Copy size={12} />}
+                      {copiedKey === entry.label ? <Check size={14} strokeWidth={1.75} /> : <Copy size={14} strokeWidth={1.75} />}
                     </button>
                   </div>
-                  <code className="mt-1.5 block select-all whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-muted [overflow-wrap:anywhere]">
+                  <code className="pd-num mt-1.5 block select-all whitespace-pre-wrap leading-relaxed text-ink-2 [overflow-wrap:anywhere]">
                     {entry.command}
                   </code>
                 </li>
@@ -1225,7 +1105,7 @@ function ConnectAgentModal({
           </>
         )}
 
-        <ul className="mt-4 space-y-1 border-t border-white/[0.08] pt-3 text-[12px] leading-relaxed text-muted">
+        <ul className="mt-4 space-y-1 border-t border-hairline pt-3 text-sm text-ink-2">
           <li>· GET /agent returns the live studio, your Sonic DNA, and the action spec.</li>
           <li>· Every POST is applied on screen by the Ghost Producer within a second.</li>
           <li>· No terminal? Close this dialog and click Demo agent — same dispatcher.</li>
