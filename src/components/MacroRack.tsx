@@ -50,33 +50,30 @@ export function MacroRack({
   groove?: GrooveControls;
 }) {
   return (
-    <section
-      aria-label="Macro rack"
-      className="deck-skin deck-panel flex flex-col rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
-    >
-      <div className="flex items-center gap-2">
-        <Gauge size={14} style={{ color: accent }} />
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Macro rack</h2>
-        <span className="ml-auto font-mono text-[10px] font-medium uppercase tracking-wider text-muted">
-          Live
-        </span>
-      </div>
+    <section aria-label="Macro rack" className="pd-panel flex flex-col p-4">
+      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="pd-head flex items-center gap-2">
+          <Gauge size={16} className="text-ink-3" aria-hidden />
+          Macro rack
+        </h2>
+        <p className="pd-hint text-ink-3">Turn a knob to hear the change on the next bar.</p>
+      </header>
 
-      <div className="mt-3 grid flex-1 grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4 xl:grid-cols-2">
+      <div className="mt-4 grid flex-1 grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4 xl:grid-cols-2">
         {knobs.map((knob) => (
           <Knob key={knob.id} {...knob} />
         ))}
       </div>
 
       {groove ? (
-        <div className="mt-3 space-y-2 border-t border-white/[0.08] pt-3" data-agent-target="groove">
-          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
-            Groove
+        <div className="mt-4 border-t border-hairline pt-3" data-agent-target="groove">
+          <label className="flex h-8 items-center gap-3">
+            <span className="text-body text-ink-1">Groove pocket</span>
             <select
               value={groove.groove}
               onChange={(event) => groove.onGroove(event.target.value as GrooveTemplateId)}
               aria-label="Groove template"
-              className="ml-auto h-7 max-w-[58%] rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
+              className="ml-auto h-8 max-w-[62%] rounded-control border border-hairline bg-surface-well px-2 text-body text-ink-1 outline-none focus-visible:border-accent-soft"
             >
               {Object.values(GROOVE_TEMPLATES).map((template) => (
                 <option key={template.id} value={template.id}>
@@ -85,8 +82,8 @@ export function MacroRack({
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
-            Humanise
+          <label className="flex h-8 items-center gap-3">
+            <span className="text-body text-ink-1">Humanise</span>
             <input
               type="range"
               min={0}
@@ -94,18 +91,18 @@ export function MacroRack({
               value={Math.round(groove.humanize * 100)}
               onChange={(event) => groove.onHumanize(Number(event.target.value) / 100)}
               aria-label="Humanise amount"
-              className="ml-auto w-[52%] accent-current"
+              className="accent-current ml-auto h-6 w-[42%] min-w-0"
               style={{ color: accent }}
             />
-            <span className="w-8 text-right font-mono text-[11px] tabular-nums text-ink">
+            <span className="pd-num w-10 text-right text-ink-1">
               {Math.round(groove.humanize * 100)}%
             </span>
           </label>
         </div>
       ) : null}
 
-      <p className="mt-4 border-t border-white/[0.08] pt-2.5 text-[11px] leading-relaxed text-muted">
-        Drag or scroll · double-click resets · lock blocks agent edits
+      <p className="mt-3 border-t border-hairline pt-2.5 pd-hint text-ink-3">
+        Drag or scroll a knob, double-click to reset it, and lock one to keep the agent off it.
       </p>
     </section>
   );
@@ -167,7 +164,7 @@ function Knob({
   };
 
   return (
-    <div className="flex flex-col items-center" data-agent-target={`knob-${id}`}>
+    <div className="flex min-w-0 flex-col items-center" data-agent-target={`knob-${id}`}>
       <div className="relative">
         <div
           ref={dialRef}
@@ -201,9 +198,9 @@ function Knob({
           title={`${label} — ${display}\n${hint}\nTarget: ${target}\nDrag or scroll · double-click resets${
             autoTarget ? ` · section target ${autoTarget}` : ''
           }`}
-          className="relative h-[96px] w-[96px] cursor-ns-resize touch-none select-none rounded-full outline-none"
+          className="relative h-[96px] w-[96px] cursor-ns-resize touch-none select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-surface-panel"
         >
-          <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible">
+          <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible" aria-hidden>
             {Array.from({ length: 11 }, (_, index) => {
               const tickAngle = (135 + index * 27) * (Math.PI / 180);
               const major = index % 5 === 0;
@@ -214,8 +211,9 @@ function Knob({
                   y1={60 + Math.sin(tickAngle) * 49}
                   x2={60 + Math.cos(tickAngle) * (major ? 56 : 54)}
                   y2={60 + Math.sin(tickAngle) * (major ? 56 : 54)}
-                  stroke={major ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)'}
-                  strokeWidth={major ? 1.8 : 1.1}
+                  className={major ? 'text-ink-3' : 'text-ink-3/50'}
+                  stroke="currentColor"
+                  strokeWidth={major ? 1.6 : 1}
                   strokeLinecap="round"
                 />
               );
@@ -226,8 +224,9 @@ function Knob({
               cy="60"
               r={RADIUS}
               fill="none"
-              stroke="rgba(255,255,255,0.09)"
-              strokeWidth="6.5"
+              className="text-ink-3/40"
+              stroke="currentColor"
+              strokeWidth="2"
               strokeDasharray={`${SWEEP} ${CIRCUMFERENCE}`}
               strokeLinecap="round"
               transform="rotate(135 60 60)"
@@ -238,11 +237,10 @@ function Knob({
               r={RADIUS}
               fill="none"
               stroke={accent}
-              strokeWidth="6.5"
+              strokeWidth="2.4"
               strokeDasharray={`${Math.max(0.001, SWEEP * clamp01(value))} ${CIRCUMFERENCE}`}
               strokeLinecap="round"
               transform="rotate(135 60 60)"
-              opacity="0.92"
             />
 
             <g
@@ -254,36 +252,34 @@ function Knob({
             >
               <line
                 x1="60"
-                y1="60"
+                y1="34"
                 x2="60"
-                y2="25"
-                stroke={accent}
-                strokeWidth="2.8"
+                y2="52"
+                stroke="currentColor"
+                className="text-ink-1"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
-              <circle cx="60" cy="25" r="3.2" fill={accent} />
             </g>
 
             <circle
               cx="60"
               cy="60"
               r="28"
-              style={{ fill: 'var(--color-deck-850)' }}
-              stroke="rgba(255,255,255,0.12)"
+              className="fill-surface-raised stroke-hairline"
+              strokeWidth="1"
             />
           </svg>
 
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="font-mono text-[11px] font-semibold tabular-nums text-ink">
-              {display}
-            </span>
+            <span className="pd-num-lg">{display}</span>
           </div>
 
           {agentTouch ? (
             <span
               key={agentTouch}
               aria-hidden
-              className="dna-pulse pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full"
+              className="dna-pulse pointer-events-none absolute right-1 top-1 h-2.5 w-2.5 rounded-full"
               style={{ background: accent }}
             />
           ) : null}
@@ -295,51 +291,37 @@ function Knob({
           aria-pressed={Boolean(locked)}
           aria-label={locked ? `Unlock ${label} for the agent` : `Lock ${label} from the agent`}
           title={locked ? 'Agent cannot move this macro' : 'Lock this macro from the agent'}
-          className="absolute -right-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-md border transition-colors"
-          style={{
-            borderColor: locked ? 'rgba(229,176,79,0.6)' : 'rgba(255,255,255,0.14)',
-            background: 'var(--color-deck-850)',
-            color: locked ? 'var(--color-warn)' : 'var(--color-muted)',
-          }}
+          className={`absolute -right-2.5 -top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-control border bg-surface-panel transition-colors ${
+            locked
+              ? 'border-warn/60 text-warn'
+              : 'border-hairline text-ink-3 hover:border-ink-3/50 hover:text-ink-1'
+          }`}
         >
-          {locked ? <Lock size={10} /> : <LockOpen size={10} />}
+          {locked ? <Lock size={13} aria-hidden /> : <LockOpen size={13} aria-hidden />}
         </button>
       </div>
 
-      <div className="mt-1.5 w-full text-center">
-        <p className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-ink">
-          <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{
-              background: value > 0.02 ? accent : 'rgba(255,255,255,0.2)',
-              boxShadow: value > 0.02 ? `0 0 7px ${accent}` : undefined,
-            }}
-          />
-          {label}
-        </p>
-        <p className="mt-0.5 truncate text-[11px] text-muted" title={`${hint} · ${target}`}>
+      <div className="mt-2 w-full min-w-0 text-center">
+        <p className="truncate text-body font-semibold text-ink-1">{label}</p>
+        <p className="mt-0.5 truncate pd-hint text-ink-3" title={`${hint} · ${target}`}>
           {hint}
         </p>
       </div>
 
-      <div className="mt-1.5 flex h-5 items-center justify-center">
+      <div className="mt-1 flex min-h-7 items-center justify-center">
         {onRelease ? (
           manual ? (
             <button
               type="button"
               onClick={onRelease}
               title={`Return this knob to section automation (${autoTarget})`}
-              className="rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium transition-colors"
-              style={{ borderColor: `${accent}70`, background: `${accent}14`, color: accent }}
+              className="h-7 rounded-tag border border-hairline px-2 pd-hint text-ink-1 transition-colors hover:border-ink-3/50"
             >
-              manual ↺
+              Manual · return
             </button>
           ) : (
-            <span
-              title={`Section automation owns this knob · next target ${autoTarget}`}
-              className="font-mono text-[10px] text-muted"
-            >
-              auto
+            <span className="pd-hint text-ink-3" title={`Section automation owns this knob · next target ${autoTarget}`}>
+              Auto
             </span>
           )
         ) : null}
