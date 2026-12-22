@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Download, FileJson, Layers, Music4, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Check, Download, Layers, Music4, X } from 'lucide-react';
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 
 export interface ExportOptions {
@@ -36,53 +36,53 @@ interface OptionRowProps {
   label: string;
   hint: string;
   checked: boolean;
-  accent: string;
-  icon: ReactNode;
   ariaLabel: string;
   onToggle: () => void;
 }
 
 /**
- * One full-width format toggle. The whole row is the hit target and the box on
- * the right shows the state, so a tick and its label are never far apart.
+ * One line of "also write". The whole row is the hit target; the tick sits in a
+ * bezel on the left so the state reads without a second colour.
  */
-function OptionRow({ label, hint, checked, accent, icon, ariaLabel, onToggle }: OptionRowProps) {
+function OptionRow({ label, hint, checked, ariaLabel, onToggle }: OptionRowProps) {
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={checked}
       aria-label={ariaLabel}
-      className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors hover:border-white/25"
-      style={{
-        borderColor: checked ? `${accent}77` : 'rgba(255,255,255,0.1)',
-        background: checked ? `${accent}14` : 'rgba(255,255,255,0.02)',
-      }}
+      className="flex w-full items-start gap-sm rounded-control px-sm py-sm text-left transition-colors hover:bg-surface-raised"
     >
-      <span className="shrink-0" style={{ color: checked ? accent : 'var(--color-muted)' }}>
-        {icon}
+      <span
+        aria-hidden
+        className={`mt-[1px] flex h-4 w-4 shrink-0 items-center justify-center rounded-tag border transition-colors ${
+          checked ? 'border-accent-soft text-accent-soft' : 'border-hairline text-transparent'
+        }`}
+      >
+        <Check size={11} strokeWidth={3} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] font-semibold text-ink">{label}</span>
-        <span className="mt-0.5 block text-[11px] leading-snug text-muted">{hint}</span>
-      </span>
-      <span
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors"
-        style={{
-          borderColor: checked ? accent : 'rgba(255,255,255,0.22)',
-          background: checked ? accent : 'transparent',
-          color: '#0b0b0e',
-        }}
-      >
-        {checked ? <Check size={12} strokeWidth={3} /> : null}
+        <span className="block text-body font-medium text-ink-1">{label}</span>
+        <span className="pd-hint block">{hint}</span>
       </span>
     </button>
   );
 }
 
+type DeliveryFormat = 'wav' | 'stems' | 'opus';
+
+interface FormatCard {
+  id: DeliveryFormat;
+  label: string;
+  size: string;
+  use: string;
+  icon: ReactNode;
+}
+
 /**
  * Export dialog. Only formats the engine actually renders are offered: the
- * mastered WAV, the Remotion beats.json beat map, and the native project JSON.
+ * mastered WAV, the stem bundle, the small Opus file, the Remotion beats.json
+ * beat map and the native project JSON.
  */
 export function ExportDialog({
   open,
@@ -105,6 +105,9 @@ export function ExportDialog({
   const [bitDepth, setBitDepth] = useState<16 | 24>(16);
   const [normalize, setNormalize] = useState(false);
   const [includeStems, setIncludeStems] = useState(false);
+  const [format, setFormat] = useState<DeliveryFormat>('wav');
+  const titleId = useId();
+  const nameId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   useModalFocusTrap(open, dialogRef);
 
@@ -123,11 +126,7 @@ export function ExportDialog({
 
   if (!open) return null;
 
-  const chip = (active: boolean) => ({
-    borderColor: active ? `${accent}88` : 'rgba(255,255,255,0.14)',
-    background: active ? `${accent}20` : 'rgba(255,255,255,0.03)',
-    color: active ? accent : 'var(--color-muted)',
-  });
+  const busy = exporting || compressing;
   const options = (stems: boolean): ExportOptions => ({
     name: (name.trim() || baseName).slice(0, 48),
     includeBeats,
@@ -138,241 +137,288 @@ export function ExportDialog({
     includeStems: stems,
   });
 
+  const wavMegabytesPerMinute = (44_100 * 2 * (bitDepth / 8) * 60) / 1_000_000;
+  const formats: FormatCard[] = [
+    {
+      id: 'wav',
+      label: 'WAV master',
+      size: `${wavMegabytesPerMinute.toFixed(1)} MB per minute`,
+      use: 'The mastered stereo file, ready to upload or master elsewhere.',
+      icon: <Music4 size={15} />,
+    },
+    {
+      id: 'stems',
+      label: 'Stems bundle',
+      size: 'One .zip',
+      use: 'Stems only, one file per channel, plus the master, beats.json, the .mid and a manifest.',
+      icon: <Layers size={15} />,
+    },
+    {
+      id: 'opus',
+      label: 'Small Opus',
+      size: '≈ 0.7 MB per minute',
+      use: 'A compressed file that plays in any browser, encoded in real time.',
+      icon: <Download size={15} />,
+    },
+  ];
+  const availableFormats = formats.filter(
+    (card) =>
+      card.id === 'wav' ||
+      (card.id === 'stems' && Boolean(onExportStems)) ||
+      (card.id === 'opus' && Boolean(onExportCompressed)),
+  );
+  const chosen = availableFormats.some((card) => card.id === format) ? format : 'wav';
+
+  const runExport = () => {
+    if (chosen === 'stems') {
+      onExportStems?.(options(true));
+      return;
+    }
+    if (chosen === 'opus') {
+      onExportCompressed?.();
+      return;
+    }
+    onExport(options(includeStems));
+  };
+
+  const primaryLabel =
+    chosen === 'stems' ? 'Export stems' : chosen === 'opus' ? 'Export Opus' : 'Export WAV';
+
+  const segment = (active: boolean) =>
+    `pd-btn h-8 px-md ${active ? 'pd-btn-secondary' : 'pd-btn-ghost'}`;
+
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !exporting) onClose();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Export"
-        className="deck-skin deck-panel flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-deck-900 shadow-2xl"
+        aria-labelledby={titleId}
+        className="pd-float deck-skin flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden"
       >
-        <header className="flex shrink-0 items-center gap-2.5 border-b border-white/[0.08] px-4 py-3.5">
-          <Download size={16} style={{ color: accent }} />
-          <h2 className="text-[15px] font-semibold text-ink">Export</h2>
+        <header className="flex shrink-0 items-center gap-sm border-b border-hairline px-lg py-md">
+          <h2 id={titleId} className="pd-head">
+            Export
+          </h2>
+          <p className="pd-hint hidden min-w-0 truncate sm:block">
+            Rendered in this tab, nothing uploaded.
+          </p>
           <button
             type="button"
             onClick={onClose}
             disabled={exporting}
             aria-label="Close export dialog"
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.1] text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
+            className="pd-btn pd-btn-ghost ml-auto h-8 w-8 px-0"
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         </header>
 
-        <div className="deck-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-          <label className="block">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+        <div className="deck-scroll min-h-0 flex-1 space-y-lg overflow-y-auto px-lg py-lg">
+          <div>
+            <label htmlFor={nameId} className="pd-hint block">
               File name
-            </span>
+            </label>
             <input
+              id={nameId}
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={48}
               aria-label="Export file name"
-              className="mt-1.5 h-10 w-full rounded-lg border border-white/[0.12] bg-deck-950 px-3 font-mono text-[13px] text-ink outline-none transition-colors focus:border-white/30"
+              className="mt-xs h-9 w-full rounded-control border border-hairline bg-surface-well px-md text-body text-ink-1 transition-colors focus:border-accent"
             />
-          </label>
+          </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3">
-            <p className="flex items-center gap-2 text-[12px] font-semibold text-ink">
-              <Music4 size={14} style={{ color: accent }} />
-              WAV master
-              <span className="ml-auto rounded-md bg-white/[0.07] px-2 py-0.5 font-mono text-[10px] uppercase text-muted">
-                always
-              </span>
-            </p>
-            <p className="mt-1 font-mono text-[11px] leading-snug text-muted">
-              44.1 kHz · {bitDepth}-bit · stereo · strip → tape soft-clip → DJ filter → limiter
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                PCM depth
-              </span>
-              {([16, 24] as const).map((depth) => (
+          <div>
+            <p className="mb-sm text-body font-semibold text-ink-1">Delivery</p>
+            <div className="grid grid-cols-1 gap-sm sm:grid-cols-3">
+              {availableFormats.map((card) => {
+                const active = card.id === chosen;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => setFormat(card.id)}
+                    aria-pressed={active}
+                    disabled={busy}
+                    className={`flex flex-col items-start gap-xs rounded-card border bg-surface-raised p-md text-left transition-colors disabled:opacity-60 ${
+                      active ? 'border-accent' : 'border-hairline hover:border-ink-3'
+                    }`}
+                    style={active ? { borderColor: accent } : undefined}
+                  >
+                    <span className="flex w-full items-center gap-xs text-ink-2">
+                      {card.icon}
+                      <span className="text-body font-semibold text-ink-1">{card.label}</span>
+                    </span>
+                    <span className="pd-num-lg block">{card.size}</span>
+                    <span className="pd-hint block">{card.use}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-md rounded-card border border-hairline p-md">
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <div className="min-w-0">
+                <p className="text-body text-ink-1">Sample depth</p>
+                <p className="pd-hint">
+                  16-bit plays everywhere; 24-bit keeps the quiet detail.
+                </p>
+              </div>
+              <div role="group" aria-label="PCM depth" className="flex gap-xs">
+                {([16, 24] as const).map((depth) => (
+                  <button
+                    key={depth}
+                    type="button"
+                    onClick={() => setBitDepth(depth)}
+                    aria-pressed={bitDepth === depth}
+                    className={segment(bitDepth === depth)}
+                  >
+                    {depth}-bit
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-sm border-t border-hairline pt-md">
+              <div className="min-w-0">
+                <p className="text-body text-ink-1">Loudness</p>
+                <p className="pd-hint">
+                  Off keeps the mastered level. On normalises the master to −14 LUFS.
+                </p>
+              </div>
+              <div role="group" aria-label="Loudness target" className="flex gap-xs">
                 <button
-                  key={depth}
                   type="button"
-                  onClick={() => setBitDepth(depth)}
-                  aria-pressed={bitDepth === depth}
-                  className="h-7 rounded-md border px-2.5 font-mono text-[11px] font-medium transition-colors"
-                  style={chip(bitDepth === depth)}
+                  onClick={() => setNormalize(false)}
+                  aria-pressed={!normalize}
+                  className={segment(!normalize)}
                 >
-                  {depth}-bit
+                  Off
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setNormalize(true)}
+                  aria-pressed={normalize}
+                  className={segment(normalize)}
+                >
+                  −14 LUFS
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3">
-            <p className="text-[12px] font-semibold text-ink">Loudness target</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-muted">
-              Off keeps the mastered level. On normalises the master to −14 LUFS.
-            </p>
-            <div
-              role="group"
-              aria-label="Loudness target"
-              className="mt-2.5 flex flex-wrap items-center gap-2"
-            >
-              <button
-                type="button"
-                onClick={() => setNormalize(false)}
-                aria-pressed={!normalize}
-                className="h-7 rounded-md border px-3 font-mono text-[11px] font-medium transition-colors"
-                style={chip(!normalize)}
-              >
-                Off
-              </button>
-              <button
-                type="button"
-                onClick={() => setNormalize(true)}
-                aria-pressed={normalize}
-                className="h-7 rounded-md border px-3 font-mono text-[11px] font-medium transition-colors"
-                style={chip(normalize)}
-              >
-                −14 LUFS
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
+          <div>
+            <p className="mb-xs text-body font-semibold text-ink-1">Also write</p>
             <OptionRow
               label="Include stems in this export"
               hint="Dry channel stems + master + beats.json + .mid + manifest, on one bar grid"
               checked={includeStems}
-              accent={accent}
-              icon={<Layers size={15} />}
               ariaLabel="Include stems in this export"
               onToggle={() => setIncludeStems((value) => !value)}
             />
-
             <OptionRow
               label="Remotion beats.json"
               hint="60 fps kicks, snares, section drops and frame-synced timings"
               checked={includeBeats}
-              accent={accent}
-              icon={<FileJson size={15} />}
               ariaLabel="Include Remotion beats.json"
               onToggle={() => setIncludeBeats((value) => !value)}
             />
-
             <OptionRow
               label="Project file · .json"
               hint="Every track, note, meter, space and persona — re-openable in Projects"
               checked={includeProject}
-              accent={accent}
-              icon={<FileJson size={15} />}
               ariaLabel="Include project file"
               onToggle={() => setIncludeProject((value) => !value)}
             />
-
             <OptionRow
               label="Standard MIDI · .mid"
               hint="Multi-track 960 PPQ MIDI with tempo, meter, markers & GM programs"
               checked={includeMidi}
-              accent={accent}
-              icon={<Music4 size={15} />}
               ariaLabel="Include standard MIDI"
               onToggle={() => setIncludeMidi((value) => !value)}
             />
+            <p className="mt-xs px-sm pd-hint">
+              Files land in your browser&apos;s download folder.
+            </p>
           </div>
-
-          <p className="text-[11px] leading-relaxed text-muted">
-            Destination: your browser&apos;s download folder.
-            {includeStems
-              ? ' The render is the stem bundle (.zip), master included.'
-              : ' Tick “Include stems” to add the stem bundle.'}
-          </p>
 
           {error ? (
             <p
-              className="rounded-lg border px-3 py-2 text-[12px]"
-              style={{
-                borderColor: 'rgba(229,176,79,0.45)',
-                background: 'rgba(229,176,79,0.08)',
-                color: 'var(--color-warn)',
-              }}
+              role="alert"
+              className="rounded-control border border-danger bg-surface-well px-md py-sm text-body text-danger"
             >
-              {error}
+              {error} Nothing was written — try again, or export the small Opus file instead.
             </p>
           ) : null}
 
           {lastResult ? (
             <p
-              className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 font-mono text-[11px]"
-              style={{ color: 'var(--color-ok)' }}
+              role="status"
+              className="rounded-control border border-hairline bg-surface-well px-md py-sm text-body text-ink-1"
             >
-              ✓ {lastResult.name} · {lastResult.kicks} kicks ·{' '}
-              {(lastResult.renderMs / 1000).toFixed(2)}s render
+              <span className="text-live">Saved</span> {lastResult.name} ·{' '}
+              <span className="pd-num">{lastResult.kicks} kicks</span> ·{' '}
+              <span className="pd-num">{(lastResult.renderMs / 1000).toFixed(2)}s</span>
             </p>
           ) : null}
         </div>
 
         <footer
           data-dialog-footer="true"
-          className="shrink-0 border-t border-white/[0.08] bg-deck-950/60 px-4 py-3"
+          className="shrink-0 border-t border-hairline px-lg py-md"
         >
-          <p className="font-mono text-[10px] text-muted">
-            {compressing
-              ? 'Encoding the small file in real time…'
-              : exporting
-                ? 'Rendering offline…'
-                : 'Renders faster than realtime'}
-          </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <div role="status" aria-busy={busy} className="mb-sm flex items-center gap-sm">
+            {busy ? (
+              <>
+                <span
+                  role="progressbar"
+                  aria-label="Export progress"
+                  className="h-1 flex-1 overflow-hidden rounded-full bg-surface-well"
+                >
+                  <span className="block h-full w-1/3 animate-pulse rounded-full bg-accent-soft" />
+                </span>
+                <span className="pd-hint">
+                  {compressing ? 'Encoding in real time…' : 'Rendering offline…'}
+                </span>
+              </>
+            ) : (
+              <span className="pd-hint">Renders faster than realtime.</span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-sm">
             <button
               type="button"
               onClick={onClose}
               disabled={exporting}
-              className="mr-auto h-8 rounded-lg border border-white/[0.12] px-3 text-[12px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink disabled:opacity-35"
+              className="pd-btn pd-btn-ghost"
             >
               Cancel
             </button>
-            {onExportStems ? (
-              <button
-                type="button"
-                onClick={() => onExportStems(options(true))}
-                disabled={exporting}
-                title="Render the stem bundle (.zip) only, with the options above"
-                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
-              >
-                Stems only
-              </button>
-            ) : null}
             {onExportMidi ? (
               <button
                 type="button"
                 onClick={() => onExportMidi((name.trim() || baseName).slice(0, 48))}
-                disabled={exporting || compressing}
-                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
+                disabled={busy}
+                className="pd-btn pd-btn-ghost"
               >
                 .mid only
               </button>
             ) : null}
-            {onExportCompressed ? (
-              <button
-                type="button"
-                onClick={onExportCompressed}
-                disabled={exporting || compressing}
-                title="Encode a small Opus/WebM file from the same master"
-                className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-35"
-              >
-                {compressing ? 'Encoding…' : 'Small Opus'}
-              </button>
-            ) : null}
             <button
               type="button"
-              onClick={() => onExport(options(includeStems))}
-              disabled={exporting || compressing}
-              className="flex h-8 items-center gap-1.5 rounded-lg border px-3.5 text-[12px] font-semibold text-black shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
-              style={{
-                borderColor: accent,
-                background: accent,
-              }}
+              onClick={runExport}
+              disabled={busy}
+              className="pd-btn pd-btn-primary ml-auto"
             >
-              <Download size={13} />
-              {exporting ? 'Rendering' : 'Render & download'}
+              <Download size={14} />
+              {exporting ? 'Rendering' : primaryLabel}
             </button>
           </div>
         </footer>
