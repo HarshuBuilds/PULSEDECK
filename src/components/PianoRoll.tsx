@@ -5,9 +5,7 @@ import {
   Copy,
   ChevronsDown,
   ChevronsUp,
-  Music2,
   Plus,
-  Radio,
   Trash2,
   TrendingUp,
   Wand2,
@@ -95,6 +93,25 @@ const LENGTHS = [
 
 /** One-click progression stamp: degrees stay inside the project's scale. */
 const STAMP_DEGREES = [0, 5, 3, 4];
+
+/** The channel band: a lane keeps its own hue wherever its notes are drawn. */
+const HUE_BY_ROLE: Record<string, string> = {
+  drums: 'var(--ch-drums)',
+  percussion: 'var(--ch-drums)',
+  bass: 'var(--ch-bass)',
+  keys: 'var(--ch-hook)',
+  melody: 'var(--ch-hook)',
+  guitars: 'var(--ch-hook)',
+  brass: 'var(--ch-hook)',
+  woodwinds: 'var(--ch-hook)',
+  world: 'var(--ch-hook)',
+  pads: 'var(--ch-pad)',
+  strings: 'var(--ch-pad)',
+  choir: 'var(--ch-pad)',
+  synth: 'var(--ch-pad)',
+};
+
+const BLACK_PITCH_CLASSES = new Set([1, 3, 6, 8, 10]);
 
 interface Marquee {
   anchorStep: number;
@@ -374,6 +391,27 @@ export function PianoRoll({
 
   if (!open || !channel) return null;
 
+  const channelHue = HUE_BY_ROLE[channel.role] ?? 'var(--ch-aux)';
+  const beatEvery = Math.max(1, Math.round(meterSteps / 4));
+  /** Bar lines are the machined hairline; beats and sub-beats are ink at 6% / 3%. */
+  const guideColor = (step: number): string => {
+    if (step % meterSteps === 0) return 'var(--hairline)';
+    if (step % beatEvery === 0) return 'color-mix(in oklab, var(--ink-1) 6%, transparent)';
+    return 'color-mix(in oklab, var(--ink-1) 3%, transparent)';
+  };
+
+  const drawStarterNote = () => {
+    const pitch = rows[Math.floor(rows.length / 2)] ?? theory.rootMidi + 12;
+    onChange(
+      toggleNoteAt(channel.notes, cursor * TICKS_PER_STEP, pitch, {
+        durationTicks: lengthTicks,
+        velocity,
+      }),
+      'Drew note',
+    );
+    onPreview?.(pitch);
+  };
+
   const handleCell = (step: number, pitch: number) => {
     if (skipClick.current) {
       skipClick.current = false;
@@ -493,65 +531,79 @@ export function PianoRoll({
     list[(list.indexOf(value) + 1) % list.length] ?? list[0]!;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-deep/80 p-2 backdrop-blur-sm sm:p-6">
       <section
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Piano roll"
-        className="deck-skin deck-panel flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-deck-950 shadow-2xl"
+        className="pd-float deck-skin flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden"
       >
-        <header className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] px-4 py-3">
+        <header className="flex items-center gap-2 border-b border-hairline px-3 py-2.5 sm:gap-3 sm:px-5">
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
             aria-label="Back to rack"
+            className="pd-btn pd-btn-ghost h-8 w-8 shrink-0 px-0"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={18} />
           </button>
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              Piano roll · {theory.label}
-            </p>
-            <h2 className="truncate text-[15px] font-semibold tracking-tight text-ink">
-              {channel.name}
-            </h2>
+          <div className="min-w-0 flex-1">
+            <p className="pd-label truncate">Piano roll · {theory.label}</p>
+            <div className="flex items-baseline gap-2">
+              <h2 className="pd-head truncate">{channel.name}</h2>
+              <span className="pd-num shrink-0 truncate">
+                {marquee
+                  ? `${marqueeCount} notes in box`
+                  : `${channel.notes.length} notes · ${steps} steps · ${grid} grid`}
+              </span>
+            </div>
           </div>
-          <span className="ml-auto font-mono text-[11px] tabular-nums text-muted">
-            {marquee
-              ? `${marqueeCount} notes in box`
-              : `${channel.notes.length} notes · ${steps} steps · ${grid} grid`}
-          </span>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
-            aria-label="Close piano roll"
+            className="pd-btn pd-btn-primary h-8 shrink-0 px-3.5"
           >
-            <X size={15} />
+            Done
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close piano roll"
+            className="pd-btn pd-btn-ghost h-8 w-8 shrink-0 px-0"
+          >
+            <X size={18} />
           </button>
         </header>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/[0.08] bg-deck-900/60 px-4 py-2.5">
-          <label className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-            Grid
-            <select
-              value={grid}
-              onChange={(event) => setGrid(event.target.value)}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline bg-surface-panel px-3 py-2 sm:px-5">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-ink-2">Grid</span>
+            <div
+              role="group"
               aria-label="Note grid"
-              className="h-8 rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
+              className="flex overflow-hidden rounded-control border border-hairline"
             >
               {NOTE_GRIDS.map((option) => (
-                <option key={option.id} value={option.id}>
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setGrid(option.id)}
+                  aria-pressed={grid === option.id}
+                  className={`h-8 min-w-9 px-2 text-num transition-colors ${
+                    grid === option.id
+                      ? 'bg-surface-raised text-ink-1'
+                      : 'bg-surface-well text-ink-2 hover:bg-surface-raised hover:text-ink-1'
+                  }`}
+                >
                   {option.label}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
 
-          <label className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-            Length
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-ink-2">Length</span>
             <select
               value={selectedEvent ? selectedEvent.durationTicks : lengthTicks}
               onChange={(event) => {
@@ -559,7 +611,8 @@ export function PianoRoll({
                 setLengthTicks(ticks);
                 if (selectedEvent) applyToSelection('duration', ticks);
               }}
-              className="h-8 rounded-lg border border-white/[0.12] bg-deck-950 px-2 font-mono text-[11px] text-ink outline-none focus:border-white/30"
+              aria-label="Note length"
+              className="h-8 rounded-control border border-hairline bg-surface-well px-2 text-body text-ink-1"
             >
               {LENGTHS.map((length) => (
                 <option key={length.label} value={length.ticks}>
@@ -570,10 +623,10 @@ export function PianoRoll({
                 <option value={selectedEvent.durationTicks}>custom</option>
               ) : null}
             </select>
-          </label>
+          </div>
 
-          <label className="flex items-center gap-2 text-[11px] font-medium text-muted">
-            Velocity
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-ink-2">Velocity</span>
             <input
               type="range"
               min={5}
@@ -584,58 +637,57 @@ export function PianoRoll({
                 setVelocity(value);
                 if (selectedEvent) applyToSelection('velocity', value);
               }}
-              className="w-20 accent-current"
-              style={{ color: accent }}
+              className="h-8 w-20"
               aria-label="Note velocity"
             />
-            <span className="w-7 font-mono text-[11px] tabular-nums text-ink">
+            <span className="pd-num-lg w-8 text-right">
               {Math.round((selectedEvent?.velocity[0] ?? velocity) * 100)}
             </span>
-          </label>
+          </div>
 
-          <button
-            type="button"
-            onClick={addChord}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-          >
-            <Plus size={12} /> Diatonic chord
-          </button>
-          <button
-            type="button"
-            onClick={stampProgression}
-            title="Stamp I–VI–IV–V in the project's scale at the cursor"
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-          >
-            <Wand2 size={12} /> Stamp I–VI–IV–V
-          </button>
-          <button
-            type="button"
-            onClick={() => onChange(quantizeNotes(channel.notes, gridTicks), `Quantised ${grid}`)}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-          >
-            <Wand2 size={12} /> Quantise {grid}
-          </button>
-
-          <span className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
-              onClick={() => {
-                copy();
-              }}
+              onClick={addChord}
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
+            >
+              <Plus size={14} /> Diatonic chord
+            </button>
+            <button
+              type="button"
+              onClick={stampProgression}
+              title="Stamp I–VI–IV–V in the project's scale at the cursor"
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
+            >
+              <Wand2 size={14} /> Stamp I–VI–IV–V
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange(quantizeNotes(channel.notes, gridTicks), `Quantised ${grid}`)}
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
+            >
+              <Wand2 size={14} /> Quantise {grid}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              onClick={copy}
               disabled={selectedIds.length === 0}
               aria-label="Copy selection"
-              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
             >
-              <Copy size={12} /> Copy
+              <Copy size={14} /> Copy
             </button>
             <button
               type="button"
               onClick={paste}
               disabled={!clipboard}
               aria-label="Paste at cursor"
-              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
             >
-              <ClipboardPaste size={12} /> Paste
+              <ClipboardPaste size={14} /> Paste
             </button>
             <button
               type="button"
@@ -644,7 +696,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down a semitone"
-              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 px-2.5 text-num"
             >
               −1
             </button>
@@ -655,7 +707,7 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up a semitone"
-              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 px-2.5 text-num"
             >
               +1
             </button>
@@ -666,9 +718,9 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose down an octave"
-              className="flex h-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 w-8 px-0"
             >
-              <ChevronsDown size={13} />
+              <ChevronsDown size={16} />
             </button>
             <button
               type="button"
@@ -677,9 +729,9 @@ export function PianoRoll({
               }
               disabled={selectedIds.length === 0}
               aria-label="Transpose up an octave"
-              className="flex h-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.03] px-2 text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 w-8 px-0"
             >
-              <ChevronsUp size={13} />
+              <ChevronsUp size={16} />
             </button>
             <button
               type="button"
@@ -688,25 +740,25 @@ export function PianoRoll({
               }
               disabled={selectedIds.length < 2}
               aria-label="Ramp velocity across the selection"
-              className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60 disabled:hover:border-white/10"
+              className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5"
             >
-              <TrendingUp size={12} /> Ramp
+              <TrendingUp size={14} /> Ramp
             </button>
-          </span>
+          </div>
 
           {/* v3.10 — tracker columns for the selected notes. */}
-          <span className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={toggleGlide}
               disabled={selectedIds.length === 0}
               aria-pressed={Boolean(selectedEvent?.glide)}
               aria-label="Toggle glide on the selection"
-              className="h-8 rounded-lg border px-2.5 font-mono text-[10px] uppercase transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
-              style={{
-                borderColor: selectedEvent?.glide ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                color: selectedEvent?.glide ? accent : 'var(--color-muted)',
-              }}
+              className={`pd-btn h-8 border px-2.5 text-num ${
+                selectedEvent?.glide
+                  ? 'border-accent-soft text-accent-soft'
+                  : 'border-hairline text-ink-2 hover:border-surface-line-strong hover:text-ink-1'
+              }`}
             >
               Glide
             </button>
@@ -721,7 +773,7 @@ export function PianoRoll({
               disabled={selectedIds.length === 0}
               aria-label="Cycle chord strum on the selection"
               title="Chord strum per voice, in milliseconds"
-              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] uppercase text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+              className="pd-btn pd-btn-ghost h-8 px-2.5 text-num"
             >
               Strum {selectedExpression?.strumMs ?? 0}
             </button>
@@ -736,7 +788,7 @@ export function PianoRoll({
               disabled={selectedIds.length === 0}
               aria-label="Cycle probability on the selection"
               title="Chance the note fires (deterministic per bar)"
-              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+              className="pd-btn pd-btn-ghost h-8 px-2.5 text-num"
             >
               {Math.round((selectedExpression?.probability ?? 1) * 100)}%
             </button>
@@ -751,54 +803,53 @@ export function PianoRoll({
               disabled={selectedIds.length === 0}
               aria-label="Cycle ratchet on the selection"
               title="Ratchet: 1x / 2x / 3x / 4x inside the step"
-              className="h-8 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 font-mono text-[10px] text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:border-dashed disabled:text-muted/60"
+              className="pd-btn pd-btn-ghost h-8 px-2.5 text-num"
             >
               R{selectedExpression?.ratchet ?? 1}
             </button>
-          </span>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setRecording((value) => !value)}
-            aria-pressed={recording}
-            title={
-              midiStatus?.state === 'connected'
-                ? `${midiStatus.label} · QWERTY steps`
-                : isMidiSupported()
-                  ? 'QWERTY + Web MIDI step recording'
-                  : 'QWERTY step recording (no Web MIDI in this browser)'
-            }
-            className="flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-semibold transition-colors"
-            style={{
-              borderColor: recording ? 'rgba(239,68,68,0.65)' : 'rgba(255,255,255,0.14)',
-              background: recording ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.03)',
-              color: recording ? '#fca5a5' : 'var(--color-ink)',
-            }}
-          >
-            <Radio size={12} /> {recording ? 'Rec' : 'Record'}
-          </button>
-
-          {selectedIds.length > 0 ? (
+          <div className="ml-auto flex items-center gap-1">
             <button
               type="button"
-              onClick={() => {
-                onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
-                setSelectedIds([]);
-              }}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-red-400/40 bg-red-500/10 px-2.5 text-[11px] font-medium text-red-300 transition-colors hover:border-red-400/70"
+              onClick={() => setRecording((value) => !value)}
+              aria-pressed={recording}
+              title={
+                midiStatus?.state === 'connected'
+                  ? `${midiStatus.label} · QWERTY steps`
+                  : isMidiSupported()
+                    ? 'QWERTY + Web MIDI step recording'
+                    : 'QWERTY step recording (no Web MIDI in this browser)'
+              }
+              className={`pd-btn h-8 gap-1.5 border px-3 ${
+                recording
+                  ? 'border-danger bg-surface-raised text-danger'
+                  : 'border-hairline text-ink-2 hover:border-surface-line-strong hover:text-ink-1'
+              }`}
             >
-              <Trash2 size={12} /> Delete {selectedIds.length}
+              <span className={recording ? 'pd-lamp pd-lamp-danger' : 'pd-lamp'} />
+              {recording ? 'Rec' : 'Record'}
             </button>
-          ) : null}
-          <span className="ml-auto hidden border-l border-white/[0.1] pl-3 font-mono text-[10px] text-muted xl:inline">
-            Drag to marquee · right/dbl-click delete · ⌘A/⌘C/⌘V · Arrows move
-          </span>
+
+            {selectedIds.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(removeSelection(channel.notes, selectedIds), 'Deleted notes');
+                  setSelectedIds([]);
+                }}
+                className="pd-btn pd-btn-ghost h-8 gap-1.5 px-2.5 text-danger hover:text-danger"
+              >
+                <Trash2 size={14} /> Delete {selectedIds.length}
+              </button>
+            ) : null}
+          </div>
         </div>
 
-        <div ref={scroller} className="deck-scroll min-h-0 flex-1 overflow-auto p-3.5">
+        <div ref={scroller} className="deck-scroll min-h-0 flex-1 overflow-auto bg-surface-panel p-2 sm:p-3">
           <div
-            className="min-w-full"
-            style={{ width: '100%', minWidth: 68 + steps * 26 }}
+            className="relative"
+            style={{ width: '100%', minWidth: 88 + steps * 28 }}
             onPointerMove={(event) => {
               // The pointer is still held: read the cell under it, not the one
               // the press started on, so the rectangle can grow in any direction.
@@ -824,176 +875,207 @@ export function PianoRoll({
             onPointerUp={() => endMarqueeDrag(true)}
             onPointerCancel={() => endMarqueeDrag(false)}
           >
-            <div className="flex pb-1">
-              <div className="sticky left-0 z-10 w-16 shrink-0 bg-deck-950" />
+            <div className="flex">
+              <div className="sticky left-0 z-10 flex h-7 w-22 shrink-0 items-center border-b border-hairline bg-surface-panel px-2">
+                <span className="pd-num text-ink-3">bars</span>
+              </div>
               <div
-                className="grid flex-1"
-                style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.625rem, 1fr))` }}
+                className="grid flex-1 border-b border-hairline"
+                style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.75rem, 1fr))` }}
               >
-                {Array.from({ length: steps }, (_, step) => (
-                  <div
-                    key={step}
-                    data-playhead={activeStep === step ? 'true' : undefined}
-                    className="min-w-6 border-l border-white/[0.06] text-center font-mono text-[10px] tabular-nums text-muted"
-                    style={{
-                      ...(step % meterSteps === 0
-                        ? { borderLeftColor: 'rgba(255,255,255,0.28)', color: accent }
-                        : undefined),
-                      ...(activeStep === step
-                        ? { backgroundColor: `${accent}26`, color: '#ffffff', fontWeight: 700 }
-                        : undefined),
-                    }}
-                  >
-                    {step % meterSteps === 0 ? step / meterSteps + 1 : ''}
-                  </div>
-                ))}
+                {Array.from({ length: steps }, (_, step) => {
+                  const isBar = step % meterSteps === 0;
+                  const isActive = activeStep === step;
+                  return (
+                    <div
+                      key={step}
+                      data-playhead={isActive ? 'true' : undefined}
+                      className={`flex h-7 items-center justify-center border-l pd-num tabular-nums ${
+                        isActive ? 'text-ink-1' : isBar ? 'text-ink-2' : 'text-ink-3'
+                      }`}
+                      style={{
+                        borderLeftColor: guideColor(step),
+                        ...(isActive
+                          ? { backgroundColor: `color-mix(in oklab, ${accent} 16%, transparent)` }
+                          : undefined),
+                      }}
+                    >
+                      {isBar ? step / meterSteps + 1 : ''}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             {rows.map((pitch) => {
               const rowNotes = channel.notes.filter((note) => note.pitch.includes(pitch));
+              const isBlackKey = BLACK_PITCH_CLASSES.has(pitch % 12);
+              const isOctave = pitch % 12 === 0;
               return (
-              <div key={pitch} className="flex">
                 <div
-                  className="sticky left-0 z-10 flex w-16 shrink-0 items-center gap-1.5 bg-deck-950 pr-2 font-mono text-[10px] tabular-nums"
-                  style={{ color: pitch % 12 === 0 ? accent : 'var(--color-muted)' }}
+                  key={pitch}
+                  className={`group/row relative flex ${isBlackKey ? 'bg-surface-well' : 'bg-surface-panel'}`}
                 >
-                  <Music2 size={10} />
-                  {midiNoteName(pitch)}
-                </div>
-                <div
-                  className="relative grid flex-1"
-                  style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.625rem, 1fr))` }}
-                >
-                  {Array.from({ length: steps }, (_, step) => {
-                    const tick = step * TICKS_PER_STEP;
-                    const active = hasPitchAt(channel.notes, tick, pitch);
-                    const isSelected =
-                      active &&
-                      channel.notes.some(
-                        (note) =>
-                          selectedIds.includes(note.id) &&
-                          note.tick === tick &&
-                          note.pitch.includes(pitch),
-                      );
-                    const marqueeCell = inMarquee(step, pitch);
-                    const beats = step % meterSteps === 0;
-                    const isPlayhead = activeStep === step;
-                    return (
-                      <button
-                        key={step}
-                        type="button"
-                        data-step={step}
-                        data-pitch={pitch}
-                        data-playhead={isPlayhead ? 'true' : undefined}
-                        onClick={() => handleCell(step, pitch)}
-                        onDoubleClick={() => deletePitchAt(step, pitch)}
-                        onContextMenu={(event) => {
-                          event.preventDefault();
-                          deletePitchAt(step, pitch);
-                        }}
-                        onPointerDown={(event) => {
-                          if (event.button !== 0) return;
-                          skipClick.current = false;
-                          drag.current = {
-                            anchorStep: step,
-                            anchorPitch: pitch,
-                            step,
-                            pitch,
-                            moved: false,
-                          };
-                          setMarquee({ anchorStep: step, anchorPitch: pitch, step, pitch });
-                        }}
-                        aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
-                        aria-pressed={active}
-                        className="h-7 w-full border-l border-t border-white/[0.06] transition-colors hover:bg-white/[0.12]"
-                        style={{
-                          backgroundColor: isSelected
-                            ? accent
-                            : active
-                              ? `${accent}a6`
-                              : marqueeCell
-                                ? `${accent}26`
-                                : isPlayhead
-                                  ? `${accent}1a`
-                                  : pitch % 12 === 0
-                                    ? 'rgba(255,255,255,0.055)'
-                                    : beats
-                                      ? 'rgba(255,255,255,0.032)'
-                                      : 'transparent',
-                          outline: marqueeCell
-                            ? `1px solid ${accent}`
-                            : selectedEvent && isSelected
-                              ? `1px solid ${accent}`
-                              : undefined,
-                          outlineOffset: marqueeCell ? '-1px' : undefined,
-                          zIndex: marqueeCell ? 1 : undefined,
-                        }}
-                      />
-                    );
-                  })}
-
-                  {rowNotes.map((note) => {
-                    const effectiveDuration =
-                      resizePreview?.noteId === note.id
-                        ? resizePreview.durationTicks
-                        : note.durationTicks;
-                    const startStep = note.tick / TICKS_PER_STEP;
-                    const spanSteps = Math.max(
-                      1,
-                      Math.min(steps - startStep, effectiveDuration / TICKS_PER_STEP),
-                    );
-                    const noteSelected = selectedIds.includes(note.id);
-                    return (
-                      <div
-                        key={note.id}
-                        aria-hidden
-                        className="pointer-events-none absolute inset-y-[2px] flex items-center rounded-[3px] border"
-                        style={{
-                          left: `${(startStep / steps) * 100}%`,
-                          width: `calc(${(spanSteps / steps) * 100}% - 1px)`,
-                          borderColor: noteSelected ? '#ffffff' : `${accent}dd`,
-                          background: noteSelected ? `${accent}cc` : `${accent}66`,
-                        }}
-                      >
-                        <span
-                          role="separator"
-                          aria-label={`Resize ${midiNoteName(pitch)} note`}
-                          title="Drag right edge to resize note duration"
-                          onPointerDown={(event) => {
+                  <div
+                    className={`sticky left-0 z-10 flex h-7 w-22 shrink-0 items-center pl-2 pr-1.5 ${isBlackKey ? 'bg-surface-well' : 'bg-surface-panel'}`}
+                  >
+                    {isOctave ? (
+                      <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />
+                    ) : null}
+                    <span
+                      className={`pd-num ${isOctave ? 'text-ink-1' : isBlackKey ? 'text-ink-3' : 'text-ink-2'}`}
+                    >
+                      {midiNoteName(pitch)}
+                    </span>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 left-22 w-0.5 bg-accent-soft opacity-0 group-focus-within/row:opacity-100"
+                  />
+                  <div
+                    className="relative grid flex-1"
+                    style={{ gridTemplateColumns: `repeat(${steps}, minmax(1.75rem, 1fr))` }}
+                  >
+                    {Array.from({ length: steps }, (_, step) => {
+                      const tick = step * TICKS_PER_STEP;
+                      const active = hasPitchAt(channel.notes, tick, pitch);
+                      const marqueeCell = inMarquee(step, pitch);
+                      const isPlayhead = activeStep === step;
+                      return (
+                        <button
+                          key={step}
+                          type="button"
+                          data-step={step}
+                          data-pitch={pitch}
+                          data-playhead={isPlayhead ? 'true' : undefined}
+                          onClick={() => handleCell(step, pitch)}
+                          onDoubleClick={() => deletePitchAt(step, pitch)}
+                          onContextMenu={(event) => {
                             event.preventDefault();
-                            event.stopPropagation();
-                            const rowEl = event.currentTarget.parentElement?.parentElement;
-                            const rowWidth = rowEl?.getBoundingClientRect().width ?? steps * 26;
-                            setSelectedIds([note.id]);
-                            resizeDrag.current = {
-                              noteId: note.id,
-                              startX: event.clientX,
-                              startDuration: note.durationTicks,
-                              stepWidth: rowWidth / steps,
-                            };
+                            deletePitchAt(step, pitch);
                           }}
-                          className="pointer-events-auto ml-auto h-full w-2 cursor-ew-resize rounded-r bg-white/25 opacity-70 transition-opacity hover:opacity-100"
+                          onPointerDown={(event) => {
+                            if (event.button !== 0) return;
+                            skipClick.current = false;
+                            drag.current = {
+                              anchorStep: step,
+                              anchorPitch: pitch,
+                              step,
+                              pitch,
+                              moved: false,
+                            };
+                            setMarquee({ anchorStep: step, anchorPitch: pitch, step, pitch });
+                          }}
+                          aria-label={`${midiNoteName(pitch)} step ${step + 1}`}
+                          aria-pressed={active}
+                          className="relative h-7 w-full border-l border-t border-transparent transition-colors hover:outline-solid hover:outline-1 hover:-outline-offset-1 hover:outline-ink-2/50 focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-soft"
+                          style={{
+                            borderLeftColor: guideColor(step),
+                            borderTopColor: 'color-mix(in oklab, var(--ink-1) 5%, transparent)',
+                            ...(marqueeCell
+                              ? {
+                                  backgroundColor: `color-mix(in oklab, ${accent} 20%, transparent)`,
+                                  outline: `1px solid ${accent}`,
+                                  outlineOffset: '-1px',
+                                  zIndex: 1,
+                                }
+                              : undefined),
+                            ...(isPlayhead && !marqueeCell
+                              ? { backgroundColor: `color-mix(in oklab, ${accent} 12%, transparent)` }
+                              : undefined),
+                          }}
                         />
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+
+                    {rowNotes.map((note) => {
+                      const effectiveDuration =
+                        resizePreview?.noteId === note.id
+                          ? resizePreview.durationTicks
+                          : note.durationTicks;
+                      const startStep = note.tick / TICKS_PER_STEP;
+                      const spanSteps = Math.max(
+                        1,
+                        Math.min(steps - startStep, effectiveDuration / TICKS_PER_STEP),
+                      );
+                      const noteSelected = selectedIds.includes(note.id);
+                      const velocityAlpha = Math.round(
+                        38 + Math.max(0, Math.min(1, note.velocity[0] ?? 0.8)) * 52,
+                      );
+                      return (
+                        <div
+                          key={note.id}
+                          aria-hidden
+                          className="pointer-events-none absolute inset-y-0.5 flex items-center overflow-hidden rounded-tag border"
+                          style={{
+                            left: `${(startStep / steps) * 100}%`,
+                            width: `calc(${(spanSteps / steps) * 100}% - 1px)`,
+                            borderColor: noteSelected
+                              ? 'var(--ink-1)'
+                              : `color-mix(in oklab, ${channelHue} 70%, transparent)`,
+                            background: `color-mix(in oklab, ${channelHue} ${velocityAlpha}%, transparent)`,
+                          }}
+                        >
+                          <span
+                            role="separator"
+                            aria-label={`Resize ${midiNoteName(pitch)} note`}
+                            title="Drag right edge to resize note duration"
+                            onPointerDown={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              const rowEl = event.currentTarget.parentElement?.parentElement;
+                              const rowWidth = rowEl?.getBoundingClientRect().width ?? steps * 26;
+                              setSelectedIds([note.id]);
+                              resizeDrag.current = {
+                                noteId: note.id,
+                                startX: event.clientX,
+                                startDuration: note.durationTicks,
+                                stepWidth: rowWidth / steps,
+                              };
+                            }}
+                            className="pointer-events-auto ml-auto h-full w-2.5 cursor-ew-resize bg-ink-1/20 transition-colors hover:bg-ink-1/45"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
               );
             })}
+
+            {channel.notes.length === 0 ? (
+              <div className="pointer-events-none absolute inset-x-0 top-7 bottom-0 z-10 flex items-center justify-center p-4">
+                <div className="pointer-events-auto flex max-w-xs flex-col items-center gap-3 rounded-card border border-hairline bg-surface-raised px-4 py-4 text-center shadow-float">
+                  <p className="pd-body text-ink-2">
+                    {channel.name} has no notes yet — the grid is free.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={drawStarterNote}
+                    className="pd-btn pd-btn-secondary h-8 gap-1.5"
+                  >
+                    <Plus size={14} /> Draw a note
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
 
         <footer
           data-dialog-footer="true"
-          className="border-t border-white/[0.08] bg-deck-900/70 px-4 py-2.5 font-mono text-[11px] text-muted"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-hairline bg-surface-panel px-3 py-2 sm:px-5"
         >
-          {recording
-            ? `Recording at step ${cursor + 1} · ${midiStatus?.label ?? (isMidiSupported() ? 'MIDI ready' : 'QWERTY only')}`
-            : selectedEvent
-              ? `${selectedEvent.pitch.map(midiNoteName).join(' ')} · ${Math.round((selectedEvent.tick / TICKS_PER_QUARTER) * 100) / 100} beats · ${Math.round(selectedEvent.velocity[0] * 100)}%`
-              : 'Scale-locked rows · chords are real polyphonic notes'}
+          <p className="pd-body text-ink-2">
+            {recording
+              ? `Recording at step ${cursor + 1} · ${midiStatus?.label ?? (isMidiSupported() ? 'MIDI ready' : 'QWERTY only')}`
+              : selectedEvent
+                ? `${selectedEvent.pitch.map(midiNoteName).join(' ')} · ${Math.round((selectedEvent.tick / TICKS_PER_QUARTER) * 100) / 100} beats · ${Math.round(selectedEvent.velocity[0] * 100)}%`
+                : 'Scale-locked rows · chords are real polyphonic notes'}
+          </p>
+          <span className="ml-auto hidden text-sm text-ink-3 lg:block">
+            Drag to marquee · right/dbl-click delete · ⌘A/⌘C/⌘V · Arrows move
+          </span>
         </footer>
       </section>
     </div>
