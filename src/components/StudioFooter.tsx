@@ -37,15 +37,28 @@ export function StudioFooter({
   const liveSectionBars = playhead?.sectionBars || sectionBars;
 
   return (
-    <footer className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-muted">
+    <footer className="mt-3 flex min-h-7 flex-wrap items-center gap-x-4 gap-y-1 border-t border-hairline pt-1.5 text-sm text-ink-3">
       <span className="font-medium" style={{ color: footerAccent }}>
         {personaName} deck · {visualizerLabel}
       </span>
-      <span className="font-mono tabular-nums">
-        {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : 'Ready'}
+      <span>
+        {livePlaying ? (
+          <>
+            {liveSectionName} · bar{' '}
+            <span className="pd-num">
+              {liveBar}/{liveSectionBars}
+            </span>
+          </>
+        ) : (
+          'Ready'
+        )}
       </span>
-      <span className="font-mono tabular-nums">Kept motifs ×{keeps}</span>
-      <span className="font-mono tabular-nums">Projects ×{projects}</span>
+      <span>
+        Kept motifs <span className="pd-num">{keeps}</span>
+      </span>
+      <span>
+        Projects <span className="pd-num">{projects}</span>
+      </span>
       <span>
         {bridgeStatus === 'online'
           ? 'Agent bridge live'
@@ -55,7 +68,9 @@ export function StudioFooter({
               ? 'Static build · demo ready'
               : 'Agent bridge offline'}
       </span>
-      <span className="ml-auto font-mono text-[10px]">v2.0 · Universal Studio</span>
+      <span className="ml-auto">
+        <span className="pd-num">v2.0</span> · Universal Studio
+      </span>
     </footer>
   );
 }
