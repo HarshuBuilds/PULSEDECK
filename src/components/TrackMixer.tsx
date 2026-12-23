@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dices, Flame, Headphones, Lock, LockOpen, SlidersHorizontal, Sparkles, VolumeX } from 'lucide-react';
+import {
+  Dices,
+  Flame,
+  Headphones,
+  Lock,
+  LockOpen,
+  MoreHorizontal,
+  Sparkles,
+  Trash2,
+  VolumeX,
+} from 'lucide-react';
 import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
 import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
 import { generateEuclidean } from '../music/groove';
@@ -13,7 +23,7 @@ import {
   type StepEvent,
   type TrackId,
 } from '../types/studio';
-import { LevelMeter } from './LevelMeter';
+import { CHANNEL_HUE, LevelMeter, hueForTrack } from './LevelMeter';
 
 interface TrackMeta {
   code: string;
@@ -183,6 +193,19 @@ function drumGlyph(event: StepEvent): string {
   return event.accent ? 'O' : 'H';
 }
 
+/** A quiet 28px icon toggle: the console's whole vocabulary for a state switch. */
+const toggleClass = (on: boolean, tone: 'danger' | 'live' | 'warn' | 'neutral'): string => {
+  const base =
+    'flex h-7 w-7 items-center justify-center rounded-control border transition-colors duration-150';
+  if (!on) {
+    return `${base} border-hairline text-ink-2 hover:border-hairline hover:bg-surface-raised hover:text-ink-1`;
+  }
+  if (tone === 'danger') return `${base} border-danger/60 bg-danger/10 text-danger`;
+  if (tone === 'live') return `${base} border-live/60 bg-live/10 text-live`;
+  if (tone === 'warn') return `${base} border-warn/60 bg-warn/10 text-warn`;
+  return `${base} border-hairline bg-surface-raised text-ink-1`;
+};
+
 export interface TrackMixerProps {
   tracks: Record<TrackId, StepEvent[]>;
   scale: ScaleName;
@@ -217,12 +240,10 @@ export interface TrackMixerProps {
 export function TrackMixer({
   tracks,
   scale,
-  accent,
   playing,
   liveStep,
   activeSection,
   mix,
-  channels,
   engine,
   locks,
   lengths,
@@ -233,7 +254,6 @@ export function TrackMixer({
   onEvolve,
   onCycleLength,
   onMixChange,
-  onChannelChange,
   onKeep,
   onSelect,
   onToggleLock,
@@ -252,6 +272,7 @@ export function TrackMixer({
   } | null>(null);
   const keepTimer = useRef<number | null>(null);
   const [kept, setKept] = useState<TrackId | null>(null);
+  const [menuFor, setMenuFor] = useState<TrackId | null>(null);
 
   useEffect(() => {
     const endDrag = () => {
@@ -275,6 +296,20 @@ export function TrackMixer({
       if (keepTimer.current !== null) window.clearTimeout(keepTimer.current);
     };
   }, [onStepEdit]);
+
+  useEffect(() => {
+    if (menuFor === null) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
+      setMenuFor(null);
+    };
+    window.addEventListener('keydown', close);
+    window.addEventListener('pointerdown', close);
+    return () => {
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('pointerdown', close);
+    };
+  }, [menuFor]);
 
   const flashKeep = (trackId: TrackId) => {
     setKept(trackId);
@@ -353,22 +388,29 @@ export function TrackMixer({
 
   return (
     <section aria-label="Instrument tracks">
-      <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Instrument tracks</h2>
-        <span className="hidden text-[11px] text-muted sm:inline">
-          Click or drag pads · Alt-drag velocity · 1–4 mute · M mutate
+      <header className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="pd-head text-ink-1">Instrument tracks</h2>
+        <p className="pd-hint hidden sm:block">
+          Click or drag pads · alt-drag sets velocity · keys 1–4 mute
+        </p>
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          <span
+            className={`pd-lamp ${isPlaying ? 'pd-lamp-live' : ''}`}
+            aria-hidden
+          />
+          <span className="pd-hint">
+            {isPlaying ? `Live · ${activeSection?.name ?? '—'}` : 'Press play to audition edits'}
+          </span>
         </span>
-        <span className="ml-auto font-mono text-[11px] text-muted">
-          {isPlaying ? `Live · ${activeSection?.name ?? '—'}` : 'Press Play to audition edits'}
-        </span>
-      </div>
+      </header>
 
       <div className="grid gap-3 md:grid-cols-2">
         {TRACK_IDS.map((trackId) => {
           const meta = TRACK_META[trackId];
           const steps = tracks[trackId];
           const laneMix = mix[trackId];
-          const channel = channels[trackId];
+          const hue = hueForTrack(trackId);
+          const hueValue = CHANNEL_HUE[hue];
           const inSection = activeSection?.activeTracks.includes(trackId) ?? true;
           const liveStepForLane = activeStep % Math.max(1, lengths[trackId]);
           const hits = steps.filter((event) => event.active).length;
@@ -376,153 +418,65 @@ export function TrackMixer({
           const isSelected = selected === trackId;
           const locked = locks[trackId];
           const flashSteps = flash && flash.trackId === trackId ? new Set(flash.steps) : null;
+          const menuOpen = menuFor === trackId;
 
           return (
             <article
               key={trackId}
               data-agent-target={`track-${trackId}`}
               data-selected={isSelected || undefined}
-              className="deck-skin deck-panel relative overflow-hidden rounded-2xl border bg-deck-900/80 p-3.5 transition-colors"
-              style={{
-                borderColor: keptNow
-                  ? `${accent}99`
+              className={`relative rounded-card border bg-surface-panel p-3 transition-colors duration-150 ${
+                keptNow
+                  ? 'border-warn'
                   : isSelected
-                    ? `${accent}70`
-                    : 'rgba(255,255,255,0.08)',
-                boxShadow: keptNow
-                  ? `0 0 46px -20px ${accent}`
-                  : isSelected
-                    ? `inset 0 0 40px -30px ${accent}`
-                    : undefined,
-              }}
+                    ? 'border-accent'
+                    : 'border-hairline'
+              }`}
             >
-              <header className="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenEditor(trackId)}
-                  className="min-w-0 text-left"
-                  title={`Open the ${meta.name} instrument editor`}
-                >
-                  <p className="flex items-center gap-1.5 font-mono text-[10px] text-muted">
-                    <span>{meta.code}</span>
-                    <span>·</span>
-                    <span>{meta.voice}</span>
-                    {isSelected ? (
-                      <span style={{ color: accent }} aria-hidden>
-                        ◆
-                      </span>
-                    ) : null}
-                  </p>
-                  <h3 className="mt-0.5 truncate text-[14px] font-bold tracking-wide text-ink">
-                    {meta.name}
-                  </h3>
-                </button>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onToggleLock(trackId)}
-                    aria-pressed={locked}
-                    aria-label={locked ? `Unlock ${meta.name} for the agent` : `Lock ${meta.name} from the agent`}
-                    title={
-                      locked
-                        ? 'Locked: agents cannot rewrite this instrument'
-                        : 'Lock from agent edits'
-                    }
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border transition-colors"
-                    style={{
-                      borderColor: locked ? 'rgba(229,176,79,0.55)' : 'rgba(255,255,255,0.12)',
-                      background: locked ? 'rgba(229,176,79,0.12)' : 'rgba(255,255,255,0.02)',
-                      color: locked ? 'var(--color-warn)' : 'var(--color-muted)',
-                    }}
-                  >
-                    {locked ? <Lock size={12} /> : <LockOpen size={12} />}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onMixChange(trackId, { muted: !laneMix.muted })}
-                    aria-pressed={laneMix.muted}
-                    aria-label={`Mute ${meta.name}`}
-                    title="Mute this track"
-                    className={`flex h-7 items-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors ${
-                      laneMix.muted
-                        ? 'border-red-400/60 bg-red-500/18 text-red-200'
-                        : 'border-white/12 bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
-                    }`}
-                  >
-                    <VolumeX size={11} />
-                    M
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onMixChange(trackId, { soloed: !laneMix.soloed })}
-                    aria-pressed={laneMix.soloed}
-                    aria-label={`Solo ${meta.name}`}
-                    title="Solo this track"
-                    className={`flex h-7 items-center gap-1 rounded-lg border px-2 font-mono text-[11px] font-semibold transition-colors ${
-                      laneMix.soloed
-                        ? 'border-amber-300/60 bg-amber-300/18 text-amber-100'
-                        : 'border-white/12 bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
-                    }`}
-                  >
-                    <Headphones size={11} />
-                    S
-                  </button>
-                </div>
+              <header className="flex items-center gap-2">
+                <span
+                  className="pd-lamp shrink-0"
+                  style={{ background: hueValue }}
+                  aria-hidden
+                />
+                <h3 className="pd-head min-w-0 flex-1 text-ink-1">{meta.name}</h3>
+                <span className="pd-num shrink-0 text-ink-2">{hits} hits</span>
               </header>
 
-              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                <label className="flex items-center gap-2" title="Channel volume">
-                  <span className="w-7 shrink-0 font-mono text-[10px] font-medium text-muted">VOL</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={150}
-                    value={Math.round(channel.volume * 100)}
-                    onChange={(event) =>
-                      onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
-                    }
-                    onDoubleClick={() => onChannelChange(trackId, { volume: 1 })}
-                    aria-label={`${meta.name} volume`}
-                    title="Double-click to reset to 100%"
-                    className="min-w-0 flex-1"
-                    style={{ accentColor: accent }}
-                  />
-                  <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">
-                    {Math.round(channel.volume * 100)}%
-                  </span>
-                </label>
-                <label className="flex items-center gap-2" title="Stereo pan · L → R">
-                  <span className="w-7 shrink-0 font-mono text-[10px] font-medium text-muted">PAN</span>
-                  <input
-                    type="range"
-                    min={-100}
-                    max={100}
-                    value={Math.round(channel.pan * 100)}
-                    onChange={(event) =>
-                      onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
-                    }
-                    onDoubleClick={() => onChannelChange(trackId, { pan: 0 })}
-                    aria-label={`${meta.name} pan`}
-                    title="Double-click to center pan"
-                    className="min-w-0 flex-1"
-                    style={{ accentColor: accent }}
-                  />
-                  <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted">
-                    {Math.round(channel.pan * 100) === 0
-                      ? 'C'
-                      : `${channel.pan < 0 ? 'L' : 'R'}${Math.abs(Math.round(channel.pan * 100))}`}
-                  </span>
-                </label>
+              <p className="pd-hint mt-0.5">{meta.voice}</p>
+
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => onCycleLength(trackId)}
+                  aria-label={`${meta.name} pattern length, ${lengths[trackId]} steps`}
+                  title="Pattern length — click to cycle 16 → 8 → 4 → 2 → 1 steps; the lane loops inside the bar"
+                  className="pd-num -ml-1 min-h-7 rounded-tag px-1 text-ink-1 transition-colors duration-150 hover:bg-surface-raised"
+                >
+                  {lengths[trackId]} steps
+                </button>
+                {laneMix.muted ? (
+                  <span className="pd-hint text-danger">muted</span>
+                ) : !inSection ? (
+                  <span className="pd-hint text-warn">section mute</span>
+                ) : laneMix.soloed ? (
+                  <span className="pd-hint text-live">solo</span>
+                ) : null}
+                {locked ? <span className="pd-hint text-warn">agent locked</span> : null}
+                {flashSteps ? <span className="pd-hint text-warn">agent edited</span> : null}
               </div>
 
-              <div className="mt-2">
-                <LevelMeter engine={engine} trackId={trackId} playing={isPlaying} accent={accent} />
+              <div className="mt-1.5">
+                <LevelMeter
+                  engine={engine}
+                  trackId={trackId}
+                  playing={isPlaying}
+                  hue={hue}
+                  showValue
+                />
               </div>
 
-              <div className="mt-2.5 grid grid-cols-8 gap-1 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
+              <div className="mt-2 grid grid-cols-8 gap-1">
                 {steps.map((event) => {
                   const active = event.active;
                   const live =
@@ -534,8 +488,9 @@ export function TrackMixer({
                     trackId === 'drums'
                       ? drumGlyph(event)
                       : `${note ?? (active ? '•' : '·')}${active && event.glide ? '↗' : ''}`;
-                  const altGroup = Math.floor(event.step / 4) % 2 === 1;
+                  const beatEdge = event.step % 4 === 0 && event.step % 8 !== 0;
                   const beyondLoop = event.step >= lengths[trackId];
+                  const fillPercent = Math.round(46 + Math.min(1, event.velocity) * 38);
 
                   return (
                     <button
@@ -559,151 +514,166 @@ export function TrackMixer({
                         if (trackId === 'bass808' && clickEvent.shiftKey) toggleGlide(event);
                         else paint(trackId, event.step, !event.active, event);
                       }}
-                      className={`relative flex h-11 select-none flex-col justify-between overflow-hidden rounded-md border px-0.5 py-1 text-left font-mono transition-colors duration-75 ${
+                      className={`relative flex h-8 select-none items-center justify-center rounded-control border text-sm font-semibold leading-none transition-colors duration-75 ${
                         active
-                          ? 'border-white/20'
-                          : altGroup
-                            ? 'border-white/[0.07] bg-white/[0.03] hover:border-white/20'
-                            : 'border-white/[0.05] bg-deck-950/60 hover:border-white/20'
-                      } ${beyondLoop ? 'opacity-40' : ''}`}
-                      style={{
-                        ...(active
+                          ? 'border-transparent text-surface-page'
+                          : 'border-hairline bg-surface-well text-ink-3 hover:border-hairline hover:text-ink-1'
+                      } ${live ? 'outline outline-1 -outline-offset-1 outline-ink-1' : ''} ${
+                        flashed ? 'outline outline-1 -outline-offset-1 outline-warn' : ''
+                      } ${beyondLoop ? 'opacity-45' : ''}`}
+                      style={
+                        active
                           ? {
-                              borderColor: `${accent}88`,
-                              background: `linear-gradient(180deg, ${accent}38, ${accent}10)`,
+                              background: `color-mix(in oklab, ${hueValue} ${fillPercent}%, var(--surface-well))`,
                             }
-                          : undefined),
-                        ...(live
-                          ? {
-                              borderColor: accent,
-                              boxShadow: `inset 0 0 16px -2px ${accent}`,
-                              background: `${accent}3c`,
-                            }
-                          : undefined),
-                        ...(flashed
-                          ? {
-                              borderColor: 'var(--color-warn)',
-                              boxShadow: '0 0 12px -2px var(--color-warn)',
-                            }
-                          : undefined),
-                      }}
+                          : undefined
+                      }
                     >
-                      <span className="flex w-full items-center justify-between leading-none">
-                        <span className={`text-[8px] tabular-nums ${active ? 'text-zinc-200' : 'text-zinc-500'}`}>
-                          {String(event.step + 1).padStart(2, '0')}
-                        </span>
-                        {active && event.accent ? (
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
-                        ) : null}
-                      </span>
-
-                      <span
-                        className="truncate text-[10px] font-semibold leading-none"
-                        style={{ color: active ? '#ffffff' : 'rgba(255,255,255,0.22)' }}
-                      >
-                        {glyph}
-                      </span>
-
-                      <span
-                        className="h-[3px] w-full rounded-full"
-                        style={{
-                          background: active ? accent : 'rgba(255,255,255,0.08)',
-                          opacity: active ? 0.4 + 0.6 * event.velocity : 1,
-                        }}
-                      />
+                      {beatEdge ? (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-y-1.5 -left-1 w-px bg-hairline"
+                        />
+                      ) : null}
+                      <span className="pointer-events-none">{glyph}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <footer className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted">
-                  <span className="tabular-nums">{hits} hits</span>
-                  <button
-                    type="button"
-                    onClick={() => onCycleLength(trackId)}
-                    aria-label={`${meta.name} pattern length, ${lengths[trackId]} steps`}
-                    title="Pattern length — click to cycle 16 → 8 → 4 → 2 → 1 steps; the lane loops inside the bar"
-                    className="rounded-md border border-white/12 bg-white/[0.03] px-1.5 py-0.5 text-[10px] font-medium text-ink transition-colors hover:border-white/30"
-                  >
-                    {lengths[trackId]} st
-                  </button>
-                  {laneMix.muted ? (
-                    <span className="text-red-300">muted</span>
-                  ) : !inSection ? (
-                    <span className="text-[color:var(--color-warn)]">section mute</span>
-                  ) : laneMix.soloed ? (
-                    <span className="text-amber-200">solo</span>
-                  ) : null}
-                  {locked ? (
-                    <span className="text-[color:var(--color-warn)]">agent locked</span>
-                  ) : null}
-                  {flashSteps ? <span className="text-amber-200">agent edited</span> : null}
-                </div>
+              <footer className="mt-2.5 flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onMixChange(trackId, { muted: !laneMix.muted })}
+                  aria-pressed={laneMix.muted}
+                  aria-label={`Mute ${meta.name}`}
+                  title="Mute this track"
+                  className={toggleClass(laneMix.muted, 'danger')}
+                >
+                  <VolumeX size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onMixChange(trackId, { soloed: !laneMix.soloed })}
+                  aria-pressed={laneMix.soloed}
+                  aria-label={`Solo ${meta.name}`}
+                  title="Solo this track"
+                  className={toggleClass(laneMix.soloed, 'live')}
+                >
+                  <Headphones size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleLock(trackId)}
+                  aria-pressed={locked}
+                  aria-label={locked ? `Unlock ${meta.name} for the agent` : `Lock ${meta.name} from the agent`}
+                  title={locked ? 'Locked: agents cannot rewrite this instrument' : 'Lock from agent edits'}
+                  className={toggleClass(locked, 'warn')}
+                >
+                  {locked ? <Lock size={15} /> : <LockOpen size={15} />}
+                </button>
 
-                <div className="flex flex-wrap items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onClear(trackId)}
-                    className="h-7 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
-                    title="Clear every step on this lane"
-                  >
-                    Clear
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onMutate(trackId)}
-                    className="flex h-7 items-center gap-1 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
-                    title="Generate a fresh variation for this track"
-                  >
-                    <Dices size={11} />
-                    Mutate
-                  </button>
-                  {onEvolve ? (
+                <span className="ml-auto flex items-center gap-1">
+                  <span className="relative">
                     <button
                       type="button"
-                      onClick={() => onEvolve(trackId)}
-                      className="flex h-7 items-center gap-1 rounded-lg border border-white/12 bg-white/[0.02] px-2 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      title="Rule-scored genetic search optimizing groove, harmony and 6-band mix clearance"
+                      onClick={() => setMenuFor(menuOpen ? null : trackId)}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      aria-label={`More actions for ${meta.name}`}
+                      title="Generate, keep or clear this pattern"
+                      className={toggleClass(menuOpen, 'neutral')}
                     >
-                      <Sparkles size={11} />
-                      Evolve
+                      <MoreHorizontal size={15} />
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => flashKeep(trackId)}
-                    className="flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium transition-colors"
-                    style={{
-                      borderColor: keptNow ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                      background: keptNow ? `${accent}1c` : 'rgba(255,255,255,0.02)',
-                      color: keptNow ? accent : 'var(--color-muted)',
-                    }}
-                    title="Keep this pattern as a taste preference"
-                  >
-                    <Flame size={11} />
-                    {keptNow ? 'Kept' : 'Keep'}
-                  </button>
+                    {menuOpen ? (
+                      <div
+                        role="menu"
+                        aria-label={`${meta.name} pattern actions`}
+                        className="pd-float absolute bottom-full right-0 z-20 mb-1 w-44 p-1"
+                        onPointerDown={(event) => event.stopPropagation()}
+                      >
+                        <MenuItem
+                          icon={<Dices size={15} />}
+                          label="Mutate"
+                          onSelect={() => {
+                            setMenuFor(null);
+                            onMutate(trackId);
+                          }}
+                        />
+                        {onEvolve ? (
+                          <MenuItem
+                            icon={<Sparkles size={15} />}
+                            label="Evolve"
+                            onSelect={() => {
+                              setMenuFor(null);
+                              onEvolve(trackId);
+                            }}
+                          />
+                        ) : null}
+                        <MenuItem
+                          icon={<Flame size={15} />}
+                          label={keptNow ? 'Kept' : 'Keep as taste'}
+                          onSelect={() => {
+                            setMenuFor(null);
+                            flashKeep(trackId);
+                          }}
+                        />
+                        <MenuItem
+                          icon={<Trash2 size={15} />}
+                          label="Clear steps"
+                          danger
+                          onSelect={() => {
+                            setMenuFor(null);
+                            onClear(trackId);
+                          }}
+                        />
+                      </div>
+                    ) : null}
+                  </span>
+
                   <button
                     type="button"
                     onClick={() => onOpenEditor(trackId)}
-                    className="flex h-7 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors"
-                    style={{
-                      borderColor: `${accent}66`,
-                      background: `${accent}14`,
-                      color: accent,
-                    }}
-                    title={`Open the ${meta.name} editor`}
+                    title={`Open the ${meta.name} instrument editor`}
+                    className="pd-btn pd-btn-ghost h-8 px-2.5"
                   >
-                    <SlidersHorizontal size={11} />
                     Edit
                   </button>
-                </div>
+                </span>
               </footer>
             </article>
           );
         })}
       </div>
     </section>
+  );
+}
+
+function MenuItem({
+  icon,
+  label,
+  onSelect,
+  danger,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onSelect: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onSelect}
+      className={`flex h-8 w-full items-center gap-2 rounded-control px-2 text-left text-body transition-colors duration-150 hover:bg-surface-raised ${
+        danger ? 'text-danger' : 'text-ink-1'
+      }`}
+    >
+      <span className="text-ink-2" aria-hidden>
+        {icon}
+      </span>
+      {label}
+    </button>
   );
 }

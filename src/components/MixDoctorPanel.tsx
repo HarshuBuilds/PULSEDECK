@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ScanLine, Sparkles } from 'lucide-react';
+import { ScanLine, Sparkles } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import { STRIP_HIGH_HZ, STRIP_LOW_HZ, STRIP_MID_HZ } from '../audio/channelStrip';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../audio/mixDoctor';
 import { channelStripOf, NEUTRAL_CHANNEL_STRIP, type ChannelStrip, type TrackChannel } from '../types/universal';
 import { computeLevelMatch, describeLevelMatch, type LevelMatchResult } from '../audio/levelMatch';
+import { CHANNEL_HUE, hueForRole } from './LevelMeter';
 
 const LOG_MIN = Math.log10(MIX_MIN_HZ);
 const LOG_MAX = Math.log10(MIX_MAX_HZ);
@@ -74,7 +75,6 @@ async function collectSamples(analyser: AnalyserNode): Promise<Float32Array> {
 export function MixDoctorPanel({
   engine,
   playing,
-  accent,
   channels,
   onStrip,
 }: {
@@ -107,6 +107,9 @@ export function MixDoctorPanel({
   );
   const isMaster = !channel;
   const sourceLabel = channel?.name ?? 'Master bus';
+  /** The spectrum is this source's signal, so it takes the source's hue. */
+  const hueKey = channel ? hueForRole(channel.role) : 'aux';
+  const hue = CHANNEL_HUE[hueKey];
   const strip = channelStripOf(channel);
   const stripRef = useRef(strip);
   stripRef.current = strip;
@@ -246,12 +249,16 @@ export function MixDoctorPanel({
         }
         ctx2d.lineTo(width, plotBottom);
         ctx2d.closePath();
+        // The spectrum is the source's own signal, so it carries the source's
+        // hue — never the interaction accent, which belongs to one action only.
+        const hueHex =
+          getComputedStyle(canvas).getPropertyValue(`--ch-${hueKey}`).trim() || '#c9ceda';
         const fill = ctx2d.createLinearGradient(0, plotTop, 0, plotBottom);
-        fill.addColorStop(0, `${accent}66`);
-        fill.addColorStop(1, `${accent}05`);
+        fill.addColorStop(0, `${hueHex}59`);
+        fill.addColorStop(1, `${hueHex}08`);
         ctx2d.fillStyle = fill;
         ctx2d.fill();
-        ctx2d.strokeStyle = `${accent}cc`;
+        ctx2d.strokeStyle = `${hueHex}cc`;
         ctx2d.lineWidth = 1.2;
         ctx2d.stroke();
       } else {
@@ -274,10 +281,10 @@ export function MixDoctorPanel({
           if (x === 0) ctx2d.moveTo(x, y);
           else ctx2d.lineTo(x, y);
         }
-        // Processed curve in mint, like the rack's "after" trace: it reads on
-        // top of the orange spectrum without competing with the handle accent.
-        ctx2d.strokeStyle = '#7ee2b8';
-        ctx2d.globalAlpha = 0.9;
+        // The applied curve is machined ink, not a third hue: it reads on top of
+        // the tinted spectrum without competing with the fault lamps.
+        ctx2d.strokeStyle = 'rgba(242,243,247,0.65)';
+        ctx2d.globalAlpha = 1;
         ctx2d.lineWidth = 1.4;
         ctx2d.stroke();
         ctx2d.globalAlpha = 1;
@@ -300,9 +307,9 @@ export function MixDoctorPanel({
         ctx2d.fill();
       }
 
-      // Frequency labels sit below the plot, like a rack faceplate.
-      ctx2d.fillStyle = 'rgba(255,255,255,0.32)';
-      ctx2d.font = '9px ui-monospace, monospace';
+      // Frequency ticks sit below the plot, like a rack faceplate.
+      ctx2d.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx2d.font = '10px "JetBrains Mono", ui-monospace, monospace';
       for (const hz of GRID_FREQS) {
         const x = xForHz(hz);
         if (x < 12 || x > width - 14) continue;
@@ -312,7 +319,7 @@ export function MixDoctorPanel({
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [engine, channel, playing, pins, accent]);
+  }, [engine, channel, playing, pins, hueKey]);
 
   const scanSource = async () => {
     if (scanning) return;
@@ -402,43 +409,45 @@ export function MixDoctorPanel({
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
   };
+  const faultColor = (pin: MixFaultPin): string => {
+    const result = verdicts[pin.id];
+    if (result?.verdict === 'resolved') return 'var(--signal-live)';
+    if (result?.verdict === 'worsened') return 'var(--signal-danger)';
+    return pin.severity === 'warn' ? 'var(--signal-warn)' : 'var(--ink-2)';
+  };
 
-  const emptyText = hasScanned
-    ? `Scan found no faults · ${channel ? 'this channel is already clean' : 'the master bus is clean'}`
-    : isMaster
-      ? channels.length > 0
-        ? 'No scan yet · press SCAN · pick a channel to fix its mix'
-        : 'No dynamic channel yet · the master bus is analysed here'
-      : playing
-        ? 'No scan yet · press SCAN to inspect this channel'
-        : 'Press play, then SCAN to inspect this channel';
+  const faultState = hasScanned
+    ? pins.length > 0
+      ? `${pins.length} fault${pins.length === 1 ? '' : 's'} on ${sourceLabel}`
+      : `${sourceLabel} is clean`
+    : `${sourceLabel} · not scanned`;
+  const scanLabel = isMaster ? 'Scan master bus' : `Scan ${sourceLabel}`;
+
+  const emptySentence = isMaster
+    ? channels.length > 0
+      ? 'Scan the master bus to find what is wrong across the whole mix, then open the channel that carries it.'
+      : 'The master bus is analysed here. Scan it for mud, harshness and rumble before a bounce.'
+    : playing
+      ? `Scan ${sourceLabel} to see its EQ balance and the faults worth fixing.`
+      : `Press play, then scan ${sourceLabel} to see its EQ balance and faults.`;
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-ink">
-          <Activity size={12} style={{ color: accent }} /> Mix Doctor
-        </h3>
-        <span
-          className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em]"
-          style={{ borderColor: `${accent}55`, color: accent }}
-        >
-          Spectrum
-        </span>
-        <span className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-          {sourceLabel}
-          {pins.length > 0
-            ? ` · ${pins.length} fault${pins.length === 1 ? '' : 's'}`
-            : hasScanned
-              ? ' · clean'
-              : ' · no scan'}
-        </span>
-        <div className="ml-auto flex items-center gap-1.5">
+    <section aria-label="Mix Doctor" className="rounded-card border border-hairline bg-surface-raised p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="pd-lamp shrink-0" style={{ background: hue }} aria-hidden />
+          <h3 className="pd-head shrink-0">Mix Doctor</h3>
+          <span className="pd-hint min-w-0 truncate">
+            {faultState}
+            {!playing ? ' · press play to arm' : ''}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={channel?.id ?? MASTER_ID}
             onChange={(event) => setSelectedId(event.target.value)}
             aria-label="Mix Doctor channel"
-            className="max-w-[132px] rounded-md border border-white/[0.12] bg-deck-900 px-2 py-1 font-mono text-[10px] text-ink outline-none"
+            className="pd-well h-8 max-w-[184px] rounded-control px-2.5 text-sm text-ink-1 outline-none"
           >
             {channels.map((entry) => (
               <option key={entry.id} value={entry.id}>
@@ -447,248 +456,236 @@ export function MixDoctorPanel({
             ))}
             <option value={MASTER_ID}>Master bus</option>
           </select>
+          {hasScanned ? (
+            <button
+              type="button"
+              onClick={() => void scanSource()}
+              disabled={scanning || !playing}
+              className="pd-btn pd-btn-secondary"
+              title={playing ? `Scan ${sourceLabel} again` : 'Press play to scan'}
+            >
+              <ScanLine size={14} />
+              {scanning ? 'Listening…' : 'Scan again'}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {!hasScanned ? (
+        <div className="pd-well mt-3 flex flex-wrap items-center justify-between gap-3 px-4 py-5">
+          <p className="pd-body max-w-[58ch] text-ink-2">{emptySentence}</p>
           <button
             type="button"
             onClick={() => void scanSource()}
             disabled={scanning || !playing}
-            className="flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-            style={{
-              color: playing ? accent : 'var(--color-muted)',
-              borderColor: playing ? `${accent}66` : 'rgba(255,255,255,0.12)',
-              backgroundColor: playing ? `${accent}12` : 'transparent',
-            }}
+            className="pd-btn pd-btn-secondary"
             title={playing ? `Scan ${sourceLabel} for mix faults` : 'Press play to scan'}
           >
-            <ScanLine size={11} /> {scanning ? 'listening' : 'scan'}
+            <ScanLine size={14} />
+            {scanning ? 'Listening…' : scanLabel}
           </button>
         </div>
-      </div>
-
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {channel ? (
-          <span className="flex items-center gap-1" role="group" aria-label="Listen switch">
-            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">listen</span>
-            {(['saved', 'raw', 'fixed'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => void applyListen(mode)}
-                disabled={mode === 'fixed' && pins.length === 0}
-                className="rounded-full border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-                style={{
-                  borderColor: listen === mode ? `${accent}99` : 'rgba(255,255,255,0.14)',
-                  backgroundColor: listen === mode ? `${accent}1f` : 'transparent',
-                  color: listen === mode ? accent : 'var(--color-muted)',
-                }}
-                title={
-                  mode === 'saved'
-                    ? 'Play the saved strip'
-                    : mode === 'raw'
-                      ? 'Bypass the strip and hear the raw channel'
-                      : pins.length === 0
-                        ? 'Scan first to preview a fix'
-                        : 'Preview the merged fault fixes (not saved)'
-                }
-                aria-pressed={listen === mode}
-              >
-                {mode}
-              </button>
-            ))}
-            {listen === 'fixed' ? (
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-warn">preview only</span>
-            ) : null}
-            {listen !== 'saved' && levelMatch ? (
-              <span
-                className="font-mono text-[9px] uppercase tracking-[0.1em]"
-                style={{ color: levelMatch.matched ? 'var(--color-ok)' : 'var(--color-muted)' }}
-                title={
-                  levelMatch.matched
-                    ? `Loudness-matched preview (${levelMatch.sourceLufs} → ${levelMatch.targetLufs} LUFS, trim applied to monitor path only)`
-                    : 'No level match: one side is silent or below the loudness floor'
-                }
-                aria-label="Level match status"
-              >
-                {describeLevelMatch(levelMatch)}
-              </span>
-            ) : null}
-          </span>
-        ) : null}
-        {pins.length === 0 ? (
-          <span className="font-mono text-[10px] leading-relaxed text-muted">{emptyText}</span>
-        ) : (
-          <>
-            {pins.map((pin) => {
-              const result = verdicts[pin.id];
-              const color =
-                result?.verdict === 'resolved'
-                  ? 'var(--color-ok)'
-                  : result?.verdict === 'worsened'
-                    ? '#fca5a5'
-                    : pin.severity === 'warn'
-                      ? 'var(--color-warn)'
-                      : '#7dd3fc';
-              return (
-                <span
-                  key={pin.id}
-                  className="flex items-center gap-1.5 rounded-full border px-2 py-1 font-mono text-[10px]"
-                  style={{ borderColor: `${color}66`, backgroundColor: `${color}12`, color }}
-                  title={pin.patchPrompt}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="uppercase tracking-[0.08em]">{pin.shortLabel}</span>
-                  <span className="text-muted">{formatSigned(pin.fixDeltaDb)} dB</span>
-                  {result ? (
-                    <span className="uppercase">
-                      {result.verdict} {formatSigned(result.moveDb)}
-                    </span>
-                  ) : isMaster ? (
-                    suspects[pin.id] ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(suspects[pin.id]!.channelId)}
-                        className="rounded-full border border-current/40 px-1 uppercase transition-opacity hover:opacity-80"
-                        aria-label={`Open ${suspects[pin.id]!.channelName} in Mix Doctor`}
-                        title={`${suspects[pin.id]!.channelName} carries this fault at ${formatSigned(suspects[pin.id]!.levelDb)} dBFS. Open its strip to fix it.`}
-                      >
-                        likely {suspects[pin.id]!.channelName}
-                      </button>
-                    ) : (
-                      <span className="uppercase text-muted">no single channel</span>
-                    )
-                  ) : (
+      ) : (
+        <>
+          <div className="relative mt-3">
+            <canvas
+              ref={canvasRef}
+              className="pd-well block h-[148px] w-full sm:h-[168px]"
+              aria-label={`Spectrum and EQ for ${sourceLabel}`}
+            />
+            {channel
+              ? HANDLES.map((handle) => {
+                  const gain = strip[handle.key];
+                  return (
                     <button
+                      key={handle.key}
                       type="button"
-                      onClick={() => applyFix(pin)}
-                      className="flex items-center gap-0.5 rounded-full border border-current/40 px-1 uppercase transition-opacity hover:opacity-80"
-                      aria-label={`Fix ${pin.label} on ${sourceLabel}`}
+                      onPointerDown={(event) => startDrag(event, handle.key)}
+                      className="absolute z-10 flex h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize items-center justify-center gap-1 rounded-control border border-hairline bg-surface-raised px-1.5 text-label uppercase tracking-[0.12em] text-ink-1"
+                      style={{
+                        left: `${freqToRatio(handle.hz) * 100}%`,
+                        top: `${50 - (clamp(gain, -18, 18) / 18) * 38}%`,
+                        touchAction: 'none',
+                      }}
+                      aria-label={`${handle.label} EQ at ${formatHz(handle.hz)} Hz: ${formatSigned(gain)} dB. Drag up or down.`}
+                      title={`${handle.label} ${formatHz(handle.hz)} Hz · ${formatSigned(gain)} dB`}
                     >
-                      <Sparkles size={9} /> fix
+                      <span className="pd-lamp shrink-0" style={{ background: hue }} aria-hidden />
+                      {handle.label}
                     </button>
-                  )}
-                </span>
-              );
-            })}
-            {!isMaster && Object.keys(verdicts).length === 0 && pins.length > 1 ? (
-              <button
-                type="button"
-                onClick={applyFixAll}
-                className="rounded-full border px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80"
-                style={{
-                  borderColor: `${accent}66`,
-                  color: accent,
-                  backgroundColor: `${accent}12`,
-                }}
-              >
-                fix all
-              </button>
-            ) : null}
-          </>
-        )}
-      </div>
-
-      <div className="relative mt-2">
-        <canvas
-          ref={canvasRef}
-          className="block h-[150px] w-full rounded-lg border border-white/[0.06] bg-black/35 sm:h-[184px]"
-          aria-label={`Spectrum and EQ for ${sourceLabel}`}
-        />
-        {channel
-          ? HANDLES.map((handle) => {
-              const gain = strip[handle.key];
-              return (
-                <button
-                  key={handle.key}
-                  type="button"
-                  onPointerDown={(event) => startDrag(event, handle.key)}
-                  className="absolute z-10 flex h-5 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize items-center gap-1 rounded-full border px-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.08em]"
-                  style={{
-                    left: `${freqToRatio(handle.hz) * 100}%`,
-                    top: `${50 - (clamp(gain, -18, 18) / 18) * 38}%`,
-                    borderColor: accent,
-                    backgroundColor: 'var(--color-deck-900)',
-                    color: accent,
-                    boxShadow: `0 0 10px ${accent}55`,
-                    touchAction: 'none',
-                  }}
-                  aria-label={`${handle.label} EQ at ${formatHz(handle.hz)} Hz: ${formatSigned(gain)} dB. Drag up or down.`}
-                  title={`${handle.label} ${formatHz(handle.hz)} Hz · ${formatSigned(gain)} dB`}
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: accent }}
-                  />
-                  {handle.label}
-                </button>
-              );
-            })
-          : null}
-        <span className="pointer-events-none absolute left-1.5 top-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
-          <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{
-              backgroundColor: playing ? accent : 'var(--color-muted)',
-              boxShadow: playing ? `0 0 6px ${accent}` : undefined,
-            }}
-          />
-          {playing ? 'live' : 'idle'}
-          <span className="text-white/20">|</span> {channel ? 'EQ ±18 dB' : 'output'}
-        </span>
-      </div>
-
-      {channel ? (
-        <div className="mt-2 grid max-w-xl grid-cols-3 gap-1.5 sm:gap-3">
-          {HANDLES.map((handle) => (
-            <label
-              key={handle.key}
-              title={`${handle.label} ${formatHz(handle.hz)} Hz`}
-              className="border-l border-white/[0.08] pl-1.5 first:border-0 first:pl-0 sm:pl-2.5"
-            >
-              <span className="flex items-baseline justify-between font-mono text-[9px] text-muted">
-                <span>{handle.label}</span>
-                <span className="tabular-nums text-ink">{formatSigned(strip[handle.key])} dB</span>
-              </span>
-              <input
-                type="range"
-                min={-18}
-                max={18}
-                step={0.5}
-                value={strip[handle.key]}
-                onChange={(event) =>
-                  onStrip(channel.id, { [handle.key]: Number(event.target.value) })
-                }
-                className="mt-1 w-full"
-                style={{ accentColor: accent }}
-                aria-label={`${channel.name} ${handle.label} band gain`}
+                  );
+                })
+              : null}
+            <span className="pd-hint pointer-events-none absolute left-3 top-2 flex items-center gap-1.5">
+              <span
+                className={`pd-lamp ${playing ? 'pd-lamp-live' : ''}`}
+                aria-hidden
               />
-            </label>
-          ))}
-        </div>
-      ) : null}
+              {playing ? 'Live' : 'Idle'} · {channel ? 'EQ ±18 dB' : 'master output'}
+            </span>
+          </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-white/[0.07] pt-2">
-        <span
-          className="min-w-0 font-mono text-[10px] uppercase tracking-[0.1em]"
-          style={{ color: accent }}
-        >
+          {pins.length === 0 ? (
+            <p className="pd-hint mt-2.5 flex items-center gap-2">
+              <span className="pd-lamp pd-lamp-live" aria-hidden />
+              No faults found. Scan again after you change the mix.
+            </p>
+          ) : (
+            <ul aria-label={`Faults on ${sourceLabel}`} className="mt-2 space-y-0.5">
+              {pins.map((pin) => {
+                const result = verdicts[pin.id];
+                const color = faultColor(pin);
+                return (
+                  <li
+                    key={pin.id}
+                    className="flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-1 rounded-control px-2 py-1 hover:bg-surface-raised"
+                    title={pin.patchPrompt}
+                  >
+                    <span className="pd-lamp shrink-0" style={{ background: color }} aria-hidden />
+                    <span className="pd-body font-semibold text-ink-1">{pin.shortLabel}</span>
+                    <span className="pd-num">
+                      {formatHz(pin.hz)} Hz · {formatSigned(pin.fixDeltaDb)} dB
+                    </span>
+                    {result ? (
+                      <span className="pd-hint">
+                        {result.verdict} {formatSigned(result.moveDb)} dB
+                      </span>
+                    ) : null}
+                    <span className="ml-auto flex items-center gap-2">
+                      {isMaster ? (
+                        suspects[pin.id] ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(suspects[pin.id]!.channelId)}
+                            className="pd-btn pd-btn-secondary h-7 px-2.5 text-sm"
+                            aria-label={`Open ${suspects[pin.id]!.channelName} in Mix Doctor`}
+                            title={`${suspects[pin.id]!.channelName} carries this fault at ${formatSigned(suspects[pin.id]!.levelDb)} dBFS. Open its strip to fix it.`}
+                          >
+                            Open {suspects[pin.id]!.channelName}
+                          </button>
+                        ) : (
+                          <span className="pd-hint">no single channel carries it</span>
+                        )
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => applyFix(pin)}
+                          className="pd-btn pd-btn-ghost h-7 px-2.5 text-sm"
+                          aria-label={`Fix ${pin.label} on ${sourceLabel}`}
+                        >
+                          <Sparkles size={13} aria-hidden />
+                          Fix
+                        </button>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {!isMaster && pins.length > 1 && Object.keys(verdicts).length === 0 ? (
+            <button type="button" onClick={applyFixAll} className="pd-btn pd-btn-secondary mt-2">
+              <Sparkles size={14} aria-hidden />
+              Fix all {pins.length}
+            </button>
+          ) : null}
+
           {channel ? (
             <>
-              Mix Doctor · {channel.name} · HPF{' '}
-              {strip.hpfHz > 0 ? Math.round(strip.hpfHz) : 'off'} · LOW{' '}
-              {formatSigned(strip.lowDb)} / MID {formatSigned(strip.midDb)} / HIGH{' '}
-              {formatSigned(strip.highDb)}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="inline-flex items-center gap-0.5 rounded-control border border-hairline bg-surface-well p-0.5" role="group" aria-label="Listen switch">
+                  {(['saved', 'raw', 'fixed'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => void applyListen(mode)}
+                      disabled={mode === 'fixed' && pins.length === 0}
+                      aria-pressed={listen === mode}
+                      className={`h-7 rounded-tag px-2.5 text-sm font-medium transition-colors ${
+                        listen === mode
+                          ? 'bg-surface-raised text-ink-1'
+                          : 'text-ink-2 hover:text-ink-1'
+                      }`}
+                      title={
+                        mode === 'saved'
+                          ? 'Play the saved strip'
+                          : mode === 'raw'
+                            ? 'Bypass the strip and hear the raw channel'
+                            : pins.length === 0
+                              ? 'Scan first to preview a fix'
+                              : 'Preview the merged fault fixes (not saved)'
+                      }
+                    >
+                      {mode === 'saved' ? 'Saved' : mode === 'raw' ? 'Raw' : 'Fix'}
+                    </button>
+                  ))}
+                </span>
+                {listen === 'fixed' ? (
+                  <span className="pd-hint">Preview only — nothing is saved yet</span>
+                ) : null}
+                {listen !== 'saved' && levelMatch ? (
+                  <span
+                    className="pd-hint flex items-center gap-1.5"
+                    title={
+                      levelMatch.matched
+                        ? `Loudness-matched preview (${levelMatch.sourceLufs} → ${levelMatch.targetLufs} LUFS, trim applied to the monitor path only)`
+                        : 'No level match: one side is silent or below the loudness floor'
+                    }
+                    aria-label="Level match status"
+                  >
+                    <span
+                      className={`pd-lamp ${levelMatch.matched ? 'pd-lamp-live' : ''}`}
+                      aria-hidden
+                    />
+                    {describeLevelMatch(levelMatch)}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4">
+                {HANDLES.map((handle) => (
+                  <label key={handle.key} title={`${handle.label} ${formatHz(handle.hz)} Hz`}>
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="pd-hint">
+                        {handle.label === 'LOW' ? 'Low' : handle.label === 'MID' ? 'Mid' : 'High'}
+                      </span>
+                      <span className="pd-num text-ink-1">
+                        {formatHz(handle.hz)} Hz · {formatSigned(strip[handle.key])} dB
+                      </span>
+                    </span>
+                    <input
+                      type="range"
+                      min={-18}
+                      max={18}
+                      step={0.5}
+                      value={strip[handle.key]}
+                      onChange={(event) =>
+                        onStrip(channel.id, { [handle.key]: Number(event.target.value) })
+                      }
+                      className="mt-1 h-6 w-full"
+                      style={{ accentColor: hue }}
+                      aria-label={`${channel.name} ${handle.label} band gain`}
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <p className="pd-hint mt-2">
+                High-pass {strip.hpfHz > 0 ? `${Math.round(strip.hpfHz)} Hz` : 'off'} · low{' '}
+                <span className="pd-num text-ink-1">{formatSigned(strip.lowDb)}</span> · mid{' '}
+                <span className="pd-num text-ink-1">{formatSigned(strip.midDb)}</span> · high{' '}
+                <span className="pd-num text-ink-1">{formatSigned(strip.highDb)}</span> · post-strip
+                tap
+              </p>
             </>
           ) : (
-            <>Mix Doctor · master bus · analysis only</>
+            <p className="pd-hint mt-2">
+              Master bus · analysis only. Pick a channel above to take the fix to its strip.
+            </p>
           )}
-        </span>
-        <span className="font-mono text-[10px] text-muted">
-          {playing
-            ? channel
-              ? 'post-strip tap · live'
-              : 'master analyser · live'
-            : 'press play to arm'}
-        </span>
-      </div>
-    </div>
+        </>
+      )}
+    </section>
   );
 }

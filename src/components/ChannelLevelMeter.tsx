@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { AudioEngine } from '../audio/AudioEngine';
+import { CHANNEL_HUE, formatMeterDb, type ChannelHue } from './LevelMeter';
 
 /**
  * v3.14 — per-strip meter for a dynamic channel (item 9).
@@ -8,7 +9,7 @@ import type { AudioEngine } from '../audio/AudioEngine';
  * core lanes. This polls the channel's post-strip analyser through
  * `engine.getChannelLevelDb`, so the meter shows what the EQ/drive chain
  * actually sends — the same signal the Mix Doctor scans. It reuses the
- * `LevelMeter` bar shape (fill + peak hold) and stays silent when stopped.
+ * `LevelMeter` well/fill/peak shape and stays silent when stopped.
  */
 
 const FLOOR = -54;
@@ -18,17 +19,20 @@ export function ChannelLevelMeter({
   channelId,
   channelName,
   playing,
-  accent,
+  hue = 'aux',
+  showValue = false,
 }: {
   engine: AudioEngine;
   channelId: string;
   channelName: string;
   playing: boolean;
-  accent: string;
+  hue?: ChannelHue;
+  showValue?: boolean;
 }) {
   const meterRef = useRef<HTMLSpanElement | null>(null);
   const fillRef = useRef<HTMLSpanElement | null>(null);
   const peakRef = useRef<HTMLSpanElement | null>(null);
+  const valueRef = useRef<HTMLSpanElement | null>(null);
   const hold = useRef({ db: FLOOR, at: 0 });
 
   useEffect(() => {
@@ -44,10 +48,16 @@ export function ChannelLevelMeter({
       const peak = peakRef.current;
       if (!bar) return;
 
-      const db = playing ? engine.getChannelLevelDb(channelId) : FLOOR;
+      const raw = playing ? engine.getChannelLevelDb(channelId) : FLOOR;
+      const db = Math.max(FLOOR, Math.min(0, raw));
       const percent = Math.max(0, Math.min(100, ((db - FLOOR) / -FLOOR) * 100));
       bar.style.width = `${percent}%`;
       meterRef.current?.setAttribute('aria-valuenow', String(Math.round(db)));
+      meterRef.current?.setAttribute(
+        'aria-valuetext',
+        db > FLOOR ? `${db.toFixed(1)} dB` : `${FLOOR} dB`,
+      );
+      if (valueRef.current) valueRef.current.textContent = formatMeterDb(db);
 
       if (!playing) hold.current = { db: FLOOR, at: now };
       if (db >= hold.current.db) {
@@ -67,30 +77,37 @@ export function ChannelLevelMeter({
   }, [engine, channelId, playing]);
 
   return (
-    <span
-      ref={meterRef}
-      className="relative block h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]"
-      role="meter"
-      aria-label={`${channelName} level`}
-      aria-valuemin={FLOOR}
-      aria-valuemax={0}
-      aria-valuenow={FLOOR}
-      aria-valuetext={`${FLOOR} dB`}
-    >
+    <span className="flex w-full items-center gap-2">
       <span
-        ref={fillRef}
-        className="absolute inset-y-0 left-0 rounded-full"
-        style={{
-          width: '0%',
-          background: `linear-gradient(90deg, ${accent}, ${accent}aa)`,
-          transition: 'width 60ms linear',
-        }}
-      />
-      <span
-        ref={peakRef}
-        className="absolute inset-y-0 w-px bg-white/70"
-        style={{ left: '0%', opacity: 0 }}
-      />
+        ref={meterRef}
+        className="pd-well relative block h-2 flex-1 overflow-hidden rounded-tag"
+        role="meter"
+        aria-label={`${channelName} level`}
+        aria-valuemin={FLOOR}
+        aria-valuemax={0}
+        aria-valuenow={FLOOR}
+        aria-valuetext={`${FLOOR} dB`}
+      >
+        <span
+          ref={fillRef}
+          className="absolute inset-y-0 left-0"
+          style={{
+            width: '0%',
+            background: CHANNEL_HUE[hue],
+            transition: 'width 60ms linear',
+          }}
+        />
+        <span
+          ref={peakRef}
+          className="absolute inset-y-0 w-px bg-ink-1"
+          style={{ left: '0%', opacity: 0 }}
+        />
+      </span>
+      {showValue ? (
+        <span ref={valueRef} className="pd-num w-11 shrink-0 text-right text-ink-1">
+          —
+        </span>
+      ) : null}
     </span>
   );
 }

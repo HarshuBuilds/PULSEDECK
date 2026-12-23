@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Gauge } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import { SHORT_TERM_SEC, shortTermLufs } from '../audio/loudness';
 
@@ -17,8 +16,11 @@ export interface LoudnessMeterProps {
  * same K-weighted measurement over them, so the number holds still like a
  * mixer's loudness meter instead of jumping with one 46 ms frame. It also shows
  * peak and headroom, so a mix decision does not wait for a bounce.
+ *
+ * It is one 40px settings row, and when the transport is stopped it reads as a
+ * deliberate rest rather than a broken value.
  */
-export function LoudnessMeter({ engine, accent, playing }: LoudnessMeterProps) {
+export function LoudnessMeter({ engine, playing }: LoudnessMeterProps) {
   const [lufs, setLufs] = useState<number | null>(null);
   const [peak, setPeak] = useState(0);
   /** Pre-allocated 3 s ring of analyser samples, plus its write cursor. */
@@ -72,33 +74,43 @@ export function LoudnessMeter({ engine, accent, playing }: LoudnessMeterProps) {
     return () => window.clearInterval(timer);
   }, [engine, playing]);
 
-  const headroom = peak > 0 ? 20 * Math.log10(Math.max(1e-6, 1 - peak)) : null;
+  const measured = lufs !== null && Number.isFinite(lufs);
+  const peakDb = peak > 0 ? 20 * Math.log10(peak) : null;
+  /** Positive while the bus has room left before the ceiling. */
+  const headroom = peakDb === null ? null : -peakDb;
   const clipping = peak >= 0.99;
-  const quiet = lufs !== null && lufs < -30;
+  const quiet = measured && (lufs as number) < -30;
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-white/[0.08] bg-deck-950/70 px-3.5 py-2.5">
-      <Gauge size={14} style={{ color: accent }} />
-      <span className="text-[12px] font-medium text-muted">Live loudness</span>
+    <div className="flex h-10 items-center gap-3">
+      <span className="pd-body shrink-0 text-ink-1">Loudness</span>
+
       <span
-        className="font-mono text-[13px] font-semibold tabular-nums"
-        style={{ color: quiet ? 'var(--color-warn)' : 'var(--color-ink)' }}
+        className={`pd-num-lg ${quiet ? 'text-warn' : 'text-ink-1'}`}
+        aria-label="Short-term loudness"
       >
-        {lufs === null || !Number.isFinite(lufs) ? '—' : `${lufs.toFixed(1)} LUFS`}
+        {measured ? (lufs as number).toFixed(1) : '—'}
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-        short-term
+
+      <span className="pd-hint min-w-0 truncate">
+        {measured ? 'LUFS · short-term' : 'LUFS · press play to measure'}
       </span>
-      <span
-        className={`ml-auto font-mono text-[11px] tabular-nums ${
-          clipping ? 'font-semibold text-[color:var(--color-warn)]' : 'text-muted'
-        }`}
-      >
-        {clipping
-          ? 'CLIP'
-          : headroom === null
-            ? 'peak —'
-            : `peak ${(peak * 100).toFixed(0)}% · ${headroom.toFixed(1)} dB headroom`}
+
+      <span className="pd-num ml-auto hidden shrink-0 items-center gap-2 sm:flex">
+        {clipping ? (
+          <span className="text-warn">clipping</span>
+        ) : (
+          <>
+            <span className="text-ink-1">
+              {peakDb === null ? '—' : `${peakDb.toFixed(1)} dB`}
+            </span>
+            <span className="text-ink-2">peak</span>
+            <span className="text-ink-1">
+              {headroom === null ? '—' : `${headroom.toFixed(1)} dB`}
+            </span>
+            <span className="text-ink-2">headroom</span>
+          </>
+        )}
       </span>
     </div>
   );

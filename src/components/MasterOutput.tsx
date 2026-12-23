@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, ShieldCheck, TriangleAlert, Volume2 } from 'lucide-react';
 import type { AudioEngine } from '../audio/AudioEngine';
 import { useEnginePlayhead } from '../hooks/useEnginePlayhead';
 
@@ -19,8 +18,33 @@ const toPercent = (db: number): number =>
   Math.max(0, Math.min(100, ((db - FLOOR) / -FLOOR) * 100));
 
 /**
+ * The master bus scale, fixed for every skin: green while there is room, amber
+ * approaching the ceiling, red at it. Never the persona accent — a bus that
+ * clips has to look like it clips in every skin.
+ */
+const SIGNAL_SCALE =
+  'linear-gradient(90deg, var(--signal-live) 0%, var(--signal-live) 56%, var(--signal-warn) 78%, var(--signal-danger) 96%)';
+
+const formatGainDb = (gain: number): string => {
+  if (gain <= 0.0001) return '−∞';
+  const db = 20 * Math.log10(gain);
+  return Math.abs(db) < 0.05 ? '0.0' : `${db > 0 ? '+' : '−'}${Math.abs(db).toFixed(1)}`;
+};
+
+const BRIDGE_WORD: Record<MasterOutputProps['bridgeStatus'], string> = {
+  online: 'Bridge live',
+  hosted: 'Static build',
+  connecting: 'Bridge linking',
+  offline: 'Bridge offline',
+};
+
+/**
  * Compact master section. Every value here is read from the live graph: two
  * analyser taps on the real L/R split plus a peak hold on the master buffer.
+ *
+ * It is a bus strip, not a floating toolbar: exactly `--master-bar-h` tall,
+ * docked to the bottom edge on a well surface with a hairline top edge, and
+ * one readout line that never wraps.
  */
 export function MasterOutput({
   engine,
@@ -28,7 +52,6 @@ export function MasterOutput({
   sectionName,
   bar,
   sectionBars,
-  accent,
   bridgeStatus,
 }: MasterOutputProps) {
   const playhead = useEnginePlayhead(engine);
@@ -39,26 +62,29 @@ export function MasterOutput({
 
   const [clipped, setClipped] = useState(false);
   const [volume, setVolume] = useState(() => engine.getMasterVolume());
-  const leftBarRef = useRef<HTMLSpanElement | null>(null);
-  const rightBarRef = useRef<HTMLSpanElement | null>(null);
+  const leftMeterRef = useRef<HTMLSpanElement | null>(null);
+  const rightMeterRef = useRef<HTMLSpanElement | null>(null);
+  const leftCoverRef = useRef<HTMLSpanElement | null>(null);
+  const rightCoverRef = useRef<HTMLSpanElement | null>(null);
   const peakTextRef = useRef<HTMLSpanElement | null>(null);
   const hold = useRef({ value: FLOOR, at: 0 });
-  const clipHold = useRef(0);
 
   useEffect(() => {
     const applyBars = (leftDb: number, rightDb: number, peakDb: number) => {
-      if (leftBarRef.current) {
-        leftBarRef.current.style.width = `${toPercent(leftDb)}%`;
-        leftBarRef.current.style.background =
-          leftDb > -1 ? 'var(--color-warn)' : `linear-gradient(90deg, ${accent}, ${accent}cc)`;
-      }
-      if (rightBarRef.current) {
-        rightBarRef.current.style.width = `${toPercent(rightDb)}%`;
-        rightBarRef.current.style.background =
-          rightDb > -1 ? 'var(--color-warn)' : `linear-gradient(90deg, ${accent}, ${accent}cc)`;
-      }
+      if (leftCoverRef.current) leftCoverRef.current.style.left = `${toPercent(leftDb)}%`;
+      if (rightCoverRef.current) rightCoverRef.current.style.left = `${toPercent(rightDb)}%`;
+      leftMeterRef.current?.setAttribute('aria-valuenow', String(Math.round(leftDb)));
+      leftMeterRef.current?.setAttribute(
+        'aria-valuetext',
+        leftDb > FLOOR ? `${leftDb.toFixed(1)} dB` : `${FLOOR} dB`,
+      );
+      rightMeterRef.current?.setAttribute('aria-valuenow', String(Math.round(rightDb)));
+      rightMeterRef.current?.setAttribute(
+        'aria-valuetext',
+        rightDb > FLOOR ? `${rightDb.toFixed(1)} dB` : `${FLOOR} dB`,
+      );
       if (peakTextRef.current) {
-        peakTextRef.current.textContent = peakDb > FLOOR ? `${peakDb.toFixed(1)} dB` : '—';
+        peakTextRef.current.textContent = peakDb > FLOOR ? peakDb.toFixed(1) : '—';
       }
     };
 
@@ -88,125 +114,128 @@ export function MasterOutput({
 
       applyBars(left, right, hold.current.value);
 
-      if (linear >= 0.999) {
-        setClipped(true);
-        clipHold.current = now;
-      }
+      if (linear >= 0.999) setClipped(true);
     };
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [engine, livePlaying, accent]);
+  }, [engine, livePlaying]);
+
+  const meter = (side: 'L' | 'R') => (
+    <span className="flex items-center gap-1.5">
+      <span className="pd-label w-1 text-ink-3">{side}</span>
+      <span
+        ref={side === 'L' ? leftMeterRef : rightMeterRef}
+        role="meter"
+        aria-label={`Master ${side === 'L' ? 'left' : 'right'} level`}
+        aria-valuemin={FLOOR}
+        aria-valuemax={0}
+        aria-valuenow={FLOOR}
+        aria-valuetext={`${FLOOR} dB`}
+        className="pd-well relative block h-1.5 w-16 overflow-hidden rounded-tag sm:w-24"
+      >
+        <span aria-hidden className="absolute inset-0" style={{ background: SIGNAL_SCALE }} />
+        <span
+          ref={side === 'L' ? leftCoverRef : rightCoverRef}
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-full bg-surface-well"
+          style={{ left: '0%' }}
+        />
+      </span>
+    </span>
+  );
 
   return (
     <section
       aria-label="Master output"
-      className="deck-skin deck-panel sticky bottom-2 z-30 mt-4 rounded-xl border border-white/[0.09] bg-deck-900/95 px-4 py-2.5 backdrop-blur-xl"
+      className="sticky bottom-0 z-30 flex h-[var(--master-bar-h)] items-center gap-2 overflow-hidden border-t border-hairline bg-surface-well px-3 sm:gap-3 sm:px-4"
     >
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <div className="flex items-center gap-2">
-          <Volume2 size={14} style={{ color: accent }} />
-          <h2 className="text-[12px] font-semibold tracking-wide text-ink">Master</h2>
-        </div>
+      <span className="pd-label shrink-0 text-ink-3">Out</span>
 
-        <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-medium text-muted">Out</span>
-          <input
-            type="range"
-            min={0}
-            max={150}
-            step={1}
-            value={Math.round(volume * 100)}
-            onChange={(event) => {
-              const next = Number(event.target.value) / 100;
-              setVolume(next);
-              engine.setMasterVolume(next);
-            }}
-            onDoubleClick={() => {
-              setVolume(1);
-              engine.setMasterVolume(1);
-            }}
-            aria-label="Master volume"
-            title={`Master volume ${Math.round(volume * 100)}% · double-click to reset`}
-            className="w-24 sm:w-32"
-            style={{ accentColor: accent }}
-          />
-          <span className="w-10 font-mono text-[12px] font-medium tabular-nums text-ink">
-            {Math.round(volume * 100)}%
-          </span>
-        </div>
+      <input
+        type="range"
+        min={0}
+        max={150}
+        step={1}
+        value={Math.round(volume * 100)}
+        onChange={(event) => {
+          const next = Number(event.target.value) / 100;
+          setVolume(next);
+          engine.setMasterVolume(next);
+        }}
+        onDoubleClick={() => {
+          setVolume(1);
+          engine.setMasterVolume(1);
+        }}
+        aria-label="Master volume"
+        title={`Master volume ${Math.round(volume * 100)}% · double-click to reset`}
+        className="h-7 w-16 shrink-0 accent-ink-2 sm:w-24"
+      />
+      <span className="pd-num shrink-0 text-right text-ink-1">
+        {formatGainDb(volume)}
+        <span className="text-ink-3"> dB</span>
+      </span>
 
-        <div className="flex items-center gap-2.5">
-          {(['L', 'R'] as const).map((channel) => (
-            <div key={channel} className="flex items-center gap-1.5">
-              <span className="font-mono text-[10px] font-semibold text-muted">{channel}</span>
-              <span className="relative block h-2 w-20 overflow-hidden rounded-full bg-white/[0.08] sm:w-28">
-                <span
-                  ref={channel === 'L' ? leftBarRef : rightBarRef}
-                  className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
-                  style={{
-                    width: '0%',
-                    background: `linear-gradient(90deg, ${accent}, ${accent}cc)`,
-                  }}
-                />
-              </span>
-            </div>
-          ))}
-        </div>
+      <span aria-hidden className="hidden h-6 w-px shrink-0 bg-hairline sm:block" />
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-muted">Peak</span>
-          <span ref={peakTextRef} className="w-14 font-mono text-[12px] tabular-nums text-ink">
-            —
-          </span>
-          {clipped ? (
-            <button
-              type="button"
-              onClick={() => setClipped(false)}
-              title="Master clipped — click to clear"
-              className="flex items-center gap-1 rounded-md border border-[color:var(--color-warn)]/50 px-2 py-0.5 text-[11px] font-semibold"
-              style={{ color: 'var(--color-warn)' }}
-            >
-              <TriangleAlert size={11} />
-              Clip
-            </button>
-          ) : (
-            <span className="flex items-center gap-1 text-[11px] font-medium text-muted">
-              <ShieldCheck size={12} style={{ color: 'var(--color-ok)' }} />
-              Clean
-            </span>
-          )}
-        </div>
+      <span className="flex shrink-0 flex-col gap-1">
+        {meter('L')}
+        {meter('R')}
+      </span>
 
-        <div className="hidden items-center gap-1.5 text-[11px] text-muted lg:flex">
-          <Activity size={12} />
+      <span className="flex shrink-0 items-baseline gap-1.5">
+        <span className="pd-hint hidden sm:inline">Peak</span>
+        <span ref={peakTextRef} className="pd-num-lg w-12 text-right text-ink-1">
+          —
+        </span>
+      </span>
+
+      {clipped ? (
+        <button
+          type="button"
+          onClick={() => setClipped(false)}
+          title="Master clipped — click to clear"
+          className="flex h-7 shrink-0 items-center gap-1.5 rounded-tag px-1.5 transition-colors hover:bg-surface-raised"
+        >
+          <span className="pd-lamp pd-lamp-warn" aria-hidden />
+          <span className="pd-hint text-warn">Clip</span>
+        </button>
+      ) : (
+        <span
+          className="flex h-7 shrink-0 items-center gap-1.5 px-1.5"
+          title="Master bus clean"
+        >
+          <span className="pd-lamp pd-lamp-live" aria-hidden />
+          <span className="pd-hint text-ink-2">Clean</span>
+        </span>
+      )}
+
+      <span className="ml-auto flex min-w-0 items-center gap-3">
+        <span className="pd-hint hidden shrink-0 whitespace-nowrap text-ink-2 xl:inline">
           Tape → Filter → Limiter
-        </div>
-
-        <div className="ml-auto flex items-center gap-3 text-[11px] font-medium text-muted">
-          <span className="flex items-center gap-1.5">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{
-                background: livePlaying ? accent : 'rgba(255,255,255,0.25)',
-                boxShadow: livePlaying ? `0 0 7px ${accent}` : undefined,
-              }}
-            />
-            <span className="font-mono tabular-nums">
-              {livePlaying ? `${liveSectionName} · ${liveBar}/${liveSectionBars}` : 'Standby'}
-            </span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1.5 md:flex">
+          <span className="pd-hint max-w-32 truncate">
+            {livePlaying ? liveSectionName : 'Standby'}
           </span>
-          <span className="hidden sm:inline">
-            {bridgeStatus === 'online'
-              ? 'Bridge live'
-              : bridgeStatus === 'hosted'
-                ? 'Static build'
+          <span className="pd-num text-ink-1">
+            {livePlaying ? `${liveBar}/${liveSectionBars}` : '—'}
+          </span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          <span
+            className={`pd-lamp ${
+              bridgeStatus === 'online'
+                ? 'pd-lamp-live'
                 : bridgeStatus === 'connecting'
-                  ? 'Bridge linking'
-                  : 'Bridge offline'}
-          </span>
-        </div>
-      </div>
+                  ? 'pd-lamp-warn'
+                  : ''
+            }`}
+            aria-hidden
+          />
+          <span className="pd-hint whitespace-nowrap">{BRIDGE_WORD[bridgeStatus]}</span>
+        </span>
+      </span>
     </section>
   );
 }

@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Headphones, Lock, LockOpen, SlidersHorizontal, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ChevronDown,
+  Headphones,
+  Lock,
+  LockOpen,
+  ScanLine,
+  SlidersHorizontal,
+  VolumeX,
+} from 'lucide-react';
 import type { AudioEngine, TrackMixState } from '../audio/AudioEngine';
 import { ChannelLevelMeter } from '../components/ChannelLevelMeter';
-import { LevelMeter } from '../components/LevelMeter';
+import { CHANNEL_HUE, LevelMeter, hueForRole, hueForTrack, type ChannelHue } from '../components/LevelMeter';
 import { LoudnessMeter } from '../components/LoudnessMeter';
 import { MicRecorderCard } from '../components/MicRecorderCard';
 import { MixDoctorPanel } from '../components/MixDoctorPanel';
@@ -69,11 +77,88 @@ export interface MixerWorkspaceProps {
   onSpatial?: (config: SpatialConfig | null) => void;
 }
 
-const STRIP_META: Record<TrackId, { code: string; name: string; color: string }> = {
-  drums: { code: '01', name: 'KICK & PERC', color: '#f05a24' },
-  bass808: { code: '02', name: 'TITAN 808', color: '#ff783d' },
-  hook: { code: '03', name: 'LEAD HOOK', color: '#d8a34a' },
-  pad: { code: '04', name: 'ATMOS PAD', color: '#65c98b' },
+/** Channel names are silkscreened legends on the console face — caps are earned. */
+const STRIP_META: Record<TrackId, { code: string; name: string; voice: string }> = {
+  drums: { code: '01', name: 'KICK & PERC', voice: 'Kick · clap · hats' },
+  bass808: { code: '02', name: 'TITAN 808', voice: 'Sub · glide · drive' },
+  hook: { code: '03', name: 'LEAD HOOK', voice: 'Cowbell · FM · saw' },
+  pad: { code: '04', name: 'ATMOS PAD', voice: 'Triads · tape air' },
+};
+
+/** Engineers read dB, not percent. */
+const gainToDb = (gain: number): string => {
+  if (gain <= 0.0001) return '−∞';
+  const db = 20 * Math.log10(gain);
+  return Math.abs(db) < 0.05 ? '0.0' : `${db > 0 ? '+' : '−'}${Math.abs(db).toFixed(1)}`;
+};
+
+const panLabel = (pan: number): string => {
+  const amount = Math.round(Math.abs(pan) * 100);
+  if (amount === 0) return 'C';
+  return `${pan < 0 ? 'L' : 'R'}${amount}`;
+};
+
+/**
+ * A console fader: a recessed track with an ink fill and a real 24px cap on a
+ * 36px travel. The input keeps native keyboard and screen-reader behaviour.
+ */
+function Fader({
+  value,
+  min,
+  max,
+  step = 1,
+  ariaLabel,
+  title,
+  onChange,
+  onReset,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  ariaLabel: string;
+  title: string;
+  onChange: (value: number) => void;
+  onReset: () => void;
+}) {
+  const percent = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+  return (
+    <span className="relative flex h-9 items-center">
+      <span
+        aria-hidden
+        className="pd-well pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-tag"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-tag bg-ink-3/70"
+        style={{ width: `${percent}%` }}
+      />
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        onDoubleClick={onReset}
+        aria-label={ariaLabel}
+        title={title}
+        className="relative h-9 w-full appearance-none bg-transparent [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-tag [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-hairline [&::-moz-range-thumb]:bg-surface-raised [&::-moz-range-track]:h-9 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-9 [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-tag [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-hairline [&::-webkit-slider-thumb]:bg-surface-raised"
+      />
+    </span>
+  );
+}
+
+/** A 28px console key. Nothing on this surface is smaller. */
+const keyClass = (on: boolean, tone: 'danger' | 'live' | 'warn'): string => {
+  const base =
+    'flex h-7 w-7 items-center justify-center rounded-control border transition-colors duration-150';
+  if (!on) {
+    return `${base} border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1`;
+  }
+  if (tone === 'danger') return `${base} border-danger/60 bg-danger/10 text-danger`;
+  if (tone === 'live') return `${base} border-live/60 bg-live/10 text-live`;
+  return `${base} border-warn/60 bg-warn/10 text-warn`;
 };
 
 export function MixerWorkspace({
@@ -107,914 +192,868 @@ export function MixerWorkspace({
   );
   const [savingStripFor, setSavingStripFor] = useState<string | null>(null);
   const [stripNameDraft, setStripNameDraft] = useState('');
+  const [doctorOpen, setDoctorOpen] = useState(false);
+  const [fxOpen, setFxOpen] = useState(false);
+
+  const activeFx = masterFx ? masterFx.units.filter((unit) => !unit.bypass).length : 0;
+  const fxChain = masterFx
+    ? ['Tape', ...masterFx.units.map((unit) => unit.type), 'Limiter'].join(' → ')
+    : 'Tape → Filter → Limiter';
+
   return (
-    <section
-      aria-label="Mixer"
-      className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-    >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <SlidersHorizontal size={15} style={{ color: accent }} />
-        <h2 className="text-[14px] font-semibold tracking-tight text-ink">Mixer</h2>
-        <span className="font-mono text-[11px] text-muted">
-          4 core channels · pan · master bus
-        </span>
-        <span className="ml-auto font-mono text-[11px] text-muted">
-          {playing ? 'meters live' : 'meters idle · press play'}
-        </span>
-      </div>
-
-      <div className="mt-3 space-y-2.5">
-        {onDynamicStrip ? (
-          <MixDoctorPanel
-            engine={engine}
-            playing={playing}
-            accent={accent}
-            channels={dynamicChannels}
-            onStrip={onDynamicStrip}
-          />
-        ) : null}
-        {onSpatial ? (
-          <div className="rounded-xl border border-white/[0.08] bg-deck-950/60 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                Space · {spatial ? `${spatial.mode}${spatial.orbitRateHz > 0 ? ` · orbit ${spatial.orbitRateHz} Hz` : ''}` : 'off'}
-              </span>
-              <div className="ml-auto flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onSpatial(null)}
-                  className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                    !spatial
-                      ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
-                      : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
-                  }`}
-                >
-                  Off
-                </button>
-                {SPATIAL_PRESET_LIST.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    title={preset.detail}
-                    onClick={() => onSpatial(preset.config)}
-                    className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                      spatial?.preset === preset.id
-                        ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
-                        : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
-                    }`}
-                  >
-                    {preset.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : null}
-        {masterFx && onMasterFx ? (
-          <div className="rounded-xl border border-white/[0.08] bg-deck-950/60 p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                Master FX rack · {masterFx.units.filter((unit) => !unit.bypass).length} active
-              </span>
-              <div className="ml-auto flex flex-wrap items-center gap-1.5">
-                {FX_PRESET_LIST.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    title={preset.detail}
-                    onClick={() => onMasterFx({ units: preset.rack.units.map((unit) => ({ ...unit })) })}
-                    className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                  >
-                    {preset.name}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => onMasterFx({ units: [] })}
-                  className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-            {masterFx.units.length > 0 ? (
-              <div className="mt-2 space-y-1.5">
-                {masterFx.units.map((unit, index) => (
-                  <div key={`${unit.type}-${index}`} className="flex items-center gap-2 rounded-lg border border-white/[0.07] px-2.5 py-1.5">
-                    <span className="font-mono text-[11px] font-semibold text-ink">{unit.type}</span>
-                    <span className="font-mono text-[10px] text-muted">
-                      {Object.entries(unit.params)
-                        .map(([key, value]) => `${key} ${typeof value === 'number' ? Number(value.toFixed(2)) : value}`)
-                        .join(' · ')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onMasterFx({
-                          units: masterFx.units.map((entry, position) =>
-                            position === index ? { ...entry, bypass: !entry.bypass } : entry,
-                          ),
-                        })
-                      }
-                      aria-pressed={unit.bypass}
-                      className={`ml-auto rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                        unit.bypass
-                          ? 'border-amber-300/50 bg-amber-300/10 text-amber-200'
-                          : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
-                      }`}
-                    >
-                      {unit.bypass ? 'Bypassed' : 'Bypass'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onMasterFx({ units: masterFx.units.filter((_, position) => position !== index) })
-                      }
-                      className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-red-400/50 hover:text-red-300"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-1.5 font-mono text-[10px] text-muted">
-                Rack empty · pick a preset above or ask the agent to set one.
-              </p>
-            )}
-          </div>
-        ) : null}
-        <LoudnessMeter engine={engine} accent={accent} playing={playing} />
-        <MicRecorderCard accent={accent} />
-      </div>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {TRACK_IDS.map((trackId) => {
-          const meta = STRIP_META[trackId];
-          const channel = channels[trackId];
-          const laneMix = mix[trackId];
-          return (
-            <article
-              key={trackId}
-              className="flex flex-col rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5 transition-opacity"
-              style={laneMix.muted ? { opacity: 0.62 } : undefined}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                    CH {meta.code}
-                  </p>
-                  <h3 className="truncate text-[13px] font-semibold tracking-tight text-ink">
-                    {meta.name}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onToggleTrackLock(trackId)}
-                  aria-pressed={locks.tracks[trackId]}
-                  aria-label={`Toggle agent lock for ${meta.name}`}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors"
-                  style={{
-                    borderColor: locks.tracks[trackId]
-                      ? 'rgba(229,176,79,0.5)'
-                      : 'rgba(255,255,255,0.1)',
-                    backgroundColor: locks.tracks[trackId]
-                      ? 'rgba(229,176,79,0.12)'
-                      : 'transparent',
-                    color: locks.tracks[trackId] ? 'var(--color-warn)' : 'var(--color-muted)',
-                  }}
-                >
-                  {locks.tracks[trackId] ? <Lock size={12} /> : <LockOpen size={12} />}
-                </button>
-              </div>
-
-              <div className="mt-3">
-                <LevelMeter engine={engine} trackId={trackId} playing={playing} accent={meta.color} />
-              </div>
-
-              <label className="mt-3 block" title="Channel fader">
-                <span className="flex items-baseline justify-between text-[11px]">
-                  <span className="text-muted">Fader</span>
-                  <span className="font-mono tabular-nums text-ink">
-                    {Math.round(channel.volume * 100)}%
-                  </span>
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={150}
-                  value={Math.round(channel.volume * 100)}
-                  onChange={(event) =>
-                    onChannelChange(trackId, { volume: Number(event.target.value) / 100 })
-                  }
-                  onDoubleClick={() => onChannelChange(trackId, { volume: 1 })}
-                  aria-label={`${meta.name} volume`}
-                  title="Double-click to reset to 100%"
-                  className="mt-1.5 w-full"
-                  style={{ accentColor: meta.color }}
-                />
-              </label>
-
-              <label className="mt-2.5 block" title="Stereo pan">
-                <span className="flex items-baseline justify-between text-[11px]">
-                  <span className="text-muted">Pan</span>
-                  <span className="font-mono tabular-nums text-ink">
-                    {channel.pan === 0
-                      ? 'C'
-                      : channel.pan < 0
-                        ? `L${Math.round(Math.abs(channel.pan) * 100)}`
-                        : `R${Math.round(channel.pan * 100)}`}
-                  </span>
-                </span>
-                <input
-                  type="range"
-                  min={-100}
-                  max={100}
-                  value={Math.round(channel.pan * 100)}
-                  onChange={(event) =>
-                    onChannelChange(trackId, { pan: Number(event.target.value) / 100 })
-                  }
-                  onDoubleClick={() => onChannelChange(trackId, { pan: 0 })}
-                  aria-label={`${meta.name} pan`}
-                  title="Double-click to center pan"
-                  className="mt-1.5 w-full"
-                  style={{ accentColor: meta.color }}
-                />
-              </label>
-
-              <div className="mt-3 flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onMixChange(trackId, { muted: !laneMix.muted })}
-                  aria-pressed={laneMix.muted}
-                  className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-md border text-[11px] font-medium transition-colors ${
-                    laneMix.muted
-                      ? 'border-red-400/60 bg-red-500/15 text-red-300'
-                      : 'border-white/[0.12] bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
-                  }`}
-                >
-                  <VolumeX size={11} />
-                  Mute
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onMixChange(trackId, { soloed: !laneMix.soloed })}
-                  aria-pressed={laneMix.soloed}
-                  className={`flex h-7 flex-1 items-center justify-center gap-1 rounded-md border text-[11px] font-medium transition-colors ${
-                    laneMix.soloed
-                      ? 'border-amber-300/60 bg-amber-300/15 text-amber-200'
-                      : 'border-white/[0.12] bg-white/[0.02] text-muted hover:border-white/25 hover:text-ink'
-                  }`}
-                >
-                  <Headphones size={11} />
-                  Solo
-                </button>
-              </div>
-
-              <p className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] leading-relaxed text-muted">
-                lane → fader → pan → master
-              </p>
-            </article>
-          );
-        })}
-
-        <MasterStrip engine={engine} playing={playing} accent={accent} />
-      </div>
-
-      <div className="mt-4 rounded-xl border border-white/[0.08] bg-deck-950/60 p-3.5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          Master effects · live audio graph
-        </p>
-        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-          <EffectRow
-            label="Tape soft-clip"
-            detail="tanh curve · 4× oversampled"
-            fixed
-          />
-          <EffectRow
-            label="DJ low-pass"
-            detail={`${filterHz >= 1000 ? `${(filterHz / 1000).toFixed(2)} kHz` : `${Math.round(filterHz)} Hz`} · 12 dB/oct`}
-            control={
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(
-                  (Math.log(filterHz / 60) / Math.log(18000 / 60)) * 100,
-                )}
-                onChange={(event) =>
-                  onFilter(60 * (18000 / 60) ** (Number(event.target.value) / 100))
-                }
-                aria-label="Master low-pass cutoff"
-                className="w-full"
-                style={{ accentColor: accent }}
-              />
-            }
-          />
-          <EffectRow
-            label="Bus limiter"
-            detail="compressor · −12 dB · 6:1"
-            fixed
-          />
-          <EffectRow
-            label="Sidechain pump"
-            detail={`${Math.round(sidechain * 100)}% duck`}
-            control={
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(sidechain * 100)}
-                onChange={(event) => onSidechain(Number(event.target.value) / 100)}
-                aria-label="Sidechain depth"
-                className="w-full"
-                style={{ accentColor: accent }}
-              />
-            }
-          />
+    <section aria-label="Mixer" className="space-y-3">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h2 className="pd-title text-ink-1">Mixer</h2>
+          <p className="pd-body text-ink-2 mt-1">
+            Four core lanes into one master bus. Faders and meters read in dB.
+          </p>
         </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-white/[0.07] pt-3">
-          <label className="flex items-center gap-2.5" title="808 drive applied before the master bus">
-            <span className="text-[12px] font-medium text-muted">808 drive</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(drive * 100)}
-              onChange={(event) => onDrive(Number(event.target.value) / 100)}
-              aria-label="808 drive"
-              className="w-32 sm:w-44"
-              style={{ accentColor: accent }}
-            />
-            <span className="w-9 font-mono text-[11px] tabular-nums text-ink">
-              {Math.round(drive * 100)}%
-            </span>
-          </label>
-          <span className="text-[11px] leading-relaxed text-muted">
-            Core lanes keep their hardware chain; dynamic channels carry EQ, HPF, drive &amp; delay rendered by the same graph offline.
+        <div className="flex shrink-0 items-center gap-4">
+          <span className="flex items-center gap-2">
+            <span className={`pd-lamp ${playing ? 'pd-lamp-live' : ''}`} aria-hidden />
+            <span className="pd-hint text-ink-1">{playing ? 'Playing' : 'Idle'}</span>
           </span>
+          <span className="pd-num text-ink-2">{TRACK_IDS.length + dynamicChannels.length} lanes</span>
+        </div>
+      </header>
+
+      <div className="pd-panel p-3 sm:p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 className="pd-head text-ink-1">Channel strips</h3>
+          <p className="pd-hint">
+            {playing ? 'Meters live on the post-fader tap' : 'Press play to read the meters'}
+          </p>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          {TRACK_IDS.map((trackId) => (
+            <CoreStrip
+              key={trackId}
+              trackId={trackId}
+              channel={channels[trackId]}
+              laneMix={mix[trackId]}
+              locked={locks.tracks[trackId]}
+              playing={playing}
+              engine={engine}
+              onChannelChange={onChannelChange}
+              onMixChange={onMixChange}
+              onToggleTrackLock={onToggleTrackLock}
+            />
+          ))}
+
+          {dynamicChannels.length > 0 ? (
+            <p className="col-span-full mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-hairline pt-3">
+              <span className="pd-body font-semibold text-ink-1">Dynamic channels</span>
+              <span className="pd-num">{dynamicChannels.length}</span>
+              <span className="pd-hint">
+                layered players on the same master bus as the four core lanes
+              </span>
+            </p>
+          ) : null}
+
+          {dynamicChannels.map((channel) => (
+            <DynamicStrip
+              key={channel.id}
+              channel={channel}
+              engine={engine}
+              playing={playing}
+              onMix={onDynamicMix}
+              onRemove={onDynamicRemove}
+              onStrip={onDynamicStrip}
+              onRetry={onDynamicRetry}
+              userStripPresets={userStripPresets}
+              onApplyPreset={(preset) => onDynamicStrip?.(channel.id, preset)}
+              savingStripFor={savingStripFor}
+              stripNameDraft={stripNameDraft}
+              onStripNameDraft={setStripNameDraft}
+              onStartSave={() => {
+                setSavingStripFor(channel.id);
+                setStripNameDraft(`${channel.name} strip`);
+              }}
+              onCancelSave={() => setSavingStripFor(null)}
+              onSaveStrip={() => {
+                const name = stripNameDraft.trim();
+                if (!name) return;
+                const next = [
+                  ...userStripPresets,
+                  makeStripPreset(name, channelStripOf(channel), channel.role),
+                ].slice(-24);
+                setUserStripPresets(next);
+                saveUserStripPresets(next);
+                setSavingStripFor(null);
+                setStripNameDraft('');
+              }}
+            />
+          ))}
         </div>
       </div>
 
-      {dynamicChannels.length > 0 ? (
-        <div className="mt-4 border-t border-white/[0.08] pt-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h3 className="text-[13px] font-semibold tracking-tight text-ink">
-              Dynamic channels · {dynamicChannels.length}
-            </h3>
-            <span className="font-mono text-[11px] text-muted">
-              fader · pan · reverb send · EQ · drive · mute / solo
-            </span>
-          </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {dynamicChannels.map((channel) => {
-              const instrument = getInstrument(channel.instrumentId);
-              const strip = channelStripOf(channel);
-              const backend = engine.getChannelBackend(channel.id);
-              return (
-                <article
-                  key={channel.id}
-                  className="rounded-xl border border-white/[0.08] bg-deck-950/70 p-3.5"
-                  style={channel.mute ? { opacity: 0.62 } : undefined}
+      <div className="pd-panel overflow-hidden">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3 pt-3 sm:px-4">
+          <h3 className="pd-head text-ink-1">Master utilities</h3>
+          <p className="pd-body text-ink-2">Settings, not features — each stays a row until you open it.</p>
+        </div>
+
+        <ul className="mt-2 divide-y divide-hairline">
+          {onDynamicStrip ? (
+            <li>
+              <div className="flex h-10 items-center gap-3 px-3 sm:px-4">
+                <span className="pd-body shrink-0 text-ink-1">Mix Doctor</span>
+                <span className="pd-hint min-w-0 truncate">
+                  {dynamicChannels.length > 0
+                    ? `${dynamicChannels.length} channel${dynamicChannels.length === 1 ? '' : 's'} plus the master bus`
+                    : 'Find mud, masking and headroom faults'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDoctorOpen((open) => !open)}
+                  aria-expanded={doctorOpen}
+                  className="pd-btn pd-btn-primary ml-auto h-8 shrink-0"
                 >
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-[13px] font-semibold text-ink">
-                        {channel.name}
-                      </h4>
-                      {instrument?.name &&
-                      instrument.name.toLowerCase() !== channel.name.toLowerCase() ? (
-                        <p className="truncate font-mono text-[10px] text-muted">
-                          {instrument.name}
-                        </p>
-                      ) : null}
-                    </div>
+                  <ScanLine size={16} />
+                  {doctorOpen ? 'Hide Mix Doctor' : 'Open Mix Doctor'}
+                </button>
+              </div>
+              {doctorOpen ? (
+                <div className="px-3 pb-3 sm:px-4">
+                  <MixDoctorPanel
+                    engine={engine}
+                    playing={playing}
+                    accent={accent}
+                    channels={dynamicChannels}
+                    onStrip={onDynamicStrip}
+                  />
+                </div>
+              ) : null}
+            </li>
+          ) : null}
+
+          {onSpatial ? (
+            <li className="flex h-10 items-center gap-3 px-3 sm:px-4">
+              <span className="pd-body shrink-0 text-ink-1">Space</span>
+              <span className="pd-num hidden shrink-0 text-ink-2 sm:inline">
+                {spatial ? `${spatial.orbitRateHz.toFixed(2)} Hz` : '—'}
+              </span>
+              <select
+                aria-label="Space mode"
+                value={
+                  spatial
+                    ? SPATIAL_PRESET_LIST.find((preset) => preset.id === spatial.preset)?.id ??
+                      'custom'
+                    : 'off'
+                }
+                onChange={(event) => {
+                  const next = SPATIAL_PRESET_LIST.find(
+                    (preset) => preset.id === event.target.value,
+                  );
+                  onSpatial(next ? next.config : null);
+                }}
+                title="Acoustic space applied to the master bus"
+                className="ml-auto h-8 min-w-0 max-w-48 rounded-control border border-hairline bg-surface-raised px-2 text-body text-ink-1"
+              >
+                <option value="off">Off</option>
+                {SPATIAL_PRESET_LIST.map((preset) => (
+                  <option key={preset.id} value={preset.id} title={preset.detail}>
+                    {preset.name}
+                  </option>
+                ))}
+                {spatial && !SPATIAL_PRESET_LIST.some((preset) => preset.id === spatial.preset) ? (
+                  <option value="custom">Custom</option>
+                ) : null}
+              </select>
+            </li>
+          ) : null}
+
+          {masterFx && onMasterFx ? (
+            <li>
+              <div className="flex h-10 items-center gap-3 px-3 sm:px-4">
+                <span className="pd-body shrink-0 text-ink-1">Master FX rack</span>
+                <span className="flex shrink-0 items-baseline gap-1.5">
+                  <span className="pd-num text-ink-1">{activeFx}</span>
+                  <span className="pd-hint">active</span>
+                </span>
+                <span className="pd-hint hidden min-w-0 truncate sm:inline">{fxChain}</span>
+                <button
+                  type="button"
+                  onClick={() => setFxOpen((open) => !open)}
+                  aria-expanded={fxOpen}
+                  aria-label="Master FX rack settings"
+                  title={fxOpen ? 'Hide the rack' : 'Open the rack'}
+                  className="pd-btn pd-btn-ghost ml-auto h-8 min-w-8 shrink-0 px-1.5"
+                >
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-150 ${fxOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+              {fxOpen ? (
+                <div className="space-y-3 px-3 pb-3 sm:px-4">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {FX_PRESET_LIST.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        title={preset.detail}
+                        onClick={() =>
+                          onMasterFx({ units: preset.rack.units.map((unit) => ({ ...unit })) })
+                        }
+                        className="pd-btn pd-btn-secondary h-8 px-2.5 text-sm"
+                      >
+                        {preset.name}
+                      </button>
+                    ))}
                     <button
                       type="button"
-                      onClick={() => onDynamicRemove?.(channel.id)}
-                      className="h-7 rounded-md border border-white/[0.12] px-2 text-[11px] font-medium text-muted transition-colors hover:border-red-400/40 hover:text-red-300"
-                      aria-label={`Remove ${channel.name}`}
+                      onClick={() => onMasterFx({ units: [] })}
+                      className="pd-btn pd-btn-ghost h-8 px-2.5 text-sm"
                     >
-                      Remove
+                      Clear
                     </button>
                   </div>
 
-                  <div className="mt-2.5">
-                    <ChannelLevelMeter
-                      engine={engine}
-                      channelId={channel.id}
-                      channelName={channel.name}
-                      playing={playing}
-                      accent={accent}
-                    />
-                  </div>
-
-                  <label className="mt-2.5 block" title={`${channel.name} fader`}>
-                    <span className="flex items-baseline justify-between text-[11px]">
-                      <span className="text-muted">Fader</span>
-                      <span className="font-mono tabular-nums text-ink">
-                        {Math.round(channel.volume * 100)}%
-                      </span>
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={150}
-                      value={Math.round(channel.volume * 100)}
-                      onChange={(event) =>
-                        onDynamicMix?.(channel.id, {
-                          volume: Number(event.target.value) / 100,
-                        })
-                      }
-                      onDoubleClick={() => onDynamicMix?.(channel.id, { volume: 1 })}
-                      className="mt-1.5 w-full accent-current"
-                      style={{ color: accent }}
-                      aria-label={`${channel.name} volume`}
-                      title="Double-click to reset to 100%"
-                    />
-                  </label>
-
-                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                    <label title={`${channel.name} pan`}>
-                      <span className="block font-mono text-[10px] text-muted">
-                        {channel.pan === 0
-                          ? 'Pan centre'
-                          : `Pan ${channel.pan < 0 ? 'L' : 'R'}${Math.round(
-                              Math.abs(channel.pan) * 100,
-                            )}%`}
-                      </span>
-                      <input
-                        type="range"
-                        min={-100}
-                        max={100}
-                        value={Math.round(channel.pan * 100)}
-                        onChange={(event) =>
-                          onDynamicMix?.(channel.id, {
-                            pan: Number(event.target.value) / 100,
-                          })
-                        }
-                        onDoubleClick={() => onDynamicMix?.(channel.id, { pan: 0 })}
-                        className="mt-1 w-full accent-current"
-                        style={{ color: accent }}
-                        aria-label={`${channel.name} pan`}
-                        title="Double-click to center pan"
-                      />
-                    </label>
-                    <label title={`${channel.name} reverb send`}>
-                      <span className="block font-mono text-[10px] text-muted">
-                        Send {Math.round(channel.reverbSend * 100)}%
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={Math.round(channel.reverbSend * 100)}
-                        onChange={(event) =>
-                          onDynamicMix?.(channel.id, {
-                            reverbSend: Number(event.target.value) / 100,
-                          })
-                        }
-                        className="mt-1 w-full accent-current"
-                        style={{ color: accent }}
-                        aria-label={`${channel.name} reverb send`}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-2">
-                    <span
-                      className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10px] uppercase"
-                      style={{ color: backend === 'SMPLR' ? '#5cd68d' : 'var(--color-muted)' }}
-                      title={`Backend · ${backend}`}
-                    >
-                      {backend}
-                    </span>
-                    <span
-                      className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted"
-                      title={`Processing · ${describeStrip(strip)}`}
-                    >
-                      Chain · {describeStrip(strip)}
-                    </span>
-                    {onDynamicRetry && backend !== 'SMPLR' && instrument?.backend === 'sampled' ? (
-                      <button
-                        type="button"
-                        onClick={() => onDynamicRetry(channel.id)}
-                        className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                        aria-label={`Retry samples for ${channel.name}`}
-                      >
-                        Retry
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {onDynamicStrip ? (
-                    <div className="mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-2">
-                      {(
-                        [
-                          ['lowDb', 'LOW', -18, 18],
-                          ['midDb', 'MID', -18, 18],
-                          ['highDb', 'HIGH', -18, 18],
-                        ] as const
-                      ).map(([key, label, min, max]) => (
-                        <label key={key} title={`${channel.name} ${label} EQ`}>
-                          <span className="block font-mono text-[10px] tabular-nums text-muted">
-                            {label} {strip[key] > 0 ? '+' : ''}
-                            {strip[key]}
+                  {masterFx.units.length > 0 ? (
+                    <ul className="divide-y divide-hairline rounded-control border border-hairline">
+                      {masterFx.units.map((unit, index) => (
+                        <li key={`${unit.type}-${index}`} className="flex items-center gap-3 px-2.5 py-2">
+                          <span className="pd-body shrink-0 text-ink-1">{unit.type}</span>
+                          <span className="pd-num min-w-0 flex-1 truncate text-ink-2">
+                            {Object.entries(unit.params)
+                              .map(
+                                ([key, value]) =>
+                                  `${key} ${typeof value === 'number' ? Number(value.toFixed(2)) : value}`,
+                              )
+                              .join(' · ')}
                           </span>
-                          <input
-                            type="range"
-                            min={min}
-                            max={max}
-                            value={strip[key]}
-                            onChange={(event) =>
-                              onDynamicStrip(channel.id, { [key]: Number(event.target.value) })
-                            }
-                            className="mt-1 w-full accent-current"
-                            style={{ color: accent }}
-                            aria-label={`${channel.name} ${label} EQ`}
-                          />
-                        </label>
-                      ))}
-                      <label title={`${channel.name} drive`}>
-                        <span className="block font-mono text-[10px] tabular-nums text-muted">
-                          Drv {Math.round(strip.drive * 100)}%
-                        </span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(strip.drive * 100)}
-                          onChange={(event) =>
-                            onDynamicStrip(channel.id, { drive: Number(event.target.value) / 100 })
-                          }
-                          className="mt-1 w-full accent-current"
-                          style={{ color: accent }}
-                          aria-label={`${channel.name} drive`}
-                        />
-                      </label>
-                      <label title={`${channel.name} high-pass`}>
-                        <span className="block font-mono text-[10px] tabular-nums text-muted">
-                          HPF {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)}`}
-                        </span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={800}
-                          step={20}
-                          value={strip.hpfHz}
-                          onChange={(event) =>
-                            onDynamicStrip(channel.id, { hpfHz: Number(event.target.value) })
-                          }
-                          className="mt-1 w-full accent-current"
-                          style={{ color: accent }}
-                          aria-label={`${channel.name} high-pass`}
-                        />
-                      </label>
-                      <label title={`${channel.name} delay send`}>
-                        <span className="block font-mono text-[10px] tabular-nums text-muted">
-                          Dly {Math.round(strip.delaySend * 100)}%
-                        </span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={100}
-                          value={Math.round(strip.delaySend * 100)}
-                          onChange={(event) =>
-                            onDynamicStrip(channel.id, {
-                              delaySend: Number(event.target.value) / 100,
-                            })
-                          }
-                          className="mt-1 w-full accent-current"
-                          style={{ color: accent }}
-                          aria-label={`${channel.name} delay send`}
-                        />
-                      </label>
-                      {(() => {
-                        const comp = strip.compressor ?? NEUTRAL_COMPRESSOR;
-                        const active = comp.enabled !== false && comp.ratio > 1;
-                        const update = (patch: Partial<typeof comp>): void => {
-                          onDynamicStrip(channel.id, {
-                            compressor: { ...comp, ...patch },
-                          });
-                        };
-                        return (
-                          <>
-                            <label title={`${channel.name} compressor`}>
-                              <span className="block font-mono text-[10px] tabular-nums text-muted">
-                                Comp {active ? `${comp.ratio}:1` : 'off'}
-                              </span>
-                              <input
-                                type="range"
-                                min={1}
-                                max={12}
-                                step={0.5}
-                                value={comp.ratio}
-                                onChange={(event) => update({ ratio: Number(event.target.value), enabled: true })}
-                                className="mt-1 w-full accent-current"
-                                style={{ color: accent }}
-                                aria-label={`${channel.name} compressor ratio`}
-                              />
-                            </label>
-                            <label title={`${channel.name} compressor threshold`}>
-                              <span className="block font-mono text-[10px] tabular-nums text-muted">
-                                Thr {Math.round(comp.thresholdDb)} dB
-                              </span>
-                              <input
-                                type="range"
-                                min={-60}
-                                max={0}
-                                value={Math.round(comp.thresholdDb)}
-                                onChange={(event) => update({ thresholdDb: Number(event.target.value), enabled: true })}
-                                className="mt-1 w-full accent-current"
-                                style={{ color: accent }}
-                                aria-label={`${channel.name} compressor threshold`}
-                              />
-                            </label>
-                            <button
-                              type="button"
-                              onClick={() => update({ enabled: !active })}
-                              aria-pressed={active}
-                              className={`mt-1 h-6 self-end rounded-md border px-2 text-[10px] font-medium transition-colors ${
-                                active
-                                  ? 'border-emerald-300/50 bg-emerald-300/10 text-emerald-200'
-                                  : 'border-white/[0.12] text-muted hover:border-white/30 hover:text-ink'
-                              }`}
-                            >
-                              {active ? 'Comp on' : 'Enable comp'}
-                            </button>
-                          </>
-                        );
-                      })()}
-                    </div>
-                  ) : null}
-
-                  {onDynamicStrip ? (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-2">
-                      <span className="font-mono text-[10px] uppercase text-muted">Preset</span>
-                      {presetsForRole(
-                        [...BUILTIN_STRIP_PRESETS, ...userStripPresets],
-                        channel.role,
-                      ).map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          title={`${preset.name} · ${preset.detail}`}
-                          onClick={() => onDynamicStrip(channel.id, preset.strip)}
-                          className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                          aria-label={`Apply ${preset.name} strip preset to ${channel.name}`}
-                        >
-                          {preset.name}
-                        </button>
-                      ))}
-                      {savingStripFor === channel.id ? (
-                        <form
-                          className="flex w-full items-center gap-1 pt-1"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            const name = stripNameDraft.trim();
-                            if (!name) return;
-                            const next = [
-                              ...userStripPresets,
-                              makeStripPreset(name, strip, channel.role),
-                            ].slice(-24);
-                            setUserStripPresets(next);
-                            saveUserStripPresets(next);
-                            setSavingStripFor(null);
-                            setStripNameDraft('');
-                          }}
-                        >
-                          <input
-                            autoFocus
-                            value={stripNameDraft}
-                            maxLength={32}
-                            onChange={(event) => setStripNameDraft(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Escape') {
-                                event.preventDefault();
-                                setSavingStripFor(null);
-                              }
-                            }}
-                            placeholder="Preset name…"
-                            aria-label={`Preset name for ${channel.name}`}
-                            className="min-w-0 flex-1 rounded-md border border-white/15 bg-deck-950 px-2 py-0.5 text-[11px] text-ink outline-none focus:border-white/30"
-                          />
                           <button
-                            type="submit"
-                            className="rounded-md border border-white/15 px-2 py-0.5 text-[10px] font-semibold text-ink hover:border-white/30"
+                            type="button"
+                            onClick={() =>
+                              onMasterFx({
+                                units: masterFx.units.map((entry, position) =>
+                                  position === index ? { ...entry, bypass: !entry.bypass } : entry,
+                                ),
+                              })
+                            }
+                            aria-pressed={unit.bypass}
+                            className={`flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-2.5 text-sm transition-colors duration-150 ${
+                              unit.bypass
+                                ? 'border-warn/60 text-warn'
+                                : 'border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1'
+                            }`}
                           >
-                            Save
+                            {unit.bypass ? (
+                              <span className="pd-lamp pd-lamp-warn" aria-hidden />
+                            ) : null}
+                            {unit.bypass ? 'Bypassed' : 'Bypass'}
                           </button>
                           <button
                             type="button"
-                            onClick={() => setSavingStripFor(null)}
-                            className="rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] text-muted hover:text-ink"
+                            onClick={() =>
+                              onMasterFx({
+                                units: masterFx.units.filter((_, position) => position !== index),
+                              })
+                            }
+                            className="pd-btn pd-btn-ghost h-8 shrink-0 px-2.5 text-sm"
                           >
-                            Cancel
+                            Remove
                           </button>
-                        </form>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSavingStripFor(channel.id);
-                            setStripNameDraft(`${channel.name} strip`);
-                          }}
-                          className="rounded-md border border-white/[0.12] px-2 py-0.5 text-[10px] font-medium text-muted transition-colors hover:border-white/30 hover:text-ink"
-                          aria-label={`Save ${channel.name} strip as a preset`}
-                        >
-                          Save strip
-                        </button>
-                      )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="rounded-control border border-hairline bg-surface-well px-3 py-3">
+                      <p className="pd-body text-ink-1">The rack is empty.</p>
+                      <p className="pd-hint mt-1">
+                        Pick a preset above, or ask the agent for one. Tape, filter and the limiter
+                        stay on regardless.
+                      </p>
                     </div>
-                  ) : null}
+                  )}
 
-                  <div className="mt-3 flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => onDynamicMix?.(channel.id, { mute: !channel.mute })}
-                      aria-pressed={channel.mute}
-                      className="h-7 flex-1 rounded-md border text-[11px] font-medium transition-colors"
-                      style={{
-                        borderColor: channel.mute ? 'rgba(239,68,68,0.5)' : 'rgba(255,255,255,0.12)',
-                        backgroundColor: channel.mute ? 'rgba(239,68,68,0.14)' : 'transparent',
-                        color: channel.mute ? '#fca5a5' : 'var(--color-muted)',
-                      }}
+                  <div className="rounded-control border border-hairline px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <SlidersHorizontal size={16} className="shrink-0 text-ink-2" aria-hidden />
+                      <span className="pd-hint">Master chain</span>
+                    </div>
+                    <MacroRow
+                      label="DJ low-pass"
+                      value={
+                        filterHz >= 1000
+                          ? `${(filterHz / 1000).toFixed(2)} kHz`
+                          : `${Math.round(filterHz)} Hz`
+                      }
                     >
-                      Mute
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDynamicMix?.(channel.id, { solo: !channel.solo })}
-                      aria-pressed={channel.solo}
-                      className="h-7 flex-1 rounded-md border text-[11px] font-medium transition-colors"
-                      style={{
-                        borderColor: channel.solo ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                        backgroundColor: channel.solo ? `${accent}18` : 'transparent',
-                        color: channel.solo ? accent : 'var(--color-muted)',
-                      }}
-                    >
-                      Solo
-                    </button>
+                      <Fader
+                        value={Math.round((Math.log(filterHz / 60) / Math.log(18000 / 60)) * 100)}
+                        min={0}
+                        max={100}
+                        ariaLabel="Master low-pass cutoff"
+                        title="Master low-pass cutoff · double-click to open"
+                        onChange={(next) => onFilter(60 * (18000 / 60) ** (next / 100))}
+                        onReset={() => onFilter(18000)}
+                      />
+                    </MacroRow>
+                    <MacroRow label="Sidechain pump" value={`${Math.round(sidechain * 100)} %`}>
+                      <Fader
+                        value={Math.round(sidechain * 100)}
+                        min={0}
+                        max={100}
+                        ariaLabel="Sidechain depth"
+                        title="Sidechain depth · double-click to reset"
+                        onChange={(next) => onSidechain(next / 100)}
+                        onReset={() => onSidechain(0)}
+                      />
+                    </MacroRow>
+                    <MacroRow label="808 drive" value={`${Math.round(drive * 100)} %`}>
+                      <Fader
+                        value={Math.round(drive * 100)}
+                        min={0}
+                        max={100}
+                        ariaLabel="808 drive"
+                        title="808 drive applied before the master bus · double-click to reset"
+                        onChange={(next) => onDrive(next / 100)}
+                        onReset={() => onDrive(0)}
+                      />
+                    </MacroRow>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+                </div>
+              ) : null}
+            </li>
+          ) : null}
+
+          <li className="px-3 sm:px-4">
+            <LoudnessMeter engine={engine} accent={accent} playing={playing} />
+          </li>
+
+          <li className="px-2 py-2 sm:px-3">
+            <MicRecorderCard accent={accent} />
+          </li>
+        </ul>
+      </div>
     </section>
   );
 }
 
-function EffectRow({
+function MacroRow({
   label,
-  detail,
-  fixed,
-  control,
+  value,
+  children,
 }: {
   label: string;
-  detail: string;
-  fixed?: boolean;
-  control?: React.ReactNode;
+  value: string;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
-      <p className="flex items-center justify-between text-[12px]">
-        <span className="font-semibold text-ink">{label}</span>
-        <span className="font-mono text-[10px] uppercase text-muted">
-          {fixed ? 'fixed' : 'live'}
-        </span>
-      </p>
-      <p className="mt-0.5 font-mono text-[10px] text-muted">{detail}</p>
-      {control ? <div className="mt-2">{control}</div> : null}
+    <div className="mt-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="pd-hint text-ink-1">{label}</span>
+        <span className="pd-num text-ink-1">{value}</span>
+      </div>
+      {children}
     </div>
   );
 }
 
-function MasterStrip({
-  engine,
+function CoreStrip({
+  trackId,
+  channel,
+  laneMix,
+  locked,
   playing,
-  accent,
+  engine,
+  onChannelChange,
+  onMixChange,
+  onToggleTrackLock,
 }: {
-  engine: AudioEngine;
+  trackId: TrackId;
+  channel: ChannelState;
+  laneMix: TrackMixState;
+  locked: boolean;
   playing: boolean;
-  accent: string;
+  engine: AudioEngine;
+  onChannelChange: (trackId: TrackId, patch: Partial<ChannelState>) => void;
+  onMixChange: (trackId: TrackId, patch: Partial<TrackMixState>) => void;
+  onToggleTrackLock: (trackId: TrackId) => void;
 }) {
-  const [volume, setVolume] = useState(() => engine.getMasterVolume());
-  const leftRef = useRef<HTMLSpanElement | null>(null);
-  const rightRef = useRef<HTMLSpanElement | null>(null);
-  const peakTextRef = useRef<HTMLParagraphElement | null>(null);
-  const clipBadgeRef = useRef<HTMLSpanElement | null>(null);
-
-  useEffect(() => {
-    const apply = (leftDb: number, rightDb: number, peakLinear: number) => {
-      const percent = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
-      if (leftRef.current) leftRef.current.style.width = percent(leftDb);
-      if (rightRef.current) rightRef.current.style.width = percent(rightDb);
-      if (peakTextRef.current) {
-        peakTextRef.current.textContent = `Peak ${
-          peakLinear > 0 ? `${(20 * Math.log10(peakLinear)).toFixed(1)} dB` : '—'
-        } · true stereo`;
-      }
-      if (clipBadgeRef.current) {
-        const isClip = peakLinear >= 0.999;
-        clipBadgeRef.current.textContent = isClip ? 'clip' : 'clean';
-        clipBadgeRef.current.style.borderColor = isClip
-          ? 'rgba(229,176,79,0.65)'
-          : 'rgba(255,255,255,0.14)';
-        clipBadgeRef.current.style.color = isClip ? 'var(--color-warn)' : 'var(--color-muted)';
-      }
-    };
-
-    if (!playing) {
-      apply(-60, -60, 0);
-      return;
-    }
-
-    let frame = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
-      if (now - last < 55) return;
-      last = now;
-
-      const [left, right] = engine.getMasterLevels();
-      apply(left, right, engine.getMasterPeak());
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [engine, playing]);
+  const meta = STRIP_META[trackId];
+  const hue = hueForTrack(trackId);
 
   return (
     <article
-      className="flex flex-col rounded-xl border p-3.5"
-      style={{ borderColor: `${accent}55`, background: `${accent}10` }}
+      className="rounded-card border border-hairline bg-surface-raised p-3 transition-opacity duration-150"
+      style={laneMix.muted ? { opacity: 0.62 } : undefined}
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">OUT</p>
-          <h3 className="text-[13px] font-semibold tracking-tight text-ink">MASTER</h3>
-        </div>
-        <span
-          ref={clipBadgeRef}
-          className="rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase"
-          style={{
-            borderColor: 'rgba(255,255,255,0.14)',
-            color: 'var(--color-muted)',
-          }}
+      <div className="flex items-center gap-2">
+        <span className="pd-lamp shrink-0" style={{ background: CHANNEL_HUE[hue] }} aria-hidden />
+        <h4 className="pd-head min-w-0 flex-1 text-ink-1">{meta.name}</h4>
+        <button
+          type="button"
+          onClick={() => onToggleTrackLock(trackId)}
+          aria-pressed={locked}
+          aria-label={`Toggle agent lock for ${meta.name}`}
+          title={locked ? 'Locked: agents cannot rewrite this lane' : 'Lock from agent edits'}
+          className={keyClass(locked, 'warn')}
         >
-          clean
+          {locked ? <Lock size={15} /> : <LockOpen size={15} />}
+        </button>
+      </div>
+
+      <p className="pd-hint mt-0.5">{meta.voice}</p>
+
+      <div className="mt-2">
+        <LevelMeter engine={engine} trackId={trackId} playing={playing} hue={hue} showValue />
+      </div>
+
+      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+        <span className="pd-hint shrink-0 text-ink-1">Fader</span>
+        <span className="pd-num-lg text-ink-1">
+          {gainToDb(channel.volume)}
+          <span className="pd-num ml-1 text-ink-2">dB</span>
+        </span>
+      </div>
+      <Fader
+        value={Math.round(channel.volume * 100)}
+        min={0}
+        max={150}
+        ariaLabel={`${meta.name} volume`}
+        title="Channel fader · double-click to reset to 0 dB"
+        onChange={(next) => onChannelChange(trackId, { volume: next / 100 })}
+        onReset={() => onChannelChange(trackId, { volume: 1 })}
+      />
+
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        <span className="pd-hint shrink-0 text-ink-1">Pan</span>
+        <span className="pd-num text-ink-1">
+          {channel.pan === 0 ? 'Centre' : panLabel(channel.pan)}
+        </span>
+      </div>
+      <Fader
+        value={Math.round(channel.pan * 100)}
+        min={-100}
+        max={100}
+        ariaLabel={`${meta.name} pan`}
+        title="Stereo pan · double-click to centre"
+        onChange={(next) => onChannelChange(trackId, { pan: next / 100 })}
+        onReset={() => onChannelChange(trackId, { pan: 0 })}
+      />
+
+      <div className="mt-1 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onMixChange(trackId, { muted: !laneMix.muted })}
+          aria-pressed={laneMix.muted}
+          aria-label={`Mute ${meta.name}`}
+          title="Mute this lane"
+          className={keyClass(laneMix.muted, 'danger')}
+        >
+          <VolumeX size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onMixChange(trackId, { soloed: !laneMix.soloed })}
+          aria-pressed={laneMix.soloed}
+          aria-label={`Solo ${meta.name}`}
+          title="Solo this lane"
+          className={keyClass(laneMix.soloed, 'live')}
+        >
+          <Headphones size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onChannelChange(trackId, { volume: 1, pan: 0 });
+            onMixChange(trackId, { muted: false, soloed: false });
+          }}
+          title="Back to 0 dB, centred, unmuted"
+          className="pd-btn pd-btn-ghost ml-auto h-8 px-2.5 text-sm"
+        >
+          Reset
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function DynamicStrip({
+  channel,
+  engine,
+  playing,
+  onMix,
+  onRemove,
+  onStrip,
+  onRetry,
+  userStripPresets,
+  onApplyPreset,
+  savingStripFor,
+  stripNameDraft,
+  onStripNameDraft,
+  onStartSave,
+  onCancelSave,
+  onSaveStrip,
+}: {
+  channel: TrackChannel;
+  engine: AudioEngine;
+  playing: boolean;
+  onMix?: (
+    channelId: string,
+    patch: Partial<Pick<TrackChannel, 'volume' | 'pan' | 'reverbSend' | 'mute' | 'solo'>>,
+  ) => void;
+  onRemove?: (channelId: string) => void;
+  onStrip?: (channelId: string, patch: Partial<ChannelStrip>) => void;
+  onRetry?: (channelId: string) => void;
+  userStripPresets: StripPreset[];
+  onApplyPreset: (patch: Partial<ChannelStrip>) => void;
+  savingStripFor: string | null;
+  stripNameDraft: string;
+  onStripNameDraft: (value: string) => void;
+  onStartSave: () => void;
+  onCancelSave: () => void;
+  onSaveStrip: () => void;
+}) {
+  const instrument = getInstrument(channel.instrumentId);
+  const strip = channelStripOf(channel);
+  const backend = engine.getChannelBackend(channel.id);
+  const hue: ChannelHue = hueForRole(channel.role);
+  const comp = strip.compressor ?? NEUTRAL_COMPRESSOR;
+  const compActive = comp.enabled !== false && comp.ratio > 1;
+  const updateComp = (patch: Partial<typeof comp>): void => {
+    onStrip?.(channel.id, { compressor: { ...comp, ...patch } });
+  };
+  const presets = presetsForRole([...BUILTIN_STRIP_PRESETS, ...userStripPresets], channel.role);
+
+  return (
+    <article
+      className="rounded-card border border-hairline bg-surface-raised p-3 transition-opacity duration-150"
+      style={channel.mute ? { opacity: 0.62 } : undefined}
+    >
+      <div className="flex items-center gap-2">
+        <span className="pd-lamp shrink-0" style={{ background: CHANNEL_HUE[hue] }} aria-hidden />
+        <h4 className="pd-head min-w-0 flex-1 truncate text-ink-1">{channel.name}</h4>
+        <span
+          className="shrink-0 rounded-tag border border-hairline px-1.5 py-0.5 text-label text-ink-2"
+          title={`Backend · ${backend}`}
+        >
+          {backend}
         </span>
       </div>
 
-      <div className="mt-3 space-y-1.5">
-        {(['L', 'R'] as const).map((channel) => (
-          <div key={channel} className="flex items-center gap-2">
-            <span className="w-3 font-mono text-[10px] text-muted">{channel}</span>
-            <span className="relative block h-2 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
-              <span
-                ref={channel === 'L' ? leftRef : rightRef}
-                className="absolute inset-y-0 left-0 rounded-full"
-                style={{ width: '0%', background: accent, transition: 'width 60ms linear' }}
-              />
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <label className="mt-3 block" title="Master fader">
-        <span className="flex items-baseline justify-between text-[11px]">
-          <span className="text-muted">Output</span>
-          <span className="font-mono tabular-nums text-ink">{Math.round(volume * 100)}%</span>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={150}
-          value={Math.round(volume * 100)}
-          onChange={(event) => {
-            const next = Number(event.target.value) / 100;
-            setVolume(next);
-            engine.setMasterVolume(next);
-          }}
-          onDoubleClick={() => {
-            setVolume(1);
-            engine.setMasterVolume(1);
-          }}
-          aria-label="Master volume"
-          title="Double-click to reset to 100%"
-          className="mt-1.5 w-full"
-          style={{ accentColor: accent }}
-        />
-      </label>
-
-      <p
-        ref={peakTextRef}
-        className="mt-auto border-t border-white/[0.07] pt-2.5 font-mono text-[10px] text-muted"
-      >
-        Peak — · true stereo
+      <p className="pd-hint mt-0.5 truncate">
+        {instrument?.name && instrument.name.toLowerCase() !== channel.name.toLowerCase()
+          ? instrument.name
+          : channel.role}
       </p>
+
+      <div className="mt-2">
+        <ChannelLevelMeter
+          engine={engine}
+          channelId={channel.id}
+          channelName={channel.name}
+          playing={playing}
+          hue={hue}
+          showValue
+        />
+      </div>
+
+      <div className="mt-1.5 flex items-baseline justify-between gap-2">
+        <span className="pd-hint shrink-0 text-ink-1">Fader</span>
+        <span className="pd-num-lg text-ink-1">
+          {gainToDb(channel.volume)}
+          <span className="pd-num ml-1 text-ink-2">dB</span>
+        </span>
+      </div>
+      <Fader
+        value={Math.round(channel.volume * 100)}
+        min={0}
+        max={150}
+        ariaLabel={`${channel.name} volume`}
+        title="Channel fader · double-click to reset to 0 dB"
+        onChange={(next) => onMix?.(channel.id, { volume: next / 100 })}
+        onReset={() => onMix?.(channel.id, { volume: 1 })}
+      />
+
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        <span className="pd-hint shrink-0 text-ink-1">Pan</span>
+        <span className="pd-num text-ink-1">
+          {channel.pan === 0 ? 'Centre' : panLabel(channel.pan)}
+        </span>
+      </div>
+      <Fader
+        value={Math.round(channel.pan * 100)}
+        min={-100}
+        max={100}
+        ariaLabel={`${channel.name} pan`}
+        title="Stereo pan · double-click to centre"
+        onChange={(next) => onMix?.(channel.id, { pan: next / 100 })}
+        onReset={() => onMix?.(channel.id, { pan: 0 })}
+      />
+
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        <span className="pd-hint shrink-0 text-ink-1">Send</span>
+        <span className="pd-num text-ink-1">
+          {Math.round(channel.reverbSend * 100)}
+          <span className="ml-1 text-ink-2">%</span>
+        </span>
+      </div>
+      <Fader
+        value={Math.round(channel.reverbSend * 100)}
+        min={0}
+        max={100}
+        ariaLabel={`${channel.name} reverb send`}
+        title="Reverb send · double-click to close"
+        onChange={(next) => onMix?.(channel.id, { reverbSend: next / 100 })}
+        onReset={() => onMix?.(channel.id, { reverbSend: 0 })}
+      />
+
+      <div className="mt-1 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onMix?.(channel.id, { mute: !channel.mute })}
+          aria-pressed={channel.mute}
+          aria-label={`Mute ${channel.name}`}
+          title="Mute this channel"
+          className={keyClass(channel.mute, 'danger')}
+        >
+          <VolumeX size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onMix?.(channel.id, { solo: !channel.solo })}
+          aria-pressed={channel.solo}
+          aria-label={`Solo ${channel.name}`}
+          title="Solo this channel"
+          className={keyClass(channel.solo, 'live')}
+        >
+          <Headphones size={15} />
+        </button>
+        {onRemove ? (
+          <button
+            type="button"
+            onClick={() => onRemove(channel.id)}
+            aria-label={`Remove ${channel.name}`}
+            className="pd-btn pd-btn-ghost ml-auto h-8 px-2.5 text-sm"
+          >
+            Remove
+          </button>
+        ) : null}
+      </div>
+
+      {onStrip ? (
+        <details className="mt-2 border-t border-hairline pt-2">
+          <summary className="pd-btn pd-btn-ghost h-8 cursor-pointer list-none px-1.5 text-sm text-ink-2">
+            Processing · EQ, filter, drive
+          </summary>
+          <div className="mt-2 grid grid-cols-3 gap-x-2 gap-y-1.5">
+            {(
+              [
+                ['lowDb', 'LOW', -18, 18],
+                ['midDb', 'MID', -18, 18],
+                ['highDb', 'HIGH', -18, 18],
+              ] as const
+            ).map(([key, label, min, max]) => (
+              <label key={key} className="block" title={`${channel.name} ${label} EQ`}>
+                <span className="flex items-baseline justify-between gap-1">
+                  <span className="pd-hint text-ink-1">{label}</span>
+                  <span className="pd-num text-ink-1">
+                    {strip[key] > 0 ? '+' : ''}
+                    {strip[key]}
+                  </span>
+                </span>
+                <input
+                  type="range"
+                  min={min}
+                  max={max}
+                  value={strip[key]}
+                  onChange={(event) =>
+                    onStrip(channel.id, { [key]: Number(event.target.value) })
+                  }
+                  className="mt-1 h-6 w-full accent-ink-2"
+                  aria-label={`${channel.name} ${label} EQ`}
+                />
+              </label>
+            ))}
+            <label className="block" title={`${channel.name} drive`}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="pd-hint text-ink-1">Drive</span>
+                <span className="pd-num text-ink-1">{Math.round(strip.drive * 100)}%</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(strip.drive * 100)}
+                onChange={(event) =>
+                  onStrip(channel.id, { drive: Number(event.target.value) / 100 })
+                }
+                className="mt-1 h-6 w-full accent-ink-2"
+                aria-label={`${channel.name} drive`}
+              />
+            </label>
+            <label className="block" title={`${channel.name} high-pass`}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="pd-hint text-ink-1">HPF</span>
+                <span className="pd-num text-ink-1">
+                  {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)}`}
+                </span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={800}
+                step={20}
+                value={strip.hpfHz}
+                onChange={(event) => onStrip(channel.id, { hpfHz: Number(event.target.value) })}
+                className="mt-1 h-6 w-full accent-ink-2"
+                aria-label={`${channel.name} high-pass`}
+              />
+            </label>
+            <label className="block" title={`${channel.name} delay send`}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="pd-hint text-ink-1">Delay</span>
+                <span className="pd-num text-ink-1">{Math.round(strip.delaySend * 100)}%</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(strip.delaySend * 100)}
+                onChange={(event) =>
+                  onStrip(channel.id, { delaySend: Number(event.target.value) / 100 })
+                }
+                className="mt-1 h-6 w-full accent-ink-2"
+                aria-label={`${channel.name} delay send`}
+              />
+            </label>
+            <label className="block" title={`${channel.name} compressor`}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="pd-hint text-ink-1">Comp</span>
+                <span className="pd-num text-ink-1">{compActive ? `${comp.ratio}:1` : 'off'}</span>
+              </span>
+              <input
+                type="range"
+                min={1}
+                max={12}
+                step={0.5}
+                value={comp.ratio}
+                onChange={(event) =>
+                  updateComp({ ratio: Number(event.target.value), enabled: true })
+                }
+                className="mt-1 h-6 w-full accent-ink-2"
+                aria-label={`${channel.name} compressor ratio`}
+              />
+            </label>
+            <label className="block" title={`${channel.name} compressor threshold`}>
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="pd-hint text-ink-1">Thresh</span>
+                <span className="pd-num text-ink-1">{Math.round(comp.thresholdDb)} dB</span>
+              </span>
+              <input
+                type="range"
+                min={-60}
+                max={0}
+                value={Math.round(comp.thresholdDb)}
+                onChange={(event) =>
+                  updateComp({ thresholdDb: Number(event.target.value), enabled: true })
+                }
+                className="mt-1 h-6 w-full accent-ink-2"
+                aria-label={`${channel.name} compressor threshold`}
+              />
+            </label>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => updateComp({ enabled: !compActive })}
+              aria-pressed={compActive}
+              className={`flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-sm transition-colors duration-150 ${
+                compActive
+                  ? 'border-hairline text-ink-1'
+                  : 'border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1'
+              }`}
+            >
+              <span
+                className={`pd-lamp ${compActive ? 'pd-lamp-live' : ''}`}
+                aria-hidden
+              />
+              {compActive ? 'Compressor on' : 'Enable compressor'}
+            </button>
+            <span className="pd-hint min-w-0 truncate" title={`Processing · ${describeStrip(strip)}`}>
+              {describeStrip(strip)}
+            </span>
+            {onRetry && backend !== 'SMPLR' && instrument?.backend === 'sampled' ? (
+              <button
+                type="button"
+                onClick={() => onRetry(channel.id)}
+                aria-label={`Retry samples for ${channel.name}`}
+                className="pd-btn pd-btn-ghost h-8 px-2.5 text-sm"
+              >
+                Retry samples
+              </button>
+            ) : null}
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="pd-hint text-ink-2">Preset</span>
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                title={`${preset.name} · ${preset.detail}`}
+                onClick={() => onApplyPreset(preset.strip)}
+                aria-label={`Apply ${preset.name} strip preset to ${channel.name}`}
+                className="pd-btn pd-btn-secondary h-8 px-2.5 text-sm"
+              >
+                {preset.name}
+              </button>
+            ))}
+            {savingStripFor === channel.id ? (
+              <form
+                className="flex w-full items-center gap-1.5 pt-1"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onSaveStrip();
+                }}
+              >
+                <input
+                  autoFocus
+                  value={stripNameDraft}
+                  maxLength={32}
+                  onChange={(event) => onStripNameDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      onCancelSave();
+                    }
+                  }}
+                  placeholder="Preset name…"
+                  aria-label={`Preset name for ${channel.name}`}
+                  className="pd-well h-8 min-w-0 flex-1 rounded-control px-2 text-body text-ink-1 outline-none"
+                />
+                <button type="submit" className="pd-btn pd-btn-secondary h-8 px-2.5 text-sm">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={onCancelSave}
+                  className="pd-btn pd-btn-ghost h-8 px-2.5 text-sm"
+                >
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={onStartSave}
+                aria-label={`Save ${channel.name} strip as a preset`}
+                className="pd-btn pd-btn-ghost h-8 px-2.5 text-sm"
+              >
+                Save strip
+              </button>
+            )}
+          </div>
+        </details>
+      ) : null}
     </article>
   );
 }
