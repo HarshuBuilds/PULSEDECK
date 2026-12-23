@@ -443,7 +443,7 @@ export function TrackMixer({
                 <span className="pd-num shrink-0 text-ink-2">{hits} hits</span>
               </header>
 
-              <p className="pd-hint mt-0.5">{meta.voice}</p>
+              <p className="text-body mt-0.5 text-ink-2">{meta.voice}</p>
 
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <button
