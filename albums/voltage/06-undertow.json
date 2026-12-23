@@ -1,0 +1,196 @@
+{
+  "id": "06-undertow",
+  "title": "UNDERTOW",
+  "style": "metal_stack",
+  "bpm": 96,
+  "meter": "6/8",
+  "key": "G_minor",
+  "seed": 4606,
+  "notes": "Slow heavy breather in 6/8: fuzzed power chords and a lumbering kick-snare over slow strings, lead only after the first chorus.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Swell",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "gtr",
+        "bass",
+        "pad",
+        "organ"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.86,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "pad",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Undertow",
+      "bars": 6,
+      "energy": 0.46,
+      "parts": [
+        "gtr",
+        "bass",
+        "pad",
+        "lead"
+      ],
+      "progression": [
+        5,
+        3,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 8,
+      "energy": 0.94,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "pad",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Recede",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "gtr",
+        "bass",
+        "pad"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "gtr",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.8,
+      "pan": -0.42,
+      "reverbSend": 0.28
+    },
+    {
+      "id": "gtr2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.36,
+      "volume": 0.62,
+      "pan": 0.4,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.5,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.14
+    },
+    {
+      "id": "pad",
+      "name": "SLOW STRINGS",
+      "role": "strings",
+      "instrumentId": "slow_strings",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.52,
+      "pan": 0.26,
+      "reverbSend": 0.44
+    },
+    {
+      "id": "organ",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.3,
+      "volume": 0.55,
+      "pan": -0.2,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "lead",
+      "name": "LEAD GUITAR",
+      "role": "melody",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.38,
+      "volume": 0.78,
+      "pan": 0.14,
+      "reverbSend": 0.22
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 12500,
+    "drive": 0.48,
+    "sidechain": 0.16,
+    "swing": 0.06,
+    "transitions": true
+  },
+  "humanize": 0.38
+}
