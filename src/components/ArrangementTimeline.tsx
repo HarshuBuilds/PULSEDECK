@@ -187,6 +187,13 @@ const TRACK_FULL_LABEL: Record<TrackId, string> = {
   pad: 'Pad',
 };
 
+const TRACK_SHORT_LABEL: Record<TrackId, string> = {
+  drums: 'drums',
+  bass808: '808',
+  hook: 'hook',
+  pad: 'pad',
+};
+
 export function ArrangementTimeline({
   sections,
   selectedId,
@@ -630,7 +637,9 @@ export function ArrangementTimeline({
                         aria-pressed={enabled}
                         aria-label={`${enabled ? 'Mute' : 'Enable'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
                         title={`${enabled ? 'Mute' : 'Unmute'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-control transition-colors hover:bg-ink-1/5"
+                        className={`flex h-7 items-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
+                          enabled ? 'px-1.5 text-ink-1' : 'px-1 text-ink-3'
+                        }`}
                       >
                         <span
                           aria-hidden
@@ -641,6 +650,7 @@ export function ArrangementTimeline({
                               : { background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--ink-3)' }
                           }
                         />
+                        {enabled ? TRACK_SHORT_LABEL[trackId] : null}
                       </button>
                     );
                   })}
