@@ -592,17 +592,24 @@ input[type='range']:disabled::-webkit-slider-thumb {
  * unlayered: nearly every panel carries a translucent `bg-deck-900/80` utility
  * that would otherwise win the background, and every ink utility reads the
  * `--color-*` aliases, which are computed once on :root and do not follow a
- * deeper `--ink-*` override. Three things happen inside a panel:
+ * deeper `--ink-*` override. Three things happen inside a hardware surface:
  *
  *   1. It goes opaque, so its text keeps the 4.5:1 floor over the cream page.
  *   2. The hardware ink ramp replaces the page ramp.
  *   3. The ink aliases are re-declared so `text-ink` / `text-muted` pick up (2).
  *
+ * "Hardware surface" means every role that paints a dark module on top of the
+ * page: a band (`.deck-panel`, `.pd-panel`), a floating layer (`.pd-float` —
+ * palette, vault, dialogs) and a recessed display (`.pd-well`). They share one
+ * selector list on purpose: a new dark role added to DESIGN.md must be added
+ * here too, or it inherits the cream page's dark ink.
+ *
  * `vintage-tape` is a variant of `lofi`, so it inherits all three.
  */
 :root[data-persona='lofi'] .deck-panel,
-:root[data-persona='lofi'] .pd-panel {
-  background-color: var(--surface-panel);
+:root[data-persona='lofi'] .pd-panel,
+:root[data-persona='lofi'] .pd-float,
+:root[data-persona='lofi'] .pd-well {
   border-color: var(--hairline);
 
   --ink-1: #f2f3f7;
@@ -619,6 +626,16 @@ input[type='range']:disabled::-webkit-slider-thumb {
   --color-page-ink-1: var(--ink-1);
   --color-page-ink-2: var(--ink-2);
   --color-page-ink-3: var(--ink-3);
+}
+
+:root[data-persona='lofi'] .deck-panel,
+:root[data-persona='lofi'] .pd-panel,
+:root[data-persona='lofi'] .pd-float {
+  background-color: var(--surface-panel);
+}
+
+:root[data-persona='lofi'] .pd-well {
+  background-color: var(--surface-well);
 }
 
 /* --------------------------------------------------------------------------
