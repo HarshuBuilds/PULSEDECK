@@ -124,7 +124,7 @@ export function PromptComposerBar({
             key={example}
             type="button"
             onClick={() => setText(example)}
-            className="min-h-7 max-w-full py-1 text-left text-sm text-ink-2 underline decoration-hairline underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent-soft [overflow-wrap:anywhere]"
+            className="min-h-8 max-w-full py-1 text-left text-sm text-ink-2 underline decoration-hairline underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent-soft [overflow-wrap:anywhere]"
           >
             {example}
           </button>
