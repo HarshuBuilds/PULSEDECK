@@ -121,23 +121,30 @@ export function InstrumentRack({
             The four core lanes are playing. Layer a piano, a string section, or a sitar on top and
             it joins the arrangement right away.
           </p>
+          {onAddInstrument ? null : (
+            <p className="pd-hint mt-1">
+              The picker opens with every catalog voice: {suggestions.map((entry) => entry.name).join(', ')}.
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={onAdd} className="pd-btn pd-btn-primary">
               <Plus size={14} aria-hidden />
               Add instrument
             </button>
-            {suggestions.map((entry) => (
-              <button
-                key={entry.instrumentId}
-                type="button"
-                onClick={() => addSuggested(entry.instrumentId)}
-                aria-label={`Add ${entry.name}`}
-                className="pd-btn pd-btn-secondary h-8"
-              >
-                <span>{entry.name}</span>
-                <span className="pd-hint capitalize">{entry.category}</span>
-              </button>
-            ))}
+            {onAddInstrument
+              ? suggestions.map((entry) => (
+                  <button
+                    key={entry.instrumentId}
+                    type="button"
+                    onClick={() => addSuggested(entry.instrumentId)}
+                    aria-label={`Add ${entry.name}`}
+                    className="pd-btn pd-btn-secondary h-8"
+                  >
+                    <span>{entry.name}</span>
+                    <span className="pd-hint capitalize">{entry.category}</span>
+                  </button>
+                ))
+              : null}
           </div>
         </div>
       ) : (
