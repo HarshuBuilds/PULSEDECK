@@ -1,0 +1,30 @@
+{
+  "id": "orange-horizon-05-monsoon-letter",
+  "title": "MONSOON LETTER",
+  "style": "indian",
+  "bpm": 88,
+  "meter": "3/4",
+  "key": "D_harmonic_minor",
+  "seed": 505,
+  "notes": "ORANGE HORIZON 05 — 3/4 harmonic-minor letter: soprano lead sings over sitar arpeggios, harmonium-like organ, tabla and slow strings.",
+  "harmony": { "progression": [0, 3, 5, 4], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Pre-Monsoon", "bars": 4, "energy": 0.38, "parts": ["pad", "sitar", "bass"] },
+    { "name": "First Drops", "bars": 8, "energy": 0.6, "parts": ["pad", "sitar", "bass", "tabla", "lead"] },
+    { "name": "Letter", "bars": 8, "energy": 0.82, "parts": ["pad", "sitar", "bass", "tabla", "lead", "flute", "strings"] },
+    { "name": "Cloudburst", "bars": 8, "energy": 0.94, "parts": ["pad", "sitar", "bass", "tabla", "lead", "flute", "strings"] },
+    { "name": "Clearing", "bars": 5, "energy": 0.58, "parts": ["pad", "sitar", "bass", "lead", "flute"], "progression": [4, 0, 3, 4] },
+    { "name": "Afterglow", "bars": 3, "energy": 0.42, "parts": ["pad", "sitar", "bass", "flute"] }
+  ],
+  "parts": [
+    { "id": "lead", "name": "SOPRANO VOICE", "role": "melody", "instrumentId": "soprano_lead", "pattern": "lead", "octave": 0, "density": 0.46, "volume": 0.74, "pan": 0.14, "reverbSend": 0.3 },
+    { "id": "tabla", "name": "TABLA", "role": "drums", "instrumentId": "world_percussion", "pattern": "shuffle", "octave": 0, "density": 0.52, "volume": 0.72, "pan": -0.06, "reverbSend": 0.12 },
+    { "id": "sitar", "name": "SITAR", "role": "world", "instrumentId": "sitar", "pattern": "arp", "octave": 0, "density": 0.32, "volume": 0.54, "pan": -0.36, "reverbSend": 0.26 },
+    { "id": "pad", "name": "HARMONIUM", "role": "keys", "instrumentId": "pipe_organ", "pattern": "comp", "octave": 0, "density": 0.38, "volume": 0.5, "pan": 0.36, "reverbSend": 0.3 },
+    { "id": "bass", "name": "DOUBLE BASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.64, "volume": 0.78, "pan": 0, "reverbSend": 0.12 },
+    { "id": "flute", "name": "PAN FLUTE", "role": "melody", "instrumentId": "pan_flute", "pattern": "counter", "octave": 1, "density": 0.34, "volume": 0.54, "pan": 0.42, "reverbSend": 0.3 },
+    { "id": "strings", "name": "SLOW STRINGS", "role": "strings", "instrumentId": "slow_strings", "pattern": "sustain", "octave": 0, "density": 0.42, "volume": 0.5, "pan": -0.2, "reverbSend": 0.4 }
+  ],
+  "mix": { "space": "hall", "filterHz": 11000, "drive": 0.1, "sidechain": 0.03, "swing": 0.05, "transitions": true },
+  "humanize": 0.46
+}
