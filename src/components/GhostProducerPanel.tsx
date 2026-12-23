@@ -63,12 +63,13 @@ const STATUS_LABEL: Record<AgentEventStatus, string> = {
   cancelled: 'cancelled',
 };
 
-const STATUS_COLOR: Record<AgentEventStatus, string> = {
-  completed: 'var(--color-ok)',
-  blocked: 'var(--color-warn)',
-  failed: '#f87171',
-  pending: '#a1a1aa',
-  cancelled: '#71717a',
+/** Status is a lamp, never an inline per-status colour. */
+const STATUS_LAMP: Record<AgentEventStatus, string> = {
+  completed: 'pd-lamp-live',
+  blocked: 'pd-lamp-warn',
+  failed: 'pd-lamp-danger',
+  pending: '',
+  cancelled: '',
 };
 
 const TRACK_LABEL: Record<TrackId, string> = {
@@ -78,6 +79,9 @@ const TRACK_LABEL: Record<TrackId, string> = {
   pad: 'Atmos pad',
 };
 
+/** The one place the drawer/docked breakpoint is written down. */
+const DOCK_QUERY = '(min-width: 1280px)';
+
 export function GhostProducerPanel({
   events,
   bridgeStatus,
@@ -85,7 +89,6 @@ export function GhostProducerPanel({
   busy,
   queue,
   projectTitle,
-  accent,
   locks,
   activeSource,
   onPause,
@@ -108,7 +111,7 @@ export function GhostProducerPanel({
   closeRef.current = onClose;
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px)');
+    const query = window.matchMedia(DOCK_QUERY);
     let previous = document.body.style.overflow;
     let locked = false;
 
@@ -141,6 +144,8 @@ export function GhostProducerPanel({
     return () => window.clearInterval(timer);
   }, []);
 
+  const latestEvent = events.length > 0 ? events[events.length - 1] : null;
+
   const statusText =
     paused
       ? 'Paused by you'
@@ -154,44 +159,56 @@ export function GhostProducerPanel({
             ? 'Linking'
             : 'Offline';
 
+  const statusLamp =
+    paused ? 'pd-lamp-warn' : bridgeStatus === 'online' ? 'pd-lamp-live' : '';
+
+  const connectionLamp =
+    bridgeStatus === 'online'
+      ? 'pd-lamp-live'
+      : bridgeStatus === 'connecting'
+        ? 'pd-lamp-warn'
+        : '';
+
+  const transportLamp = busy ? 'pd-lamp-live' : paused ? 'pd-lamp-warn' : '';
+
   return (
     <aside
       aria-label="Ghost producer"
-      className="deck-skin deck-panel fixed inset-y-0 right-0 z-50 flex w-[min(92vw,360px)] shrink-0 flex-col overflow-hidden border-l border-white/[0.1] bg-deck-900/95 shadow-2xl backdrop-blur-xl xl:static xl:z-auto xl:w-[336px] xl:rounded-xl xl:border xl:border-white/[0.08] xl:bg-deck-900/85 xl:backdrop-blur-none"
+      className="deck-skin pd-panel fixed inset-y-0 right-0 z-50 flex w-[92vw] max-w-84 shrink-0 flex-col overflow-hidden rounded-none border-0 border-l border-hairline shadow-float backdrop-blur-xl xl:static xl:z-auto xl:w-84 xl:rounded-panel xl:border xl:shadow-panel xl:backdrop-blur-none"
     >
-      <header className="border-b border-white/[0.07] px-3.5 py-3">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.1]"
-            style={{ color: accent, background: `${accent}16` }}
-          >
-            <Bot size={16} />
+      <header className="border-b border-hairline px-3.5 py-3">
+        <div className="flex items-start gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-hairline bg-surface-raised text-accent-soft">
+            <Bot size={16} aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-ink">Ghost producer</p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-              {statusText}
-              {queue > 0 ? ` · ${queue} queued` : ''}
+            <p className="pd-head">Ghost producer</p>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className={`pd-lamp ${statusLamp}`} aria-hidden />
+              <span className="pd-hint text-ink-2">{statusText}</span>
+              <span role="status" aria-live="polite" className="pd-num">
+                {queue} queued
+              </span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Ghost Producer panel"
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.1] text-muted transition-colors hover:border-white/25 hover:text-ink"
+            className="pd-btn pd-btn-ghost ml-auto h-8 w-8 shrink-0 px-0"
           >
-            <X size={14} />
+            <X size={14} aria-hidden />
           </button>
         </div>
 
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border border-white/[0.06] bg-deck-950/60 p-2.5 text-[11px]">
-          <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Project</dt>
-            <dd className="mt-0.5 truncate font-medium text-ink">{projectTitle}</dd>
+        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
+          <div className="min-w-0">
+            <dt className="pd-hint">Project</dt>
+            <dd className="mt-0.5 truncate text-body font-medium text-ink-1">{projectTitle}</dd>
           </div>
-          <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Client</dt>
-            <dd className="mt-0.5 truncate font-medium text-ink">
+          <div className="min-w-0">
+            <dt className="pd-hint">Client</dt>
+            <dd className="mt-0.5 truncate text-body font-medium text-ink-1">
               {activeSource === 'demo'
                 ? 'Demo producer'
                 : activeSource === 'bridge'
@@ -201,35 +218,30 @@ export function GhostProducerPanel({
                     : 'Waiting'}
             </dd>
           </div>
-          <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Connection</dt>
-            <dd className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-ink">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  background:
-                    bridgeStatus === 'online' ? 'var(--color-ok)' : 'rgba(255,255,255,0.28)',
-                }}
-              />
+          <div className="min-w-0">
+            <dt className="pd-hint">Connection</dt>
+            <dd className="mt-0.5 flex items-center gap-1.5 text-body text-ink-1">
+              <span className={`pd-lamp ${connectionLamp}`} aria-hidden />
               {bridgeStatus}
             </dd>
           </div>
-          <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-muted">Transport</dt>
-            <dd className="mt-0.5 font-mono text-[11px] text-ink">
+          <div className="min-w-0">
+            <dt className="pd-hint">Transport</dt>
+            <dd className="mt-0.5 flex items-center gap-1.5 text-body text-ink-1">
+              <span className={`pd-lamp ${transportLamp}`} aria-hidden />
               {busy ? 'working' : paused ? 'paused' : 'ready'}
             </dd>
           </div>
         </dl>
 
-        <div className="mt-2.5 flex items-center gap-1.5">
+        <div className="mt-3 flex items-center gap-1.5">
           {paused ? (
             <button
               type="button"
               onClick={onResume}
-              className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+              className="pd-btn pd-btn-secondary h-8 flex-1 px-0"
             >
-              <Play size={12} />
+              <Play size={12} aria-hidden />
               Resume
             </button>
           ) : (
@@ -242,45 +254,49 @@ export function GhostProducerPanel({
                   ? 'Pause: hold incoming actions in the queue'
                   : 'Pausing needs the live bridge'
               }
-              className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:opacity-35"
+              className="pd-btn pd-btn-secondary h-8 flex-1 px-0"
             >
-              <Pause size={12} />
+              <Pause size={12} aria-hidden />
               Pause
             </button>
           )}
           <button
             type="button"
             onClick={onStop}
-            className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+            className="pd-btn pd-btn-secondary h-8 flex-1 px-0"
             title="Stop the agent queue and the running demo"
           >
-            <Square size={11} />
+            <Square size={11} aria-hidden />
             Stop
           </button>
           <button
             type="button"
             onClick={onUndo}
             disabled={events.length === 0}
-            className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:opacity-35"
+            className="pd-btn pd-btn-secondary h-8 flex-1 px-0"
             title="Undo the last musical change (agent or manual)"
           >
-            <Undo2 size={12} />
+            <Undo2 size={12} aria-hidden />
             Undo
           </button>
         </div>
       </header>
 
-      <div className="flex border-b border-white/[0.07] px-3">
+      <div role="tablist" aria-label="Ghost producer views" className="flex border-b border-hairline px-3">
         {(['feed', 'locks'] as const).map((entry) => (
           <button
             key={entry}
             type="button"
+            role="tab"
+            id={`ghost-tab-${entry}`}
+            aria-selected={tab === entry}
+            aria-controls={`ghost-panel-${entry}`}
             onClick={() => setTab(entry)}
-            aria-pressed={tab === entry}
-            className={`px-3 py-2 text-[12px] font-medium transition-colors ${
-              tab === entry ? 'text-ink' : 'text-muted hover:text-ink'
+            className={`-mb-px h-10 border-b-2 px-3 text-body transition-colors ${
+              tab === entry
+                ? 'border-accent font-medium text-ink-1'
+                : 'border-transparent text-ink-2 hover:text-ink-1'
             }`}
-            style={tab === entry ? { boxShadow: `inset 0 -2px 0 ${accent}` } : undefined}
           >
             {entry === 'feed' ? `Activity · ${events.length}` : 'Permissions'}
           </button>
@@ -288,85 +304,90 @@ export function GhostProducerPanel({
       </div>
 
       {tab === 'feed' ? (
-        <div className="deck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2.5 xl:max-h-[460px] xl:min-h-[180px]">
+        <div
+          role="tabpanel"
+          id="ghost-panel-feed"
+          aria-labelledby="ghost-tab-feed"
+          className="deck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2.5 xl:max-h-[460px] xl:min-h-[180px]"
+        >
           {events.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-white/[0.1] px-3 py-4 text-[12px] leading-relaxed text-muted">
-              No operations yet. Run the demo producer, or send an action to
-              <span className="font-mono text-[11px] text-ink"> POST /agent/action</span> — everything
-              logged here comes from the real bridge.
-            </p>
+            <div className="pd-well px-3 py-3">
+              <p className="text-body text-ink-1">Nothing has run yet.</p>
+              <p className="pd-hint mt-1">
+                Run the demo producer from the transport bar, or send an action to the bridge at
+                POST /agent/action — every row here is a real operation, refused ones included.
+              </p>
+            </div>
           ) : (
-            <ol className="space-y-1.5">
+            <>
+            <p role="status" aria-live="polite" className="sr-only">
+              {latestEvent
+                ? `Latest operation: ${latestEvent.label} — ${STATUS_LABEL[latestEvent.status]}`
+                : ''}
+            </p>
+            <ol aria-busy={busy} className="space-y-1">
               {[...events].reverse().map((event) => {
                 const open = openId === event.id;
                 const seconds = Math.max(0, Math.round((now - event.at) / 1000));
                 return (
                   <li
                     key={event.id}
-                    className="rounded-lg border border-white/[0.07] bg-deck-950/60 px-2.5 py-2"
+                    className="rounded-card border border-hairline bg-surface-raised/60"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenId(open ? null : event.id)}
-                      className="flex w-full items-start gap-2 text-left"
+                      className="flex min-h-10 w-full items-center gap-2 px-2.5 py-1.5 text-left"
                       aria-expanded={open}
                     >
                       {open ? (
-                        <ChevronDown size={13} className="mt-0.5 shrink-0 text-muted" />
+                        <ChevronDown size={13} className="shrink-0 text-ink-3" aria-hidden />
                       ) : (
-                        <ChevronRight size={13} className="mt-0.5 shrink-0 text-muted" />
+                        <ChevronRight size={13} className="shrink-0 text-ink-3" aria-hidden />
                       )}
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-medium text-ink">
-                            {event.label}
-                          </span>
-                          <span
-                            className="font-mono text-[10px] uppercase tracking-[0.06em]"
-                            style={{ color: STATUS_COLOR[event.status] }}
-                          >
-                            {STATUS_LABEL[event.status]}
-                          </span>
-                          <span className="ml-auto shrink-0 font-mono text-[10px] tabular-nums text-muted">
-                            {seconds}s
-                          </span>
-                        </span>
-                        <span className="mt-0.5 block truncate text-[11px] leading-relaxed text-muted">
-                          {event.message}
-                        </span>
-                        {event.changes.length > 0 ? (
-                          <span className="mt-1 block space-y-0.5">
-                            {event.changes.slice(0, 3).map((change) => (
-                              <span
-                                key={change.label}
-                                className="flex items-center gap-1.5 font-mono text-[10px]"
-                              >
-                                <span className="text-muted">{change.label}</span>
-                                <span className="text-muted/75 line-through">{change.from}</span>
-                                <span style={{ color: accent }}>→ {change.to}</span>
-                              </span>
-                            ))}
-                          </span>
-                        ) : null}
+                      <span className="pd-num w-8 shrink-0 text-right">{seconds}s</span>
+                      <span className="min-w-0 flex-1 truncate text-body font-medium text-ink-1">
+                        {event.label}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span className={`pd-lamp ${STATUS_LAMP[event.status]}`} aria-hidden />
+                        <span className="pd-hint text-ink-2">{STATUS_LABEL[event.status]}</span>
                       </span>
                     </button>
+                    <p className="truncate px-2.5 pb-1.5 pl-[3.4rem] text-sm text-ink-2">
+                      {event.message}
+                    </p>
 
                     {open ? (
-                      <div className="mt-2 border-t border-white/[0.07] pt-2">
-                        <pre className="deck-scroll max-h-32 overflow-auto rounded-md bg-black/35 p-2 font-mono text-[10px] leading-relaxed text-muted">
+                      <div className="border-t border-hairline px-2.5 py-2">
+                        <pre className="deck-scroll max-h-32 overflow-auto rounded-control bg-surface-well p-2 font-mono text-sm leading-relaxed text-ink-2">
                           {JSON.stringify(event.action, null, 2)}
                         </pre>
+                        {event.changes.length > 0 ? (
+                          <ul className="mt-2 space-y-1">
+                            {event.changes.slice(0, 3).map((change) => (
+                              <li
+                                key={change.label}
+                                className="flex flex-wrap items-baseline gap-x-1.5 text-sm"
+                              >
+                                <span className="text-ink-3">{change.label}</span>
+                                <span className="text-ink-2 line-through">{change.from}</span>
+                                <span className="text-ink-1">→ {change.to}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                         <div className="mt-2 flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => onReplay(event)}
                             disabled={!event.action || event.status === 'blocked'}
-                            className="flex h-6 items-center gap-1 rounded-md border border-white/[0.12] px-2 text-[11px] font-medium text-ink transition-colors hover:border-white/25 disabled:opacity-35"
+                            className="pd-btn pd-btn-secondary h-7 px-2"
                           >
-                            <RotateCcw size={10} />
+                            <RotateCcw size={10} aria-hidden />
                             Replay
                           </button>
-                          <span className="font-mono text-[10px] text-muted">
+                          <span className="pd-hint">
                             {event.source} · {new Date(event.at).toLocaleTimeString()}
                           </span>
                         </div>
@@ -376,18 +397,22 @@ export function GhostProducerPanel({
                 );
               })}
             </ol>
+            </>
           )}
         </div>
       ) : (
-        <div className="deck-scroll max-h-[460px] min-h-[180px] flex-1 overflow-y-auto px-3 py-3">
-          <p className="text-[11px] leading-relaxed text-muted">
-            Locked items reject agent writes. Rejections are logged in the activity feed.
+        <div
+          role="tabpanel"
+          id="ghost-panel-locks"
+          aria-labelledby="ghost-tab-locks"
+          className="deck-scroll max-h-[460px] min-h-[180px] flex-1 overflow-y-auto px-3 py-3"
+        >
+          <p className="pd-hint">
+            Locked items reject agent writes, and the refusal is logged in the activity feed.
           </p>
 
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-            Tracks
-          </p>
-          <div className="mt-1.5 space-y-1.5">
+          <h3 className="mt-3 text-sm font-semibold text-ink-2">Tracks</h3>
+          <div className="mt-1.5 space-y-1">
             {(Object.keys(TRACK_LABEL) as TrackId[]).map((trackId) => (
               <LockRow
                 key={trackId}
@@ -398,10 +423,8 @@ export function GhostProducerPanel({
             ))}
           </div>
 
-          <p className="mt-3.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-            Macros
-          </p>
-          <div className="mt-1.5 space-y-1.5">
+          <h3 className="mt-3 text-sm font-semibold text-ink-2">Macros</h3>
+          <div className="mt-1.5 space-y-1">
             {(['drive', 'sidechain', 'swing', 'filter'] as const).map((macro) => (
               <LockRow
                 key={macro}
@@ -412,9 +435,7 @@ export function GhostProducerPanel({
             ))}
           </div>
 
-          <p className="mt-3.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-            Arrangement
-          </p>
+          <h3 className="mt-3 text-sm font-semibold text-ink-2">Arrangement</h3>
           <div className="mt-1.5">
             <LockRow
               label="Timeline sections"
@@ -442,19 +463,17 @@ function LockRow({
       type="button"
       onClick={onToggle}
       aria-pressed={locked}
-      className="flex h-8 w-full items-center justify-between rounded-lg border px-2.5 text-left transition-colors hover:border-white/20"
-      style={{
-        borderColor: locked ? 'rgba(229,176,79,0.4)' : 'rgba(255,255,255,0.08)',
-        backgroundColor: locked ? 'rgba(229,176,79,0.07)' : 'rgba(255,255,255,0.02)',
-      }}
+      className="flex h-10 w-full items-center gap-2.5 rounded-control border border-hairline px-2.5 text-left transition-colors hover:border-deck-600 hover:bg-surface-raised"
     >
-      <span className="text-[12px] font-medium capitalize text-ink">{label}</span>
-      <span
-        className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em]"
-        style={{ color: locked ? 'var(--color-warn)' : 'var(--color-muted)' }}
-      >
-        {locked ? <Lock size={11} /> : <LockOpen size={11} />}
-        {locked ? 'Locked' : 'Open'}
+      <span className={`pd-lamp ${locked ? 'pd-lamp-warn' : ''}`} aria-hidden />
+      <span className="text-body text-ink-1">{label}</span>
+      <span className="ml-auto flex shrink-0 items-center gap-1.5">
+        {locked ? (
+          <Lock size={12} className="text-warn" aria-hidden />
+        ) : (
+          <LockOpen size={12} className="text-ink-3" aria-hidden />
+        )}
+        <span className="pd-hint text-ink-2">{locked ? 'Locked' : 'Open'}</span>
       </span>
     </button>
   );

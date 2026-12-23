@@ -24,7 +24,6 @@ const EXAMPLES = [
  * v3.1 — the studio's plain-English brief bar.
  */
 export function PromptComposerBar({
-  accent,
   busy = false,
   onCompose,
   onPreview,
@@ -53,15 +52,15 @@ export function PromptComposerBar({
   return (
     <section
       aria-label="Prompt composer"
-      className="deck-skin deck-panel min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
+      className="deck-skin pd-panel min-w-0 max-w-full overflow-hidden p-4"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Wand2 size={14} style={{ color: accent }} />
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Prompt composer</h2>
-        <span className="text-[11px] text-muted">Plain English → full arrangement</span>
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <Wand2 size={14} className="text-accent-soft" aria-hidden />
+        <h2 className="pd-head">Prompt composer</h2>
+        <span className="pd-hint">Plain English in, a whole arrangement out.</span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <input
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -70,70 +69,62 @@ export function PromptComposerBar({
           }}
           placeholder="dark phonk 140 bpm 24 bars F minor with trumpet lead"
           aria-label="Song brief"
-          className="h-10 min-w-0 flex-1 rounded-xl border border-white/12 bg-deck-950/75 px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-zinc-500 focus:border-white/30"
+          className="h-10 min-w-0 flex-1 rounded-control border border-hairline bg-surface-well px-3 text-body text-ink-1 shadow-well outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
         />
         <button
           type="button"
           onClick={submit}
           disabled={busy || text.trim() === ''}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-4 text-[12px] font-semibold transition-colors disabled:opacity-40"
-          style={{
-            borderColor: `${accent}77`,
-            background: `${accent}1c`,
-            color: '#ffffff',
-          }}
+          className="pd-btn pd-btn-primary h-10 shrink-0"
           title="Compose this brief into the open project (undo restores the previous song)"
         >
-          <Sparkles size={13} style={{ color: accent }} />
+          <Sparkles size={14} aria-hidden />
           Compose
         </button>
       </div>
 
       {pending ? (
-        <div className="mt-3 rounded-xl border border-white/12 bg-deck-950/75 p-3">
-          <div className="flex items-center gap-2">
-            <span className="text-[12px] font-semibold" style={{ color: accent }}>
-              Plan · {pending.changes.length} change{pending.changes.length === 1 ? '' : 's'}
+        <div className="pd-well mt-3 p-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+            <span className="text-body font-semibold text-ink-1">Plan</span>
+            <span className="pd-num">{pending.changes.length}</span>
+            <span className="pd-hint">
+              change{pending.changes.length === 1 ? '' : 's'}
             </span>
-            <span className="ml-auto flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={apply}
-                className="flex h-7 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold"
-                style={{ borderColor: `${accent}77`, background: `${accent}18`, color: accent }}
-              >
-                <Check size={12} /> Apply
+            <span className="ml-auto flex items-center gap-2">
+              <button type="button" onClick={apply} className="pd-btn pd-btn-secondary">
+                <Check size={14} aria-hidden />
+                Apply
               </button>
               <button
                 type="button"
                 onClick={() => setPending(null)}
-                className="flex h-7 items-center gap-1 rounded-lg border border-white/12 px-2.5 text-[11px] font-medium text-muted hover:border-white/25 hover:text-ink"
+                className="pd-btn pd-btn-ghost"
               >
-                <X size={12} /> Cancel
+                <X size={14} aria-hidden />
+                Cancel
               </button>
             </span>
           </div>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-2 divide-y divide-hairline">
             {pending.changes.map((change) => (
-              <li key={change} className="font-mono text-[12px] text-ink">
-                → {change}
+              <li key={change} className="py-1.5 text-body text-ink-2">
+                {change}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-muted">
-            Undo restores the previous song after Apply.
-          </p>
+          <p className="pd-hint mt-2">Undo restores the previous song after Apply.</p>
         </div>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11px] font-medium text-muted">Try</span>
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="pd-hint">Try</span>
         {EXAMPLES.map((example) => (
           <button
             key={example}
             type="button"
             onClick={() => setText(example)}
-            className="max-w-full rounded-lg border border-white/[0.09] bg-white/[0.02] px-2.5 py-1 text-left text-[11px] text-muted transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-ink [overflow-wrap:anywhere]"
+            className="min-h-7 max-w-full py-1 text-left text-sm text-ink-2 underline decoration-hairline underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent-soft [overflow-wrap:anywhere]"
           >
             {example}
           </button>
