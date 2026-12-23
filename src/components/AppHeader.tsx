@@ -457,7 +457,7 @@ function ShortcutsCheatsheetModal({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label="Keyboard shortcuts"
         onClick={(event) => event.stopPropagation()}
-        className="pd-float deck-skin w-full max-w-lg overflow-hidden p-5"
+        className="pd-float deck-panel deck-skin w-full max-w-lg overflow-hidden p-5"
       >
         <div className="flex items-center gap-2.5 border-b border-hairline pb-3">
           <HelpCircle size={18} strokeWidth={1.75} className="text-accent-soft" />
