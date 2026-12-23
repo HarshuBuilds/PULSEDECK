@@ -196,7 +196,7 @@ function drumGlyph(event: StepEvent): string {
 /** A quiet 28px icon toggle: the console's whole vocabulary for a state switch. */
 const toggleClass = (on: boolean, tone: 'danger' | 'live' | 'warn' | 'neutral'): string => {
   const base =
-    'flex h-7 w-7 items-center justify-center rounded-control border transition-colors duration-150';
+    'flex h-8 w-8 items-center justify-center rounded-control border transition-colors duration-150';
   if (!on) {
     return `${base} border-hairline text-ink-2 hover:border-hairline hover:bg-surface-raised hover:text-ink-1`;
   }
@@ -451,7 +451,7 @@ export function TrackMixer({
                   onClick={() => onCycleLength(trackId)}
                   aria-label={`${meta.name} pattern length, ${lengths[trackId]} steps`}
                   title="Pattern length — click to cycle 16 → 8 → 4 → 2 → 1 steps; the lane loops inside the bar"
-                  className="pd-num -ml-1 min-h-7 rounded-tag px-1 text-ink-1 transition-colors duration-150 hover:bg-surface-raised"
+                  className="pd-num -ml-1 min-h-8 rounded-tag px-1 text-ink-1 transition-colors duration-150 hover:bg-surface-raised"
                 >
                   {lengths[trackId]} steps
                 </button>
@@ -490,7 +490,7 @@ export function TrackMixer({
                       : `${note ?? (active ? '•' : '·')}${active && event.glide ? '↗' : ''}`;
                   const beatEdge = event.step % 4 === 0 && event.step % 8 !== 0;
                   const beyondLoop = event.step >= lengths[trackId];
-                  const fillPercent = Math.round(46 + Math.min(1, event.velocity) * 38);
+                  const fillPercent = Math.round(62 + Math.min(1, event.velocity) * 30);
 
                   return (
                     <button
