@@ -1,0 +1,192 @@
+{
+  "id": "noir-atelier-08-last-call-first-light",
+  "title": "LAST CALL, FIRST LIGHT",
+  "style": "jazz",
+  "bpm": 104,
+  "meter": "4/4",
+  "key": "Eb_major",
+  "seed": 9108,
+  "notes": "Bright major-key closing-time jazz: trumpet lead, tenor answers, vibraphone sparkle and a full-ensemble finale.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "name": "Theme A",
+      "bars": 8,
+      "energy": 0.68,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Theme B",
+      "bars": 8,
+      "energy": 0.84,
+      "parts": [
+        "keys",
+        "guitar",
+        "bass",
+        "drums",
+        "lead",
+        "counter"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.55,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "counter"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 10,
+      "energy": 0.95,
+      "parts": [
+        "keys",
+        "guitar",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "vibes"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.68,
+      "pan": -0.32,
+      "reverbSend": 0.18
+    },
+    {
+      "id": "guitar",
+      "name": "JAZZ GUITAR",
+      "role": "guitars",
+      "instrumentId": "jazz_guitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.54,
+      "pan": 0.4,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.8,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.05
+    },
+    {
+      "id": "drums",
+      "name": "JAZZ KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.74,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "lead",
+      "name": "TRUMPET",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.7,
+      "pan": 0.22,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "counter",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.38,
+      "volume": 0.58,
+      "pan": 0.44,
+      "reverbSend": 0.24
+    },
+    {
+      "id": "vibes",
+      "name": "VIBRAPHONE",
+      "role": "keys",
+      "instrumentId": "vibraphone",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.36,
+      "volume": 0.5,
+      "pan": -0.4,
+      "reverbSend": 0.28
+    }
+  ],
+  "mix": {
+    "space": "plate",
+    "filterHz": 12000,
+    "drive": 0.22,
+    "sidechain": 0.08,
+    "swing": 0.2,
+    "transitions": true
+  },
+  "humanize": 0.48
+}

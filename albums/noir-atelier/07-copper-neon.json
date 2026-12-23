@@ -1,0 +1,194 @@
+{
+  "id": "noir-atelier-07-copper-neon",
+  "title": "COPPER NEON",
+  "style": "lofi",
+  "bpm": 88,
+  "meter": "4/4",
+  "key": "G_minor",
+  "seed": 9107,
+  "notes": "Boom-bap kit and warm finger bass under twin Rhodes/Wurli keys, marimba answers and a vibraphone hook.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "keys",
+        "bass",
+        "pad"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.62,
+      "parts": [
+        "keys",
+        "keys2",
+        "bass",
+        "drums",
+        "lead",
+        "pad"
+      ]
+    },
+    {
+      "name": "Hook",
+      "bars": 8,
+      "energy": 0.88,
+      "parts": [
+        "keys",
+        "keys2",
+        "bass",
+        "drums",
+        "lead",
+        "pad"
+      ]
+    },
+    {
+      "name": "Break",
+      "bars": 6,
+      "energy": 0.48,
+      "parts": [
+        "keys",
+        "keys2",
+        "bass",
+        "counter"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Hook II",
+      "bars": 8,
+      "energy": 0.92,
+      "parts": [
+        "keys",
+        "keys2",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "pad"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "keys",
+        "bass",
+        "pad"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.7,
+      "pan": -0.3,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "keys2",
+      "name": "WURLITZER",
+      "role": "keys",
+      "instrumentId": "wurlitzer",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.56,
+      "pan": 0.32,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.76,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.06
+    },
+    {
+      "id": "drums",
+      "name": "ACOUSTIC KIT",
+      "role": "drums",
+      "instrumentId": "acoustic_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.62,
+      "volume": 0.76,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "lead",
+      "name": "VIBRAPHONE",
+      "role": "melody",
+      "instrumentId": "vibraphone",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.64,
+      "pan": 0.22,
+      "reverbSend": 0.24
+    },
+    {
+      "id": "counter",
+      "name": "MARIMBA",
+      "role": "melody",
+      "instrumentId": "marimba",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.34,
+      "volume": 0.54,
+      "pan": 0.42,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "pad",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.44,
+      "pan": -0.12,
+      "reverbSend": 0.34
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 7400,
+    "drive": 0.34,
+    "sidechain": 0.16,
+    "swing": 0.28,
+    "transitions": true
+  },
+  "humanize": 0.55
+}
