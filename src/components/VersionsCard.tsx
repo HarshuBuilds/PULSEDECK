@@ -29,7 +29,7 @@ export function VersionsCard({
   onDeleteVersion,
 }: VersionsCardProps) {
   const [name, setName] = useState('');
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => versions.length > 0);
 
   return (
     <section aria-label="Song versions" className="pd-panel px-4 sm:px-5">
@@ -102,7 +102,7 @@ export function VersionsCard({
                     type="button"
                     onClick={() => onDeleteVersion(version.id)}
                     aria-label={`Delete version ${version.name}`}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-surface-raised hover:text-danger"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-surface-raised hover:text-danger"
                   >
                     <Trash2 size={14} aria-hidden />
                   </button>
