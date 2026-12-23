@@ -111,11 +111,11 @@ export function DnaWorkspace({
 
   const measured = [
     { label: 'Drum intensity', value: `${drumIntensity}%`, detail: `${drumHits.length} of 16 steps hit`, key: true },
-    { label: 'Percussion', value: `${percussion}%`, detail: 'ghost hits under 0.5', key: false },
+    { label: 'Percussion', value: `${percussion}%`, detail: 'quiet hits under half velocity', key: false },
     { label: 'Bass intensity', value: `${bassIntensity}%`, detail: `${bassHits.length} of 16 steps`, key: false },
-    { label: 'Distortion', value: `${Math.round(project.drive * 100)}%`, detail: '808 waveshaper drive', key: false },
-    { label: 'Swing', value: `${Math.round(project.swing * 100)}%`, detail: '16th-note shuffle', key: false },
-    { label: 'Melodic complexity', value: `${uniqueNotes}`, detail: 'distinct hook + pad degrees', key: false },
+    { label: 'Distortion', value: `${Math.round(project.drive * 100)}%`, detail: '808 distortion amount', key: false },
+    { label: 'Swing', value: `${Math.round(project.swing * 100)}%`, detail: '16th-note swing', key: false },
+    { label: 'Melodic complexity', value: `${uniqueNotes}`, detail: 'different notes in hook and pad', key: false },
     { label: 'Atmosphere', value: `${wideChords}/${padHits.length}`, detail: 'wide chords per pad hit', key: false },
     { label: 'Energy', value: `${energy}`, detail: `${project.bpm} bpm · ${drumHits.length} hits`, key: true },
   ];
