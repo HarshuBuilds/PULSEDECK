@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Activity, Wrench } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Wrench } from 'lucide-react';
 import { LIVE_AUDIT_GATES, analyzeProject } from '../music/analysis/analyze';
 import type { UniversalProject } from '../types/universal';
 
@@ -13,119 +13,153 @@ interface SongAuditBadgeProps {
   repairs?: string[];
 }
 
+type Severity = 'live' | 'warn' | 'danger';
+
 interface Metric {
   label: string;
   value: string;
-  ok: boolean;
+  severity: Severity;
   hint: string;
 }
 
+const SEVERITY_RANK: Record<Severity, number> = { danger: 0, warn: 1, live: 2 };
+const LAMP: Record<Severity, string> = {
+  live: 'pd-lamp-live',
+  warn: 'pd-lamp-warn',
+  danger: 'pd-lamp-danger',
+};
+const VALUE_TONE: Record<Severity, string> = {
+  live: 'text-ink-1',
+  warn: 'text-warn',
+  danger: 'text-danger',
+};
+
 /**
  * v3.1 — live song health.
+ *
+ * Rows, not boxes: a severity lamp says whether a measurement is broken, weak
+ * or fine, and each row's note is read on hover or on keyboard focus.
  */
 export function SongAuditBadge({
   project,
-  accent,
   onRepair,
   repairing = false,
   repairs = [],
 }: SongAuditBadgeProps) {
   const audit = useMemo(() => analyzeProject(project), [project]);
+  const [active, setActive] = useState<string | null>(null);
 
   const metrics: Metric[] = [
     {
-      label: 'Notes / bar',
+      label: 'Notes per bar',
       value: String(audit.notesPerBar),
-      ok: audit.notesPerBar > 0,
-      hint: `${audit.notes} pitched notes · ${audit.drumHits} drum hits`,
+      severity: audit.notesPerBar > 0 ? 'live' : 'danger',
+      hint: audit.notesPerBar > 0
+        ? `${audit.notes} pitched notes and ${audit.drumHits} drum hits across the song.`
+        : 'The song has no notes at all — add a lane before exporting.',
     },
     {
       label: 'Melody',
       value: `${Math.round(audit.melodyCoverage * 100)}%`,
-      ok: audit.melodyCoverage >= LIVE_AUDIT_GATES.minMelodyCoverage,
-      hint: 'Share of bars with a melody-role note',
+      severity:
+        audit.melodyCoverage >= LIVE_AUDIT_GATES.minMelodyCoverage ? 'live' : 'warn',
+      hint: `Share of bars with a melody-role note. The gate is ${Math.round(
+        LIVE_AUDIT_GATES.minMelodyCoverage * 100,
+      )}%.`,
     },
     {
       label: 'Contrast',
       value: audit.energyDelta.toFixed(2),
-      ok: audit.energyDelta >= LIVE_AUDIT_GATES.minEnergyDelta,
-      hint: 'Highest minus lowest section energy',
+      severity: audit.energyDelta >= LIVE_AUDIT_GATES.minEnergyDelta ? 'live' : 'warn',
+      hint: `Highest minus lowest section energy. The gate is ${LIVE_AUDIT_GATES.minEnergyDelta}.`,
     },
     {
       label: 'Clash',
       value: audit.clash.toFixed(2),
-      ok: audit.clash <= LIVE_AUDIT_GATES.maxClash,
-      hint: '6-band spectral masking between channels (lower is cleaner)',
+      severity: audit.clash <= LIVE_AUDIT_GATES.maxClash ? 'live' : 'warn',
+      hint: `6-band spectral masking between channels, lower is cleaner. The gate is ${LIVE_AUDIT_GATES.maxClash}.`,
     },
     {
       label: 'Range',
       value: audit.outOfRange === 0 ? 'OK' : `${audit.outOfRange} out`,
-      ok: audit.outOfRange <= LIVE_AUDIT_GATES.maxOutOfRange,
-      hint: 'Notes outside their instrument’s playable range',
+      severity: audit.outOfRange <= LIVE_AUDIT_GATES.maxOutOfRange ? 'live' : 'danger',
+      hint: 'Notes outside their instrument’s playable range — broken notes drop out of the mix.',
     },
     {
       label: 'Silent bars',
       value: String(audit.silentBars),
-      ok: audit.silentBars <= LIVE_AUDIT_GATES.maxSilentBars,
-      hint: 'Bars after the intro with no notes at all',
+      severity: audit.silentBars <= LIVE_AUDIT_GATES.maxSilentBars ? 'live' : 'danger',
+      hint: 'Bars after the intro with no notes at all — the song drops out where it should play.',
     },
   ];
 
-  const healthy = metrics.every((metric) => metric.ok);
-  const tone = healthy ? accent : 'var(--color-warn)';
+  const ordered = [...metrics].sort(
+    (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity],
+  );
+  const broken = metrics.some((metric) => metric.severity === 'danger');
+  const weak = metrics.some((metric) => metric.severity === 'warn');
+  const statusLamp = broken ? 'pd-lamp-danger' : weak ? 'pd-lamp-warn' : 'pd-lamp-live';
+  const statusWord = broken ? 'Broken' : weak ? 'Needs work' : 'Healthy';
+  const statusTone = broken ? 'text-danger' : weak ? 'text-warn' : 'text-live';
+  const activeMetric = ordered.find((metric) => metric.label === active) ?? null;
 
   return (
     <section
       aria-label="Song audit"
-      className="deck-skin deck-panel min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
+      className="deck-skin pd-panel min-w-0 max-w-full overflow-hidden p-lg"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Activity size={14} style={{ color: tone }} />
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Song audit</h2>
-        <span className="font-mono text-[11px] tabular-nums text-muted">
+      <div className="flex flex-wrap items-center gap-sm">
+        <h2 className="pd-head">Song audit</h2>
+        <span className="pd-num">
           {audit.parts} parts · {audit.bars} bars · {audit.seconds}s
+        </span>
+        <span className="ml-auto flex items-center gap-xs">
+          <span className={`pd-lamp ${statusLamp}`} aria-hidden />
+          <span className={`text-body font-semibold ${statusTone}`}>{statusWord}</span>
         </span>
         {onRepair ? (
           <button
             type="button"
             onClick={onRepair}
             disabled={repairing}
-            className="ml-auto flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors disabled:opacity-40"
-            style={{ borderColor: `${accent}66`, background: `${accent}14`, color: accent }}
+            className="pd-btn pd-btn-primary"
           >
-            <Wrench size={11} /> {repairing ? 'Repairing…' : 'Fix song'}
+            <Wrench size={14} />
+            {repairing ? 'Repairing…' : 'Fix song'}
           </button>
         ) : null}
-        <span
-          className={`${onRepair ? '' : 'ml-auto'} text-[11px] font-semibold`}
-          style={{ color: tone }}
-        >
-          {healthy ? 'Healthy' : 'Needs work'}
-        </span>
       </div>
 
-      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {metrics.map((metric) => (
-          <div
+      <ul className="mt-md grid grid-cols-1 gap-x-lg sm:grid-cols-2">
+        {ordered.map((metric) => (
+          <li
             key={metric.label}
+            tabIndex={0}
             title={metric.hint}
-            className="min-w-0 rounded-xl border border-white/[0.07] bg-deck-950/65 px-2.5 py-2"
+            onMouseEnter={() => setActive(metric.label)}
+            onMouseLeave={() => setActive(null)}
+            onFocus={() => setActive(metric.label)}
+            onBlur={() => setActive(null)}
+            className="flex items-center gap-sm border-b border-hairline py-xs last:border-b-0 focus-visible:rounded-control focus-visible:bg-surface-raised"
           >
-            <dt className="truncate text-[11px] text-muted">{metric.label}</dt>
-            <dd
-              className="mt-0.5 font-mono text-[14px] font-semibold tabular-nums"
-              style={{ color: metric.ok ? 'var(--color-ink)' : 'var(--color-warn)' }}
-            >
-              {metric.value}
-            </dd>
-          </div>
+            <span className={`pd-lamp ${LAMP[metric.severity]}`} aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-sm text-ink-2">{metric.label}</span>
+            <span className={`pd-num-lg ${VALUE_TONE[metric.severity]}`}>{metric.value}</span>
+          </li>
         ))}
-      </dl>
+      </ul>
+
+      <p className="mt-sm min-w-0 text-sm leading-snug text-ink-3">
+        {activeMetric
+          ? activeMetric.hint
+          : `Gates: melody ${Math.round(LIVE_AUDIT_GATES.minMelodyCoverage * 100)}% of bars · contrast ${LIVE_AUDIT_GATES.minEnergyDelta} · clash ${LIVE_AUDIT_GATES.maxClash}.`}
+      </p>
+
       {repairs.length > 0 ? (
-        <ul aria-label="Last repairs" className="mt-2.5 space-y-1">
+        <ul aria-label="Last repairs" className="mt-sm space-y-2xs border-t border-hairline pt-sm">
           {repairs.map((repair) => (
-            <li key={repair} className="text-[11px] leading-relaxed text-muted">
-              · {repair}
+            <li key={repair} className="text-sm leading-snug text-ink-2">
+              {repair}
             </li>
           ))}
         </ul>
