@@ -57,7 +57,7 @@ export function PromptComposerBar({
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <Wand2 size={14} className="text-accent-soft" aria-hidden />
         <h2 className="pd-head">Prompt composer</h2>
-        <span className="pd-hint">Plain English in, a whole arrangement out.</span>
+        <span className="pd-body text-ink-2">Plain English in, a whole arrangement out.</span>
       </div>
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
