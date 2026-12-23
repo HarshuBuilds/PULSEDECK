@@ -1,0 +1,5311 @@
+{
+  "kind": "pulsedeck/song",
+  "version": 2,
+  "savedAt": "2026-12-23T22:57:35.621Z",
+  "title": "RAIN ON THE PIANO",
+  "persona": "lofi",
+  "brief": {
+    "script": {
+      "id": "noir-atelier-03-rain-on-the-piano",
+      "title": "RAIN ON THE PIANO",
+      "style": "acoustic_ballad",
+      "bpm": 68,
+      "meter": "3/4",
+      "key": "A#_major",
+      "seed": 9103,
+      "form": [
+        {
+          "name": "INTRO",
+          "bars": 4,
+          "energy": 0.38,
+          "parts": [
+            "piano",
+            "strings"
+          ]
+        },
+        {
+          "name": "VERSE",
+          "bars": 8,
+          "energy": 0.58,
+          "parts": [
+            "piano",
+            "melody",
+            "strings",
+            "bass"
+          ]
+        },
+        {
+          "name": "SWELL",
+          "bars": 8,
+          "energy": 0.84,
+          "parts": [
+            "piano",
+            "melody",
+            "strings",
+            "cello",
+            "harp",
+            "bass"
+          ]
+        },
+        {
+          "name": "BRIDGE",
+          "bars": 6,
+          "energy": 0.48,
+          "parts": [
+            "piano",
+            "melody",
+            "harp",
+            "strings"
+          ],
+          "progression": [
+            5,
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "name": "VERSE II",
+          "bars": 8,
+          "energy": 0.88,
+          "parts": [
+            "piano",
+            "melody",
+            "strings",
+            "cello",
+            "harp",
+            "bass"
+          ]
+        },
+        {
+          "name": "OUTRO",
+          "bars": 4,
+          "energy": 0.4,
+          "parts": [
+            "piano",
+            "melody",
+            "strings"
+          ]
+        }
+      ],
+      "harmony": {
+        "progression": [
+          0,
+          5,
+          3,
+          4
+        ],
+        "chordsPerBar": 1,
+        "seventh": false
+      },
+      "parts": [
+        {
+          "id": "piano",
+          "name": "GRAND PIANO",
+          "role": "keys",
+          "instrumentId": "steinway_grand",
+          "pattern": "comp",
+          "octave": 0,
+          "density": 0.52,
+          "volume": 0.7,
+          "pan": -0.24,
+          "reverbSend": 0.32
+        },
+        {
+          "id": "melody",
+          "name": "PIANO LEAD",
+          "role": "melody",
+          "instrumentId": "steinway_grand",
+          "pattern": "lead",
+          "octave": 0,
+          "density": 0.48,
+          "volume": 0.74,
+          "pan": 0.16,
+          "reverbSend": 0.3
+        },
+        {
+          "id": "strings",
+          "name": "STRINGS",
+          "role": "strings",
+          "instrumentId": "string_ensemble",
+          "pattern": "sustain",
+          "octave": 0,
+          "density": 0.55,
+          "volume": 0.52,
+          "pan": -0.36,
+          "reverbSend": 0.4
+        },
+        {
+          "id": "cello",
+          "name": "CELLO",
+          "role": "strings",
+          "instrumentId": "cello",
+          "pattern": "sustain",
+          "octave": 0,
+          "density": 0.44,
+          "volume": 0.5,
+          "pan": 0.34,
+          "reverbSend": 0.34
+        },
+        {
+          "id": "harp",
+          "name": "HARP",
+          "role": "world",
+          "instrumentId": "concert_harp",
+          "pattern": "arp",
+          "octave": 1,
+          "density": 0.4,
+          "volume": 0.48,
+          "pan": 0.42,
+          "reverbSend": 0.36
+        },
+        {
+          "id": "bass",
+          "name": "DOUBLE BASS",
+          "role": "bass",
+          "instrumentId": "double_bass",
+          "pattern": "root",
+          "octave": -1,
+          "density": 0.62,
+          "volume": 0.76,
+          "pan": 0,
+          "reverbSend": 0.08
+        }
+      ],
+      "mix": {
+        "space": "hall",
+        "filterHz": 12000,
+        "drive": 0.12,
+        "sidechain": 0.04,
+        "swing": 0.04,
+        "transitions": true
+      },
+      "humanize": 0.46,
+      "notes": "Solo piano-led waltz ballad in Bb major: grand piano carrying the melody as strings swell underneath."
+    }
+  },
+  "seed": 9103,
+  "project": {
+    "schemaVersion": 2,
+    "id": "song-script-70v-noir-atelier-03-rain-on-the-pian",
+    "title": "RAIN ON THE PIANO",
+    "musical": {
+      "bpm": 68,
+      "timeSignature": "3/4",
+      "key": "A#",
+      "scale": "A#_major",
+      "swing": 0.04,
+      "grooveTemplate": "dilla_pocket",
+      "humanize": 0.46
+    },
+    "tracks": [
+      {
+        "id": "channel-drums",
+        "name": "KICK & PERC",
+        "instrumentId": "trap_drums",
+        "category": "drums",
+        "role": "drums",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "drums"
+        },
+        "order": 0,
+        "legacyTrackId": "drums"
+      },
+      {
+        "id": "channel-bass808",
+        "name": "TITAN 808",
+        "instrumentId": "titan_808",
+        "category": "bass",
+        "role": "bass",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "titan808"
+        },
+        "order": 1,
+        "legacyTrackId": "bass808"
+      },
+      {
+        "id": "channel-hook",
+        "name": "LEAD HOOK",
+        "instrumentId": "metallic_hook",
+        "category": "melody",
+        "role": "melody",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "cowbell"
+        },
+        "order": 2,
+        "legacyTrackId": "hook"
+      },
+      {
+        "id": "channel-pad",
+        "name": "ATMOS PAD",
+        "instrumentId": "atmos_pad",
+        "category": "pads",
+        "role": "pads",
+        "volume": 1,
+        "pan": 0,
+        "reverbSend": 0,
+        "sidechainAmount": 1,
+        "mute": false,
+        "solo": false,
+        "notes": [],
+        "steps": [
+          {
+            "step": 0,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 1,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 2,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 3,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 4,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 5,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 6,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 7,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 8,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 9,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 10,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 11,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 12,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 13,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 14,
+            "active": false,
+            "velocity": 0
+          },
+          {
+            "step": 15,
+            "active": false,
+            "velocity": 0
+          }
+        ],
+        "loopTicks": 3840,
+        "instrumentSettings": {
+          "backend": "procedural",
+          "voice": "pad"
+        },
+        "order": 3,
+        "legacyTrackId": "pad"
+      },
+      {
+        "id": "channel-keys-5",
+        "name": "GRAND PIANO",
+        "instrumentId": "steinway_grand",
+        "category": "keys",
+        "role": "keys",
+        "volume": 0.7,
+        "pan": -0.24,
+        "reverbSend": 0.32,
+        "sidechainAmount": 0.2,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-piano-0-0-0",
+            "tick": 0,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.52936505859375,
+              0.5086056445312499,
+              0.49822593749999994
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-piano-0-1-1",
+            "tick": 2880,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.47746652343749996,
+              0.47746652343749996,
+              0.4567071093749999
+            ],
+            "durationTicks": 1536
+          },
+          {
+            "id": "script-piano-0-2-2",
+            "tick": 5760,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.48784623046874986,
+              0.48784623046874986,
+              0.46708681640625
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "script-piano-0-3-3",
+            "tick": 8640,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.5189853515624999,
+              0.48784623046874986,
+              0.48784623046874986
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-piano-1-0-4",
+            "tick": 11520,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.539744765625,
+              0.52936505859375,
+              0.5086056445312499
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-piano-1-1-5",
+            "tick": 14400,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.5708838867187499,
+              0.5605041796874999,
+              0.539744765625
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.069
+            }
+          },
+          {
+            "id": "script-piano-1-2-6",
+            "tick": 17280,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.539744765625,
+              0.539744765625,
+              0.5086056445312499
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-piano-1-3-7",
+            "tick": 20160,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.58126359375,
+              0.5708838867187499,
+              0.539744765625
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "script-piano-1-4-8",
+            "tick": 23040,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.55012447265625,
+              0.52936505859375,
+              0.5189853515624999
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.075
+            }
+          },
+          {
+            "id": "script-piano-1-5-9",
+            "tick": 25920,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.539744765625,
+              0.52936505859375,
+              0.52936505859375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.046
+            }
+          },
+          {
+            "id": "script-piano-1-6-10",
+            "tick": 28800,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.55012447265625,
+              0.52936505859375,
+              0.5189853515624999
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.031
+            }
+          },
+          {
+            "id": "script-piano-1-7-11",
+            "tick": 31680,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.52936505859375,
+              0.5086056445312499,
+              0.49822593749999994
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-piano-2-0-12",
+            "tick": 34560,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.6020230078125,
+              0.5916433007812498,
+              0.5605041796874999
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-piano-2-1-13",
+            "tick": 37440,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.6020230078125,
+              0.58126359375,
+              0.55012447265625
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-piano-2-2-14",
+            "tick": 40320,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.6331621289062499,
+              0.6227824218749999,
+              0.6020230078125
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.067
+            }
+          },
+          {
+            "id": "script-piano-2-3-15",
+            "tick": 43200,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.58126359375,
+              0.5916433007812498,
+              0.5708838867187499
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.053
+            }
+          },
+          {
+            "id": "script-piano-2-4-16",
+            "tick": 46080,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.61240271484375,
+              0.5916433007812498
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "script-piano-2-5-17",
+            "tick": 48960,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.6331621289062499,
+              0.6227824218749999,
+              0.6020230078125
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.061
+            }
+          },
+          {
+            "id": "script-piano-2-6-18",
+            "tick": 51840,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.6227824218749999,
+              0.6020230078125
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "script-piano-2-7-19",
+            "tick": 54720,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.61240271484375,
+              0.58126359375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "script-piano-3-0-20",
+            "tick": 57600,
+            "pitch": [
+              58,
+              62,
+              67
+            ],
+            "velocity": [
+              0.5605041796874999,
+              0.55012447265625,
+              0.52936505859375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-piano-3-1-21",
+            "tick": 60480,
+            "pitch": [
+              58,
+              63,
+              65
+            ],
+            "velocity": [
+              0.5189853515624999,
+              0.5189853515624999,
+              0.49822593749999994
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.072
+            }
+          },
+          {
+            "id": "script-piano-3-2-22",
+            "tick": 63360,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.5086056445312499,
+              0.5086056445312499,
+              0.48784623046874986
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.075
+            }
+          },
+          {
+            "id": "script-piano-3-3-23",
+            "tick": 66240,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.5189853515624999,
+              0.49822593749999994,
+              0.49822593749999994
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.081
+            }
+          },
+          {
+            "id": "script-piano-3-4-24",
+            "tick": 69120,
+            "pitch": [
+              58,
+              62,
+              67
+            ],
+            "velocity": [
+              0.5189853515624999,
+              0.48784623046874986,
+              0.47746652343749996
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.059
+            }
+          },
+          {
+            "id": "script-piano-3-5-25",
+            "tick": 72000,
+            "pitch": [
+              58,
+              63,
+              65
+            ],
+            "velocity": [
+              0.55012447265625,
+              0.55012447265625,
+              0.5189853515624999
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "script-piano-4-0-26",
+            "tick": 74880,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.6020230078125,
+              0.58126359375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-piano-4-1-27",
+            "tick": 77760,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.61240271484375,
+              0.6020230078125,
+              0.58126359375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "script-piano-4-2-28",
+            "tick": 80640,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.6435418359374998,
+              0.6227824218749999,
+              0.5916433007812498
+            ],
+            "durationTicks": 1536
+          },
+          {
+            "id": "script-piano-4-3-29",
+            "tick": 83520,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.5916433007812498,
+              0.5916433007812498,
+              0.58126359375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "script-piano-4-4-30",
+            "tick": 86400,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.6331621289062499,
+              0.6227824218749999,
+              0.61240271484375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "script-piano-4-5-31",
+            "tick": 89280,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.5916433007812498,
+              0.5708838867187499
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.065
+            }
+          },
+          {
+            "id": "script-piano-4-6-32",
+            "tick": 92160,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.61240271484375,
+              0.6020230078125,
+              0.58126359375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.076
+            }
+          },
+          {
+            "id": "script-piano-4-7-33",
+            "tick": 95040,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.6227824218749999,
+              0.61240271484375,
+              0.61240271484375
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.078
+            }
+          },
+          {
+            "id": "script-piano-5-0-34",
+            "tick": 97920,
+            "pitch": [
+              58,
+              63,
+              67
+            ],
+            "velocity": [
+              0.52936505859375,
+              0.5189853515624999,
+              0.49822593749999994
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "script-piano-5-1-35",
+            "tick": 100800,
+            "pitch": [
+              58,
+              60,
+              65
+            ],
+            "velocity": [
+              0.48784623046874986,
+              0.47746652343749996,
+              0.4567071093749999
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-piano-5-2-36",
+            "tick": 103680,
+            "pitch": [
+              58,
+              62,
+              65
+            ],
+            "velocity": [
+              0.539744765625,
+              0.52936505859375,
+              0.5086056445312499
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-piano-5-3-37",
+            "tick": 106560,
+            "pitch": [
+              57,
+              62,
+              67
+            ],
+            "velocity": [
+              0.49822593749999994,
+              0.47746652343749996,
+              0.47746652343749996
+            ],
+            "durationTicks": 1536,
+            "expression": {
+              "microOffset": -0.039
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 4,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-melody-6",
+        "name": "PIANO LEAD",
+        "instrumentId": "steinway_grand",
+        "category": "keys",
+        "role": "melody",
+        "volume": 0.74,
+        "pan": 0.16,
+        "reverbSend": 0.3,
+        "sidechainAmount": 0.2,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-melody-1-0-0",
+            "tick": 13920,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "script-melody-1-1-1",
+            "tick": 14400,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.3746162500000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "script-melody-1-1-2",
+            "tick": 15600,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.3684750000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-melody-1-2-4",
+            "tick": 17760,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.068
+            }
+          },
+          {
+            "id": "script-melody-1-2-5",
+            "tick": 19200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "script-melody-1-3-6",
+            "tick": 20160,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.6945750000000002
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.025
+            }
+          },
+          {
+            "id": "script-melody-1-3-7",
+            "tick": 21600,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.7293037500000003
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "script-melody-1-4-8",
+            "tick": 23040,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.61240271484375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-melody-1-4-9",
+            "tick": 23520,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "script-melody-1-4-10",
+            "tick": 24000,
+            "pitch": [
+              67
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-melody-1-4-11",
+            "tick": 24240,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "script-melody-1-5-12",
+            "tick": 26880,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.38341638671875006
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "script-melody-1-5-13",
+            "tick": 27120,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5171662890625001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "script-melody-1-6-14",
+            "tick": 30240,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.61240271484375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-melody-1-6-15",
+            "tick": 31200,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.047
+            }
+          },
+          {
+            "id": "script-melody-1-7-16",
+            "tick": 32160,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5325075000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "script-melody-1-7-17",
+            "tick": 32640,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5209312500000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "script-melody-1-7-18",
+            "tick": 33120,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.6714225
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "vibratoDepth": 0.28,
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-melody-1-7-19",
+            "tick": 33600,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.5209312500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.013
+            }
+          },
+          {
+            "id": "script-melody-1-7-20",
+            "tick": 34080,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.5325075000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-melody-2-0-21",
+            "tick": 34560,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "script-melody-2-0-22",
+            "tick": 35760,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.079
+            }
+          },
+          {
+            "id": "script-melody-2-1-24",
+            "tick": 38880,
+            "pitch": [
+              67
+            ],
+            "velocity": [
+              0.4114637500000002
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.034
+            }
+          },
+          {
+            "id": "script-melody-2-1-24-fill-14",
+            "tick": 41760,
+            "pitch": [
+              67
+            ],
+            "velocity": [
+              0.41512499999999997
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "script-melody-2-3-26",
+            "tick": 43200,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.7408800000000002
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-melody-2-3-27",
+            "tick": 43680,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.5903887500000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "script-melody-2-3-28",
+            "tick": 44160,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.5788125000000001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "script-melody-2-3-29",
+            "tick": 44640,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.7756087500000002
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.023
+            }
+          },
+          {
+            "id": "script-melody-2-3-30",
+            "tick": 45120,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.5903887500000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.017
+            }
+          },
+          {
+            "id": "script-melody-2-3-31",
+            "tick": 45600,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.6135412500000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.023
+            }
+          },
+          {
+            "id": "script-melody-2-3-26-fill-16",
+            "tick": 46080,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.6074999999999999
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.034
+            }
+          },
+          {
+            "id": "script-melody-2-3-27-fill-16",
+            "tick": 46560,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.486
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "script-melody-2-3-28-fill-16",
+            "tick": 47040,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.47587499999999994
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-melody-2-3-29-fill-16",
+            "tick": 47520,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.637875
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.02
+            }
+          },
+          {
+            "id": "script-melody-2-3-30-fill-16",
+            "tick": 48000,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.486
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "script-melody-2-3-31-fill-16",
+            "tick": 48480,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.50625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.008
+            }
+          },
+          {
+            "id": "script-melody-2-3-26-fill-17",
+            "tick": 48960,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.51
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "script-melody-2-3-28-fill-17",
+            "tick": 49920,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.3995
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.045
+            }
+          },
+          {
+            "id": "script-melody-2-3-30-fill-17",
+            "tick": 50880,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.40800000000000003
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "script-melody-2-6-32",
+            "tick": 52320,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.05
+            }
+          },
+          {
+            "id": "script-melody-2-6-33",
+            "tick": 52800,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "script-melody-2-6-34",
+            "tick": 53280,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.022
+            }
+          },
+          {
+            "id": "script-melody-2-6-35",
+            "tick": 54240,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.019
+            }
+          },
+          {
+            "id": "script-melody-2-7-36",
+            "tick": 55680,
+            "pitch": [
+              63
+            ],
+            "velocity": [
+              0.6019650000000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "script-melody-2-7-37",
+            "tick": 55920,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.7756087500000002
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "script-melody-2-7-38",
+            "tick": 57120,
+            "pitch": [
+              65
+            ],
+            "velocity": [
+              0.56723625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "script-melody-3-0-39",
+            "tick": 57600,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.58126359375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "script-melody-3-0-40",
+            "tick": 58080,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "script-melody-3-0-41",
+            "tick": 58560,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.059
+            }
+          },
+          {
+            "id": "script-melody-3-1-42",
+            "tick": 60480,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.49041630859375007
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "script-melody-3-1-43",
+            "tick": 60960,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.41016636718750005
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "vibratoDepth": 0.28,
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "script-melody-3-2-44",
+            "tick": 64320,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "script-melody-3-3-45",
+            "tick": 67680,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.6714225
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "vibratoDepth": 0.28,
+              "microOffset": 0.035
+            }
+          },
+          {
+            "id": "script-melody-3-3-46",
+            "tick": 68160,
+            "pitch": [
+              57
+            ],
+            "velocity": [
+              0.49777875000000005
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "script-melody-3-3-47",
+            "tick": 68640,
+            "pitch": [
+              60
+            ],
+            "velocity": [
+              0.5325075000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-melody-3-4-48",
+            "tick": 69120,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.58126359375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.037
+            }
+          },
+          {
+            "id": "script-melody-3-4-49",
+            "tick": 70080,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.027
+            }
+          },
+          {
+            "id": "script-melody-3-4-50",
+            "tick": 71040,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.43594769531249994
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "vibratoDepth": 0.28,
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "script-melody-3-4-51",
+            "tick": 71520,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.43594769531249994
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "script-melody-3-5-52",
+            "tick": 72000,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.50824962890625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "script-melody-3-5-53",
+            "tick": 72960,
+            "pitch": [
+              62
+            ],
+            "velocity": [
+              0.38341638671875006
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-melody-3-5-54",
+            "tick": 74400,
+            "pitch": [
+              58
+            ],
+            "velocity": [
+              0.392333046875
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.066
+            }
+          },
+          {
+            "id": "script-melody-4-0-55",
+            "tick": 75360,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.014
+            }
+          },
+          {
+            "id": "script-melody-4-0-56",
+            "tick": 75840,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.55012447265625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.022
+            }
+          },
+          {
+            "id": "script-melody-4-0-57",
+            "tick": 76800,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.539744765625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.028
+            }
+          },
+          {
+            "id": "script-melody-4-1-58",
+            "tick": 79680,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.5788125000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-melody-4-2-59",
+            "tick": 80640,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.005
+            }
+          },
+          {
+            "id": "script-melody-4-2-60",
+            "tick": 81120,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-melody-4-2-61",
+            "tick": 82560,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.55012447265625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "script-melody-4-2-62",
+            "tick": 83040,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "script-melody-4-3-63",
+            "tick": 84000,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.4636663281250001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.021
+            }
+          },
+          {
+            "id": "script-melody-4-4-64",
+            "tick": 86400,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.029
+            }
+          },
+          {
+            "id": "script-melody-4-4-65",
+            "tick": 87840,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-melody-4-4-66",
+            "tick": 88320,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": -0.016
+            }
+          },
+          {
+            "id": "script-melody-4-4-67",
+            "tick": 88800,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5708838867187499
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "microOffset": 0.032
+            }
+          },
+          {
+            "id": "script-melody-4-5-68",
+            "tick": 89280,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.79876125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.011
+            }
+          },
+          {
+            "id": "script-melody-4-5-69",
+            "tick": 90480,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.7524562500000003
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "script-melody-4-5-70",
+            "tick": 91680,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.6251175000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "script-melody-4-5-68-fill-32",
+            "tick": 92160,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.658125
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": -0.035
+            }
+          },
+          {
+            "id": "script-melody-4-5-69-fill-32",
+            "tick": 93360,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.617625
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-melody-4-5-70-fill-32",
+            "tick": 94560,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.516375
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.01
+            }
+          },
+          {
+            "id": "script-melody-4-7-71",
+            "tick": 95040,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.57958291015625
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.052
+            }
+          },
+          {
+            "id": "script-melody-4-7-72",
+            "tick": 95520,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4636663281250001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "microOffset": 0.038
+            }
+          },
+          {
+            "id": "script-melody-4-7-73",
+            "tick": 96000,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.4636663281250001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "script-melody-4-7-74",
+            "tick": 96480,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.6063328906250001
+            ],
+            "durationTicks": 720,
+            "expression": {
+              "articulation": "accent",
+              "microOffset": 0.043
+            }
+          },
+          {
+            "id": "script-melody-4-7-75",
+            "tick": 96960,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.4814996484375001
+            ],
+            "durationTicks": 960,
+            "expression": {
+              "vibratoDepth": 0.28,
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "script-melody-4-7-76",
+            "tick": 97440,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.4636663281250001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.049
+            }
+          },
+          {
+            "id": "script-melody-5-0-77",
+            "tick": 99360,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.064
+            }
+          },
+          {
+            "id": "script-melody-5-0-78",
+            "tick": 100320,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.056
+            }
+          },
+          {
+            "id": "script-melody-5-1-79",
+            "tick": 102720,
+            "pitch": [
+              69
+            ],
+            "velocity": [
+              0.49777875000000005
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "script-melody-5-1-80",
+            "tick": 103200,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.4630500000000001
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.014
+            }
+          },
+          {
+            "id": "script-melody-5-2-81",
+            "tick": 103680,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.6020230078125
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "script-melody-5-2-82",
+            "tick": 106080,
+            "pitch": [
+              72
+            ],
+            "velocity": [
+              0.41518828124999996
+            ],
+            "durationTicks": 240,
+            "expression": {
+              "articulation": "staccato",
+              "microOffset": 0.056
+            }
+          },
+          {
+            "id": "script-melody-5-3-83",
+            "tick": 106560,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.3561925000000001
+            ],
+            "durationTicks": 480,
+            "expression": {
+              "microOffset": 0.009
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 5,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 150,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-strings-7",
+        "name": "STRINGS",
+        "instrumentId": "string_ensemble",
+        "category": "strings",
+        "role": "strings",
+        "volume": 0.52,
+        "pan": -0.36,
+        "reverbSend": 0.4,
+        "sidechainAmount": 0.15,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-strings-0-0-0",
+            "tick": 0,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.35291003906249996,
+              0.3217709179687499,
+              0.30101150390625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "script-strings-0-1-1",
+            "tick": 2880,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.35291003906249996,
+              0.34253033203125,
+              0.3217709179687499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.006
+            }
+          },
+          {
+            "id": "script-strings-0-2-2",
+            "tick": 5760,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.3632897460937499,
+              0.34253033203125,
+              0.34253033203125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-strings-0-3-3",
+            "tick": 8640,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.35291003906249996,
+              0.34253033203125,
+              0.3217709179687499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.054
+            }
+          },
+          {
+            "id": "script-strings-1-0-4",
+            "tick": 11520,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.38404916015624996,
+              0.37366945312499994,
+              0.37366945312499994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.037
+            }
+          },
+          {
+            "id": "script-strings-1-1-5",
+            "tick": 14400,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.3944288671875,
+              0.38404916015624996,
+              0.3632897460937499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.081
+            }
+          },
+          {
+            "id": "script-strings-1-2-6",
+            "tick": 17280,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.3944288671875,
+              0.37366945312499994,
+              0.3632897460937499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "script-strings-1-3-7",
+            "tick": 20160,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.3632897460937499,
+              0.34253033203125,
+              0.34253033203125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "script-strings-1-4-8",
+            "tick": 23040,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.37366945312499994,
+              0.35291003906249996,
+              0.34253033203125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.069
+            }
+          },
+          {
+            "id": "script-strings-1-5-9",
+            "tick": 25920,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.3632897460937499,
+              0.35291003906249996,
+              0.35291003906249996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.031
+            }
+          },
+          {
+            "id": "script-strings-1-6-10",
+            "tick": 28800,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.42556798828125,
+              0.38404916015624996,
+              0.37366945312499994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-strings-1-7-11",
+            "tick": 31680,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.40480857421874994,
+              0.3944288671875,
+              0.3632897460937499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.049
+            }
+          },
+          {
+            "id": "script-strings-2-0-12",
+            "tick": 34560,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.42556798828125,
+              0.41518828124999996,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "script-strings-2-1-13",
+            "tick": 37440,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.40480857421874994,
+              0.3944288671875
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.062
+            }
+          },
+          {
+            "id": "script-strings-2-2-14",
+            "tick": 40320,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.42556798828125,
+              0.3944288671875
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.075
+            }
+          },
+          {
+            "id": "script-strings-2-3-15",
+            "tick": 43200,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.43594769531249994,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-strings-2-4-16",
+            "tick": 46080,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.42556798828125,
+              0.43594769531249994,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.045
+            }
+          },
+          {
+            "id": "script-strings-2-5-17",
+            "tick": 48960,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.42556798828125,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.061
+            }
+          },
+          {
+            "id": "script-strings-2-6-18",
+            "tick": 51840,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.46708681640625,
+              0.4463274023437499,
+              0.43594769531249994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-strings-2-7-19",
+            "tick": 54720,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.42556798828125,
+              0.3944288671875
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.015
+            }
+          },
+          {
+            "id": "script-strings-3-0-20",
+            "tick": 57600,
+            "pitch": [
+              82,
+              86,
+              91
+            ],
+            "velocity": [
+              0.37366945312499994,
+              0.34253033203125,
+              0.3217709179687499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-strings-3-1-21",
+            "tick": 60480,
+            "pitch": [
+              82,
+              87,
+              89
+            ],
+            "velocity": [
+              0.3632897460937499,
+              0.34253033203125,
+              0.332150625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.06
+            }
+          },
+          {
+            "id": "script-strings-3-2-22",
+            "tick": 63360,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.37366945312499994,
+              0.34253033203125,
+              0.332150625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.097
+            }
+          },
+          {
+            "id": "script-strings-3-3-23",
+            "tick": 66240,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.37366945312499994,
+              0.3632897460937499,
+              0.34253033203125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.073
+            }
+          },
+          {
+            "id": "script-strings-3-4-24",
+            "tick": 69120,
+            "pitch": [
+              82,
+              86,
+              91
+            ],
+            "velocity": [
+              0.3944288671875,
+              0.37366945312499994,
+              0.35291003906249996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "script-strings-3-5-25",
+            "tick": 72000,
+            "pitch": [
+              82,
+              87,
+              89
+            ],
+            "velocity": [
+              0.35291003906249996,
+              0.332150625,
+              0.31139121093749994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.019
+            }
+          },
+          {
+            "id": "script-strings-4-0-26",
+            "tick": 74880,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.42556798828125,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.008
+            }
+          },
+          {
+            "id": "script-strings-4-1-27",
+            "tick": 77760,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.4567071093749999,
+              0.43594769531249994,
+              0.43594769531249994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.042
+            }
+          },
+          {
+            "id": "script-strings-4-2-28",
+            "tick": 80640,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.4567071093749999,
+              0.43594769531249994,
+              0.42556798828125
+            ],
+            "durationTicks": 2822
+          },
+          {
+            "id": "script-strings-4-3-29",
+            "tick": 83520,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.43594769531249994,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.013
+            }
+          },
+          {
+            "id": "script-strings-4-4-30",
+            "tick": 86400,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.4567071093749999,
+              0.4463274023437499,
+              0.42556798828125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.055
+            }
+          },
+          {
+            "id": "script-strings-4-5-31",
+            "tick": 89280,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.46708681640625,
+              0.43594769531249994,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.084
+            }
+          },
+          {
+            "id": "script-strings-4-6-32",
+            "tick": 92160,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.41518828124999996,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "script-strings-4-7-33",
+            "tick": 95040,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.4567071093749999,
+              0.43594769531249994,
+              0.42556798828125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.078
+            }
+          },
+          {
+            "id": "script-strings-5-0-34",
+            "tick": 97920,
+            "pitch": [
+              82,
+              87,
+              91
+            ],
+            "velocity": [
+              0.34253033203125,
+              0.3217709179687499,
+              0.3217709179687499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.036
+            }
+          },
+          {
+            "id": "script-strings-5-1-35",
+            "tick": 100800,
+            "pitch": [
+              82,
+              84,
+              89
+            ],
+            "velocity": [
+              0.3632897460937499,
+              0.35291003906249996,
+              0.332150625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-strings-5-2-36",
+            "tick": 103680,
+            "pitch": [
+              82,
+              86,
+              89
+            ],
+            "velocity": [
+              0.3217709179687499,
+              0.30101150390625,
+              0.30101150390625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "script-strings-5-3-37",
+            "tick": 106560,
+            "pitch": [
+              81,
+              86,
+              91
+            ],
+            "velocity": [
+              0.34253033203125,
+              0.332150625,
+              0.30101150390625
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.046
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 6,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-strings-8",
+        "name": "CELLO",
+        "instrumentId": "cello",
+        "category": "strings",
+        "role": "strings",
+        "volume": 0.5,
+        "pan": 0.34,
+        "reverbSend": 0.34,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-cello-2-0-0",
+            "tick": 34560,
+            "pitch": [
+              53,
+              58,
+              62
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.41518828124999996,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.033
+            }
+          },
+          {
+            "id": "script-cello-2-1-1",
+            "tick": 37440,
+            "pitch": [
+              55,
+              57,
+              62
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.43594769531249994,
+              0.42556798828125
+            ],
+            "durationTicks": 2822
+          },
+          {
+            "id": "script-cello-2-2-2",
+            "tick": 40320,
+            "pitch": [
+              55,
+              58,
+              63
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.41518828124999996,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "script-cello-2-3-3",
+            "tick": 43200,
+            "pitch": [
+              53,
+              58,
+              60
+            ],
+            "velocity": [
+              0.46708681640625,
+              0.4463274023437499,
+              0.43594769531249994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.079
+            }
+          },
+          {
+            "id": "script-cello-2-4-4",
+            "tick": 46080,
+            "pitch": [
+              53,
+              58,
+              62
+            ],
+            "velocity": [
+              0.42556798828125,
+              0.40480857421874994,
+              0.3944288671875
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.058
+            }
+          },
+          {
+            "id": "script-cello-2-5-5",
+            "tick": 48960,
+            "pitch": [
+              55,
+              57,
+              62
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.41518828124999996,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.083
+            }
+          },
+          {
+            "id": "script-cello-2-6-6",
+            "tick": 51840,
+            "pitch": [
+              55,
+              58,
+              63
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.41518828124999996,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.064
+            }
+          },
+          {
+            "id": "script-cello-2-7-7",
+            "tick": 54720,
+            "pitch": [
+              53,
+              58,
+              60
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.42556798828125,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-cello-4-0-8",
+            "tick": 74880,
+            "pitch": [
+              55,
+              58,
+              63
+            ],
+            "velocity": [
+              0.47746652343749996,
+              0.46708681640625,
+              0.4463274023437499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.068
+            }
+          },
+          {
+            "id": "script-cello-4-1-9",
+            "tick": 77760,
+            "pitch": [
+              53,
+              58,
+              60
+            ],
+            "velocity": [
+              0.4463274023437499,
+              0.43594769531249994,
+              0.42556798828125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.05
+            }
+          },
+          {
+            "id": "script-cello-4-2-10",
+            "tick": 80640,
+            "pitch": [
+              53,
+              58,
+              62
+            ],
+            "velocity": [
+              0.4567071093749999,
+              0.4463274023437499,
+              0.42556798828125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": 0.03
+            }
+          },
+          {
+            "id": "script-cello-4-3-11",
+            "tick": 83520,
+            "pitch": [
+              55,
+              57,
+              62
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.42556798828125,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-cello-4-4-12",
+            "tick": 86400,
+            "pitch": [
+              55,
+              58,
+              63
+            ],
+            "velocity": [
+              0.48784623046874986,
+              0.4567071093749999,
+              0.4463274023437499
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.029
+            }
+          },
+          {
+            "id": "script-cello-4-5-13",
+            "tick": 89280,
+            "pitch": [
+              53,
+              58,
+              60
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.42556798828125,
+              0.40480857421874994
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-cello-4-6-14",
+            "tick": 92160,
+            "pitch": [
+              53,
+              58,
+              62
+            ],
+            "velocity": [
+              0.43594769531249994,
+              0.43594769531249994,
+              0.41518828124999996
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-cello-4-7-15",
+            "tick": 95040,
+            "pitch": [
+              55,
+              57,
+              62
+            ],
+            "velocity": [
+              0.46708681640625,
+              0.43594769531249994,
+              0.42556798828125
+            ],
+            "durationTicks": 2822,
+            "expression": {
+              "microOffset": -0.045
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 7,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-world-9",
+        "name": "HARP",
+        "instrumentId": "concert_harp",
+        "category": "world",
+        "role": "world",
+        "volume": 0.48,
+        "pan": 0.42,
+        "reverbSend": 0.36,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-harp-2-0-0",
+            "tick": 34560,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "script-harp-2-0-1",
+            "tick": 35040,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.005
+            }
+          },
+          {
+            "id": "script-harp-2-0-2",
+            "tick": 35520,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "script-harp-2-0-3",
+            "tick": 36000,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.049
+            }
+          },
+          {
+            "id": "script-harp-2-1-4",
+            "tick": 37440,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-harp-2-1-5",
+            "tick": 37920,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.075
+            }
+          },
+          {
+            "id": "script-harp-2-1-6",
+            "tick": 38400,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-harp-2-1-7",
+            "tick": 39840,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-harp-2-2-8",
+            "tick": 40320,
+            "pitch": [
+              87
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.082
+            }
+          },
+          {
+            "id": "script-harp-2-2-9",
+            "tick": 40800,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-harp-2-2-10",
+            "tick": 41280,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.4567071093749999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.053
+            }
+          },
+          {
+            "id": "script-harp-2-2-11",
+            "tick": 42240,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.01
+            }
+          },
+          {
+            "id": "script-harp-2-2-12",
+            "tick": 42720,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.46708681640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.026
+            }
+          },
+          {
+            "id": "script-harp-2-3-13",
+            "tick": 43200,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-harp-2-3-14",
+            "tick": 43680,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.044
+            }
+          },
+          {
+            "id": "script-harp-2-3-15",
+            "tick": 44160,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.04
+            }
+          },
+          {
+            "id": "script-harp-2-3-16",
+            "tick": 45120,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.039
+            }
+          },
+          {
+            "id": "script-harp-2-4-17",
+            "tick": 46080,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "script-harp-2-4-18",
+            "tick": 47520,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.48784623046874986
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.02
+            }
+          },
+          {
+            "id": "script-harp-2-4-19",
+            "tick": 48000,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-harp-2-5-20",
+            "tick": 48960,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-harp-2-5-21",
+            "tick": 49440,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.055
+            }
+          },
+          {
+            "id": "script-harp-2-5-22",
+            "tick": 50880,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6331621289062499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.097
+            }
+          },
+          {
+            "id": "script-harp-2-5-23",
+            "tick": 51360,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.093
+            }
+          },
+          {
+            "id": "script-harp-2-6-24",
+            "tick": 51840,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.054
+            }
+          },
+          {
+            "id": "script-harp-2-6-25",
+            "tick": 52320,
+            "pitch": [
+              87
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288
+          },
+          {
+            "id": "script-harp-2-7-26",
+            "tick": 54720,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.015
+            }
+          },
+          {
+            "id": "script-harp-2-7-27",
+            "tick": 55200,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "script-harp-2-7-28",
+            "tick": 56640,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288
+          },
+          {
+            "id": "script-harp-3-0-29",
+            "tick": 57600,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6020230078125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.011
+            }
+          },
+          {
+            "id": "script-harp-3-0-30",
+            "tick": 59040,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.40480857421874994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.048
+            }
+          },
+          {
+            "id": "script-harp-3-1-31",
+            "tick": 60480,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5708838867187499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.092
+            }
+          },
+          {
+            "id": "script-harp-3-1-32",
+            "tick": 60960,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.38404916015624996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "script-harp-3-1-33",
+            "tick": 61440,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.073
+            }
+          },
+          {
+            "id": "script-harp-3-1-34",
+            "tick": 61920,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.40480857421874994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-harp-3-2-35",
+            "tick": 63360,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.539744765625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "script-harp-3-2-36",
+            "tick": 64320,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.43594769531249994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-harp-3-2-37",
+            "tick": 65280,
+            "pitch": [
+              89
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-harp-3-2-38",
+            "tick": 65760,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.3944288671875
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.085
+            }
+          },
+          {
+            "id": "script-harp-3-3-39",
+            "tick": 66240,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.074
+            }
+          },
+          {
+            "id": "script-harp-3-3-40",
+            "tick": 67680,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.40480857421874994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "script-harp-3-4-41",
+            "tick": 69120,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.024
+            }
+          },
+          {
+            "id": "script-harp-3-4-42",
+            "tick": 69600,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.42556798828125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.09
+            }
+          },
+          {
+            "id": "script-harp-3-4-43",
+            "tick": 70560,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.38404916015624996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.079
+            }
+          },
+          {
+            "id": "script-harp-3-4-44",
+            "tick": 71040,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.58126359375
+            ],
+            "durationTicks": 288
+          },
+          {
+            "id": "script-harp-3-4-45",
+            "tick": 71520,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.40480857421874994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.016
+            }
+          },
+          {
+            "id": "script-harp-3-5-46",
+            "tick": 72000,
+            "pitch": [
+              75
+            ],
+            "velocity": [
+              0.5605041796874999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.039
+            }
+          },
+          {
+            "id": "script-harp-4-0-47",
+            "tick": 74880,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.007
+            }
+          },
+          {
+            "id": "script-harp-4-0-48",
+            "tick": 75360,
+            "pitch": [
+              87
+            ],
+            "velocity": [
+              0.47746652343749996
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.071
+            }
+          },
+          {
+            "id": "script-harp-4-0-49",
+            "tick": 75840,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.48784623046874986
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.084
+            }
+          },
+          {
+            "id": "script-harp-4-1-50",
+            "tick": 77760,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.043
+            }
+          },
+          {
+            "id": "script-harp-4-1-51",
+            "tick": 78240,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.48784623046874986
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.087
+            }
+          },
+          {
+            "id": "script-harp-4-1-52",
+            "tick": 78720,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5086056445312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-harp-4-1-53",
+            "tick": 79680,
+            "pitch": [
+              84
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.038
+            }
+          },
+          {
+            "id": "script-harp-4-1-54",
+            "tick": 80160,
+            "pitch": [
+              81
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.051
+            }
+          },
+          {
+            "id": "script-harp-4-2-55",
+            "tick": 80640,
+            "pitch": [
+              74
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-harp-4-2-56",
+            "tick": 83040,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.5086056445312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "script-harp-4-3-57",
+            "tick": 83520,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.006
+            }
+          },
+          {
+            "id": "script-harp-4-3-58",
+            "tick": 84000,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.52936505859375
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.036
+            }
+          },
+          {
+            "id": "script-harp-4-4-59",
+            "tick": 86400,
+            "pitch": [
+              87
+            ],
+            "velocity": [
+              0.6539215429687499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.053
+            }
+          },
+          {
+            "id": "script-harp-4-4-60",
+            "tick": 86880,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.48784623046874986
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.051
+            }
+          },
+          {
+            "id": "script-harp-4-4-61",
+            "tick": 88320,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.66430125
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.094
+            }
+          },
+          {
+            "id": "script-harp-4-5-62",
+            "tick": 89280,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.6331621289062499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.058
+            }
+          },
+          {
+            "id": "script-harp-4-5-63",
+            "tick": 91200,
+            "pitch": [
+              91
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.054
+            }
+          },
+          {
+            "id": "script-harp-4-6-64",
+            "tick": 92160,
+            "pitch": [
+              70
+            ],
+            "velocity": [
+              0.6850606640625
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.06
+            }
+          },
+          {
+            "id": "script-harp-4-6-65",
+            "tick": 93120,
+            "pitch": [
+              77
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.089
+            }
+          },
+          {
+            "id": "script-harp-4-7-66",
+            "tick": 95040,
+            "pitch": [
+              79
+            ],
+            "velocity": [
+              0.6435418359374998
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.046
+            }
+          },
+          {
+            "id": "script-harp-4-7-67",
+            "tick": 95520,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288
+          },
+          {
+            "id": "script-harp-4-7-68",
+            "tick": 96000,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.49822593749999994
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": 0.066
+            }
+          },
+          {
+            "id": "script-harp-4-7-69",
+            "tick": 96960,
+            "pitch": [
+              82
+            ],
+            "velocity": [
+              0.6746809570312499
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.007
+            }
+          },
+          {
+            "id": "script-harp-4-7-70",
+            "tick": 97440,
+            "pitch": [
+              86
+            ],
+            "velocity": [
+              0.5189853515624999
+            ],
+            "durationTicks": 288,
+            "expression": {
+              "microOffset": -0.051
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 8,
+        "strip": {
+          "lowDb": 0,
+          "midDb": 0,
+          "highDb": 0,
+          "hpfHz": 160,
+          "lpfHz": 0,
+          "delaySend": 0,
+          "drive": 0
+        }
+      },
+      {
+        "id": "channel-bass-10",
+        "name": "DOUBLE BASS",
+        "instrumentId": "double_bass",
+        "category": "strings",
+        "role": "bass",
+        "volume": 0.76,
+        "pan": 0,
+        "reverbSend": 0.08,
+        "sidechainAmount": 0.35,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "script-bass-1-0-0",
+            "tick": 11520,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7784780273437498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.024
+            }
+          },
+          {
+            "id": "script-bass-1-1-1",
+            "tick": 14400,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.79923744140625
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.012
+            }
+          },
+          {
+            "id": "script-bass-1-2-2",
+            "tick": 17280,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.7680983203124999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.021
+            }
+          },
+          {
+            "id": "script-bass-1-3-3",
+            "tick": 20160,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.7680983203124999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.078
+            }
+          },
+          {
+            "id": "script-bass-1-4-4",
+            "tick": 23040,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.7473389062499999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-bass-1-5-5",
+            "tick": 25920,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.7784780273437498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.083
+            }
+          },
+          {
+            "id": "script-bass-1-6-6",
+            "tick": 28800,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.7369591992187499
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-bass-1-7-7",
+            "tick": 31680,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.7265794921874998
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.027
+            }
+          },
+          {
+            "id": "script-bass-2-0-8",
+            "tick": 34560,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.082
+            }
+          },
+          {
+            "id": "script-bass-2-1-9",
+            "tick": 37440,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.8199968554687499
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-bass-2-2-10",
+            "tick": 40320,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.8407562695312498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.041
+            }
+          },
+          {
+            "id": "script-bass-2-3-11",
+            "tick": 43200,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.79923744140625
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.012
+            }
+          },
+          {
+            "id": "script-bass-2-4-12",
+            "tick": 46080,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.018
+            }
+          },
+          {
+            "id": "script-bass-2-5-13",
+            "tick": 48960,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.8096171484374999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.057
+            }
+          },
+          {
+            "id": "script-bass-2-6-14",
+            "tick": 51840,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.8407562695312498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.063
+            }
+          },
+          {
+            "id": "script-bass-2-7-15",
+            "tick": 54720,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.045
+            }
+          },
+          {
+            "id": "script-bass-4-0-16",
+            "tick": 74880,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.8407562695312498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.063
+            }
+          },
+          {
+            "id": "script-bass-4-1-17",
+            "tick": 77760,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.068
+            }
+          },
+          {
+            "id": "script-bass-4-2-18",
+            "tick": 80640,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.8407562695312498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.017
+            }
+          },
+          {
+            "id": "script-bass-4-3-19",
+            "tick": 83520,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.8407562695312498
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-bass-4-4-20",
+            "tick": 86400,
+            "pitch": [
+              51
+            ],
+            "velocity": [
+              0.8303765624999999
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.03
+            }
+          },
+          {
+            "id": "script-bass-4-5-21",
+            "tick": 89280,
+            "pitch": [
+              53
+            ],
+            "velocity": [
+              0.8199968554687499
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.066
+            }
+          },
+          {
+            "id": "script-bass-4-6-22",
+            "tick": 92160,
+            "pitch": [
+              46
+            ],
+            "velocity": [
+              0.8615156835937499
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": -0.087
+            }
+          },
+          {
+            "id": "script-bass-4-7-23",
+            "tick": 95040,
+            "pitch": [
+              55
+            ],
+            "velocity": [
+              0.8615156835937499
+            ],
+            "durationTicks": 2650,
+            "expression": {
+              "microOffset": 0.081
+            }
+          }
+        ],
+        "steps": [],
+        "loopTicks": 109440,
+        "instrumentSettings": {
+          "backend": "sampled",
+          "voice": "pad"
+        },
+        "order": 9
+      }
+    ],
+    "sections": [
+      {
+        "id": "script-section-1",
+        "name": "INTRO",
+        "bars": 4,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-strings-7"
+        ],
+        "filterTargetHz": 7930,
+        "driveTarget": 0.39,
+        "energy": 0.38
+      },
+      {
+        "id": "script-section-2",
+        "name": "VERSE",
+        "bars": 8,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-melody-6",
+          "channel-strings-7",
+          "channel-bass-10"
+        ],
+        "filterTargetHz": 10630,
+        "driveTarget": 0.5,
+        "energy": 0.58
+      },
+      {
+        "id": "script-section-3",
+        "name": "SWELL",
+        "bars": 8,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-melody-6",
+          "channel-strings-7",
+          "channel-strings-8",
+          "channel-world-9",
+          "channel-bass-10"
+        ],
+        "filterTargetHz": 14140,
+        "driveTarget": 0.64,
+        "energy": 0.84
+      },
+      {
+        "id": "script-section-4",
+        "name": "BRIDGE",
+        "bars": 6,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-melody-6",
+          "channel-world-9",
+          "channel-strings-7"
+        ],
+        "filterTargetHz": 9280,
+        "driveTarget": 0.44,
+        "energy": 0.48
+      },
+      {
+        "id": "script-section-5",
+        "name": "VERSE II",
+        "bars": 8,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-melody-6",
+          "channel-strings-7",
+          "channel-strings-8",
+          "channel-world-9",
+          "channel-bass-10"
+        ],
+        "filterTargetHz": 14680,
+        "driveTarget": 0.66,
+        "energy": 0.88
+      },
+      {
+        "id": "script-section-6",
+        "name": "OUTRO",
+        "bars": 4,
+        "activeTrackIds": [
+          "channel-keys-5",
+          "channel-melody-6",
+          "channel-strings-7"
+        ],
+        "filterTargetHz": 8200,
+        "driveTarget": 0.4,
+        "energy": 0.4
+      }
+    ],
+    "acoustics": {
+      "id": "hall",
+      "name": "Concert Hall",
+      "decaySec": 2.6,
+      "damping": 0.45,
+      "preDelaySec": 0.03,
+      "width": 0.9
+    },
+    "master": {
+      "drive": 0.12,
+      "sidechain": 0.04,
+      "filterHz": 12000,
+      "transitions": true
+    },
+    "automation": {
+      "filterHz": [
+        0.856,
+        0.856,
+        0.856,
+        0.856,
+        0.905,
+        0.905,
+        0.905,
+        0.905,
+        0.905,
+        0.905,
+        0.905,
+        0.905,
+        0.954,
+        0.954,
+        0.954,
+        0.954,
+        0.954,
+        0.954,
+        0.954,
+        0.954,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.882,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.862,
+        0.862,
+        0.862,
+        0.862
+      ],
+      "drive": [
+        0.38,
+        0.38,
+        0.38,
+        0.38,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.54,
+        0.54,
+        0.54,
+        0.54,
+        0.54,
+        0.54,
+        0.54,
+        0.54,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.56,
+        0.56,
+        0.56,
+        0.56,
+        0.56,
+        0.56,
+        0.56,
+        0.56,
+        0.39,
+        0.39,
+        0.39,
+        0.39
+      ],
+      "volume": {}
+    },
+    "performance": "v2",
+    "metadata": {
+      "createdAt": 1798066478139,
+      "updatedAt": 1798066478139,
+      "persona": "lofi",
+      "style": "acoustic_ballad",
+      "migratedFrom": 1,
+      "source": "script"
+    }
+  }
+}
