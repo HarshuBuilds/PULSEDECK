@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import {
@@ -275,7 +275,7 @@ export function TopBar({
             type="button"
             onClick={tap}
             title="Tap four times to set the tempo"
-            className="hidden h-7 shrink-0 rounded-tag px-1.5 text-sm text-ink-2 transition-colors hover:bg-surface-raised hover:text-ink-1 sm:block"
+            className="h-7 shrink-0 rounded-tag px-1.5 text-sm text-ink-2 transition-colors hover:bg-surface-raised hover:text-ink-1"
           >
             Tap
           </button>
@@ -380,14 +380,17 @@ export function TopBar({
           data-agent-target="share"
           onClick={() => void share()}
           title="Copy the full song when it fits; oversized songs copy the four lanes and warn"
-          className={`${GHOST_BTN} hidden lg:inline-flex`}
+          aria-label="Share song link"
+          className={`${GHOST_BTN} inline-flex`}
         >
           {shared !== null ? (
             <Check size={14} strokeWidth={1.75} className="text-live" />
           ) : (
             <Share2 size={14} strokeWidth={1.75} className="text-ink-3" />
           )}
-          {shared === 'universal' ? 'Copied' : shared === 'legacy' ? '4 lanes' : 'Share'}
+          <span className="hidden sm:inline">
+            {shared === 'universal' ? 'Copied' : shared === 'legacy' ? '4 lanes' : 'Share'}
+          </span>
         </button>
 
         <button
@@ -433,6 +436,7 @@ function ScaleSelect({
   onChange: (value: ScaleName) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState(0);
   const [rootFilter, setRootFilter] = useState<ScaleRoot | 'ALL'>(() => keyRoot(value));
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -443,6 +447,17 @@ function ScaleSelect({
   const allOptions = Object.values(SCALES);
   const current = SCALES[value] ?? allOptions[0];
   const filteredOptions = filterScaleOptions(allOptions, rootFilter, query);
+
+  /** Keep the popup inside the viewport when the trigger sits near the right edge. */
+  useLayoutEffect(() => {
+    if (!open) return;
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const width = Math.min(320, window.innerWidth - 24);
+    const overflow = rect.left + width - (window.innerWidth - 12);
+    setShift(overflow > 0 ? -overflow : 0);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -554,7 +569,8 @@ function ScaleSelect({
 
       {open ? (
         <div
-          className="pd-float absolute left-0 top-[calc(100%+8px)] z-50 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden"
+          className="pd-float absolute top-[calc(100%+8px)] z-50 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden"
+          style={{ left: shift }}
         >
           <div className="space-y-2 border-b border-hairline p-2">
             <div className="relative flex items-center">
