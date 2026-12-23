@@ -120,7 +120,7 @@ export function GhostCursor({ target, label, accent }: GhostCursorProps) {
 
         {label ? (
           <span
-            className="absolute left-4 top-3 flex items-center gap-1.5 whitespace-nowrap rounded-tag border border-hairline bg-surface-panel px-2 py-1 text-sm font-medium text-ink-1 shadow-[var(--shadow-float)]"
+            className="pd-panel absolute left-4 top-3 flex items-center gap-1.5 whitespace-nowrap rounded-tag border border-hairline bg-surface-panel px-2 py-1 text-sm font-medium text-ink-1 shadow-[var(--shadow-float)]"
           >
             <span className="pd-lamp" style={{ background: accent }} />
             {label}
