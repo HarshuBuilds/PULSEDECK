@@ -3,6 +3,20 @@
 All notable changes to PulseDeck. The app is a local-first Vite + React studio;
 the current version is `3.17.0-beta.1` (beta, testing), matching `package.json`.
 
+## [3.17.0-beta.2] — The Booth integration pass
+
+### Changed
+- **One accent fill per surface** — `Export master` in the transport is now a secondary button (`src/components/TopBar.tsx`), so Studio's `Compose` (`PromptComposerBar.tsx`), Mixer's Mix Doctor opener (`MixerWorkspace.tsx`), Bridge's `Copy` and Projects' `New project` each hold their surface's only accent fill.
+- **Prose back on the body step** — explanatory sentences on Studio, Mixer, Sound library, Sonic DNA and Agent bridge moved from 12.5px `.pd-hint` to 14px body (`DnaWorkspace.tsx`, `BridgeWorkspace.tsx`, `MixerWorkspace.tsx`, `LibraryWorkspace.tsx`, `EnsembleBar.tsx`, `MacroRack.tsx`, `ArrangementTimeline.tsx`, `InstrumentRack.tsx`, `PracticeTools.tsx`, `LaneEditor.tsx`), and the library's BPM line leads at `pd-num-lg`.
+- **Read-surface structure** — Sonic DNA's profile band has a real `h2`, Bridge gains the 24px Title tier and folds its server notes behind a disclosure, Projects' row meta drops mono for words, and the page gets one `h1` naming the open workspace (`src/App.tsx`).
+
+### Fixed
+- **Lo-fi hardware contrast** — `src/index.css` re-declares `--ink-3: #989dab` and `--accent-soft: #f0a84a` inside lo-fi panels, lifting ink-3 and accent-soft labels on anodised modules from 3.56–3.96:1 to ≥4.5:1.
+- **Touch targets** — Mixer strip keys, the Versions delete button, hook-voice segments and the Humanise slider are 32px; automation cells and lane toggles are at least 28px (`MixerWorkspace.tsx`, `VersionsCard.tsx`, `LibraryWorkspace.tsx`, `MacroRack.tsx`, `arrangementLayout.ts`, `ArrangementTimeline.tsx`).
+- **Song brief at 390px** — the composer input no longer collapses to 20px inside the stacked column (`PromptComposerBar.tsx`).
+- **Sonic DNA guards** — `Reset profile` asks before erasing, the active skin is marked while following DNA, and key metrics are emphasised by weight instead of five accent borders (`DnaWorkspace.tsx`).
+- **Piano roll** — velocity fills start at 56% instead of 38% so quiet notes stay visible (`PianoRoll.tsx`).
+
 ## [3.18.0] — Agentic Music Platform (Phases 1–10)
 
 ### Added
