@@ -219,7 +219,7 @@ export function Bass808Editor({
   };
 
   const setAll = (patch: Partial<Titan808Params>) => onParams(patch);
-  const laneWidth = `max(100%, ${STEPS * CELL_MIN * zoom}px)`;
+  const laneWidth = `max(${zoom * 100}%, ${STEPS * CELL_MIN * zoom}px)`;
 
   return (
     <section aria-label="Titan 808 editor" className="pd-panel overflow-hidden">
