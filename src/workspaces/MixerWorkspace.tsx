@@ -152,7 +152,7 @@ function Fader({
 /** A 28px console key. Nothing on this surface is smaller. */
 const keyClass = (on: boolean, tone: 'danger' | 'live' | 'warn'): string => {
   const base =
-    'flex h-7 w-7 items-center justify-center rounded-control border transition-colors duration-150';
+    'flex h-8 w-8 items-center justify-center rounded-control border transition-colors duration-150';
   if (!on) {
     return `${base} border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1`;
   }
@@ -221,7 +221,7 @@ export function MixerWorkspace({
       <div className="pd-panel p-3 sm:p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h3 className="pd-head text-ink-1">Channel strips</h3>
-          <p className="pd-hint">
+          <p className="pd-body text-ink-2">
             {playing ? 'Meters live on the post-fader tap' : 'Press play to read the meters'}
           </p>
         </div>
@@ -300,7 +300,7 @@ export function MixerWorkspace({
             <li>
               <div className="flex h-10 items-center gap-3 px-3 sm:px-4">
                 <span className="pd-body shrink-0 text-ink-1">Mix Doctor</span>
-                <span className="pd-hint min-w-0 truncate">
+                <span className="pd-body min-w-0 truncate text-ink-2">
                   {dynamicChannels.length > 0
                     ? `${dynamicChannels.length} channel${dynamicChannels.length === 1 ? '' : 's'} plus the master bus`
                     : 'Find mud, masking and headroom faults'}
@@ -309,7 +309,7 @@ export function MixerWorkspace({
                   type="button"
                   onClick={() => setDoctorOpen((open) => !open)}
                   aria-expanded={doctorOpen}
-                  className="pd-btn pd-btn-primary ml-auto h-8 shrink-0"
+                  className="pd-btn pd-btn-secondary ml-auto h-8 shrink-0"
                 >
                   <ScanLine size={16} />
                   {doctorOpen ? 'Hide Mix Doctor' : 'Open Mix Doctor'}
@@ -464,7 +464,7 @@ export function MixerWorkspace({
                   ) : (
                     <div className="rounded-control border border-hairline bg-surface-well px-3 py-3">
                       <p className="pd-body text-ink-1">The rack is empty.</p>
-                      <p className="pd-hint mt-1">
+                      <p className="pd-body mt-1 text-ink-2">
                         Pick a preset above, or ask the agent for one. Tape, filter and the limiter
                         stay on regardless.
                       </p>
