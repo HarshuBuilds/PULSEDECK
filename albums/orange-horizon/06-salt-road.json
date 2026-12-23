@@ -1,0 +1,30 @@
+{
+  "id": "orange-horizon-06-salt-road",
+  "title": "SALT ROAD",
+  "style": "world",
+  "bpm": 120,
+  "meter": "4/4",
+  "key": "G_mixolydian",
+  "seed": 606,
+  "notes": "ORANGE HORIZON 06 — bright mixolydian dance at 120: steel drums lead, hand drums and kit kick the fiesta, nylon guitar and marimba comp.",
+  "harmony": { "progression": [0, 6, 3, 0], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Sun Up", "bars": 4, "energy": 0.44, "parts": ["perc", "marimba", "bass", "guitar"] },
+    { "name": "Market", "bars": 8, "energy": 0.68, "parts": ["perc", "marimba", "bass", "guitar", "steel"] },
+    { "name": "Salt Flats", "bars": 8, "energy": 0.86, "parts": ["perc", "marimba", "bass", "guitar", "steel", "kalimba"] },
+    { "name": "Fiesta", "bars": 8, "energy": 0.95, "parts": ["perc", "kit", "marimba", "bass", "guitar", "steel", "kalimba"] },
+    { "name": "Rest", "bars": 4, "energy": 0.56, "parts": ["marimba", "bass", "guitar", "kalimba"], "progression": [6, 3, 0, 4] },
+    { "name": "Sundown", "bars": 4, "energy": 0.46, "parts": ["perc", "marimba", "bass", "steel", "guitar"] }
+  ],
+  "parts": [
+    { "id": "steel", "name": "STEEL DRUMS", "role": "melody", "instrumentId": "steel_drums", "pattern": "lead", "octave": 1, "density": 0.48, "volume": 0.72, "pan": 0.2, "reverbSend": 0.24 },
+    { "id": "marimba", "name": "MARIMBA", "role": "world", "instrumentId": "marimba", "pattern": "comp", "octave": 0, "density": 0.42, "volume": 0.58, "pan": -0.34, "reverbSend": 0.22 },
+    { "id": "guitar", "name": "NYLON GUITAR", "role": "guitars", "instrumentId": "nylon_guitar", "pattern": "strum", "octave": 0, "density": 0.5, "volume": 0.58, "pan": 0.36, "reverbSend": 0.22 },
+    { "id": "bass", "name": "FINGER BASS", "role": "bass", "instrumentId": "finger_bass", "pattern": "eighths", "octave": -1, "density": 0.5, "volume": 0.8, "pan": 0, "reverbSend": 0.08 },
+    { "id": "perc", "name": "HAND DRUMS", "role": "drums", "instrumentId": "world_percussion", "pattern": "breakbeat", "octave": 0, "density": 0.58, "volume": 0.78, "pan": -0.06, "reverbSend": 0.14 },
+    { "id": "kit", "name": "ACOUSTIC KIT", "role": "drums", "instrumentId": "acoustic_kit", "pattern": "four_on_floor", "octave": 0, "density": 0.4, "volume": 0.56, "pan": 0.12, "reverbSend": 0.12 },
+    { "id": "kalimba", "name": "KALIMBA", "role": "melody", "instrumentId": "kalimba", "pattern": "counter", "octave": 0, "density": 0.34, "volume": 0.52, "pan": -0.46, "reverbSend": 0.26 }
+  ],
+  "mix": { "space": "room", "filterHz": 13000, "drive": 0.2, "sidechain": 0.1, "swing": 0.06, "transitions": true },
+  "humanize": 0.42
+}
