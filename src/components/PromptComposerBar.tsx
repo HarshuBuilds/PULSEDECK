@@ -69,7 +69,7 @@ export function PromptComposerBar({
           }}
           placeholder="dark phonk 140 bpm 24 bars F minor with trumpet lead"
           aria-label="Song brief"
-          className="h-10 min-w-0 flex-1 rounded-control border border-hairline bg-surface-well px-3 text-body text-ink-1 shadow-well outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+          className="h-10 min-h-10 w-full min-w-0 rounded-control border border-hairline bg-surface-well px-3 text-body text-ink-1 shadow-well outline-none transition-colors placeholder:text-ink-3 focus:border-accent sm:flex-1"
         />
         <button
           type="button"
