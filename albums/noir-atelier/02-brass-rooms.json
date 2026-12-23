@@ -1,0 +1,185 @@
+{
+  "id": "noir-atelier-02-brass-rooms",
+  "title": "BRASS ROOMS",
+  "style": "jazz",
+  "bpm": 96,
+  "meter": "4/4",
+  "key": "F_dorian",
+  "seed": 9102,
+  "notes": "Small-room jazz quartet: walking upright, brushed kit and a smoky tenor sax lead with trumpet answers.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "name": "Theme",
+      "bars": 8,
+      "energy": 0.66,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Solo",
+      "bars": 10,
+      "energy": 0.82,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "guitar"
+      ],
+      "progression": [
+        0,
+        5,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.54,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "counter"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Theme II",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "guitar"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.7,
+      "pan": -0.32,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "guitar",
+      "name": "JAZZ GUITAR",
+      "role": "guitars",
+      "instrumentId": "jazz_guitar",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.56,
+      "pan": 0.4,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.78,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.06
+    },
+    {
+      "id": "drums",
+      "name": "BRUSH KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.72,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "lead",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.52,
+      "volume": 0.72,
+      "pan": 0.22,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "counter",
+      "name": "TRUMPET",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.36,
+      "volume": 0.58,
+      "pan": 0.44,
+      "reverbSend": 0.24
+    }
+  ],
+  "mix": {
+    "space": "room",
+    "filterHz": 10800,
+    "drive": 0.22,
+    "sidechain": 0.08,
+    "swing": 0.22,
+    "transitions": true
+  },
+  "humanize": 0.5
+}
