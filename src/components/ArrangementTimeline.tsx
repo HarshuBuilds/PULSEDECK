@@ -432,7 +432,7 @@ export function ArrangementTimeline({
             Agent locked
           </span>
         ) : null}
-        <span className="pd-hint ml-auto hidden max-w-[46ch] md:inline">
+        <span className="pd-body ml-auto hidden max-w-[46ch] text-ink-2 md:inline">
           {livePlaying
             ? 'Click a section to jump there; drag edges to resize'
             : 'Drag a section to reorder · right-click for its actions'}
@@ -637,7 +637,7 @@ export function ArrangementTimeline({
                         aria-pressed={enabled}
                         aria-label={`${enabled ? 'Mute' : 'Enable'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
                         title={`${enabled ? 'Mute' : 'Unmute'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
-                        className={`flex h-7 items-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
+                        className={`flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
                           enabled ? 'px-1.5 text-ink-1' : 'px-1 text-ink-3'
                         }`}
                       >
@@ -748,7 +748,7 @@ export function ArrangementTimeline({
               <PenLine size={14} style={{ color: 'var(--ink-3)' }} aria-hidden />
               Bar automation
             </h3>
-            <span className="pd-hint">
+            <span className="pd-body text-ink-2">
               Drag a bar up or down; playback and bounce follow the same envelope.
             </span>
           </div>

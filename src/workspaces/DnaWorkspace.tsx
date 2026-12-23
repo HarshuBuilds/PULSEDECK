@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Fingerprint, Gauge, RotateCcw, Sparkles, WandSparkles } from 'lucide-react';
 import {
   describePreferences,
@@ -56,8 +57,11 @@ export function DnaWorkspace({
   onLoadPreset,
   preferences,
 }: DnaWorkspaceProps) {
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const total = PERSONA_IDS.reduce((sum, persona) => sum + (dna.scores[persona] ?? 0), 0);
   const signals = dna.signals;
+  const skinName = SKINS[skinPersona].name;
+  const finishName = effectiveSkin(skinPersona, skinVariant).name;
 
   // Preferences measured from the project itself — no predictions involved.
   const hitsOn = (trackId: 'drums' | 'bass808' | 'hook' | 'pad') =>
@@ -107,11 +111,11 @@ export function DnaWorkspace({
 
   const measured = [
     { label: 'Drum intensity', value: `${drumIntensity}%`, detail: `${drumHits.length} of 16 steps hit`, key: true },
-    { label: 'Percussion', value: `${percussion}%`, detail: 'ghost hits under 0.5', key: false },
+    { label: 'Percussion', value: `${percussion}%`, detail: 'quiet hits under half velocity', key: false },
     { label: 'Bass intensity', value: `${bassIntensity}%`, detail: `${bassHits.length} of 16 steps`, key: false },
-    { label: 'Distortion', value: `${Math.round(project.drive * 100)}%`, detail: '808 waveshaper drive', key: false },
-    { label: 'Swing', value: `${Math.round(project.swing * 100)}%`, detail: '16th-note shuffle', key: false },
-    { label: 'Melodic complexity', value: `${uniqueNotes}`, detail: 'distinct hook + pad degrees', key: false },
+    { label: 'Distortion', value: `${Math.round(project.drive * 100)}%`, detail: '808 distortion amount', key: false },
+    { label: 'Swing', value: `${Math.round(project.swing * 100)}%`, detail: '16th-note swing', key: false },
+    { label: 'Melodic complexity', value: `${uniqueNotes}`, detail: 'different notes in hook and pad', key: false },
     { label: 'Atmosphere', value: `${wideChords}/${padHits.length}`, detail: 'wide chords per pad hit', key: false },
     { label: 'Energy', value: `${energy}`, detail: `${project.bpm} bpm · ${drumHits.length} hits`, key: true },
   ];
@@ -121,16 +125,39 @@ export function DnaWorkspace({
       <section aria-label="Sonic DNA" className="deck-skin pd-panel min-w-0 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <Fingerprint size={15} className="text-accent-soft" aria-hidden />
-          <p className="pd-label">Sonic DNA</p>
-          <button
-            type="button"
-            onClick={onReset}
-            className="pd-btn pd-btn-ghost ml-auto"
-            title="Reset the profile to a clean baseline"
-          >
-            <RotateCcw size={12} aria-hidden />
-            Reset profile
-          </button>
+          <h2 className="pd-label">Sonic DNA</h2>
+          {confirmingReset ? (
+            <span className="ml-auto flex flex-wrap items-center gap-1.5">
+              <span className="pd-hint text-ink-1">Erase every observation?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmingReset(false);
+                  onReset();
+                }}
+                className="pd-btn pd-btn-secondary h-8"
+              >
+                Erase profile
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(false)}
+                className="pd-btn pd-btn-ghost h-8"
+              >
+                Cancel
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmingReset(true)}
+              className="pd-btn pd-btn-ghost ml-auto"
+              title="Reset the profile to a clean baseline"
+            >
+              <RotateCcw size={12} aria-hidden />
+              Reset profile
+            </button>
+          )}
         </div>
 
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -145,10 +172,11 @@ export function DnaWorkspace({
               first. The share is how much of your listening it accounts for, not a prediction of
               what you should make next.
             </p>
-            <p className="pd-hint mt-1.5">
-              {SKINS[skinPersona].name} is on screen, with the{' '}
-              {effectiveSkin(skinPersona, skinVariant).name} finish. Learning happens on this device
-              only, and Reset profile erases every observation.
+            <p className="pd-body mt-2 max-w-prose text-ink-2">
+              {finishName === skinName
+                ? `${skinName} is on screen.`
+                : `${skinName} is on screen, with the ${finishName} finish.`}{' '}
+              Learning happens on this device only, and Reset profile erases every observation.
             </p>
           </div>
 
@@ -186,7 +214,7 @@ export function DnaWorkspace({
                 );
               })}
             </ul>
-            <p className="pd-hint mt-2">
+            <p className="pd-body mt-2 text-ink-2">
               Keeping a deck, or nudging a control towards it, raises that row; listening elsewhere
               lowers it.
             </p>
@@ -200,8 +228,13 @@ export function DnaWorkspace({
                     <PickerChip
                       key={persona}
                       pressed={active && previewing}
+                      current={active}
                       onClick={() => onPreview(active && previewing ? null : persona)}
-                      title={`Preview the ${SKINS[persona].name} skin`}
+                      title={
+                        active
+                          ? `${SKINS[persona].name} is on screen · preview`
+                          : `Preview the ${SKINS[persona].name} skin`
+                      }
                       dot={SKINS[persona].accent}
                     >
                       {SKINS[persona].name}
@@ -246,7 +279,7 @@ export function DnaWorkspace({
 
       <section aria-label="What the studio heard" className="deck-skin pd-panel min-w-0 p-4">
         <h2 className="pd-head">What the studio heard</h2>
-        <p className="pd-hint mt-1">
+        <p className="pd-body mt-1 text-ink-2">
           These move only while you listen or adjust a control; nothing leaves this device.
         </p>
         <ul className="mt-2 divide-y divide-hairline">
@@ -254,7 +287,7 @@ export function DnaWorkspace({
             <li key={row.label} className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,15rem)_auto]">
               <span className="text-body text-ink-1">{row.label}</span>
               <span className="pd-num-lg sm:justify-self-start">{row.value}</span>
-              <span className="text-sm leading-relaxed text-ink-2 sm:col-span-2">{row.sentence}</span>
+              <span className="text-body leading-relaxed text-ink-2 sm:col-span-2">{row.sentence}</span>
             </li>
           ))}
         </ul>
@@ -270,18 +303,18 @@ export function DnaWorkspace({
           {measured.map((entry) => (
             <div
               key={entry.label}
-              className={`min-w-0 rounded-card px-3 py-2 ${
-                entry.key ? 'border border-accent bg-surface-raised' : ''
-              }`}
+              className="min-w-0 rounded-card border border-hairline bg-surface-raised px-3 py-2"
             >
-              <dt className="text-sm text-ink-2">{entry.label}</dt>
+              <dt className={`text-body ${entry.key ? 'font-semibold text-ink-1' : 'text-ink-2'}`}>
+                {entry.label}
+              </dt>
               <dd className={`mt-0.5 ${entry.key ? 'pd-num-lg' : 'pd-num'}`}>{entry.value}</dd>
-              <dd className="mt-0.5 text-sm text-ink-3">{entry.detail}</dd>
+              <dd className="mt-0.5 text-body text-ink-2">{entry.detail}</dd>
             </div>
           ))}
         </dl>
-        <p className="pd-hint mt-2">
-          The eight numbers come straight from the open project; the two outlined ones are the
+        <p className="pd-body mt-2 text-ink-2">
+          The eight numbers come straight from the open project; the two larger ones are the
           signature of how it plays.
         </p>
       </section>
@@ -300,13 +333,13 @@ export function DnaWorkspace({
             <div className="min-w-0">
               <h3 className="text-body font-semibold text-ink-1">Favourite instruments</h3>
               {favoriteInstruments(preferences, 6).length === 0 ? (
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                <p className="mt-1.5 text-body leading-relaxed text-ink-2">
                   Nothing here yet — add an instrument from the rack and the first choice appears.
                 </p>
               ) : (
                 <ul className="mt-1.5 space-y-1">
                   {favoriteInstruments(preferences, 6).map((entry) => (
-                    <li key={entry.instrumentId} className="flex items-baseline gap-2 text-sm">
+                    <li key={entry.instrumentId} className="flex items-baseline gap-2 text-body">
                       <span className="min-w-0 truncate text-ink-1">{entry.instrumentId}</span>
                       <span className="pd-num">×{entry.score}</span>
                     </li>
@@ -316,7 +349,7 @@ export function DnaWorkspace({
             </div>
             <div className="min-w-0">
               <h3 className="text-body font-semibold text-ink-1">Ensembles and macros</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+              <p className="mt-1.5 text-body leading-relaxed text-ink-2">
                 {describePreferences(preferences).join(' ') ||
                   'No ensemble or macro choices observed yet — load an ensemble or move a macro and they appear here.'}
               </p>
@@ -374,12 +407,15 @@ export function DnaWorkspace({
 /** The one picker control in this workspace: 32px, selected is accent-as-location. */
 function PickerChip({
   pressed,
+  current = false,
   onClick,
   title,
   dot,
   children,
 }: {
   pressed: boolean;
+  /** The value on screen right now, so "following DNA" still names its skin. */
+  current?: boolean;
   onClick: () => void;
   title?: string;
   dot?: string;
@@ -390,14 +426,19 @@ function PickerChip({
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      aria-current={current ? 'true' : undefined}
       title={title}
       className={`flex h-8 items-center gap-1.5 whitespace-nowrap rounded-control border px-2.5 text-sm font-medium transition-colors ${
         pressed
           ? 'border-accent bg-surface-raised text-accent-soft'
-          : 'border-hairline bg-surface-raised/40 text-ink-2 hover:border-deck-600 hover:text-ink-1'
+          : current
+            ? 'border-hairline bg-surface-raised text-ink-1'
+            : 'border-hairline bg-surface-raised/40 text-ink-2 hover:border-deck-600 hover:text-ink-1'
       }`}
     >
-      {dot ? (
+      {current && !pressed ? (
+        <span aria-hidden className="pd-lamp pd-lamp-live" />
+      ) : dot ? (
         <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
       ) : null}
       {children}

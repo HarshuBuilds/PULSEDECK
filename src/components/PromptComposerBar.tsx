@@ -57,7 +57,7 @@ export function PromptComposerBar({
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <Wand2 size={14} className="text-accent-soft" aria-hidden />
         <h2 className="pd-head">Prompt composer</h2>
-        <span className="pd-hint">Plain English in, a whole arrangement out.</span>
+        <span className="pd-body text-ink-2">Plain English in, a whole arrangement out.</span>
       </div>
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -69,7 +69,7 @@ export function PromptComposerBar({
           }}
           placeholder="dark phonk 140 bpm 24 bars F minor with trumpet lead"
           aria-label="Song brief"
-          className="h-10 min-w-0 flex-1 rounded-control border border-hairline bg-surface-well px-3 text-body text-ink-1 shadow-well outline-none transition-colors placeholder:text-ink-3 focus:border-accent"
+          className="h-10 min-h-10 w-full min-w-0 rounded-control border border-hairline bg-surface-well px-3 text-body text-ink-1 shadow-well outline-none transition-colors placeholder:text-ink-3 focus:border-accent sm:flex-1"
         />
         <button
           type="button"
@@ -124,7 +124,7 @@ export function PromptComposerBar({
             key={example}
             type="button"
             onClick={() => setText(example)}
-            className="min-h-7 max-w-full py-1 text-left text-sm text-ink-2 underline decoration-hairline underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent-soft [overflow-wrap:anywhere]"
+            className="min-h-8 max-w-full py-1 text-left text-sm text-ink-2 underline decoration-hairline underline-offset-4 transition-colors hover:text-accent-soft hover:decoration-accent-soft [overflow-wrap:anywhere]"
           >
             {example}
           </button>

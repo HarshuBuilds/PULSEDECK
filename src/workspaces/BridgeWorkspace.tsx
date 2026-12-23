@@ -324,7 +324,7 @@ export function BridgeWorkspace({
             <span className="text-body font-medium text-ink-1">{statusWord}</span>
           </span>
         </div>
-        <h2 className="pd-head mt-1">Agent bridge</h2>
+        <h2 className="pd-title mt-1">Agent bridge</h2>
 
         <div className="pd-well mt-3 flex flex-wrap items-center gap-2 p-2 pl-3">
           <code className="min-w-0 flex-1 break-all text-body text-ink-1">{endpoint}</code>
@@ -358,7 +358,7 @@ export function BridgeWorkspace({
           </button>
         </div>
         <h2 className="pd-head mt-1">Permissions</h2>
-        <p role="status" aria-live="polite" className="pd-hint mt-1">
+        <p role="status" aria-live="polite" className="pd-body mt-1 text-ink-2">
           {readStatus}
         </p>
 
@@ -374,7 +374,7 @@ export function BridgeWorkspace({
             </button>
           ) : null}
         </div>
-        <p className="pd-hint mt-1">
+        <p className="pd-body mt-1 text-ink-2">
           A locked lane refuses agent writes before they reach the engine, and the refusal is logged
           in the activity feed.
         </p>
@@ -419,11 +419,11 @@ export function BridgeWorkspace({
         </h3>
 
         {securityError ? (
-          <p className="mt-2 text-sm leading-relaxed text-ink-2">
+          <p className="mt-2 text-body leading-relaxed text-ink-2">
             Token, bind and path-scope facts stay hidden until the server answers.
           </p>
         ) : !security ? (
-          <p className="mt-2 text-sm leading-relaxed text-ink-2">Reading the bridge settings…</p>
+          <p className="mt-2 text-body leading-relaxed text-ink-2">Reading the bridge settings…</p>
         ) : (
           <div className="mt-2 space-y-2">
             <Fact lamp={security.tokenRequired ? 'pd-lamp-live' : security.loopbackOnly ? '' : 'pd-lamp-warn'}>
@@ -459,7 +459,7 @@ export function BridgeWorkspace({
 
             {security.tokenRequired ? (
               <div className="pt-1">
-                <p className="pd-hint">
+                <p className="pd-body text-ink-2">
                   A token can be checked here without being stored or sent anywhere else.
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -497,13 +497,19 @@ export function BridgeWorkspace({
             ) : null}
 
             {security.notes.length > 0 ? (
-              <ul className="space-y-1.5 border-t border-hairline pt-3">
-                {security.notes.map((note) => (
-                  <li key={note} className="text-sm leading-relaxed text-ink-2">
-                    {scrub(note)}
-                  </li>
-                ))}
-              </ul>
+              <details className="border-t border-hairline pt-3">
+                <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-body text-ink-2 [&::-webkit-details-marker]:hidden">
+                  Server notes
+                  <span className="pd-num">{security.notes.length}</span>
+                </summary>
+                <ul className="mt-1.5 space-y-1.5">
+                  {security.notes.map((note) => (
+                    <li key={note} className="text-body leading-relaxed text-ink-2">
+                      {scrub(note)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ) : null}
           </div>
         )}
@@ -524,7 +530,7 @@ export function BridgeWorkspace({
         </div>
 
         <div className="pd-well mt-2.5 min-w-0 p-3">
-          <p className="pd-hint">
+          <p className="pd-body text-ink-2">
             Reads the handbook: the agent&apos;s map of this studio, plus the live tempo and section.
           </p>
           <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-sm leading-relaxed text-ink-1 select-all">
@@ -756,7 +762,7 @@ function Readout({
 /** One security fact as a sentence with a leading lamp. */
 function Fact({ lamp = '', children }: { lamp?: string; children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-2">
+    <p className="flex items-start gap-2.5 text-body leading-relaxed text-ink-2">
       <span className={`pd-lamp mt-1.5 ${lamp}`} aria-hidden />
       <span className="min-w-0">{children}</span>
     </p>

@@ -282,13 +282,17 @@ export function AppHeader({
           {navFade.left ? (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-surface-deep to-transparent xl:hidden"
+              data-nav-fade="left"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 xl:hidden"
+              style={{ background: 'linear-gradient(to right, var(--surface-deep), transparent)' }}
             />
           ) : null}
           {navFade.right ? (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface-deep to-transparent xl:hidden"
+              data-nav-fade="right"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 xl:hidden"
+              style={{ background: 'linear-gradient(to left, var(--surface-deep), transparent)' }}
             />
           ) : null}
         </div>

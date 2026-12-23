@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Check, Flame, Play, SlidersHorizontal } from 'lucide-react';
 import type { HookVoice } from '../audio/voices/metallicHook';
 import type { Titan808Params } from '../audio/voices/titan808';
@@ -55,6 +56,8 @@ export function LibraryWorkspace({
   onHookVoice,
 }: LibraryWorkspaceProps) {
   const activeVoice = VOICES.find((voice) => voice.id === hookVoice) ?? VOICES[0];
+  const [pendingLoad, setPendingLoad] = useState<number | null>(null);
+  const pendingDeck = pendingLoad !== null ? STARTER_PRESETS[pendingLoad] : null;
 
   return (
     <div className="space-y-4">
@@ -97,17 +100,18 @@ export function LibraryWorkspace({
                 </div>
 
                 <h3 className="pd-head mt-1.5 truncate">{entry.project.title}</h3>
-                <p className="pd-num mt-1 text-ink-2">
+                <p className="pd-num-lg mt-1 text-ink-1">
                   {entry.project.bpm} BPM · {getScale(entry.project.scale).label}
                 </p>
-                <p className="pd-num text-ink-3">
+                <p className="pd-num text-body text-ink-1">
                   {bars} bars · {hits} hits
                 </p>
 
                 <button
                   type="button"
-                  onClick={() => onLoadPreset(index)}
+                  onClick={() => setPendingLoad(index)}
                   aria-pressed={active}
+                  disabled={active}
                   className={`pd-btn pd-btn-secondary mt-3 w-full ${active ? 'text-accent-soft' : ''}`}
                 >
                   {active ? <Check size={14} aria-hidden /> : <Play size={14} aria-hidden />}
@@ -117,9 +121,38 @@ export function LibraryWorkspace({
             );
           })}
         </div>
+
+        {pendingDeck ? (
+          <div className="pd-well mt-3 flex flex-wrap items-center gap-2 p-3">
+            <p className="pd-body min-w-0 flex-1 text-ink-1">
+              Load “{pendingDeck.project.title}”? It replaces the open song, and Undo cannot
+              bring that song back.
+            </p>
+            <span className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const index = pendingLoad;
+                  setPendingLoad(null);
+                  if (index !== null) onLoadPreset(index);
+                }}
+                className="pd-btn pd-btn-secondary"
+              >
+                Replace song
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingLoad(null)}
+                className="pd-btn pd-btn-ghost"
+              >
+                Cancel
+              </button>
+            </span>
+          </div>
+        ) : null}
       </section>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-stretch gap-4 lg:grid-cols-2">
         <section aria-label="Kept motifs" className="pd-panel p-4 sm:p-5">
           <div className="flex items-center gap-2.5">
             <Flame size={16} className="shrink-0 text-ink-2" aria-hidden />
@@ -134,6 +167,13 @@ export function LibraryWorkspace({
                 Press <span className="font-semibold text-ink-1">Keep</span> on a lane in the
                 studio to store its pattern here, and the agent can offer it back as taste memory.
               </p>
+              <button
+                type="button"
+                onClick={() => onSelectTrack('drums')}
+                className="pd-btn pd-btn-ghost mt-2"
+              >
+                Go to Studio lanes
+              </button>
             </div>
           ) : (
             <ul className="mt-2 flex flex-col">
@@ -214,7 +254,7 @@ export function LibraryWorkspace({
               <div
                 role="group"
                 aria-label="Hook voice"
-                className="mt-2 flex h-8 items-stretch gap-0.5 rounded-control border border-hairline bg-surface-well p-0.5"
+                className="mt-2 flex h-9 items-stretch gap-0.5 rounded-control border border-hairline bg-surface-well p-0.5"
               >
                 {VOICES.map((voice) => {
                   const active = hookVoice === voice.id;
@@ -225,7 +265,7 @@ export function LibraryWorkspace({
                       onClick={() => onHookVoice(voice.id)}
                       aria-pressed={active}
                       title={voice.detail}
-                      className={`min-h-7 min-w-0 flex-1 rounded-tag border-b-2 px-1.5 text-sm font-medium transition-colors ${
+                      className={`min-h-8 min-w-0 flex-1 rounded-tag border-b-2 px-1.5 text-sm font-medium transition-colors ${
                         active
                           ? 'border-accent bg-surface-raised text-ink-1'
                           : 'border-transparent text-ink-2 hover:bg-surface-raised/60 hover:text-ink-1'
@@ -241,14 +281,14 @@ export function LibraryWorkspace({
 
             <div className="flex min-h-10 flex-col justify-center gap-y-0.5 border-t border-hairline pt-2 sm:flex-row sm:items-baseline sm:gap-x-2">
               <h3 className="shrink-0 text-body font-semibold text-ink-1">Atmos pad</h3>
-              <p className="pd-hint min-w-0 sm:ml-auto sm:text-right">
+              <p className="pd-body min-w-0 text-ink-2 sm:ml-auto sm:text-right">
                 Detuned saw stack — accent steps open to a four-note chord.
               </p>
             </div>
 
             <div className="flex min-h-10 flex-col justify-center gap-y-0.5 border-t border-hairline pt-2 sm:flex-row sm:items-baseline sm:gap-x-2">
               <h3 className="shrink-0 text-body font-semibold text-ink-1">Drum stack</h3>
-              <p className="pd-hint min-w-0 sm:ml-auto sm:text-right">
+              <p className="pd-body min-w-0 text-ink-2 sm:ml-auto sm:text-right">
                 Sine kick with pitch drop, noise clap, filtered hats by velocity band.
               </p>
             </div>

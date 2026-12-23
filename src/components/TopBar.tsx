@@ -401,7 +401,7 @@ export function TopBar({
           title="Export the mastered WAV + Remotion beats.json — rendered offline, faster than realtime"
           aria-busy={exporting}
           aria-label="Export master"
-          className="pd-btn pd-btn-primary h-9 shrink-0 px-2.5 sm:px-3.5"
+          className="pd-btn pd-btn-secondary h-9 shrink-0 px-2.5 sm:px-3.5"
         >
           <Download size={14} strokeWidth={2} />
           <span className="hidden sm:inline">{exporting ? 'Rendering…' : 'Export master'}</span>

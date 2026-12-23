@@ -34,7 +34,7 @@ export function EnsembleBar({
           <Sparkles size={16} className="text-ink-3" aria-hidden />
           Orchestration
         </h2>
-        <p className="pd-hint text-ink-3">Start from a curated ensemble, then set the meter and the room.</p>
+        <p className="pd-body text-ink-2">Start from a curated ensemble, then set the meter and the room.</p>
 
         <div className="flex items-center gap-2 sm:ml-auto">
           <span className="pd-hint text-ink-3">Meter</span>
@@ -116,7 +116,7 @@ export function EnsembleBar({
               }
             >
               <h3 className="truncate pd-head text-[15px]">{ensemble.name}</h3>
-              <p className="mt-0.5 line-clamp-1 pd-hint text-ink-2">{ensemble.tagline}</p>
+              <p className="mt-0.5 line-clamp-2 text-body text-ink-2">{ensemble.tagline}</p>
               <p className="mt-1 pd-num text-ink-2">
                 {ensemble.bpm} BPM · {ensemble.timeSignature} · {ensemble.tracks.length} tracks
               </p>

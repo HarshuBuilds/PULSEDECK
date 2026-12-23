@@ -8,7 +8,7 @@ export const MAX_SECTION_BASIS_PX = 420;
 /** Baseline width per bar (px) used to keep longer sections visibly wider than shorter ones. */
 export const PX_PER_BAR = 28;
 /** Minimum draggable width (px) for each bar column in the automation envelope strip. */
-export const MIN_AUTOMATION_BAR_PX = 18;
+export const MIN_AUTOMATION_BAR_PX = 28;
 
 /**
  * Computes a guaranteed readable minimum width (px) for a section card so adding

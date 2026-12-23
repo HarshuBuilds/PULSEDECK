@@ -122,7 +122,7 @@ export function InstrumentRack({
             it joins the arrangement right away.
           </p>
           {onAddInstrument ? null : (
-            <p className="pd-hint mt-1">
+            <p className="pd-body mt-1 text-ink-2">
               The picker opens with every catalog voice: {suggestions.map((entry) => entry.name).join(', ')}.
             </p>
           )}
@@ -331,7 +331,7 @@ export function InstrumentRack({
       )}
 
       {empty ? null : (
-        <p className="mt-3 pd-hint text-ink-3">
+        <p className="mt-3 pd-body text-ink-2">
           Hover a track for swap, notes and remove. Volume and mute stay in reach on touch.
         </p>
       )}

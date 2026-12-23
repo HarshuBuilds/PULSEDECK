@@ -1032,7 +1032,7 @@ export function PianoRoll({
                       );
                       const noteSelected = selectedIds.includes(note.id);
                       const velocityAlpha = Math.round(
-                        38 + Math.max(0, Math.min(1, note.velocity[0] ?? 0.8)) * 52,
+                        56 + Math.max(0, Math.min(1, note.velocity[0] ?? 0.8)) * 40,
                       );
                       return (
                         <div

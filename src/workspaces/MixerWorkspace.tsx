@@ -152,7 +152,7 @@ function Fader({
 /** A 28px console key. Nothing on this surface is smaller. */
 const keyClass = (on: boolean, tone: 'danger' | 'live' | 'warn'): string => {
   const base =
-    'flex h-7 w-7 items-center justify-center rounded-control border transition-colors duration-150';
+    'flex h-8 w-8 items-center justify-center rounded-control border transition-colors duration-150';
   if (!on) {
     return `${base} border-hairline text-ink-2 hover:bg-surface-raised hover:text-ink-1`;
   }
@@ -212,7 +212,7 @@ export function MixerWorkspace({
         <div className="flex shrink-0 items-center gap-4">
           <span className="flex items-center gap-2">
             <span className={`pd-lamp ${playing ? 'pd-lamp-live' : ''}`} aria-hidden />
-            <span className="pd-hint text-ink-1">{playing ? 'Playing' : 'Idle'}</span>
+            <span className="text-body text-ink-1">{playing ? 'Playing' : 'Idle'}</span>
           </span>
           <span className="pd-num text-ink-2">{TRACK_IDS.length + dynamicChannels.length} lanes</span>
         </div>
@@ -221,7 +221,7 @@ export function MixerWorkspace({
       <div className="pd-panel p-3 sm:p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h3 className="pd-head text-ink-1">Channel strips</h3>
-          <p className="pd-hint">
+          <p className="pd-body text-ink-2">
             {playing ? 'Meters live on the post-fader tap' : 'Press play to read the meters'}
           </p>
         </div>
@@ -246,7 +246,7 @@ export function MixerWorkspace({
             <p className="col-span-full mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-hairline pt-3">
               <span className="pd-body font-semibold text-ink-1">Dynamic channels</span>
               <span className="pd-num">{dynamicChannels.length}</span>
-              <span className="pd-hint">
+              <span className="text-body text-ink-2">
                 layered players on the same master bus as the four core lanes
               </span>
             </p>
@@ -300,7 +300,7 @@ export function MixerWorkspace({
             <li>
               <div className="flex h-10 items-center gap-3 px-3 sm:px-4">
                 <span className="pd-body shrink-0 text-ink-1">Mix Doctor</span>
-                <span className="pd-hint min-w-0 truncate">
+                <span className="pd-body min-w-0 truncate text-ink-2">
                   {dynamicChannels.length > 0
                     ? `${dynamicChannels.length} channel${dynamicChannels.length === 1 ? '' : 's'} plus the master bus`
                     : 'Find mud, masking and headroom faults'}
@@ -309,7 +309,7 @@ export function MixerWorkspace({
                   type="button"
                   onClick={() => setDoctorOpen((open) => !open)}
                   aria-expanded={doctorOpen}
-                  className="pd-btn pd-btn-primary ml-auto h-8 shrink-0"
+                  className="pd-btn pd-btn-secondary ml-auto h-8 shrink-0"
                 >
                   <ScanLine size={16} />
                   {doctorOpen ? 'Hide Mix Doctor' : 'Open Mix Doctor'}
@@ -371,9 +371,9 @@ export function MixerWorkspace({
                 <span className="pd-body shrink-0 text-ink-1">Master FX rack</span>
                 <span className="flex shrink-0 items-baseline gap-1.5">
                   <span className="pd-num text-ink-1">{activeFx}</span>
-                  <span className="pd-hint">active</span>
+                  <span className="text-body text-ink-2">active</span>
                 </span>
-                <span className="pd-hint hidden min-w-0 truncate sm:inline">{fxChain}</span>
+                <span className="text-body hidden min-w-0 truncate sm:inline text-ink-2">{fxChain}</span>
                 <button
                   type="button"
                   onClick={() => setFxOpen((open) => !open)}
@@ -464,7 +464,7 @@ export function MixerWorkspace({
                   ) : (
                     <div className="rounded-control border border-hairline bg-surface-well px-3 py-3">
                       <p className="pd-body text-ink-1">The rack is empty.</p>
-                      <p className="pd-hint mt-1">
+                      <p className="pd-body mt-1 text-ink-2">
                         Pick a preset above, or ask the agent for one. Tape, filter and the limiter
                         stay on regardless.
                       </p>
@@ -474,7 +474,7 @@ export function MixerWorkspace({
                   <div className="rounded-control border border-hairline px-3 py-2">
                     <div className="flex items-center gap-2">
                       <SlidersHorizontal size={16} className="shrink-0 text-ink-2" aria-hidden />
-                      <span className="pd-hint">Master chain</span>
+                      <span className="text-body text-ink-2">Master chain</span>
                     </div>
                     <MacroRow
                       label="DJ low-pass"
@@ -547,7 +547,7 @@ function MacroRow({
   return (
     <div className="mt-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="pd-hint text-ink-1">{label}</span>
+        <span className="text-body text-ink-1">{label}</span>
         <span className="pd-num text-ink-1">{value}</span>
       </div>
       {children}
@@ -599,14 +599,14 @@ function CoreStrip({
         </button>
       </div>
 
-      <p className="pd-hint mt-0.5">{meta.voice}</p>
+      <p className="text-body mt-0.5 text-ink-2">{meta.voice}</p>
 
       <div className="mt-2">
         <LevelMeter engine={engine} trackId={trackId} playing={playing} hue={hue} showValue />
       </div>
 
       <div className="mt-1.5 flex items-baseline justify-between gap-2">
-        <span className="pd-hint shrink-0 text-ink-1">Fader</span>
+        <span className="text-body shrink-0 text-ink-1">Fader</span>
         <span className="pd-num-lg text-ink-1">
           {gainToDb(channel.volume)}
           <span className="pd-num ml-1 text-ink-2">dB</span>
@@ -623,7 +623,7 @@ function CoreStrip({
       />
 
       <div className="mt-0.5 flex items-baseline justify-between gap-2">
-        <span className="pd-hint shrink-0 text-ink-1">Pan</span>
+        <span className="text-body shrink-0 text-ink-1">Pan</span>
         <span className="pd-num text-ink-1">
           {channel.pan === 0 ? 'Centre' : panLabel(channel.pan)}
         </span>
@@ -738,7 +738,7 @@ function DynamicStrip({
         </span>
       </div>
 
-      <p className="pd-hint mt-0.5 truncate">
+      <p className="text-body mt-0.5 truncate text-ink-2">
         {instrument?.name && instrument.name.toLowerCase() !== channel.name.toLowerCase()
           ? instrument.name
           : channel.role}
@@ -756,7 +756,7 @@ function DynamicStrip({
       </div>
 
       <div className="mt-1.5 flex items-baseline justify-between gap-2">
-        <span className="pd-hint shrink-0 text-ink-1">Fader</span>
+        <span className="text-body shrink-0 text-ink-1">Fader</span>
         <span className="pd-num-lg text-ink-1">
           {gainToDb(channel.volume)}
           <span className="pd-num ml-1 text-ink-2">dB</span>
@@ -773,7 +773,7 @@ function DynamicStrip({
       />
 
       <div className="mt-0.5 flex items-baseline justify-between gap-2">
-        <span className="pd-hint shrink-0 text-ink-1">Pan</span>
+        <span className="text-body shrink-0 text-ink-1">Pan</span>
         <span className="pd-num text-ink-1">
           {channel.pan === 0 ? 'Centre' : panLabel(channel.pan)}
         </span>
@@ -789,7 +789,7 @@ function DynamicStrip({
       />
 
       <div className="mt-0.5 flex items-baseline justify-between gap-2">
-        <span className="pd-hint shrink-0 text-ink-1">Send</span>
+        <span className="text-body shrink-0 text-ink-1">Send</span>
         <span className="pd-num text-ink-1">
           {Math.round(channel.reverbSend * 100)}
           <span className="ml-1 text-ink-2">%</span>
@@ -853,7 +853,7 @@ function DynamicStrip({
             ).map(([key, label, min, max]) => (
               <label key={key} className="block" title={`${channel.name} ${label} EQ`}>
                 <span className="flex items-baseline justify-between gap-1">
-                  <span className="pd-hint text-ink-1">{label}</span>
+                  <span className="text-body text-ink-1">{label}</span>
                   <span className="pd-num text-ink-1">
                     {strip[key] > 0 ? '+' : ''}
                     {strip[key]}
@@ -874,7 +874,7 @@ function DynamicStrip({
             ))}
             <label className="block" title={`${channel.name} drive`}>
               <span className="flex items-baseline justify-between gap-1">
-                <span className="pd-hint text-ink-1">Drive</span>
+                <span className="text-body text-ink-1">Drive</span>
                 <span className="pd-num text-ink-1">{Math.round(strip.drive * 100)}%</span>
               </span>
               <input
@@ -891,7 +891,7 @@ function DynamicStrip({
             </label>
             <label className="block" title={`${channel.name} high-pass`}>
               <span className="flex items-baseline justify-between gap-1">
-                <span className="pd-hint text-ink-1">HPF</span>
+                <span className="text-body text-ink-1">HPF</span>
                 <span className="pd-num text-ink-1">
                   {strip.hpfHz === 0 ? 'off' : `${Math.round(strip.hpfHz)}`}
                 </span>
@@ -909,7 +909,7 @@ function DynamicStrip({
             </label>
             <label className="block" title={`${channel.name} delay send`}>
               <span className="flex items-baseline justify-between gap-1">
-                <span className="pd-hint text-ink-1">Delay</span>
+                <span className="text-body text-ink-1">Delay</span>
                 <span className="pd-num text-ink-1">{Math.round(strip.delaySend * 100)}%</span>
               </span>
               <input
@@ -926,7 +926,7 @@ function DynamicStrip({
             </label>
             <label className="block" title={`${channel.name} compressor`}>
               <span className="flex items-baseline justify-between gap-1">
-                <span className="pd-hint text-ink-1">Comp</span>
+                <span className="text-body text-ink-1">Comp</span>
                 <span className="pd-num text-ink-1">{compActive ? `${comp.ratio}:1` : 'off'}</span>
               </span>
               <input
@@ -944,7 +944,7 @@ function DynamicStrip({
             </label>
             <label className="block" title={`${channel.name} compressor threshold`}>
               <span className="flex items-baseline justify-between gap-1">
-                <span className="pd-hint text-ink-1">Thresh</span>
+                <span className="text-body text-ink-1">Thresh</span>
                 <span className="pd-num text-ink-1">{Math.round(comp.thresholdDb)} dB</span>
               </span>
               <input
@@ -978,7 +978,7 @@ function DynamicStrip({
               />
               {compActive ? 'Compressor on' : 'Enable compressor'}
             </button>
-            <span className="pd-hint min-w-0 truncate" title={`Processing · ${describeStrip(strip)}`}>
+            <span className="text-body min-w-0 truncate text-ink-2" title={`Processing · ${describeStrip(strip)}`}>
               {describeStrip(strip)}
             </span>
             {onRetry && backend !== 'SMPLR' && instrument?.backend === 'sampled' ? (
@@ -994,7 +994,7 @@ function DynamicStrip({
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="pd-hint text-ink-2">Preset</span>
+            <span className="text-body text-ink-2">Preset</span>
             {presets.map((preset) => (
               <button
                 key={preset.id}

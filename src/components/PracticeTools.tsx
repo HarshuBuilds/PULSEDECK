@@ -71,7 +71,7 @@ export function PracticeTools({
       <span className="pd-num">
         {liveBpm} BPM · {liveStepsPerBar} steps a bar
       </span>
-      <p className="min-w-0 flex-1 text-sm leading-snug text-ink-2">
+      <p className="min-w-0 flex-1 text-body leading-snug text-ink-2">
         {counting > 0
           ? `Count-in, ${counting} of 4 beats, then the song starts.`
           : 'The click follows the transport, and the count-in starts the song after four beats.'}
