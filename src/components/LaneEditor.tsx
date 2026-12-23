@@ -169,7 +169,7 @@ export function LaneEditor({
               );
             })}
           </div>
-          <p className="pd-hint mt-2">
+          <p className="pd-body mt-2 text-ink-2">
             {trackId === 'drums'
               ? 'Velocity picks the drum voice: below 0.5 a ghost hat, 0.5–0.75 a clap, above 0.75 a kick.'
               : 'Drag a pad up or down to set that step’s velocity; higher values hit harder.'}
