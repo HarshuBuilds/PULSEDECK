@@ -56,7 +56,7 @@ export function MacroRack({
           <Gauge size={16} className="text-ink-3" aria-hidden />
           Macro rack
         </h2>
-        <p className="pd-hint text-ink-3">Turn a knob to hear the change on the next bar.</p>
+        <p className="pd-body text-ink-2">Turn a knob to hear the change on the next bar.</p>
       </header>
 
       <div className="mt-4 grid flex-1 grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-4 xl:grid-cols-2">
@@ -91,7 +91,7 @@ export function MacroRack({
               value={Math.round(groove.humanize * 100)}
               onChange={(event) => groove.onHumanize(Number(event.target.value) / 100)}
               aria-label="Humanise amount"
-              className="accent-current ml-auto h-6 w-[42%] min-w-0"
+              className="accent-current ml-auto h-8 w-[42%] min-w-0"
               style={{ color: accent }}
             />
             <span className="pd-num w-10 text-right text-ink-1">
@@ -101,7 +101,7 @@ export function MacroRack({
         </div>
       ) : null}
 
-      <p className="mt-3 border-t border-hairline pt-2.5 pd-hint text-ink-3">
+      <p className="mt-3 border-t border-hairline pt-2.5 pd-body text-ink-2">
         Drag or scroll a knob, double-click to reset it, and lock one to keep the agent off it.
       </p>
     </section>
