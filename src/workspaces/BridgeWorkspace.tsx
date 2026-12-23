@@ -762,7 +762,7 @@ function Readout({
 /** One security fact as a sentence with a leading lamp. */
 function Fact({ lamp = '', children }: { lamp?: string; children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-2">
+    <p className="flex items-start gap-2.5 text-body leading-relaxed text-ink-2">
       <span className={`pd-lamp mt-1.5 ${lamp}`} aria-hidden />
       <span className="min-w-0">{children}</span>
     </p>
