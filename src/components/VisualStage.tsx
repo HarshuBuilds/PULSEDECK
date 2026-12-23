@@ -788,7 +788,7 @@ export function VisualStage({
         {/* Bottom HUD: where the playhead is, what the agent said, which lanes are live. */}
         {expanded ? null : (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
-            <div className="flex max-w-[60%] min-w-0 shrink-0 flex-col gap-0.5">
+            <div className="flex max-w-[55%] min-w-0 shrink-0 flex-col gap-0.5 sm:max-w-[40%]">
               <span className="truncate text-sm font-medium text-ink-1">
                 {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : title}
               </span>
@@ -799,7 +799,7 @@ export function VisualStage({
               </span>
             </div>
 
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+            <div className="flex min-w-[8rem] flex-1 flex-col items-center gap-1">
               {pills.map((pill) => (
                 <span
                   key={pill.id}
@@ -829,7 +829,7 @@ export function VisualStage({
               ) : null}
             </div>
 
-            <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
+            <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
               {(Object.keys(laneLabel) as Array<keyof typeof laneLabel>).map((lane) => {
                 const on = livePlaying && liveLaneActivity[lane];
                 return (
