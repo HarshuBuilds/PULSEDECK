@@ -1,0 +1,29 @@
+{
+  "id": "orange-horizon-03-caravan-of-lanterns",
+  "title": "CARAVAN OF LANTERNS",
+  "style": "world",
+  "bpm": 110,
+  "meter": "6/8",
+  "key": "D_dorian",
+  "seed": 303,
+  "notes": "ORANGE HORIZON 03 — 6/8 dorian caravan: hand percussion drives a flute lead over marimba, nylon guitar and kalimba.",
+  "harmony": { "progression": [0, 3, 6, 4], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Dusk", "bars": 4, "energy": 0.4, "parts": ["perc", "marimba", "bass"] },
+    { "name": "Lanterns Lit", "bars": 8, "energy": 0.62, "parts": ["perc", "marimba", "bass", "guitar"] },
+    { "name": "Caravan", "bars": 8, "energy": 0.84, "parts": ["perc", "marimba", "bass", "guitar", "flute", "kalimba"] },
+    { "name": "Desert Night", "bars": 8, "energy": 0.94, "parts": ["perc", "marimba", "bass", "guitar", "flute", "kalimba"] },
+    { "name": "Mirage", "bars": 6, "energy": 0.56, "parts": ["perc", "marimba", "bass", "flute"], "progression": [3, 6, 0, 4] },
+    { "name": "Dawn Arrival", "bars": 6, "energy": 0.42, "parts": ["marimba", "bass", "kalimba", "flute"] }
+  ],
+  "parts": [
+    { "id": "perc", "name": "HAND DRUMS", "role": "drums", "instrumentId": "world_percussion", "pattern": "breakbeat", "octave": 0, "density": 0.58, "volume": 0.78, "pan": 0.05, "reverbSend": 0.14 },
+    { "id": "marimba", "name": "MARIMBA", "role": "world", "instrumentId": "marimba", "pattern": "arp", "octave": 0, "density": 0.4, "volume": 0.58, "pan": -0.34, "reverbSend": 0.24 },
+    { "id": "bass", "name": "DOUBLE BASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.68, "volume": 0.8, "pan": 0, "reverbSend": 0.1 },
+    { "id": "guitar", "name": "NYLON GUITAR", "role": "guitars", "instrumentId": "nylon_guitar", "pattern": "strum", "octave": 0, "density": 0.48, "volume": 0.58, "pan": 0.32, "reverbSend": 0.24 },
+    { "id": "flute", "name": "BANSURI FLUTE", "role": "melody", "instrumentId": "flute", "pattern": "lead", "octave": 1, "density": 0.5, "volume": 0.74, "pan": 0.16, "reverbSend": 0.26 },
+    { "id": "kalimba", "name": "KALIMBA", "role": "melody", "instrumentId": "kalimba", "pattern": "counter", "octave": 0, "density": 0.38, "volume": 0.54, "pan": -0.46, "reverbSend": 0.26 }
+  ],
+  "mix": { "space": "hall", "filterHz": 12000, "drive": 0.14, "sidechain": 0.06, "swing": 0.04, "transitions": true },
+  "humanize": 0.44
+}

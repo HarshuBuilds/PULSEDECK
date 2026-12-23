@@ -1,0 +1,30 @@
+{
+  "id": "orange-horizon-04-the-long-climb",
+  "title": "THE LONG CLIMB",
+  "style": "orchestral",
+  "bpm": 84,
+  "meter": "4/4",
+  "key": "A_minor",
+  "seed": 404,
+  "notes": "ORANGE HORIZON 04 — A minor ascent: timpani pulse under horns and brass, then a trumpet statement at the summit.",
+  "harmony": { "progression": [0, 5, 6, 4], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Base Camp", "bars": 4, "energy": 0.4, "parts": ["strings", "horn", "bass"] },
+    { "name": "Ascent", "bars": 6, "energy": 0.62, "parts": ["strings", "horn", "bass", "timpani", "lead"] },
+    { "name": "Ridge", "bars": 8, "energy": 0.82, "parts": ["strings", "horn", "bass", "timpani", "brass", "trombone", "lead"] },
+    { "name": "Summit Statement", "bars": 6, "energy": 0.95, "parts": ["strings", "horn", "bass", "timpani", "brass", "trombone", "lead"] },
+    { "name": "Labored Breath", "bars": 4, "energy": 0.58, "parts": ["strings", "horn", "bass", "lead"], "progression": [3, 5, 0, 4] },
+    { "name": "Descent", "bars": 2, "energy": 0.42, "parts": ["strings", "horn", "bass"] }
+  ],
+  "parts": [
+    { "id": "strings", "name": "STRINGS", "role": "strings", "instrumentId": "string_ensemble", "pattern": "sustain", "octave": 0, "density": 0.64, "volume": 0.58, "pan": -0.3, "reverbSend": 0.36 },
+    { "id": "horn", "name": "FRENCH HORN", "role": "brass", "instrumentId": "french_horn", "pattern": "sustain", "octave": 0, "density": 0.54, "volume": 0.58, "pan": 0.34, "reverbSend": 0.32 },
+    { "id": "bass", "name": "CONTRABASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.72, "volume": 0.82, "pan": 0, "reverbSend": 0.12 },
+    { "id": "timpani", "name": "TIMPANI", "role": "drums", "instrumentId": "timpani", "pattern": "four_on_floor", "octave": 0, "density": 0.48, "volume": 0.7, "pan": -0.1, "reverbSend": 0.2 },
+    { "id": "brass", "name": "BRASS SECTION", "role": "brass", "instrumentId": "brass_section", "pattern": "sustain", "octave": 0, "density": 0.54, "volume": 0.6, "pan": 0.2, "reverbSend": 0.3 },
+    { "id": "trombone", "name": "TROMBONE", "role": "brass", "instrumentId": "trombone", "pattern": "sustain", "octave": -1, "density": 0.48, "volume": 0.55, "pan": -0.44, "reverbSend": 0.28 },
+    { "id": "lead", "name": "SOLO TRUMPET", "role": "melody", "instrumentId": "trumpet", "pattern": "lead", "octave": 0, "density": 0.54, "volume": 0.72, "pan": 0.12, "reverbSend": 0.24 }
+  ],
+  "mix": { "space": "hall", "filterHz": 11500, "drive": 0.16, "sidechain": 0.04, "swing": 0, "transitions": true },
+  "humanize": 0.44
+}
