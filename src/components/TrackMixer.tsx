@@ -387,7 +387,7 @@ export function TrackMixer({
   };
 
   return (
-    <section aria-label="Instrument tracks">
+    <section aria-label="Instrument tracks" className="deck-skin pd-panel min-w-0 p-4">
       <header className="mb-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="pd-head text-ink-1">Instrument tracks</h2>
         <p className="pd-hint hidden sm:block">
