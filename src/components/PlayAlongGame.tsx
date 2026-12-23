@@ -74,10 +74,14 @@ const FALLBACK_PALETTE: StagePalette = {
   danger: '#ff5d52',
 };
 
-/** Canvas cannot read CSS variables, so the skin is sampled when the game mounts. */
-function readStagePalette(): StagePalette {
+/**
+ * Canvas cannot read CSS variables, so the skin is sampled when the game mounts.
+ * Read from the mounted canvas, not the root: the light (lo-fi) skin keeps its
+ * ink ramp dark on the page and re-declares it light inside a panel.
+ */
+function readStagePalette(element: Element | null): StagePalette {
   if (typeof window === 'undefined' || typeof document === 'undefined') return FALLBACK_PALETTE;
-  const computed = getComputedStyle(document.documentElement);
+  const computed = getComputedStyle(element ?? document.documentElement);
   const read = (name: string, fallback: string) =>
     computed.getPropertyValue(name).trim() || fallback;
   return {
@@ -572,7 +576,7 @@ export function PlayAlongGame({
     let barStartSec = 0;
 
     // The canvas paints tokens, not hues: sample the active skin once here.
-    paletteRef.current = readStagePalette();
+    paletteRef.current = readStagePalette(canvasRef.current);
 
     /** Bar index in the song, 0-based, walked across the real section lengths. */
     const sectionForBar = (bar: number, sections: { bars: number }[]): number => {
