@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronRight,
   Copy,
   Download,
-  FolderOpen,
   HardDrive,
   HardDriveDownload,
   Music4,
@@ -20,7 +20,6 @@ import { SKINS } from '../dna/sonicDna';
 import { ReferenceTrackCard } from '../components/ReferenceTrackCard';
 import { VersionsCard } from '../components/VersionsCard';
 import type { SongVersion } from '../state/versions';
-import { getScale } from '../music/scales';
 import type { DiskConflict, DiskSyncState } from '../state/librarySync';
 import type {
   ProjectSort,
@@ -88,7 +87,7 @@ export interface ProjectsWorkspaceProps {
   onOpenWorkspace?: (workspace: WorkspaceId) => void;
 }
 
-/** Last path segment, shown so a row says which file it came from. */
+/** Last path segment only: a row says which file it came from, never the absolute path. */
 function fileName(path: string): string {
   const parts = path.split(/[\\/]/);
   return parts[parts.length - 1] || path;
@@ -104,6 +103,17 @@ function matchesQuery(entry: SavedProject, query: string): boolean {
   );
 }
 
+const ROW_ACTION =
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-surface-panel hover:text-ink-1';
+
+/**
+ * Projects — the saved library is the job; versions, the reference track and
+ * disk sync are utilities that sit below it.
+ *
+ * One accent fill on the surface, always the same job: start a song. Saving the
+ * open project stays secondary, and every utility is a compact row rather than
+ * a panel wrapped around an empty state.
+ */
 export function ProjectsWorkspace({
   projects,
   currentId,
@@ -150,6 +160,7 @@ export function ProjectsWorkspace({
   const [view, setView] = useState<ProjectView>(() => loadProjectView());
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const importRef = useRef<HTMLInputElement | null>(null);
   const query = view.query;
   const sort: ProjectSort = view.sort;
   const storedIn = storageMode === 'indexedDB' ? 'IndexedDB library' : 'browser mirror';
@@ -174,51 +185,37 @@ export function ProjectsWorkspace({
   const deletedRows = trash.filter((item) => !liveIds.has(item.entry.id));
 
   const showToken = Boolean(diskSync.needsToken) || token.trim().length > 0;
+  const syncing = diskSync.status === 'syncing';
+  const diskTrouble = diskSync.status === 'error' || diskSync.status === 'unavailable';
+  const empty = projects.length === 0;
+
+  const importProject = () => importRef.current?.click();
 
   return (
     <div className="space-y-4">
-      {onSaveVersion && onRestoreVersion && onDeleteVersion ? (
-        <VersionsCard
-          accent={accent}
-          versions={versions}
-          currentTitle={currentTitle}
-          onSaveVersion={onSaveVersion}
-          onRestoreVersion={onRestoreVersion}
-          onDeleteVersion={onDeleteVersion}
-        />
-      ) : null}
-
-      <ReferenceTrackCard accent={accent} onApply={onApplyReference} />
-
-      <section
-        aria-label="Projects"
-        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <FolderOpen size={15} style={{ color: accent }} />
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">Projects</h2>
-          <span className="font-mono text-[11px] text-muted">
-            {storedIn} · {projects.length} saved · no limit
-          </span>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]">
-              <Upload size={12} />
-              Import .pulsedeck.json
-              <input
-                type="file"
-                accept=".json,application/json"
-                aria-label="Import a .pulsedeck.json project"
-                className="hidden"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) onImportProjects(file);
-                  event.currentTarget.value = '';
-                }}
-              />
-            </label>
+      <section aria-label="Projects" className="pd-panel p-4 sm:p-5">
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="pd-title">Projects</h2>
+            <p className="pd-hint mt-1">
+              {storedIn} · <span className="pd-num text-ink-2">{projects.length}</span> saved · no
+              limit
+            </p>
+          </div>
+          {empty ? null : (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={importProject}
+              className="pd-btn pd-btn-secondary"
+              title="Import a .pulsedeck.json project"
+            >
+              <Upload size={14} aria-hidden />
+              Import
+            </button>
             {onImportMidi ? (
-              <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]">
-                <Music4 size={12} />
+              <label className="pd-btn pd-btn-secondary cursor-pointer">
+                <Music4 size={14} aria-hidden />
                 Import MIDI
                 <input
                   type="file"
@@ -236,31 +233,48 @@ export function ProjectsWorkspace({
             <button
               type="button"
               onClick={onNew}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
+              className={`pd-btn ${empty ? 'pd-btn-secondary' : 'pd-btn-primary'}`}
             >
-              <Plus size={12} />
+              <Plus size={14} aria-hidden />
               New project
             </button>
           </div>
+          )}
         </div>
 
-        {projects.length > 0 ? (
+        <input
+          ref={importRef}
+          type="file"
+          accept=".json,application/json"
+          aria-label="Import a .pulsedeck.json project"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onImportProjects(file);
+            event.currentTarget.value = '';
+          }}
+        />
+
+        {!empty ? (
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <label className="relative min-w-[12rem] flex-1">
+            <label className="relative min-w-40 flex-1">
               <span className="sr-only">Search saved projects</span>
               <Search
-                size={13}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3"
+                aria-hidden
               />
               <input
                 value={query}
-                onChange={(event) => setView((current) => ({ ...current, query: event.target.value }))}
+                onChange={(event) =>
+                  setView((current) => ({ ...current, query: event.target.value }))
+                }
                 placeholder="Search by name, 140, phonk…"
                 aria-label="Search saved projects"
-                className="h-9 w-full rounded-lg border border-white/[0.12] bg-deck-950 pl-8 pr-3 text-[12px] text-ink outline-none placeholder:text-muted/65 focus:border-white/30"
+                className="pd-well h-8 w-full pl-8 pr-3 text-body text-ink-1 outline-none placeholder:text-ink-3 focus:border-accent"
               />
             </label>
-            <label className="flex items-center gap-1.5 text-[12px] text-muted">
+            <label className="flex items-center gap-2 text-sm text-ink-2">
               Sort
               <select
                 value={sort}
@@ -268,85 +282,215 @@ export function ProjectsWorkspace({
                   setView((current) => ({ ...current, sort: event.target.value as ProjectSort }))
                 }
                 aria-label="Sort saved projects"
-                className="h-9 rounded-lg border border-white/[0.12] bg-deck-950 px-2.5 text-[12px] text-ink outline-none focus:border-white/30"
+                className="pd-well h-8 px-2 text-body text-ink-1 outline-none focus:border-accent"
               >
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
                 <option value="name">Name A–Z</option>
               </select>
             </label>
-            <span className="font-mono text-[11px] text-muted">
+            <span className="pd-num text-ink-3">
               {visible.length === projects.length
                 ? `${projects.length} shown`
-                : `${visible.length} of ${projects.length} shown`}
+                : `${visible.length} of ${projects.length}`}
             </span>
           </div>
         ) : null}
 
-        <div className="mt-3 rounded-xl border border-white/[0.08] bg-deck-950/65 p-3">
-          <label className="block min-w-0">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-              Save current project as
-            </span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={48}
-              aria-label="Project name"
-              className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.12] bg-deck-900 px-3 text-[13px] text-ink outline-none focus:border-white/30"
-            />
-          </label>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        {empty ? (
+          <div className="pd-well mt-3 px-4 py-5">
+            <p className="pd-head">Nothing saved yet</p>
+            <p className="pd-body text-ink-2 mt-1 max-w-[62ch]">
+              The open deck autosaves to this browser, so a reload never loses your work. Saving
+              here keeps a named copy you can reopen.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={onNew} className="pd-btn pd-btn-primary">
+                <Plus size={14} aria-hidden />
+                Compose your first track
+              </button>
+              <button type="button" onClick={importProject} className="pd-btn pd-btn-secondary">
+                <Upload size={14} aria-hidden />
+                Import
+              </button>
+              {onImportMidi ? (
+                <label className="pd-btn pd-btn-ghost cursor-pointer">
+                  <Music4 size={14} aria-hidden />
+                  Import MIDI
+                  <input
+                    type="file"
+                    accept=".mid,.midi,audio/midi"
+                    aria-label="Import a Standard MIDI File"
+                    className="hidden"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) onImportMidi(file);
+                      event.currentTarget.value = '';
+                    }}
+                  />
+                </label>
+              ) : null}
+            </div>
+          </div>
+        ) : visible.length === 0 ? (
+          <div className="pd-well mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+            <p className="pd-body min-w-0 flex-1">
+              No saved project matches “{query.trim()}”.
+            </p>
             <button
               type="button"
-              onClick={() => {
-                const clean = name.trim() || currentTitle;
-                onSave(clean);
-              }}
-              className="flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-semibold text-black transition-opacity hover:opacity-90"
-              style={{ borderColor: accent, backgroundColor: accent }}
+              onClick={() => setView((current) => ({ ...current, query: '' }))}
+              className="pd-btn pd-btn-ghost"
             >
-              <Save size={12} />
-              {currentId ? 'Update project' : 'Save project'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onSave(currentTitle)}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07]"
-              title="Save a timestamped copy under the current name"
-            >
-              <Copy size={12} />
-              Save a copy
+              Clear search
             </button>
           </div>
-        </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Update project overwrites the saved project you have open. Use New project to start a
-          separate one.
-        </p>
+        ) : (
+          <ul aria-label="Saved projects" className="mt-2 flex flex-col gap-0.5">
+            {visible.map((entry) => {
+              const active = entry.id === currentId;
+              const skin = SKINS[entry.persona];
+              return (
+                <li
+                  key={entry.id}
+                  className={`group flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card border px-2.5 py-1.5 transition-colors hover:bg-surface-raised focus-within:bg-surface-raised ${
+                    active ? 'border-accent' : 'border-transparent'
+                  }`}
+                >
+                  <span
+                    className="pd-lamp"
+                    style={{ backgroundColor: skin.accent }}
+                    aria-hidden
+                  />
+                  <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                    {renamingId === entry.id ? (
+                      <input
+                        autoFocus
+                        value={renameValue}
+                        aria-label={`New name for ${entry.name}`}
+                        onChange={(event) => setRenameValue(event.target.value)}
+                        onBlur={() => {
+                          onRename(entry.id, renameValue);
+                          setRenamingId(null);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            onRename(entry.id, renameValue);
+                            setRenamingId(null);
+                          }
+                          if (event.key === 'Escape') setRenamingId(null);
+                        }}
+                        maxLength={48}
+                        className="pd-well h-8 w-full px-2 text-body text-ink-1 outline-none focus:border-accent"
+                      />
+                    ) : (
+                      <p className="truncate text-body font-semibold text-ink-1">
+                        {entry.pinned ? '★ ' : ''}
+                        {entry.name}
+                        {entry.restorePoint ? (
+                          <span className="ml-1.5 rounded-tag bg-surface-panel px-1.5 py-0.5 text-sm font-normal text-ink-3">
+                            restore point
+                          </span>
+                        ) : null}
+                      </p>
+                    )}
+                    <p className="pd-num truncate text-ink-3">
+                      {skin.short} · {entry.project.bpm} BPM · {formatWhen(entry.savedAt)}
+                    </p>
+                    {entry.diskPath ? (
+                      <p
+                        className="pd-num flex items-center gap-1.5 truncate text-ink-3"
+                        title={`Also saved as ${fileName(entry.diskPath)}`}
+                      >
+                        <HardDrive size={12} className="shrink-0" aria-hidden />
+                        on disk · {fileName(entry.diskPath)}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:duration-state sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => onTogglePinned(entry.id)}
+                      aria-label={`${entry.pinned ? 'Unpin' : 'Pin'} ${entry.name}`}
+                      aria-pressed={Boolean(entry.pinned)}
+                      title={entry.pinned ? 'Unpin from the top' : 'Pin to the top'}
+                      className={`${ROW_ACTION} ${entry.pinned ? 'text-accent-soft' : ''}`}
+                    >
+                      <Pin size={14} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRenamingId(entry.id);
+                        setRenameValue(entry.name);
+                      }}
+                      aria-label={`Rename ${entry.name}`}
+                      title="Rename"
+                      className={ROW_ACTION}
+                    >
+                      <Pencil size={14} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onExportProject(entry)}
+                      aria-label={`Export ${entry.name} as .pulsedeck.json`}
+                      title="Download .pulsedeck.json"
+                      className={ROW_ACTION}
+                    >
+                      <Download size={14} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDuplicate(entry)}
+                      aria-label={`Duplicate ${entry.name}`}
+                      title="Duplicate"
+                      className={ROW_ACTION}
+                    >
+                      <Copy size={14} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(entry.id)}
+                      aria-label={`Delete ${entry.name}`}
+                      title={
+                        entry.diskPath
+                          ? 'Delete from this browser and from .pulsedeck/songs'
+                          : 'Delete from this browser'
+                      }
+                      className={`${ROW_ACTION} hover:text-danger`}
+                    >
+                      <Trash2 size={14} aria-hidden />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpen(entry)}
+                    className="pd-btn pd-btn-secondary ml-auto shrink-0"
+                  >
+                    Open
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         {overwritten ? (
           <div
             role="status"
-            className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[color:var(--color-warn)]/45 bg-[color:var(--color-warn)]/10 px-3 py-2"
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-control border border-warn/45 bg-warn/10 px-3 py-2"
           >
-            <p className="min-w-[9rem] flex-1 text-[12px] leading-relaxed text-ink">
+            <p className="min-w-36 flex-1 text-body text-ink-1">
               {replacedReason === 'import' ? 'Import' : 'Update project'} replaced the earlier
               saved copy of {overwritten.name}.
             </p>
-            <button
-              type="button"
-              onClick={onRestoreOverwritten}
-              className="flex h-7 items-center gap-1 rounded-md border border-white/20 px-2.5 text-[11px] font-medium text-ink hover:border-white/35"
-            >
-              <RotateCcw size={11} />
+            <button type="button" onClick={onRestoreOverwritten} className="pd-btn pd-btn-secondary">
+              <RotateCcw size={14} aria-hidden />
               Restore old copy
             </button>
-            <button
-              type="button"
-              onClick={onDismissOverwritten}
-              className="h-7 rounded-md border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted hover:text-ink"
-            >
+            <button type="button" onClick={onDismissOverwritten} className="pd-btn pd-btn-ghost">
               Keep new
             </button>
           </div>
@@ -355,220 +499,108 @@ export function ProjectsWorkspace({
         {deleted ? (
           <div
             role="status"
-            className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-[color:var(--color-warn)]/45 bg-[color:var(--color-warn)]/10 px-3 py-2"
+            className="mt-3 flex flex-wrap items-center gap-2 rounded-control border border-warn/45 bg-warn/10 px-3 py-2"
           >
-            <p className="min-w-[9rem] flex-1 text-[12px] leading-relaxed text-ink">
+            <p className="min-w-36 flex-1 text-body text-ink-1">
               Deleted {deleted.name}
               {deleted.diskPath ? ' and its file in .pulsedeck/songs' : ''}. This undo lasts until
               you close the tab.
             </p>
-            <button
-              type="button"
-              onClick={onRestoreDeleted}
-              className="flex h-7 items-center gap-1 rounded-md border border-white/20 px-2.5 text-[11px] font-medium text-ink hover:border-white/35"
-            >
-              <RotateCcw size={11} />
+            <button type="button" onClick={onRestoreDeleted} className="pd-btn pd-btn-secondary">
+              <RotateCcw size={14} aria-hidden />
               Undo delete
             </button>
-            <button
-              type="button"
-              onClick={onDismissDeleted}
-              className="h-7 rounded-md border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted hover:text-ink"
-            >
+            <button type="button" onClick={onDismissDeleted} className="pd-btn pd-btn-ghost">
               Dismiss
             </button>
           </div>
         ) : null}
 
-        {projects.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-white/[0.1] px-3.5 py-5 text-[12px] leading-relaxed text-muted">
-            No saved projects yet. The live deck autosaves to this browser, so a crash or reload
-            restores your work even without a manual save.
-          </p>
-        ) : visible.length === 0 ? (
-          <p className="mt-3 text-[12px] leading-relaxed text-muted">
-            No saved project matches “{query.trim()}”. Clear the search to see all {projects.length}.
-          </p>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {visible.map((entry) => {
-              const active = entry.id === currentId;
-              const skin = SKINS[entry.persona];
-              const bars = entry.project.sections.reduce((sum, section) => sum + section.bars, 0);
-              return (
-                <li
-                  key={entry.id}
-                  className="rounded-xl border px-3 py-2.5 transition-colors"
-                  style={{
-                    borderColor: active ? `${skin.accent}77` : 'rgba(255,255,255,0.08)',
-                    background: active ? `${skin.accent}10` : 'rgba(255,255,255,0.015)',
-                  }}
-                >
-                  <div className="flex flex-wrap items-start gap-x-2.5 gap-y-2">
-                    <span
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                      style={{ background: skin.accent }}
-                    />
-                    <div className="min-w-[7rem] flex-1">
-                      {renamingId === entry.id ? (
-                        <input
-                          autoFocus
-                          value={renameValue}
-                          aria-label={`New name for ${entry.name}`}
-                          onChange={(event) => setRenameValue(event.target.value)}
-                          onBlur={() => {
-                            onRename(entry.id, renameValue);
-                            setRenamingId(null);
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                              onRename(entry.id, renameValue);
-                              setRenamingId(null);
-                            }
-                            if (event.key === 'Escape') setRenamingId(null);
-                          }}
-                          maxLength={48}
-                          className="h-8 w-full rounded-md border border-white/20 bg-deck-900 px-2 text-[13px] text-ink outline-none focus:border-white/35"
-                        />
-                      ) : (
-                        <p className="truncate text-[13px] font-semibold text-ink">
-                          {entry.pinned ? '★ ' : ''}
-                          {entry.name}
-                          {entry.restorePoint ? (
-                            <span className="ml-1.5 rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[9px] font-normal uppercase text-muted">
-                              restore point
-                            </span>
-                          ) : null}
-                        </p>
-                      )}
-                      <p className="mt-0.5 font-mono text-[11px] text-muted">
-                        {entry.project.bpm} bpm · {getScale(entry.project.scale).label} · {bars} bars
-                        · {formatWhen(entry.savedAt)}
-                      </p>
-                    </div>
-                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onTogglePinned(entry.id)}
-                        aria-label={`${entry.pinned ? 'Unpin' : 'Pin'} ${entry.name}`}
-                        aria-pressed={Boolean(entry.pinned)}
-                        title={entry.pinned ? 'Unpin from the top' : 'Pin to the top'}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                        style={entry.pinned ? { color: accent, borderColor: `${accent}66` } : undefined}
-                      >
-                        <Pin size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRenamingId(entry.id);
-                          setRenameValue(entry.name);
-                        }}
-                        aria-label={`Rename ${entry.name}`}
-                        title="Rename"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      >
-                        <Pencil size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpen(entry)}
-                        className="h-7 rounded-md border border-white/[0.14] bg-white/[0.04] px-2.5 text-[11px] font-semibold text-ink transition-colors hover:border-white/30"
-                      >
-                        Open
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onExportProject(entry)}
-                        aria-label={`Export ${entry.name} as .pulsedeck.json`}
-                        title="Download .pulsedeck.json"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      >
-                        <Download size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDuplicate(entry)}
-                        aria-label={`Duplicate ${entry.name}`}
-                        title="Duplicate"
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      >
-                        <Copy size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(entry.id)}
-                        aria-label={`Delete ${entry.name}`}
-                        title={
-                          entry.diskPath
-                            ? 'Delete from this browser and from .pulsedeck/songs'
-                            : 'Delete from this browser'
-                        }
-                        className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] text-muted transition-colors hover:border-red-400/45 hover:text-red-300"
-                      >
-                        <Trash2 size={12} />
-                      </button>
-                    </div>
-                  </div>
-                  {entry.diskPath ? (
-                    <p
-                      className="mt-2 flex items-center gap-1.5 break-all font-mono text-[10px] text-muted"
-                      title={`Also saved as ${entry.diskPath}`}
-                    >
-                      <HardDrive size={11} className="shrink-0" />
-                      on disk · {fileName(entry.diskPath)}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+          <span className="pd-hint shrink-0 text-ink-2">Save as</span>
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={48}
+            aria-label="Project name"
+            className="pd-well h-8 min-w-0 flex-1 basis-48 px-3 text-body text-ink-1 outline-none focus:border-accent"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const clean = name.trim() || currentTitle;
+              onSave(clean);
+            }}
+            className="pd-btn pd-btn-secondary"
+          >
+            <Save size={14} aria-hidden />
+            {currentId ? 'Update project' : 'Save project'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSave(currentTitle)}
+            className="pd-btn pd-btn-ghost"
+            title="Save a timestamped copy under the current name"
+          >
+            <Copy size={14} aria-hidden />
+            Save a copy
+          </button>
+        </div>
+        <p className="pd-body text-ink-2 mt-1.5">
+          Update project overwrites the saved project you have open. Use New project to start a
+          separate one.
+        </p>
       </section>
 
+      {onSaveVersion && onRestoreVersion && onDeleteVersion ? (
+        <VersionsCard
+          accent={accent}
+          versions={versions}
+          currentTitle={currentTitle}
+          onSaveVersion={onSaveVersion}
+          onRestoreVersion={onRestoreVersion}
+          onDeleteVersion={onDeleteVersion}
+        />
+      ) : null}
+
+      <ReferenceTrackCard accent={accent} onApply={onApplyReference} />
+
       {deletedRows.length > 0 ? (
-        <section
-          aria-label="Recently deleted"
-          className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-        >
+        <section aria-label="Recently deleted" className="pd-panel p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <Trash2 size={15} className="text-muted" />
-            <h2 className="text-[14px] font-semibold tracking-tight text-ink">
-              Recently deleted
-            </h2>
-            <span className="font-mono text-[11px] text-muted">
-              {deletedRows.length} kept for 7 days
-            </span>
+            <Trash2 size={16} className="shrink-0 text-ink-2" aria-hidden />
+            <h2 className="pd-head">Recently deleted</h2>
+            <span className="pd-num text-ink-3">{deletedRows.length} kept for 7 days</span>
             <button
               type="button"
               onClick={onPurgeTrash}
-              className="ml-auto h-7 rounded-md border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink"
+              className="pd-btn pd-btn-ghost ml-auto"
             >
               Clear for good
             </button>
           </div>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-2 flex flex-col">
             {deletedRows.map((item) => (
               <li
                 key={item.entry.id}
-                className="flex flex-wrap items-center gap-2.5 rounded-lg border border-white/[0.08] bg-deck-950/60 px-3 py-2"
+                className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-hairline py-1.5 first:border-t-0"
               >
-                <div className="min-w-[8rem] flex-1">
-                  <p className="truncate text-[12px] font-semibold text-ink">
+                <div className="min-w-32 flex-1">
+                  <p className="truncate text-body font-semibold text-ink-1">
                     {item.entry.name}
                   </p>
-                  <p className="font-mono text-[10px] text-muted">
+                  <p className="pd-num truncate text-ink-3">
                     deleted {formatWhen(item.deletedAt)} ·{' '}
-                    {item.entry.diskPath ? 'file also removed from disk' : 'browser only'}
+                    {item.entry.diskPath ? 'file removed from disk' : 'browser only'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onRestoreTrashed(item.entry.id)}
                   aria-label={`Restore ${item.entry.name} from the trash`}
-                  className="flex h-7 items-center gap-1.5 rounded-md border border-white/[0.14] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/30"
+                  className="pd-btn pd-btn-secondary shrink-0"
                 >
-                  <RotateCcw size={11} />
+                  <RotateCcw size={14} aria-hidden />
                   Restore
                 </button>
               </li>
@@ -577,38 +609,53 @@ export function ProjectsWorkspace({
         </section>
       ) : null}
 
-      <section
-        aria-label="Disk sync"
-        className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4"
-      >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <HardDriveDownload size={15} style={{ color: accent }} />
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">Disk sync</h2>
-          <span className="font-mono text-[11px] text-muted">
+      <section aria-label="Disk sync" className="pd-panel p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <HardDriveDownload size={16} className="shrink-0 text-ink-2" aria-hidden />
+          <h2 className="pd-head shrink-0">Disk sync</h2>
+          <p className="pd-body text-ink-2 min-w-0 flex-1">
+            <span className="pd-num text-ink-2">.pulsedeck/songs</span> has{' '}
+            <span className="pd-num text-ink-2">{diskSync.diskCount}</span>{' '}
+            {diskSync.diskCount === 1 ? 'file' : 'files'} ·{' '}
             {diskSync.syncedAt
-              ? `.pulsedeck/songs · ${diskSync.diskCount} on disk · last sync ${new Date(
-                  diskSync.syncedAt,
-                ).toLocaleTimeString()}`
-              : '.pulsedeck/songs · not read yet'}
-          </span>
+              ? `last synced ${new Date(diskSync.syncedAt).toLocaleTimeString()}`
+              : 'not synced yet'}
+          </p>
           <button
             type="button"
             onClick={onSyncDisk}
-            disabled={diskSync.status === 'syncing'}
+            disabled={syncing}
             aria-label="Sync the project library with disk"
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-40"
+            aria-busy={syncing}
+            className="pd-btn pd-btn-secondary shrink-0"
           >
-            <RefreshCw size={12} className={diskSync.status === 'syncing' ? 'animate-spin' : undefined} />
-            {diskSync.status === 'syncing' ? 'Syncing' : 'Sync with disk'}
+            <RefreshCw size={14} className={syncing ? 'animate-spin' : undefined} aria-hidden />
+            {syncing ? 'Syncing' : 'Sync'}
           </button>
         </div>
 
+        <p
+          role="status"
+          className={`pd-well mt-2 px-3 py-2 text-body ${diskTrouble ? 'text-warn' : 'text-ink-1'}`}
+        >
+          {diskSync.message}
+        </p>
+
+        {conflicts.length > 0 ? (
+          <ul aria-label="Disk conflicts" className="mt-2 flex flex-col gap-1">
+            {conflicts.map((conflict) => (
+              <li key={conflict.id} className="text-sm text-warn">
+                {conflict.name} changed here and on disk ·{' '}
+                {conflict.winner === 'disk' ? 'disk copy used' : 'this browser kept'}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
         {showToken ? (
-          <div className="mt-3 rounded-lg border border-white/[0.08] bg-deck-950/65 p-3">
+          <div className="pd-well mt-2 px-3 py-2">
             <label className="block">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                Bridge token
-              </span>
+              <span className="pd-hint text-ink-2">Bridge token</span>
               <input
                 type="password"
                 value={token}
@@ -616,85 +663,85 @@ export function ProjectsWorkspace({
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Bridge token"
-                className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.12] bg-deck-900 px-3 font-mono text-[12px] text-ink outline-none focus:border-white/30"
+                className="pd-well mt-1 h-8 w-full px-3 text-body text-ink-1 outline-none focus:border-accent"
               />
             </label>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+            <p className="pd-body text-ink-2 mt-1.5">
               This server asks for the token it was started with. The value stays in this tab&apos;s
-              memory only; it is never saved or uploaded. Leaving it empty is right when the server
-              asks for no token.
+              memory only; it is never saved or uploaded. Leave it empty when the server asks for
+              no token.
             </p>
           </div>
         ) : null}
 
-        <p
-          className={`mt-3 rounded-lg border px-3 py-2 text-[12px] leading-relaxed ${
-            diskSync.status === 'error' || diskSync.status === 'unavailable'
-              ? 'border-[color:var(--color-warn)]/45 bg-[color:var(--color-warn)]/10 text-[color:var(--color-warn)]'
-              : 'border-white/[0.08] bg-deck-950/65 text-ink'
-          }`}
-          role="status"
-        >
-          {diskSync.message}
-        </p>
-        {conflicts.length > 0 ? (
-          <ul aria-label="Disk conflicts" className="mt-2 space-y-1">
-            {conflicts.map((conflict) => (
-              <li
-                key={conflict.id}
-                className="text-[11px] leading-relaxed text-[color:var(--color-warn)]"
-              >
-                · {conflict.name} changed here and on disk ·{' '}
-                {conflict.winner === 'disk' ? 'disk copy used' : 'this browser kept'}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          Sync reads the songs in .pulsedeck/songs and writes the projects that changed back to
-          that folder. The CLI and MCP server read those files. Import and export use the same
-          .pulsedeck.json format.
-        </p>
+        <details className="group mt-2">
+          <summary className="flex min-h-8 list-none items-center gap-1.5 text-sm text-ink-2 [&::-webkit-details-marker]:hidden">
+            <ChevronRight
+              size={14}
+              className="shrink-0 transition-transform duration-state group-open:rotate-90"
+              aria-hidden
+            />
+            How disk sync works
+          </summary>
+          <p className="pd-body text-ink-2 mt-1 max-w-[72ch]">
+            Sync reads the song files in <span className="pd-num text-ink-2">.pulsedeck/songs</span>{' '}
+            and writes back the projects that changed. The CLI and MCP server read those same
+            files. Import and export use the same{' '}
+            <span className="pd-num text-ink-2">.pulsedeck.json</span> format, so a song can leave
+            this browser and come back.
+          </p>
+        </details>
       </section>
 
-      <section className="deck-skin deck-panel rounded-xl border border-white/[0.08] bg-deck-900/80 p-4">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <h2 className="text-[14px] font-semibold tracking-tight text-ink">
-            Session recovery
-          </h2>
-          {onOpenWorkspace ? (
-            <button
-              type="button"
-              onClick={() => onOpenWorkspace('studio')}
-              className="ml-auto h-7 rounded-md border border-white/[0.12] bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25"
-            >
-              Open studio
-            </button>
-          ) : null}
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2.5">
-          <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-muted">
-            {session
-              ? `Last autosave: ${session.project.title} · ${session.project.bpm} bpm · ${formatWhen(
-                  session.savedAt,
-                )}`
-              : 'No autosaved session in this browser yet.'}
-          </p>
-          <button
-            type="button"
-            onClick={onRestoreSession}
-            disabled={!session}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-white/[0.03] px-3 text-[12px] font-medium text-ink transition-colors hover:border-white/25 disabled:opacity-35"
-          >
-            <RotateCcw size={12} />
-            Restore autosave
-          </button>
-        </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Current deck: {currentTitle} · {SKINS[currentPersona].short}. Saving writes to{' '}
-          {storageMode === 'indexedDB' ? 'IndexedDB' : 'the browser mirror'} only — nothing is
-          uploaded.
-        </p>
+      <section aria-label="Session recovery" className="pd-panel p-4 sm:p-5">
+        <details className="group">
+          <summary className="flex min-h-10 list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
+            <RotateCcw size={16} className="shrink-0 text-ink-2" aria-hidden />
+            <h2 className="pd-head">Session recovery</h2>
+            <span className="pd-num text-ink-3">
+              {session ? `autosaved ${formatWhen(session.savedAt)}` : 'no autosave'}
+            </span>
+            <ChevronRight
+              size={16}
+              className="ml-auto shrink-0 text-ink-3 transition-transform duration-state group-open:rotate-90"
+              aria-hidden
+            />
+          </summary>
+          <div className="pb-1">
+            <p className="pd-body mt-1">
+              {session
+                ? `Last autosave: ${session.project.title} · ${session.project.bpm} BPM · ${formatWhen(
+                    session.savedAt,
+                  )}.`
+                : 'No autosaved session in this browser yet.'}
+            </p>
+            <p className="pd-body text-ink-2 mt-1 max-w-[72ch]">
+              Current deck: {currentTitle} · {SKINS[currentPersona].short}. Saving writes to{' '}
+              {storageMode === 'indexedDB' ? 'IndexedDB' : 'the browser mirror'} only — nothing is
+              uploaded.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onRestoreSession}
+                disabled={!session}
+                className="pd-btn pd-btn-secondary"
+              >
+                <RotateCcw size={14} aria-hidden />
+                Restore autosave
+              </button>
+              {onOpenWorkspace ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenWorkspace('studio')}
+                  className="pd-btn pd-btn-ghost"
+                >
+                  Open studio
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </details>
       </section>
     </div>
   );
