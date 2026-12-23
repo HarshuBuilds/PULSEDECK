@@ -357,12 +357,13 @@ export function ProjectsWorkspace({
                     active ? 'border-accent' : 'border-transparent'
                   }`}
                 >
-                  <span
-                    className="pd-lamp"
-                    style={{ backgroundColor: skin.accent }}
-                    aria-hidden
-                  />
-                  <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                  <span className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-0">
+                    <span
+                      className="pd-lamp shrink-0"
+                      style={{ backgroundColor: skin.accent }}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
                     {renamingId === entry.id ? (
                       <input
                         autoFocus
@@ -406,7 +407,8 @@ export function ProjectsWorkspace({
                         on disk · {fileName(entry.diskPath)}
                       </p>
                     ) : null}
-                  </div>
+                    </span>
+                  </span>
 
                   <div className="flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:duration-state sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
                     <button

@@ -243,6 +243,14 @@ function Knob({
               transform="rotate(135 60 60)"
             />
 
+            <circle
+              cx="60"
+              cy="60"
+              r="28"
+              className="fill-surface-raised stroke-hairline"
+              strokeWidth="1"
+            />
+
             <g
               style={{
                 transform: `rotate(${angle}deg)`,
@@ -261,14 +269,6 @@ function Knob({
                 strokeLinecap="round"
               />
             </g>
-
-            <circle
-              cx="60"
-              cy="60"
-              r="28"
-              className="fill-surface-raised stroke-hairline"
-              strokeWidth="1"
-            />
           </svg>
 
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
