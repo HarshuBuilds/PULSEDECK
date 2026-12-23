@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -59,6 +59,12 @@ const AVATARS: readonly AvatarOption[] = [
   { id: 'sudo', label: 'SUDO', url: '/stage-assets/vrm/sudo.vrm' },
   { id: 'optimus', label: 'OPTIMUS', url: '/stage-assets/vrm/optimus.vrm' },
 ];
+
+/**
+ * The LED wall and the booth VU bars carry the channel band, so a lane hue means
+ * the same thing on the stage as it does in the track mixer.
+ */
+const LANE_HUES = ['#e0b13a', '#8b7cf6', '#3fc4b0', '#5aa9f0'] as const;
 
 const MOTIONS = {
   idle: { src: '/stage-assets/vrma/idle.vrma', energy: 0 },
@@ -690,10 +696,9 @@ export default function ClubStage3D(props: ClubStage3DProps) {
     const vuGeo = new THREE.PlaneGeometry(0.2, 0.42);
     vuGeo.translate(0, 0.25, 0);
     const laneOrder: Array<'drums' | 'bass808' | 'hook' | 'pad'> = ['drums', 'bass808', 'hook', 'pad'];
-    const laneColors = ['#ff5470', '#3aa0ff', '#ffe45e', '#b78bff'];
     for (let i = 0; i < 12; i += 1) {
       const idx = i % 4;
-      const mat = glowMat(laneColors[idx]!, 0.55);
+      const mat = glowMat(LANE_HUES[idx]!, 0.55);
       const mesh = new THREE.Mesh(vuGeo, mat);
       mesh.position.set((i - 5.5) * 0.27, RISER_Y + 0.04, BOOTH_Z + 0.32);
       scene.add(mesh);
@@ -1079,7 +1084,6 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       const cw = width / cols;
       const rh = (H * 0.52) / 4;
       const top = H * 0.26;
-      const colors = ['#ff5470', '#3aa0ff', '#ffe45e', '#b78bff'];
       const keys: Array<'drums' | 'bass808' | 'hook' | 'pad'> = ['drums', 'bass808', 'hook', 'pad'];
 
       keys.forEach((k, r) => {
@@ -1087,7 +1091,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
           const isCur = c === stepVal;
           const active = isCur && lanes[k];
           ledCtx.globalAlpha = active ? 1 : isCur ? 0.25 : 0.08;
-          ledCtx.fillStyle = active || isCur ? colors[r]! : '#232a44';
+          ledCtx.fillStyle = active || isCur ? LANE_HUES[r]! : '#232a44';
           ledCtx.fillRect(x0 + c * cw + 2, top + r * rh + 3, cw - 4, rh - 6);
         }
       });
@@ -1116,7 +1120,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         const bx = x0 + i * (width / 4);
         const h = Math.max(4, Math.min(1, val * 1.4) * 34);
         ledCtx.globalAlpha = 0.22;
-        ledCtx.fillStyle = colors[i]!;
+        ledCtx.fillStyle = LANE_HUES[i]!;
         ledCtx.fillRect(bx, by, bw, 34);
         ledCtx.globalAlpha = 0.9;
         ledCtx.fillRect(bx, by + (34 - h), bw, h);
@@ -1508,9 +1512,10 @@ export default function ClubStage3D(props: ClubStage3DProps) {
       rimLight.intensity = 3 + cur.direction.energy * 6 + flash * 5;
 
       bloom.strength = 0.26 + boost * 0.45 + flash * 0.18;
-      grade.uniforms.uTime!.value = t;
+      const still = cur.motion === 'reduced';
+      grade.uniforms.uTime!.value = still ? 0 : t;
       grade.uniforms.uBoost!.value = boost;
-      grade.uniforms.uGlitch!.value = boost * 0.4;
+      grade.uniforms.uGlitch!.value = still ? 0 : boost * 0.4;
       composer.render();
       scheduleFrame();
     };
@@ -1572,8 +1577,8 @@ export default function ClubStage3D(props: ClubStage3DProps) {
 
   if (webglError) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-[#06070a] font-mono text-[10px] text-zinc-400">
-        {webglError}
+      <div className="flex h-full w-full items-center justify-center bg-surface-well px-6 text-center">
+        <p className="text-sm text-ink-2">{webglError}</p>
       </div>
     );
   }
@@ -1601,63 +1606,64 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         data-vrm-meshes={vrmMeshes}
         data-vrm-height={vrmHeight}
       />
-      <div className="pointer-events-auto absolute left-2.5 top-12 flex flex-wrap items-center gap-1">
-        {AVATARS.map((av) => (
-          <button
-            key={av.id}
-            type="button"
-            onClick={() => {
-              setAvatarId(av.id);
-              triggerAvatarChangeRef.current?.(av.id);
-            }}
-            aria-pressed={avatarId === av.id}
-            className="min-h-6 rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur transition-colors"
-            style={{
-              borderColor: avatarId === av.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
-              background: avatarId === av.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
-              color: avatarId === av.id ? '#ffffff' : '#a1a1aa',
-            }}
-          >
-            {av.label}
-          </button>
-        ))}
-        {customRecords.map((record) => (
-          <span key={record.id} className="flex items-center gap-0.5">
+      {/* Stage controls, one tier: who is on stage, an emote, and the scene's own state. */}
+      <div className="pointer-events-auto absolute left-3 top-12 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Stage avatar"
+          className="flex items-center rounded-control border border-hairline bg-surface-panel/85 p-0.5 backdrop-blur-sm"
+        >
+          {AVATARS.map((av) => (
             <button
+              key={av.id}
               type="button"
               onClick={() => {
-                setAvatarId(record.id);
-                triggerAvatarChangeRef.current?.(record.id);
+                setAvatarId(av.id);
+                triggerAvatarChangeRef.current?.(av.id);
               }}
-              aria-pressed={avatarId === record.id}
-              title={`Custom avatar · ${record.label}`}
-              className="min-h-6 rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur transition-colors"
-              style={{
-                borderColor: avatarId === record.id ? `${props.accent}88` : 'rgba(255,255,255,0.12)',
-                background: avatarId === record.id ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
-                color: avatarId === record.id ? '#ffffff' : '#a1a1aa',
-              }}
+              aria-pressed={avatarId === av.id}
+              className={`flex h-7 items-center rounded-tag px-2 text-num font-medium uppercase tracking-[0.08em] transition-colors ${
+                avatarId === av.id ? 'bg-surface-raised text-ink-1' : 'text-ink-3 hover:text-ink-2'
+              }`}
             >
-              {record.label}
+              {av.label}
             </button>
-            <button
-              type="button"
-              onClick={() => void removeAvatar(record.id)}
-              aria-label={`Remove ${record.label}`}
-              title="Remove this custom avatar"
-              className="min-h-6 rounded border border-white/10 bg-black/60 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 backdrop-blur hover:text-white"
-            >
-              ×
-            </button>
-          </span>
-        ))}
+          ))}
+          {customRecords.map((record) => (
+            <span key={record.id} className="flex items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setAvatarId(record.id);
+                  triggerAvatarChangeRef.current?.(record.id);
+                }}
+                aria-pressed={avatarId === record.id}
+                title={`Custom avatar · ${record.label}`}
+                className={`flex h-7 items-center rounded-tag px-2 text-num font-medium uppercase tracking-[0.08em] transition-colors ${
+                  avatarId === record.id ? 'bg-surface-raised text-ink-1' : 'text-ink-3 hover:text-ink-2'
+                }`}
+              >
+                {record.label}
+              </button>
+              <button
+                type="button"
+                onClick={() => void removeAvatar(record.id)}
+                aria-label={`Remove ${record.label}`}
+                title="Remove this custom avatar"
+                className="flex h-7 w-7 items-center justify-center rounded-tag text-ink-3 transition-colors hover:text-danger"
+              >
+                <X size={12} strokeWidth={1.75} />
+              </button>
+            </span>
+          ))}
+        </div>
+
         <label
-          className="flex min-h-6 cursor-pointer items-center rounded border border-dashed px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] backdrop-blur"
-          style={{
-            borderColor: dragActive ? `${props.accent}aa` : 'rgba(255,255,255,0.18)',
-            background: dragActive ? `${props.accent}22` : 'rgba(0,0,0,0.6)',
-            color: '#e4e4e7',
-          }}
+          className={`flex h-8 cursor-pointer items-center rounded-control border border-dashed px-2 text-num font-medium uppercase tracking-[0.08em] backdrop-blur-sm transition-colors ${
+            dragActive
+              ? 'border-accent/70 bg-surface-raised text-ink-1'
+              : 'border-ink-1/25 text-ink-2 hover:border-ink-1/45 hover:text-ink-1'
+          }`}
           title="Load a .vrm avatar (click or drop a file on the stage)"
         >
           + VRM
@@ -1673,24 +1679,28 @@ export default function ClubStage3D(props: ClubStage3DProps) {
             }}
           />
         </label>
+
         <button
           type="button"
           onClick={() => triggerEmoteRef.current?.()}
+          aria-label="Trigger a DJ crowd emote"
           title="Trigger a DJ crowd emote"
-          className="flex min-h-6 items-center gap-1 rounded border border-white/15 bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-200 backdrop-blur transition-colors hover:border-white/35 hover:text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-surface-raised hover:text-ink-1"
         >
-          <Sparkles size={10} style={{ color: props.accent }} />
-          Vibe
+          <Sparkles size={16} strokeWidth={1.75} style={{ color: props.accent }} />
         </button>
+
         <span
           data-vrm-motion={motionBadge}
-          className="flex min-h-6 items-center rounded border border-white/10 bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-300 backdrop-blur"
+          className="ml-0.5 text-num tabular-nums text-ink-2"
         >
           {motionBadge}
         </span>
-        <span className="hidden min-h-6 items-center rounded border border-white/10 bg-black/55 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-400 sm:inline-flex">
-          {avatarNote ?? avatarStatus}
-        </span>
+        {avatarNote || !/ready/i.test(avatarStatus) ? (
+          <span role="status" className="text-sm text-ink-2">
+            {avatarNote ?? avatarStatus}
+          </span>
+        ) : null}
       </div>
     </div>
   );
