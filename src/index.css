@@ -614,7 +614,10 @@ input[type='range']:disabled::-webkit-slider-thumb {
 
   --ink-1: #f2f3f7;
   --ink-2: #a8adba;
-  --ink-3: #7b818f;
+  /* Anodised modules are dark, so the hardware ramp needs its own third tone:
+     the page-scale ink-3 is tuned for cream, not for #262421 (3.96:1). */
+  --ink-3: #989dab;
+  --accent-soft: #f0a84a;
   --ink-page-1: var(--ink-1);
   --ink-page-2: var(--ink-2);
   --ink-page-3: var(--ink-3);
@@ -623,6 +626,7 @@ input[type='range']:disabled::-webkit-slider-thumb {
   --color-ink-1: var(--ink-1);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-accent-soft: var(--accent-soft);
   --color-page-ink-1: var(--ink-1);
   --color-page-ink-2: var(--ink-2);
   --color-page-ink-3: var(--ink-3);
