@@ -1611,7 +1611,7 @@ export default function ClubStage3D(props: ClubStage3DProps) {
         <div
           role="group"
           aria-label="Stage avatar"
-          className="flex items-center rounded-control border border-hairline bg-surface-panel/85 p-0.5 backdrop-blur-sm"
+          className="flex max-w-full flex-wrap items-center rounded-control border border-hairline bg-surface-panel/85 p-0.5 backdrop-blur-sm"
         >
           {AVATARS.map((av) => (
             <button
