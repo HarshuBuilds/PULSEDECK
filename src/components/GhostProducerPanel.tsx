@@ -319,6 +319,7 @@ export function GhostProducerPanel({
               </p>
             </div>
           ) : (
+            <>
             <p role="status" aria-live="polite" className="sr-only">
               {latestEvent
                 ? `Latest operation: ${latestEvent.label} — ${STATUS_LABEL[latestEvent.status]}`
@@ -396,6 +397,7 @@ export function GhostProducerPanel({
                 );
               })}
             </ol>
+            </>
           )}
         </div>
       ) : (
