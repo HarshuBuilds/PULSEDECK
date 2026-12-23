@@ -21,6 +21,13 @@ const TITLES: Record<TrackId, string> = {
   pad: 'Atmos pad editor',
 };
 
+const PAD_HUE: Record<TrackId, string> = {
+  drums: 'var(--ch-drums)',
+  bass808: 'var(--ch-bass)',
+  hook: 'var(--ch-hook)',
+  pad: 'var(--ch-pad)',
+};
+
 const VOICES: { id: HookVoice; label: string }[] = [
   { id: 'cowbell', label: 'Cowbell' },
   { id: 'fm', label: 'FM' },
@@ -65,6 +72,7 @@ export function LaneEditor({
 }: LaneEditorProps) {
   const notes = steps.filter((step) => step.active);
   const melodic = trackId !== 'drums';
+  const hue = PAD_HUE[trackId];
 
   const patch = (index: number, update: Partial<StepEvent>, label: string) => {
     onSteps(
@@ -76,176 +84,183 @@ export function LaneEditor({
   return (
     <section
       aria-label={TITLES[trackId]}
-      className="deck-skin deck-panel rounded-xl border bg-deck-900/85 p-4"
-      style={{ borderColor: `${accent}44` }}
+      className="deck-skin pd-panel bg-surface-panel p-4"
     >
-      <header className="flex flex-wrap items-center gap-2.5">
-        <h2 className="text-[13px] font-semibold tracking-tight text-ink">
-          {TITLES[trackId]}
-        </h2>
-        <span className="font-mono text-[11px] text-muted">
-          {notes.length} active steps · {getScale(scale).label}
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="pd-head">{TITLES[trackId]}</h2>
+        <span className="pd-num text-ink-2">
+          {notes.length} active · {getScale(scale).label}
         </span>
         {trackId === 'hook' ? (
-          <span className="ml-auto flex items-center gap-1.5">
-            {VOICES.map((voice) => (
-              <button
-                key={voice.id}
-                type="button"
-                onClick={() => onHookVoice(voice.id)}
-                aria-pressed={hookVoice === voice.id}
-                className="h-7 rounded-md border px-2.5 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor:
-                    hookVoice === voice.id ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                  backgroundColor: hookVoice === voice.id ? `${accent}18` : 'transparent',
-                  color: hookVoice === voice.id ? accent : 'var(--color-muted)',
-                }}
-              >
-                {voice.label}
-              </button>
-            ))}
-          </span>
+          <div className="ml-auto flex items-center gap-1" role="group" aria-label="Hook voice">
+            {VOICES.map((voice) => {
+              const on = hookVoice === voice.id;
+              return (
+                <button
+                  key={voice.id}
+                  type="button"
+                  onClick={() => onHookVoice(voice.id)}
+                  aria-pressed={on}
+                  className={`pd-btn h-8 ${on ? 'pd-btn-secondary' : 'pd-btn-ghost'}`}
+                  style={on ? { borderColor: accent, color: 'var(--accent-soft)' } : undefined}
+                >
+                  {voice.label}
+                </button>
+              );
+            })}
+          </div>
         ) : null}
         <button
           type="button"
           onClick={onClose}
-          className={`flex h-7 items-center gap-1 rounded-lg border border-white/[0.12] px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-white/25 hover:text-ink ${
-            trackId === 'hook' ? '' : 'ml-auto'
-          }`}
+          className={`pd-btn pd-btn-ghost h-8 ${trackId === 'hook' ? '' : 'ml-auto'}`}
         >
-          <X size={12} />
+          <X size={14} aria-hidden />
           Close
         </button>
       </header>
 
-      <div className="mt-3.5 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
+      <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,280px)]">
         <div>
-          <p className="text-[11px] font-medium text-muted">Step velocity</p>
-          <div className="mt-2 grid grid-cols-8 gap-1.5 rounded-xl border border-white/[0.08] bg-deck-950/65 p-3 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
-            {steps.map((step) => (
-              <label
-                key={step.step}
-                className="flex flex-col items-center gap-1.5"
-                title={`Step ${step.step + 1} · ${step.velocity.toFixed(2)}`}
-              >
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={Math.round(step.velocity * 100)}
-                  onChange={(event) =>
-                    patch(
-                      step.step,
-                      { active: true, velocity: Number(event.target.value) / 100 },
-                      `Set ${trackId} velocity`,
-                    )
-                  }
-                  aria-label={`${trackId} step ${step.step + 1} velocity`}
-                  className="h-14 w-3 cursor-pointer appearance-none rounded-full bg-white/10"
-                  style={{ accentColor: accent, writingMode: 'vertical-lr', direction: 'rtl' }}
-                />
-                <span
-                  className="font-mono text-[10px] tabular-nums"
-                  style={{ color: step.active ? accent : 'var(--color-muted)' }}
+          <p className="pd-body font-medium text-ink-1">Step velocity</p>
+          <div className="mt-2 grid grid-cols-8 gap-1.5 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
+            {steps.map((step) => {
+              const beatStart = step.step > 0 && step.step % 4 === 0;
+              return (
+                <label
+                  key={step.step}
+                  className={`flex flex-col items-center gap-1 ${
+                    beatStart ? 'border-l border-hairline pl-1.5' : ''
+                  }`}
+                  title={`Step ${step.step + 1} · ${step.velocity.toFixed(2)}`}
                 >
-                  {String(step.step + 1).padStart(2, '0')}
-                </span>
-              </label>
-            ))}
+                  <span className="pd-well relative h-12 w-full overflow-hidden focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-soft">
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-0 bottom-0"
+                      style={{
+                        height: `${Math.round(Math.max(0, Math.min(1, step.velocity)) * 100)}%`,
+                        background: step.active
+                          ? `color-mix(in oklab, ${hue} 80%, transparent)`
+                          : 'color-mix(in oklab, var(--ink-3) 24%, transparent)',
+                      }}
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(step.velocity * 100)}
+                      onChange={(event) =>
+                        patch(
+                          step.step,
+                          { active: true, velocity: Number(event.target.value) / 100 },
+                          `Set ${trackId} velocity`,
+                        )
+                      }
+                      aria-label={`${trackId} step ${step.step + 1} velocity`}
+                      className="absolute inset-0 h-full w-full cursor-ns-resize opacity-0"
+                      style={{ accentColor: hue, writingMode: 'vertical-lr', direction: 'rtl' }}
+                    />
+                  </span>
+                  <span className={`pd-num ${step.active ? 'text-ink-1' : 'text-ink-3'}`}>
+                    {String(step.step + 1).padStart(2, '0')}
+                  </span>
+                </label>
+              );
+            })}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+          <p className="pd-hint mt-2">
             {trackId === 'drums'
-              ? 'Velocity selects the drum voice: <0.5 ghost hat · 0.5–0.75 clap · >0.75 kick.'
-              : 'Velocity drives amplitude and accent behaviour for every hit.'}
+              ? 'Velocity picks the drum voice: below 0.5 a ghost hat, 0.5–0.75 a clap, above 0.75 a kick.'
+              : 'Drag a pad up or down to set that step’s velocity; higher values hit harder.'}
           </p>
         </div>
 
         <div>
-          <p className="text-[11px] font-medium text-muted">
+          <p className="pd-body font-medium text-ink-1">
             {melodic ? 'Notes in key' : 'Active hits'}
           </p>
-          <div className="deck-scroll mt-2 max-h-[170px] space-y-1.5 overflow-y-auto pr-1">
+          <div className="deck-scroll mt-2 max-h-[180px] space-y-1.5 overflow-y-auto pr-1">
             {notes.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-white/[0.1] px-3 py-4 text-[12px] text-muted">
-                Lane is empty. Click pads in the sequencer.
+              <p className="pd-well pd-hint px-3 py-4">
+                This lane is empty. Click pads in the sequencer to add a hit.
               </p>
             ) : (
               notes.map((note) => (
                 <div
                   key={note.step}
-                  className="space-y-1.5 rounded-lg border border-white/[0.08] bg-deck-950/60 px-2.5 py-1.5"
+                  className="space-y-1.5 rounded-control border border-hairline bg-surface-well px-2 py-1.5"
                 >
                   <div className="flex items-center gap-1.5">
-                  <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-muted">
-                    {String(note.step + 1).padStart(2, '0')}
-                  </span>
-                  {melodic ? (
-                    <>
-                      <span className="min-w-0 flex-1 truncate font-mono text-[12px] font-medium text-ink">
-                        {degreeToNoteName(scale, note.degree ?? 0)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          patch(
-                            note.step,
-                            { degree: (note.degree ?? 0) + 1 },
-                            `Transposed ${trackId}`,
-                          )
-                        }
-                        aria-label="Up one degree"
-                        className="flex h-6 w-6 items-center justify-center rounded border border-white/[0.1] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      >
-                        <ChevronUp size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          patch(
-                            note.step,
-                            { degree: (note.degree ?? 0) - 1 },
-                            `Transposed ${trackId}`,
-                          )
-                        }
-                        aria-label="Down one degree"
-                        className="flex h-6 w-6 items-center justify-center rounded border border-white/[0.1] text-muted transition-colors hover:border-white/25 hover:text-ink"
-                      >
-                        <ChevronDown size={12} />
-                      </button>
-                      {trackId === 'hook' || trackId === 'bass808' ? (
+                    <span className="pd-num w-7 shrink-0 text-ink-3">
+                      {String(note.step + 1).padStart(2, '0')}
+                    </span>
+                    {melodic ? (
+                      <>
+                        <span className="pd-num min-w-0 flex-1 truncate text-ink-1">
+                          {degreeToNoteName(scale, note.degree ?? 0)}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => patch(note.step, { glide: !note.glide }, 'Toggled glide')}
-                          aria-pressed={Boolean(note.glide)}
-                          className="h-6 rounded border px-1.5 font-mono text-[10px] uppercase transition-colors"
-                          style={{
-                            borderColor: note.glide ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                            backgroundColor: note.glide ? `${accent}18` : 'transparent',
-                            color: note.glide ? accent : 'var(--color-muted)',
-                          }}
+                          onClick={() =>
+                            patch(
+                              note.step,
+                              { degree: (note.degree ?? 0) + 1 },
+                              `Transposed ${trackId}`,
+                            )
+                          }
+                          aria-label="Up one degree"
+                          className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline text-ink-2 transition-colors hover:border-surface-line-strong hover:text-ink-1"
                         >
-                          glide
+                          <ChevronUp size={14} />
                         </button>
-                      ) : null}
-                    </>
-                  ) : (
-                    <span className="min-w-0 flex-1 font-mono text-[11px] tabular-nums text-muted">
-                      vel {note.velocity.toFixed(2)}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      patch(note.step, { active: false, glide: false }, 'Removed step')
-                    }
-                    aria-label={`Remove step ${note.step + 1}`}
-                    className="flex h-6 w-6 items-center justify-center rounded border border-white/[0.1] text-muted transition-colors hover:border-red-400/40 hover:text-red-300"
-                  >
-                    <Trash2 size={11} />
-                  </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            patch(
+                              note.step,
+                              { degree: (note.degree ?? 0) - 1 },
+                              `Transposed ${trackId}`,
+                            )
+                          }
+                          aria-label="Down one degree"
+                          className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline text-ink-2 transition-colors hover:border-surface-line-strong hover:text-ink-1"
+                        >
+                          <ChevronDown size={14} />
+                        </button>
+                        {trackId === 'hook' || trackId === 'bass808' ? (
+                          <button
+                            type="button"
+                            onClick={() => patch(note.step, { glide: !note.glide }, 'Toggled glide')}
+                            aria-pressed={Boolean(note.glide)}
+                            className="pd-body flex h-8 items-center rounded-control border px-2 transition-colors"
+                            style={
+                              note.glide
+                                ? { borderColor: accent, color: 'var(--accent-soft)' }
+                                : { borderColor: 'var(--hairline)', color: 'var(--ink-2)' }
+                            }
+                          >
+                            Glide
+                          </button>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="pd-num min-w-0 flex-1 text-ink-2">
+                        vel {note.velocity.toFixed(2)}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(note.step, { active: false, glide: false }, 'Removed step')
+                      }
+                      aria-label={`Remove step ${note.step + 1}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-control border border-hairline text-ink-2 transition-colors hover:border-danger/40 hover:text-danger"
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1 pl-7">
+                  <div className="flex flex-wrap items-center gap-1 pl-8">
                     <button
                       type="button"
                       onClick={() =>
@@ -257,7 +272,7 @@ export function LaneEditor({
                       }
                       aria-label={`Step ${note.step + 1} ratchet`}
                       title="Ratchet: 1x / 2x / 3x / 4x inside the step"
-                      className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="pd-num flex h-8 items-center rounded-control border border-hairline px-2 transition-colors hover:border-surface-line-strong hover:text-ink-1"
                     >
                       R{note.ratchet ?? 1}
                     </button>
@@ -272,7 +287,7 @@ export function LaneEditor({
                       }
                       aria-label={`Step ${note.step + 1} probability`}
                       title="Chance the step fires (deterministic per bar)"
-                      className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="pd-num flex h-8 items-center rounded-control border border-hairline px-2 transition-colors hover:border-surface-line-strong hover:text-ink-1"
                     >
                       {Math.round((note.probability ?? 1) * 100)}%
                     </button>
@@ -287,14 +302,14 @@ export function LaneEditor({
                       }
                       aria-label={`Step ${note.step + 1} earlier`}
                       title={`Micro-timing: 1/8 step earlier within ±25% (now ${microLabel(note.microOffset ?? 0)})`}
-                      className="h-6 w-6 rounded border border-white/[0.1] font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="pd-num flex h-8 w-8 items-center justify-center rounded-control border border-hairline transition-colors hover:border-surface-line-strong hover:text-ink-1"
                     >
                       ‒
                     </button>
                     <span
                       title="Micro-timing offset in 1/8 steps"
-                      className="min-w-6 text-center font-mono text-[10px] tabular-nums"
-                      style={{ color: note.microOffset ? accent : 'var(--color-muted)' }}
+                      className="pd-num min-w-7 text-center"
+                      style={{ color: note.microOffset ? 'var(--accent-soft)' : 'var(--ink-3)' }}
                     >
                       {microLabel(note.microOffset ?? 0)}
                     </span>
@@ -309,7 +324,7 @@ export function LaneEditor({
                       }
                       aria-label={`Step ${note.step + 1} later`}
                       title={`Micro-timing: 1/8 step later within ±25% (now ${microLabel(note.microOffset ?? 0)})`}
-                      className="h-6 w-6 rounded border border-white/[0.1] font-mono text-[10px] text-muted transition-colors hover:border-white/25 hover:text-ink"
+                      className="pd-num flex h-8 w-8 items-center justify-center rounded-control border border-hairline transition-colors hover:border-surface-line-strong hover:text-ink-1"
                     >
                       +
                     </button>
@@ -325,7 +340,7 @@ export function LaneEditor({
                         }
                         aria-label={`Step ${note.step + 1} chord strum`}
                         title="Chord strum per voice, in milliseconds"
-                        className="h-6 rounded border border-white/[0.1] px-2 font-mono text-[10px] uppercase text-muted transition-colors hover:border-white/25 hover:text-ink"
+                        className="pd-num flex h-8 items-center rounded-control border border-hairline px-2 transition-colors hover:border-surface-line-strong hover:text-ink-1"
                       >
                         str {note.strumMs ?? 0}
                       </button>

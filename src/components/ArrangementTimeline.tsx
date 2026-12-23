@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
-  GripVertical,
   Lock,
   PenLine,
   Plus,
@@ -102,53 +101,58 @@ function AutomationLaneRow({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="w-12 shrink-0 text-[11px] font-medium text-muted">{label}</span>
-      <div className="min-w-0 flex-1 overflow-x-auto pb-0.5">
-        <div
-          ref={rowRef}
-          onPointerDown={(event) => {
-            event.preventDefault();
-            draggingRef.current = true;
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-            paintAt(event.clientX, event.clientY);
-          }}
-          onPointerMove={(event) => {
-            if (!draggingRef.current && event.buttons !== 1) return;
-            paintAt(event.clientX, event.clientY);
-          }}
-          onPointerUp={(event) => {
-            draggingRef.current = false;
-            if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-              event.currentTarget.releasePointerCapture(event.pointerId);
-            }
-          }}
-          onPointerCancel={() => {
-            draggingRef.current = false;
-          }}
-          className="flex touch-none select-none gap-[3px]"
-        >
-          {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
-            const value = automationValueAt(lane, bar, neutral);
-            return (
-              <button
-                key={bar}
-                type="button"
-                data-auto-bar={bar}
-                aria-label={`${label} bar ${bar + 1}`}
-                title={`${label} · bar ${bar + 1} · ${Math.round(value * 100)}%`}
-                className="relative h-7 flex-1 overflow-hidden rounded-[4px] border border-white/[0.08] bg-white/[0.03] transition-colors hover:border-white/20"
-                style={{ minWidth: `${MIN_AUTOMATION_BAR_PX}px` }}
-              >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[2px]"
-                  style={{ height: `${Math.round(value * 100)}%`, background: color, opacity: 0.58 }}
-                />
-              </button>
-            );
-          })}
-        </div>
+    <div className="flex items-center gap-1.5">
+      <span className="sticky left-0 z-10 w-11 shrink-0 bg-surface-panel py-1 text-sm text-ink-2">
+        {label}
+      </span>
+      <div
+        ref={rowRef}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          draggingRef.current = true;
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          paintAt(event.clientX, event.clientY);
+        }}
+        onPointerMove={(event) => {
+          if (!draggingRef.current && event.buttons !== 1) return;
+          paintAt(event.clientX, event.clientY);
+        }}
+        onPointerUp={(event) => {
+          draggingRef.current = false;
+          if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+          }
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
+        className="flex min-w-0 flex-1 touch-none select-none gap-[3px]"
+      >
+        {Array.from({ length: Math.max(1, bars) }, (_, bar) => {
+          const value = automationValueAt(lane, bar, neutral);
+          const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+          return (
+            <button
+              key={bar}
+              type="button"
+              data-auto-bar={bar}
+              aria-label={`${label} bar ${bar + 1}`}
+              title={`${label} · bar ${bar + 1} · ${pct}%`}
+              className="pd-well relative h-7 flex-1 overflow-hidden transition-colors hover:border-ink-3"
+              style={{ minWidth: `${MIN_AUTOMATION_BAR_PX}px` }}
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0"
+                style={{
+                  height: `${pct}%`,
+                  background: `color-mix(in oklab, ${color} 18%, transparent)`,
+                  borderTop: pct > 0 ? `3px solid ${color}` : undefined,
+                }}
+              />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -169,18 +173,11 @@ function nextSectionId(sections: SongSection[]): string {
   return `sec-${stamp}-${suffix}`;
 }
 
-const TRACK_SHORT_LABEL: Record<TrackId, string> = {
-  drums: 'drum',
-  bass808: '808',
-  hook: 'hook',
-  pad: 'pad',
-};
-
-const TRACK_MUTED_GLYPH: Record<TrackId, string> = {
-  drums: '+D',
-  bass808: '+8',
-  hook: '+H',
-  pad: '+P',
+const TRACK_HUE: Record<TrackId, string> = {
+  drums: 'var(--ch-drums)',
+  bass808: 'var(--ch-bass)',
+  hook: 'var(--ch-hook)',
+  pad: 'var(--ch-pad)',
 };
 
 const TRACK_FULL_LABEL: Record<TrackId, string> = {
@@ -188,6 +185,13 @@ const TRACK_FULL_LABEL: Record<TrackId, string> = {
   bass808: '808',
   hook: 'Hook',
   pad: 'Pad',
+};
+
+const TRACK_SHORT_LABEL: Record<TrackId, string> = {
+  drums: 'drums',
+  bass808: '808',
+  hook: 'hook',
+  pad: 'pad',
 };
 
 export function ArrangementTimeline({
@@ -415,36 +419,38 @@ export function ArrangementTimeline({
   return (
     <section
       aria-label="Arrangement"
-      className="deck-skin deck-panel rounded-2xl border border-white/[0.08] bg-deck-900/80 p-4"
+      className="deck-skin pd-panel bg-surface-panel p-4"
     >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <h2 className="text-[13px] font-semibold tracking-wide text-ink">Arrangement</h2>
-        <span className="font-mono text-[11px] tabular-nums text-muted">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="pd-head">Arrangement</h2>
+        <span className="pd-num text-ink-2">
           {sections.length} sections · {totalBars} bars
         </span>
         {locked ? (
-          <span className="flex items-center gap-1 text-[11px] font-medium text-[color:var(--color-warn)]">
-            <Lock size={11} />
+          <span className="flex items-center gap-1.5 text-sm text-warn">
+            <Lock size={12} />
             Agent locked
           </span>
         ) : null}
-        <span className="ml-auto hidden text-[11px] text-muted md:inline">
-          {livePlaying ? 'Click to jump · drag to reorder · edge to resize' : 'Drag to reorder · right-click for actions'}
+        <span className="pd-hint ml-auto hidden max-w-[46ch] md:inline">
+          {livePlaying
+            ? 'Click a section to jump there; drag edges to resize'
+            : 'Drag a section to reorder · right-click for its actions'}
         </span>
         {onToggleTransitions ? (
           <button
             type="button"
             onClick={onToggleTransitions}
             aria-pressed={transitions}
-            className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-medium transition-colors"
-            style={{
-              borderColor: transitions ? `${accent}77` : 'rgba(255,255,255,0.12)',
-              background: transitions ? `${accent}1c` : 'rgba(255,255,255,0.02)',
-              color: transitions ? accent : 'var(--color-muted)',
-            }}
+            className="pd-btn pd-btn-secondary h-8"
+            style={
+              transitions
+                ? { borderColor: accent, color: 'var(--accent-soft)' }
+                : undefined
+            }
             title="Toggle automatic risers, crashes, impacts & bar-4/8 drum fills"
           >
-            <Sparkles size={12} />
+            <Sparkles size={14} />
             FX &amp; Fills
           </button>
         ) : null}
@@ -458,9 +464,9 @@ export function ArrangementTimeline({
               disabled={!scrollState.left}
               aria-label="Scroll arrangement left"
               title="Scroll timeline left"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
+              className="pd-btn pd-btn-ghost h-8 w-8 px-0"
             >
-              <ChevronLeft size={13} />
+              <ChevronLeft size={16} />
             </button>
             <button
               type="button"
@@ -470,9 +476,9 @@ export function ArrangementTimeline({
               disabled={!scrollState.right}
               aria-label="Scroll arrangement right"
               title="Scroll timeline right"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.02] text-muted transition-colors enabled:hover:border-white/25 enabled:hover:bg-white/[0.06] enabled:hover:text-ink disabled:opacity-30"
+              className="pd-btn pd-btn-ghost h-8 w-8 px-0"
             >
-              <ChevronRight size={13} />
+              <ChevronRight size={16} />
             </button>
           </div>
         ) : null}
@@ -491,17 +497,27 @@ export function ArrangementTimeline({
             onChange([...sections, created], 'Added section');
             onSelect(created.id);
           }}
-          className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-white/[0.02] px-2.5 text-[11px] font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+          className="pd-btn pd-btn-secondary h-8"
           title="Add a section at the end of the timeline"
         >
-          <Plus size={12} />
-          Section
+          <Plus size={14} />
+          Add section
         </button>
       </div>
 
       <div
         ref={stripRef}
         onScroll={syncScrollState}
+        style={{
+          maskImage:
+            scrollState.left && scrollState.right
+              ? 'linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent)'
+              : scrollState.left
+                ? 'linear-gradient(90deg, transparent, #000 20px)'
+                : scrollState.right
+                  ? 'linear-gradient(90deg, #000 calc(100% - 20px), transparent)'
+                  : undefined,
+        }}
         className="mt-3 flex flex-col gap-2 pb-1 sm:flex-row sm:overflow-x-auto"
       >
         {sections.map((section, index) => {
@@ -524,14 +540,10 @@ export function ArrangementTimeline({
             '--sec-min': `${minCardWidth}px`,
             flexGrow: displayBars,
             borderColor: selected
-              ? `${accent}aa`
+              ? accent
               : active
-                ? `${accent}77`
-                : 'rgba(255,255,255,0.09)',
-            background: active
-              ? `color-mix(in oklab, ${accent} 12%, rgba(255,255,255,0.02))`
-              : 'rgba(12,13,17,0.55)',
-            boxShadow: active ? `inset 0 0 34px -22px ${accent}` : undefined,
+                ? `color-mix(in oklab, ${accent} 55%, transparent)`
+                : 'var(--hairline)',
             outline: dropId === section.id ? `1px dashed ${accent}` : undefined,
             opacity: dragId === section.id ? 0.45 : 1,
           };
@@ -568,28 +580,20 @@ export function ArrangementTimeline({
                 onSelect(section.id);
                 setMenu({ id: section.id, x: event.clientX, y: event.clientY });
               }}
-              className="relative flex flex-col justify-between overflow-hidden rounded-xl border text-left transition-colors sm:min-w-[var(--sec-min)] sm:basis-[var(--sec-min)] sm:shrink-0"
+              className="group relative flex flex-col overflow-hidden rounded-card border bg-surface-raised text-left transition-colors sm:min-w-[var(--sec-min)] sm:basis-[var(--sec-min)] sm:shrink-0"
               style={cardStyle}
             >
-              <span
-                aria-hidden
-                className="absolute inset-y-0 left-0"
-                style={{
-                  width: `${progress * 100}%`,
-                  background: `linear-gradient(90deg, ${accent}14, ${accent}38)`,
-                  transition: `width ${Math.max(60, stepMs)}ms linear`,
-                }}
-              />
-              <span
-                aria-hidden
-                className="absolute inset-y-0 w-[2px]"
-                style={{
-                  left: `${progress * 100}%`,
-                  background: accent,
-                  opacity: active ? 0.95 : 0,
-                  transition: `left ${Math.max(60, stepMs)}ms linear`,
-                }}
-              />
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] bg-ink-3/25">
+                <span
+                  className="block h-full"
+                  style={{
+                    width: `${progress * 100}%`,
+                    background: accent,
+                    opacity: active ? 1 : 0,
+                    transition: `width ${Math.max(60, stepMs)}ms linear`,
+                  }}
+                />
+              </span>
 
               <button
                 type="button"
@@ -601,30 +605,25 @@ export function ArrangementTimeline({
                 className="relative block w-full px-3 pb-1.5 pt-2.5 text-left"
                 title={`${section.name} · bars ${starts[index]}–${(starts[index] ?? 1) + displayBars - 1} · ${section.activeTracks.length} tracks`}
               >
-                <span className="flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted">
-                  <span className="flex items-center gap-1">
-                    <GripVertical size={10} className="shrink-0 opacity-60" />
-                    {String(index + 1).padStart(2, '0')} · {displayBars}{' '}
-                    {displayBars === 1 ? 'bar' : 'bars'}
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="pd-num whitespace-nowrap text-ink-3">
+                    {String(starts[index] ?? 1).padStart(2, '0')}–
+                    {String((starts[index] ?? 1) + displayBars - 1).padStart(2, '0')}
                   </span>
-                  <span>{active ? `${liveBar}/${displayBars}` : `Bar ${starts[index]}`}</span>
+                  <span className="pd-num w-16 whitespace-nowrap text-right text-ink-3">
+                    {active ? `${liveBar}/${displayBars}` : `${displayBars} bars`}
+                  </span>
                 </span>
-                <span className="mt-1 flex items-baseline justify-between gap-2">
-                  <span
-                    className="min-w-0 truncate text-[13px] font-semibold tracking-wide"
-                    style={{ color: active || selected ? accent : 'var(--color-ink)' }}
-                  >
-                    {section.name}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted">
-                    {section.activeTracks.length}{' '}
-                    {section.activeTracks.length === 1 ? 'track' : 'tracks'}
-                  </span>
+                <span
+                  className="pd-head mt-0.5 block truncate"
+                  style={{ color: selected || active ? 'var(--accent-soft)' : 'var(--ink-1)' }}
+                >
+                  {section.name}
                 </span>
               </button>
 
-              <span className="relative flex items-center justify-between gap-1.5 px-3 pb-2">
-                <span className="flex min-w-0 flex-wrap items-center gap-1">
+              <span className="relative flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2.5 pb-2">
+                <span className="flex items-center gap-0.5">
                   {TRACK_IDS.map((trackId) => {
                     const enabled = section.activeTracks.includes(trackId);
                     return (
@@ -638,50 +637,62 @@ export function ArrangementTimeline({
                         aria-pressed={enabled}
                         aria-label={`${enabled ? 'Mute' : 'Enable'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
                         title={`${enabled ? 'Mute' : 'Unmute'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
-                        className="rounded px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase transition-colors hover:brightness-125"
-                        style={{
-                          color: enabled ? (active ? accent : 'var(--color-ink)') : 'rgba(255,255,255,0.28)',
-                          background: enabled ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)',
-                        }}
+                        className={`flex h-7 items-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
+                          enabled ? 'px-1.5 text-ink-1' : 'px-1 text-ink-3'
+                        }`}
                       >
-                        {enabled ? TRACK_SHORT_LABEL[trackId] : TRACK_MUTED_GLYPH[trackId]}
+                        <span
+                          aria-hidden
+                          className="pd-lamp"
+                          style={
+                            enabled
+                              ? { background: TRACK_HUE[trackId] }
+                              : { background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--ink-3)' }
+                          }
+                        />
+                        {enabled ? TRACK_SHORT_LABEL[trackId] : null}
                       </button>
                     );
                   })}
                 </span>
-
-                <span className="flex shrink-0 items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelect(section.id);
-                      onJump(index);
-                    }}
-                    title="Preview this section"
-                    aria-label={`Preview ${section.name}`}
-                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-white/[0.08] hover:text-ink"
-                  >
-                    <SkipForward size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => duplicate(section.id)}
-                    title="Duplicate this section"
-                    aria-label={`Duplicate ${section.name}`}
-                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-white/[0.08] hover:text-ink"
-                  >
-                    <Copy size={11} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(section.id)}
-                    disabled={sections.length <= 1}
-                    title="Delete this section"
-                    aria-label={`Delete ${section.name}`}
-                    className="flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-red-500/15 hover:text-red-300 disabled:opacity-30"
-                  >
-                    <Trash2 size={11} />
-                  </button>
+                <span className="flex items-center gap-1.5">
+                  <span className="pd-num whitespace-nowrap text-ink-2">
+                    {section.activeTracks.length}{' '}
+                    {section.activeTracks.length === 1 ? 'track' : 'tracks'}
+                  </span>
+                  <span className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(section.id);
+                    onJump(index);
+                  }}
+                  title="Preview this section"
+                  aria-label={`Preview ${section.name}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-ink-1/5 hover:text-ink-1"
+                >
+                  <SkipForward size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => duplicate(section.id)}
+                  title="Duplicate this section"
+                  aria-label={`Duplicate ${section.name}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-ink-1/5 hover:text-ink-1"
+                >
+                  <Copy size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(section.id)}
+                  disabled={sections.length <= 1}
+                  title="Delete this section"
+                  aria-label={`Delete ${section.name}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-40"
+                >
+                  <Trash2 size={14} />
+                </button>
+                  </span>
                 </span>
               </span>
 
@@ -718,68 +729,90 @@ export function ArrangementTimeline({
                   resizePreviewRef.current = nextPreview;
                   setResizePreview(nextPreview);
                 }}
-                className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize opacity-70 transition-opacity hover:opacity-100"
-                style={{ background: `linear-gradient(90deg, transparent, ${accent}66)` }}
-              />
+                className="group/resize absolute inset-y-0 right-0 w-2 cursor-ew-resize"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-2 right-0 w-[2px] rounded-full bg-ink-3/30 transition-colors group-hover/resize:bg-accent"
+                />
+              </span>
             </div>
           );
         })}
       </div>
 
       {onAutomationChange ? (
-        <div className="mt-3 rounded-xl border border-white/[0.08] bg-deck-950/65 p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <PenLine size={12} style={{ color: accent }} />
-            <span className="text-[12px] font-semibold text-ink">Bar automation</span>
-            <span className="text-[11px] text-muted">
-              Drag any bar vertically · played and bounced by the same envelope
+        <div className="mt-3 border-t border-hairline pt-3">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="flex items-center gap-1.5 pd-body font-semibold text-ink-1">
+              <PenLine size={14} style={{ color: 'var(--ink-3)' }} aria-hidden />
+              Bar automation
+            </h3>
+            <span className="pd-hint">
+              Drag a bar up or down; playback and bounce follow the same envelope.
             </span>
           </div>
-          <div className="mt-2 space-y-1.5">
-            <AutomationLaneRow
-              label="Filter"
-              color={accent}
-              lane={automation?.filterHz ?? []}
-              bars={totalBars}
-              neutral={1}
-              onChange={(lane) =>
-                onAutomationChange(
-                  { ...(automation ?? { filterHz: [], drive: [], volume: {} }), filterHz: lane },
-                  'Drew filter automation',
-                )
-              }
-            />
-            <AutomationLaneRow
-              label="Drive"
-              color="#e5b04f"
-              lane={automation?.drive ?? []}
-              bars={totalBars}
-              neutral={0}
-              onChange={(lane) =>
-                onAutomationChange(
-                  { ...(automation ?? { filterHz: [], drive: [], volume: {} }), drive: lane },
-                  'Drew drive automation',
-                )
-              }
-            />
-            {automationChannelId ? (
+          <div className="deck-scroll mt-2 overflow-x-auto pb-1">
+            <div className="flex w-max min-w-full flex-col gap-1.5">
+              <div aria-hidden className="flex items-center gap-1.5">
+                <span className="sticky left-0 z-10 w-11 shrink-0 bg-surface-panel" />
+                <div className="flex min-w-0 flex-1 gap-[3px]">
+                  {Array.from({ length: Math.max(1, totalBars) }, (_, bar) => (
+                    <span
+                      key={bar}
+                      className="pd-num flex-1 whitespace-nowrap"
+                      style={{ minWidth: `${MIN_AUTOMATION_BAR_PX}px` }}
+                    >
+                      {bar % 4 === 0 ? bar + 1 : ''}
+                    </span>
+                  ))}
+                </div>
+              </div>
               <AutomationLaneRow
-                label="Swell"
-                color="#5cd68d"
-                lane={automation?.volume[automationChannelId] ?? []}
+                label="Filter"
+                color="var(--ch-pad)"
+                lane={automation?.filterHz ?? []}
                 bars={totalBars}
                 neutral={1}
                 onChange={(lane) =>
                   onAutomationChange(
-                    {
-                      ...(automation ?? { filterHz: [], drive: [], volume: {} }),
-                      volume: { ...(automation?.volume ?? {}), [automationChannelId]: lane },
-                    },
-                    'Drew channel swell',
+                    { ...(automation ?? { filterHz: [], drive: [], volume: {} }), filterHz: lane },
+                    'Drew filter automation',
                   )
                 }
               />
-            ) : null}
+              <AutomationLaneRow
+                label="Drive"
+                color="var(--ch-drums)"
+                lane={automation?.drive ?? []}
+                bars={totalBars}
+                neutral={0}
+                onChange={(lane) =>
+                  onAutomationChange(
+                    { ...(automation ?? { filterHz: [], drive: [], volume: {} }), drive: lane },
+                    'Drew drive automation',
+                  )
+                }
+              />
+              {automationChannelId ? (
+                <AutomationLaneRow
+                  label="Swell"
+                  color="var(--ch-hook)"
+                  lane={automation?.volume[automationChannelId] ?? []}
+                  bars={totalBars}
+                  neutral={1}
+                  onChange={(lane) =>
+                    onAutomationChange(
+                      {
+                        ...(automation ?? { filterHz: [], drive: [], volume: {} }),
+                        volume: { ...(automation?.volume ?? {}), [automationChannelId]: lane },
+                      },
+                      'Drew channel swell',
+                    )
+                  }
+                />
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}
@@ -788,7 +821,7 @@ export function ArrangementTimeline({
         <div
           ref={menuRef}
           role="menu"
-          className="fixed z-50 w-48 overflow-y-auto rounded-xl border border-white/12 bg-deck-850 py-1.5 shadow-2xl"
+          className="pd-float fixed z-50 w-56 overflow-y-auto py-1"
           style={{
             left: menu.x,
             top: menu.y,
@@ -802,9 +835,7 @@ export function ArrangementTimeline({
             if (!section) return null;
             return (
               <>
-                <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  {section.name}
-                </p>
+                <p className="pd-label px-3 pb-1 pt-2">{section.name}</p>
                 <button
                   type="button"
                   role="menuitem"
@@ -812,9 +843,9 @@ export function ArrangementTimeline({
                     onJump(index);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
+                  className="pd-body flex h-8 w-full items-center gap-2 px-3 text-left text-ink-1 hover:bg-ink-1/5"
                 >
-                  <SkipForward size={12} />
+                  <SkipForward size={14} aria-hidden />
                   Preview
                 </button>
                 <button
@@ -824,16 +855,14 @@ export function ArrangementTimeline({
                     duplicate(menu.id);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
+                  className="pd-body flex h-8 w-full items-center gap-2 px-3 text-left text-ink-1 hover:bg-ink-1/5"
                 >
-                  <Copy size={12} />
+                  <Copy size={14} aria-hidden />
                   Duplicate
                 </button>
-                <div className="my-1.5 h-px bg-white/[0.08]" />
-                <p className="px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
-                  Active tracks
-                </p>
-                <div className="grid grid-cols-2 gap-1 px-2.5 py-1">
+                <div className="my-1 h-px bg-hairline" />
+                <p className="pd-hint px-3 pb-1 text-ink-3">Tracks in this section</p>
+                <div className="grid grid-cols-2 gap-1 px-2 pb-1">
                   {TRACK_IDS.map((trackId) => {
                     const enabled = section.activeTracks.includes(trackId);
                     return (
@@ -842,24 +871,24 @@ export function ArrangementTimeline({
                         type="button"
                         aria-pressed={enabled}
                         onClick={() => toggleSectionTrack(menu.id, trackId)}
-                        className="rounded-md border px-2 py-1 font-mono text-[10px] font-medium transition-colors"
-                        style={{
-                          borderColor: enabled ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                          background: enabled ? `${accent}1c` : 'transparent',
-                          color: enabled ? accent : 'var(--color-muted)',
-                        }}
+                        className="pd-body flex h-8 items-center justify-center rounded-control border text-ink-2 transition-colors hover:text-ink-1"
+                        style={
+                          enabled
+                            ? { borderColor: accent, color: 'var(--accent-soft)' }
+                            : { borderColor: 'var(--hairline)' }
+                        }
                       >
                         {TRACK_FULL_LABEL[trackId]}
                       </button>
                     );
                   })}
                 </div>
-                <div className="my-1.5 h-px bg-white/[0.08]" />
-                <div className="flex items-center gap-1.5 px-2.5 py-1">
+                <div className="my-1 h-px bg-hairline" />
+                <div className="flex items-center gap-1.5 px-2 py-1">
                   <button
                     type="button"
                     onClick={() => resizeTo(menu.id, section.bars - 1)}
-                    className="flex-1 rounded-lg border border-white/12 py-1 font-mono text-[11px] text-ink hover:border-white/25 hover:bg-white/[0.04]"
+                    className="pd-btn pd-btn-secondary h-8 flex-1"
                     aria-label="One bar shorter"
                   >
                     −1 bar
@@ -867,7 +896,7 @@ export function ArrangementTimeline({
                   <button
                     type="button"
                     onClick={() => resizeTo(menu.id, section.bars + 1)}
-                    className="flex-1 rounded-lg border border-white/12 py-1 font-mono text-[11px] text-ink hover:border-white/25 hover:bg-white/[0.04]"
+                    className="pd-btn pd-btn-secondary h-8 flex-1"
                     aria-label="One bar longer"
                   >
                     +1 bar
@@ -875,7 +904,7 @@ export function ArrangementTimeline({
                 </div>
                 {renameDraft !== null ? (
                   <form
-                    className="flex items-center gap-1.5 px-2.5 py-1.5"
+                    className="flex items-center gap-1.5 px-2 py-1.5"
                     onSubmit={(event) => {
                       event.preventDefault();
                       const name = renameDraft.trim();
@@ -890,12 +919,9 @@ export function ArrangementTimeline({
                       maxLength={24}
                       onChange={(event) => setRenameDraft(event.target.value)}
                       aria-label="Section name"
-                      className="min-w-0 flex-1 rounded-lg border border-white/15 bg-deck-950 px-2 py-1 text-[12px] text-ink"
+                      className="pd-well pd-body h-8 min-w-0 flex-1 border px-2 text-ink-1"
                     />
-                    <button
-                      type="submit"
-                      className="rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-ink hover:border-white/30"
-                    >
+                    <button type="submit" className="pd-btn pd-btn-secondary h-8">
                       OK
                     </button>
                   </form>
@@ -904,37 +930,13 @@ export function ArrangementTimeline({
                     type="button"
                     role="menuitem"
                     onClick={() => setRenameDraft(section.name)}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-ink hover:bg-white/[0.06]"
+                    className="pd-body flex h-8 w-full items-center gap-2 px-3 text-left text-ink-1 hover:bg-ink-1/5"
                   >
+                    <PenLine size={14} aria-hidden />
                     Rename
                   </button>
                 )}
-                <div className="my-1.5 h-px bg-white/[0.08]" />
-                <p className="px-3 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
-                  Active tracks
-                </p>
-                <div className="grid grid-cols-2 gap-1 px-2.5 py-1">
-                  {TRACK_IDS.map((trackId) => {
-                    const enabled = section.activeTracks.includes(trackId);
-                    return (
-                      <button
-                        key={trackId}
-                        type="button"
-                        aria-pressed={enabled}
-                        onClick={() => toggleSectionTrack(menu.id, trackId)}
-                        className="rounded-md border px-2 py-1 font-mono text-[10px] font-medium transition-colors"
-                        style={{
-                          borderColor: enabled ? `${accent}88` : 'rgba(255,255,255,0.12)',
-                          background: enabled ? `${accent}1c` : 'transparent',
-                          color: enabled ? accent : 'var(--color-muted)',
-                        }}
-                      >
-                        {TRACK_FULL_LABEL[trackId]}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="my-1.5 h-px bg-white/[0.08]" />
+                <div className="my-1 h-px bg-hairline" />
                 <button
                   type="button"
                   role="menuitem"
@@ -943,9 +945,9 @@ export function ArrangementTimeline({
                     remove(menu.id);
                     setMenu(null);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+                  className="pd-body flex h-8 w-full items-center gap-2 px-3 text-left text-danger hover:bg-danger/10 disabled:opacity-40"
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={14} aria-hidden />
                   Delete
                 </button>
               </>
