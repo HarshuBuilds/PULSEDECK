@@ -1,0 +1,168 @@
+{
+  "id": "noir-atelier-05-blue-smoke",
+  "title": "BLUE SMOKE",
+  "style": "jazz",
+  "bpm": 112,
+  "meter": "4/4",
+  "key": "C_mixolydian",
+  "seed": 9105,
+  "notes": "Uptempo mixolydian jazz quartet with a blowing solo chorus: walking bass, sax lead, trumpet answers and comping guitar.",
+  "harmony": {
+    "progression": [
+      0,
+      4,
+      3,
+      4
+    ],
+    "chordsPerBar": 2,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "name": "Theme",
+      "bars": 8,
+      "energy": 0.68,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Solo",
+      "bars": 12,
+      "energy": 0.88,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "guitar"
+      ],
+      "progression": [
+        0,
+        5,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "Theme II",
+      "bars": 8,
+      "energy": 0.94,
+      "parts": [
+        "keys",
+        "bass",
+        "drums",
+        "lead",
+        "counter",
+        "guitar"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.68,
+      "pan": -0.3,
+      "reverbSend": 0.18
+    },
+    {
+      "id": "guitar",
+      "name": "JAZZ GUITAR",
+      "role": "guitars",
+      "instrumentId": "jazz_guitar",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.54,
+      "pan": 0.4,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "bass",
+      "name": "UPRIGHT BASS",
+      "role": "bass",
+      "instrumentId": "upright_bass",
+      "pattern": "walking",
+      "octave": -1,
+      "density": 0.82,
+      "volume": 0.88,
+      "pan": 0,
+      "reverbSend": 0.05
+    },
+    {
+      "id": "drums",
+      "name": "JAZZ KIT",
+      "role": "drums",
+      "instrumentId": "jazz_kit",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.68,
+      "volume": 0.74,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "lead",
+      "name": "TENOR SAX",
+      "role": "melody",
+      "instrumentId": "tenor_sax",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.74,
+      "pan": 0.2,
+      "reverbSend": 0.18
+    },
+    {
+      "id": "counter",
+      "name": "TRUMPET",
+      "role": "melody",
+      "instrumentId": "trumpet",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.38,
+      "volume": 0.58,
+      "pan": 0.42,
+      "reverbSend": 0.22
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 11500,
+    "drive": 0.24,
+    "sidechain": 0.08,
+    "swing": 0.2,
+    "transitions": true
+  },
+  "humanize": 0.5
+}
