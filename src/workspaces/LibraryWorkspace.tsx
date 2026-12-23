@@ -97,10 +97,10 @@ export function LibraryWorkspace({
                 </div>
 
                 <h3 className="pd-head mt-1.5 truncate">{entry.project.title}</h3>
-                <p className="pd-num mt-1 text-ink-2">
+                <p className="pd-num-lg mt-1 text-ink-1">
                   {entry.project.bpm} BPM · {getScale(entry.project.scale).label}
                 </p>
-                <p className="pd-num text-ink-3">
+                <p className="pd-num text-ink-2">
                   {bars} bars · {hits} hits
                 </p>
 
@@ -119,7 +119,7 @@ export function LibraryWorkspace({
         </div>
       </section>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-stretch gap-4 lg:grid-cols-2">
         <section aria-label="Kept motifs" className="pd-panel p-4 sm:p-5">
           <div className="flex items-center gap-2.5">
             <Flame size={16} className="shrink-0 text-ink-2" aria-hidden />
@@ -214,7 +214,7 @@ export function LibraryWorkspace({
               <div
                 role="group"
                 aria-label="Hook voice"
-                className="mt-2 flex h-8 items-stretch gap-0.5 rounded-control border border-hairline bg-surface-well p-0.5"
+                className="mt-2 flex h-9 items-stretch gap-0.5 rounded-control border border-hairline bg-surface-well p-0.5"
               >
                 {VOICES.map((voice) => {
                   const active = hookVoice === voice.id;
@@ -225,7 +225,7 @@ export function LibraryWorkspace({
                       onClick={() => onHookVoice(voice.id)}
                       aria-pressed={active}
                       title={voice.detail}
-                      className={`min-h-7 min-w-0 flex-1 rounded-tag border-b-2 px-1.5 text-sm font-medium transition-colors ${
+                      className={`min-h-8 min-w-0 flex-1 rounded-tag border-b-2 px-1.5 text-sm font-medium transition-colors ${
                         active
                           ? 'border-accent bg-surface-raised text-ink-1'
                           : 'border-transparent text-ink-2 hover:bg-surface-raised/60 hover:text-ink-1'
@@ -241,14 +241,14 @@ export function LibraryWorkspace({
 
             <div className="flex min-h-10 flex-col justify-center gap-y-0.5 border-t border-hairline pt-2 sm:flex-row sm:items-baseline sm:gap-x-2">
               <h3 className="shrink-0 text-body font-semibold text-ink-1">Atmos pad</h3>
-              <p className="pd-hint min-w-0 sm:ml-auto sm:text-right">
+              <p className="pd-body min-w-0 text-ink-2 sm:ml-auto sm:text-right">
                 Detuned saw stack — accent steps open to a four-note chord.
               </p>
             </div>
 
             <div className="flex min-h-10 flex-col justify-center gap-y-0.5 border-t border-hairline pt-2 sm:flex-row sm:items-baseline sm:gap-x-2">
               <h3 className="shrink-0 text-body font-semibold text-ink-1">Drum stack</h3>
-              <p className="pd-hint min-w-0 sm:ml-auto sm:text-right">
+              <p className="pd-body min-w-0 text-ink-2 sm:ml-auto sm:text-right">
                 Sine kick with pitch drop, noise clap, filtered hats by velocity band.
               </p>
             </div>
