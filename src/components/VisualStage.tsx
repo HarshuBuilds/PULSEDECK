@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Box, Gamepad2, Maximize2, Minimize2, Square } from 'lucide-react';
+import { Gamepad2, Maximize2, Minimize2, Square } from 'lucide-react';
 import type { AudioEngine, TrackMix } from '../audio/AudioEngine';
 import type { StageStyle } from '../dna/sonicDna';
 import { computeLaneActivity, useEnginePlayhead } from '../hooks/useEnginePlayhead';
@@ -96,16 +96,12 @@ const FALLBACK_PERSONA: Record<StageStyle, PersonaId> = {
   grid: 'synthwave',
 };
 
-/** Live bass / mid / high band meters, read from the master FFT. */
-function BandMeters({
-  engine,
-  playing,
-  accent,
-}: {
-  engine: AudioEngine;
-  playing: boolean;
-  accent: string;
-}) {
+/** One control tier for the stage HUD: 32px, ghost until hovered. */
+const HUD_BUTTON =
+  'flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-control px-2 text-ink-2 transition-colors hover:bg-surface-raised hover:text-ink-1 disabled:text-ink-3/60 disabled:hover:bg-transparent';
+
+/** The three master band meters, read from the master FFT while playing. */
+function BandMeters({ engine, playing }: { engine: AudioEngine; playing: boolean }) {
   const [levels, setLevels] = useState({ bass: 0, mid: 0, high: 0 });
 
   useEffect(() => {
@@ -120,36 +116,29 @@ function BandMeters({
   }, [engine, playing]);
 
   const rows = [
-    ['BASS', 'bass'],
-    ['MID', 'mid'],
-    ['HIGH', 'high'],
+    ['Low', 'bass'],
+    ['Mid', 'mid'],
+    ['High', 'high'],
   ] as const;
 
   return (
-    <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 flex-col gap-1.5 rounded-xl border border-white/[0.08] bg-black/50 px-2.5 py-2 backdrop-blur-md sm:flex">
+    <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 flex-col gap-2 sm:flex">
       {rows.map(([label, key]) => {
         const pct = Math.round(levels[key] * 100);
         return (
           <div key={key} className="flex items-center justify-end gap-2">
-            <span className="font-mono text-[9px] font-medium tracking-wider text-zinc-300/90">
-              {label}
-            </span>
+            <span className="text-label uppercase text-ink-3">{label}</span>
             <span
               role="meter"
               aria-label={`${label} band level`}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
-              className="h-1.5 w-11 overflow-hidden rounded-full bg-white/[0.12]"
+              className="h-[3px] w-14 overflow-hidden rounded-full bg-ink-1/12"
             >
               <span
-                className="block h-full rounded-full transition-[width] duration-100"
-                style={{
-                  width: `${pct}%`,
-                  background: accent,
-                  boxShadow: pct > 35 ? `0 0 8px ${accent}` : undefined,
-                  opacity: 0.92,
-                }}
+                className="block h-full rounded-full bg-accent transition-[width] duration-100"
+                style={{ width: `${pct}%`, opacity: 0.85 }}
               />
             </span>
           </div>
@@ -224,6 +213,9 @@ export function VisualStage({
   const [recording, setRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [recNote, setRecNote] = useState<string | null>(null);
+  /** Performance mode hides its chrome; any pointer move or key wakes it. */
+  const [chromeAwake, setChromeAwake] = useState(true);
+  const chromeTimerRef = useRef<number | null>(null);
 
   // v3.3 — the section drives the shot, the lights and the dance.
   const stageSection = project?.sections[liveSectionIndex] ?? project?.sections[0];
@@ -258,6 +250,27 @@ export function VisualStage({
     },
     [],
   );
+
+  // Performance mode: chrome fades out while the music is the only thing moving.
+  useEffect(() => {
+    if (chromeTimerRef.current !== null) window.clearTimeout(chromeTimerRef.current);
+    if (!expanded) {
+      setChromeAwake(true);
+      return;
+    }
+    setChromeAwake(true);
+    chromeTimerRef.current = window.setTimeout(() => setChromeAwake(false), 2600);
+    return () => {
+      if (chromeTimerRef.current !== null) window.clearTimeout(chromeTimerRef.current);
+    };
+  }, [expanded]);
+
+  const wakeChrome = () => {
+    if (!expanded) return;
+    setChromeAwake(true);
+    if (chromeTimerRef.current !== null) window.clearTimeout(chromeTimerRef.current);
+    chromeTimerRef.current = window.setTimeout(() => setChromeAwake(false), 2600);
+  };
 
   const toggleRecording = async () => {
     if (recording) {
@@ -564,20 +577,29 @@ export function VisualStage({
     };
   }, [engine, stageMode]);
 
-  const stateLabel = agentBusy ? 'Agent working' : livePlaying ? 'Rolling' : 'Standby';
+  const stateWord = agentBusy ? 'Agent working' : livePlaying ? 'Rolling' : 'Standing by';
   const stepsInBar = Math.max(1, liveStepsPerBar);
   const beatsInBar = Math.max(1, beatsPerBar);
   const stepsPerBeat = Math.max(1, stepsInBar / beatsInBar);
   const beat = liveStep >= 0 ? Math.min(beatsInBar, Math.floor(liveStep / stepsPerBeat) + 1) : 0;
   const laneLabel: Record<'drums' | 'bass808' | 'hook' | 'pad', string> = {
-    drums: 'DRM',
+    drums: 'Drums',
     bass808: '808',
-    hook: 'HOK',
-    pad: 'PAD',
+    hook: 'Hook',
+    pad: 'Pad',
   };
+  const laneLamp: Record<'drums' | 'bass808' | 'hook' | 'pad', string> = {
+    drums: 'var(--ch-drums)',
+    bass808: 'var(--ch-bass)',
+    hook: 'var(--ch-hook)',
+    pad: 'var(--ch-pad)',
+  };
+  const recordingClock = `${Math.floor(recSeconds / 60)}:${String(Math.floor(recSeconds % 60)).padStart(2, '0')}`;
+  // In performance mode the chrome sleeps; the artwork is the interface.
+  const chromeDim = expanded && !chromeAwake;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div
         ref={wrapRef}
         data-agent-target="stage"
@@ -589,19 +611,22 @@ export function VisualStage({
         data-stage-shot={direction.shot}
         data-stage-strobe={direction.strobeHz}
         data-stage-bloom={direction.bloom}
-        className={`deck-skin deck-panel overflow-hidden border border-white/10 bg-[#05060a] ${
+        data-stage-expanded={expanded ? 'true' : 'false'}
+        onPointerMove={wakeChrome}
+        onPointerDown={wakeChrome}
+        onKeyDown={wakeChrome}
+        onFocusCapture={wakeChrome}
+        className={`deck-skin deck-panel overflow-hidden bg-surface-well ${
           expanded
             ? 'fixed inset-0 z-50 rounded-none'
-            : stageMode === '3d'
-              ? 'relative h-[280px] rounded-2xl transition-[height] duration-200 sm:h-[344px]'
-              : 'relative h-[222px] rounded-2xl transition-[height] duration-200 sm:h-[244px]'
+            : 'relative aspect-[16/10] rounded-panel sm:aspect-[2.4/1]'
         }`}
       >
         {stageMode === '3d' ? (
           <Suspense
             fallback={
-              <div className="flex h-full w-full items-center justify-center font-mono text-[12px] text-zinc-400">
-                Loading 3D Club Stage…
+              <div className="flex h-full w-full items-center justify-center bg-surface-well">
+                <p className="text-sm text-ink-3">Loading the club…</p>
               </div>
             }
           >
@@ -627,73 +652,100 @@ export function VisualStage({
         ) : (
           <>
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
-            <BandMeters engine={engine} playing={livePlaying} accent={accent} />
+            {livePlaying ? <BandMeters engine={engine} playing={livePlaying} /> : null}
           </>
         )}
 
-        {/* Measured studio edge vignette for crisp HUD legibility across all 6 themes */}
+        {/* The one lit surface: a single accent wash behind the picture, never above it. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
-          style={{ boxShadow: 'inset 0 0 110px 18px rgba(0,0,0,0.52)' }}
+          style={{
+            background:
+              'radial-gradient(85% 55% at 50% 112%, var(--stage-wash), transparent 72%)',
+            opacity: livePlaying ? 1 : 0.55,
+            transition: 'opacity var(--duration-sheet) var(--ease-standard)',
+          }}
+        />
+        {/* Measured edge vignette so the HUD stays legible over any skin. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ boxShadow: 'inset 0 0 120px 24px rgba(0,0,0,0.55)' }}
         />
 
-        {/* Top HUD row */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          <div className="flex shrink-0 items-center rounded-xl border border-white/[0.11] bg-black/62 px-2.5 py-1 backdrop-blur-md">
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-100">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  background: agentBusy ? '#fbbf24' : livePlaying ? accent : 'rgba(255,255,255,0.34)',
-                  boxShadow:
-                    livePlaying || agentBusy
-                      ? `0 0 8px ${agentBusy ? '#fbbf24' : accent}`
-                      : undefined,
-                }}
-              />
-              {stateLabel}
-            </span>
-            <span aria-hidden className="mx-2 hidden h-3 w-px bg-white/15 sm:inline-block" />
-            {/* v3.3 — the directed shot is visible in both stage modes. */}
+        {/* Resting composition — the booth at rest still says what is loaded. */}
+        {!livePlaying && !agentBusy ? (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
+            <div
+              aria-hidden
+              className="absolute inset-x-6 top-1/2 h-32 -translate-y-1/2"
+              style={{
+                background: 'radial-gradient(closest-side, rgba(0,0,0,0.6), transparent)',
+              }}
+            />
+            <p className="pd-display relative max-w-full truncate">{title}</p>
+            <p className="relative text-num text-ink-2">
+              {liveBpm} BPM · {scaleLabel} · {liveTotalBars} bars
+            </p>
+          </div>
+        ) : null}
+
+        {/* Top HUD: a status word on the left, the transport of the show on the right. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className={`pd-lamp ${agentBusy ? 'pd-lamp-warn' : livePlaying ? 'pd-lamp-live' : ''}`}
+            />
+            <span className="text-sm font-medium whitespace-nowrap text-ink-1">{stateWord}</span>
             <span
               title={`Stage director · ${direction.temperatureK}K · ${direction.strobeHz}Hz strobe`}
-              className="hidden font-mono text-[10px] font-medium uppercase tracking-wider sm:inline"
-              style={{ color: accent }}
+              className="hidden text-num text-ink-3 sm:inline"
             >
               {direction.shotLabel} · {(direction.temperatureK / 1000).toFixed(1)}k
             </span>
           </div>
 
-          <div
-            className="hidden min-w-0 flex-1 flex-col items-center gap-1 md:flex"
-            aria-live="polite"
-          >
-            <div
-              className="flex max-w-full items-center gap-2 rounded-xl border border-white/[0.1] bg-black/60 px-3 py-1 backdrop-blur-md"
-              style={{ boxShadow: `0 0 28px -18px ${accent}` }}
-            >
-              <p className="truncate font-mono text-[11px] font-medium text-zinc-200">
-                {livePlaying
-                  ? `${liveSectionName} · ${liveBpm} BPM · ${scaleLabel}`
-                  : `${title} · ${liveBpm} BPM · ${scaleLabel}`}
-              </p>
-            </div>
-            {agentFeedback ? (
-              <span
-                className="max-w-full truncate rounded-lg border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md"
-                style={{
-                  borderColor: 'rgba(251,191,36,0.4)',
-                  background: 'rgba(20,16,7,0.82)',
-                  color: '#fcd34d',
-                }}
-              >
-                🤖 {agentFeedback}
-              </span>
-            ) : null}
-          </div>
+          <p className="hidden min-w-0 flex-1 truncate pt-0.5 text-center text-sm font-medium text-ink-1 md:block">
+            {livePlaying ? `${liveSectionName} · ${liveBpm} BPM · ${scaleLabel}` : ''}
+          </p>
 
-          <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+          <div
+            className={`pointer-events-auto flex shrink-0 items-center gap-1 ${
+              chromeDim ? 'opacity-25' : 'opacity-100'
+            } ${expanded ? 'transition-opacity duration-500' : ''}`}
+          >
+            <button
+              type="button"
+              onClick={() => setStageMode((m) => (m === '2d' ? '3d' : '2d'))}
+              aria-pressed={stageMode === '3d'}
+              aria-label={`Stage view: ${stageMode === '3d' ? '3D' : '2D'}`}
+              title="Toggle 3D Club Stage (Three.js + VRM DJ)"
+              className="flex h-8 items-center rounded-control border border-hairline bg-surface-panel/80 p-0.5 text-num font-medium backdrop-blur-sm"
+            >
+              {(['2d', '3d'] as const).map((mode) => (
+                <span
+                  key={mode}
+                  className={`flex h-7 items-center rounded-tag px-2 uppercase tracking-[0.08em] transition-colors ${
+                    stageMode === mode ? 'bg-surface-raised text-ink-1' : 'text-ink-3'
+                  }`}
+                >
+                  {mode}
+                </span>
+              ))}
+            </button>
+            {project ? (
+              <button
+                type="button"
+                onClick={() => setPlayAlongOpen((v) => !v)}
+                aria-pressed={playAlongOpen}
+                aria-label="Play along"
+                title="Play Along on 6 keys (G)"
+                className={`${HUD_BUTTON} ${playAlongOpen ? 'bg-surface-raised text-ink-1' : ''}`}
+              >
+                <Gamepad2 size={16} strokeWidth={1.75} />
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => void toggleRecording()}
@@ -705,136 +757,105 @@ export function VisualStage({
                   : 'This browser cannot record WebM video'
               }
               disabled={!recorderSupported()}
-              className="flex h-7 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[11px] font-medium backdrop-blur-md transition-colors disabled:border-dashed disabled:text-zinc-400"
-              style={{
-                borderColor: recording ? '#ff5470aa' : 'rgba(255,255,255,0.13)',
-                background: recording ? 'rgba(190,18,60,0.45)' : 'rgba(0,0,0,0.62)',
-                color: recording ? '#ffffff' : '#e4e4e7',
-              }}
+              className={`${HUD_BUTTON} ${recording ? 'text-danger' : ''}`}
             >
               {recording ? (
-                <Square size={10} />
+                <>
+                  <Square size={10} fill="currentColor" />
+                  <span className="text-num tabular-nums">{recordingClock}</span>
+                </>
               ) : (
-                <span className="h-2 w-2 rounded-full bg-[#ff5470]" />
+                <span className="h-2 w-2 rounded-full bg-danger" />
               )}
-              {recording ? `${Math.floor(recSeconds)}s` : 'REC'}
             </button>
-            <button
-              type="button"
-              onClick={() => setStageMode((m) => (m === '2d' ? '3d' : '2d'))}
-              aria-pressed={stageMode === '3d'}
-              title="Toggle 3D Club Stage (Three.js + VRM DJ)"
-              className="flex h-7 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[11px] font-medium backdrop-blur-md transition-colors"
-              style={{
-                borderColor: stageMode === '3d' ? `${accent}99` : 'rgba(255,255,255,0.13)',
-                background: stageMode === '3d' ? `${accent}28` : 'rgba(0,0,0,0.62)',
-                color: stageMode === '3d' ? '#ffffff' : '#e4e4e7',
-              }}
-            >
-              <Box size={12} />
-              {stageMode === '3d' ? '3D' : '2D'}
-            </button>
-            {project ? (
-              <button
-                type="button"
-                onClick={() => setPlayAlongOpen((v) => !v)}
-                aria-pressed={playAlongOpen}
-                title="Play Along on 6 keys (G)"
-                className="flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium backdrop-blur-md transition-colors"
-                style={{
-                  borderColor: playAlongOpen ? `${accent}99` : 'rgba(255,255,255,0.13)',
-                  background: playAlongOpen ? `${accent}28` : 'rgba(0,0,0,0.62)',
-                  color: playAlongOpen ? '#ffffff' : '#e4e4e7',
-                }}
-              >
-                <Gamepad2 size={12} />
-                Play
-              </button>
-            ) : null}
             <button
               type="button"
               onClick={onToggleExpand}
               aria-pressed={expanded}
               aria-label={expanded ? 'Exit performance mode' : 'Open performance mode'}
               title={expanded ? 'Exit performance mode (Esc)' : 'Expand to performance mode'}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.13] bg-black/62 text-zinc-300 backdrop-blur-md transition-colors hover:border-white/30 hover:text-white"
+              className={HUD_BUTTON}
             >
-              {expanded ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+              {expanded ? (
+                <Minimize2 size={16} strokeWidth={1.75} />
+              ) : (
+                <Maximize2 size={16} strokeWidth={1.75} />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Bottom HUD row */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3">
-          <div className="flex shrink-0 flex-col gap-0.5 rounded-xl border border-white/[0.09] bg-black/65 px-2.5 py-1.5 font-mono text-[10px] leading-snug tabular-nums text-zinc-400 backdrop-blur-md">
-            <span className="font-semibold text-zinc-100">
-              {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : 'Position —'}
-            </span>
-            <span>
-              {livePlaying
-                ? `beat ${beat}/${beatsInBar} · step ${String(Math.max(0, liveStep) + 1).padStart(2, '0')}/${stepsInBar} · ${liveTotalBars} bars`
-                : `${liveTotalBars} bars · ready`}
-            </span>
-          </div>
-
-          <div className="flex min-w-0 flex-col items-center gap-1 pb-5">
-            {pills.map((pill) => (
-              <span
-                key={pill.id}
-                className="max-w-full truncate rounded-lg border px-2.5 py-1 text-center text-[11px] font-medium backdrop-blur-md"
-                style={{
-                  borderColor:
-                    pill.tone === 'warn'
-                      ? 'rgba(229,176,79,0.5)'
-                      : pill.tone === 'success'
-                        ? 'rgba(92,214,141,0.5)'
-                        : `${accent}66`,
-                  color:
-                    pill.tone === 'success'
-                      ? 'var(--color-ok)'
-                      : pill.tone === 'warn'
-                        ? 'var(--color-warn)'
-                        : '#f1f2f6',
-                  background: 'rgba(7,8,11,0.88)',
-                  boxShadow: `0 0 24px -16px ${accent}`,
-                }}
-              >
-                {pill.message}
+        {/* Bottom HUD: where the playhead is, what the agent said, which lanes are live. */}
+        {expanded ? null : (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
+            <div className="flex max-w-[55%] min-w-0 shrink-0 flex-col gap-0.5 sm:max-w-[40%]">
+              <span className="truncate text-sm font-medium text-ink-1">
+                {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : title}
               </span>
-            ))}
-          </div>
+              <span className="truncate text-num tabular-nums text-ink-2">
+                {livePlaying
+                  ? `beat ${beat}/${beatsInBar} · step ${String(Math.max(0, liveStep) + 1).padStart(2, '0')}/${stepsInBar} · ${liveTotalBars} bars`
+                  : `${liveTotalBars} bars · ready`}
+              </span>
+            </div>
 
-          <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/[0.09] bg-black/62 p-1 backdrop-blur-md">
-            {(Object.keys(laneLabel) as Array<keyof typeof laneLabel>).map((lane) => {
-              const on = livePlaying && liveLaneActivity[lane];
-              return (
+            <div className="flex min-w-[8rem] flex-1 flex-col items-center gap-1">
+              {pills.map((pill) => (
                 <span
-                  key={lane}
-                  title={`${lane} · ${on ? 'active' : 'silent'}`}
-                  className="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors duration-75"
-                  style={{
-                    borderColor: on ? `${accent}99` : 'transparent',
-                    background: on ? `${accent}24` : 'transparent',
-                    color: on ? '#ffffff' : 'rgba(255,255,255,0.45)',
-                  }}
+                  key={pill.id}
+                  className="flex max-w-full items-center gap-1.5 truncate text-sm font-medium text-ink-1"
                 >
                   <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      background: on ? accent : 'rgba(255,255,255,0.22)',
-                      boxShadow: on ? `0 0 7px ${accent}` : undefined,
-                    }}
+                    className={`pd-lamp ${
+                      pill.tone === 'warn'
+                        ? 'pd-lamp-warn'
+                        : pill.tone === 'success'
+                          ? 'pd-lamp-live'
+                          : ''
+                    }`}
                   />
-                  {laneLabel[lane]}
+                  {pill.message}
                 </span>
-              );
-            })}
+              ))}
+              {agentFeedback ? (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="flex max-w-full items-center gap-1.5 truncate text-sm font-medium text-ink-1"
+                >
+                  <span className="pd-lamp pd-lamp-warn" />
+                  {agentFeedback}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+              {(Object.keys(laneLabel) as Array<keyof typeof laneLabel>).map((lane) => {
+                const on = livePlaying && liveLaneActivity[lane];
+                return (
+                  <span
+                    key={lane}
+                    title={`${laneLabel[lane]} · ${on ? 'sounding' : 'silent'}`}
+                    className={`flex items-center gap-1.5 text-label uppercase ${on ? 'text-ink-1' : 'text-ink-3'}`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full transition-opacity"
+                      style={{
+                        background: laneLamp[lane],
+                        opacity: on ? 1 : 0.35,
+                      }}
+                    />
+                    {laneLabel[lane]}
+                  </span>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {recNote ? (
-        <p role="status" className="px-1 font-mono text-[11px] text-muted">
+        <p role="status" className="px-1 text-sm text-ink-2">
           {recNote}
         </p>
       ) : null}

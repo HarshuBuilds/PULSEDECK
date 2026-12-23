@@ -9,7 +9,6 @@ import {
   RHYTHM_DIFFICULTIES,
   RHYTHM_DIFFICULTY_ORDER,
   RHYTHM_KEYS,
-  RHYTHM_LANE_COLORS,
   buildRhythmBarChart,
   hitWindowsFor,
   judgeHitDelta,
@@ -52,6 +51,153 @@ interface Ring {
   life: number;
   col: string;
   grow: number;
+}
+
+/** The handful of theme colours the canvas paints with. */
+interface StagePalette {
+  ink1: string;
+  ink2: string;
+  ink3: string;
+  hairline: string;
+  live: string;
+  warn: string;
+  danger: string;
+}
+
+const FALLBACK_PALETTE: StagePalette = {
+  ink1: '#f2f3f7',
+  ink2: '#a8adba',
+  ink3: '#7b818f',
+  hairline: '#21242c',
+  live: '#3ddc97',
+  warn: '#e5b04f',
+  danger: '#ff5d52',
+};
+
+/**
+ * Canvas cannot read CSS variables, so the skin is sampled when the game mounts.
+ * Read from the mounted canvas, not the root: the light (lo-fi) skin keeps its
+ * ink ramp dark on the page and re-declares it light inside a panel.
+ */
+function readStagePalette(element: Element | null): StagePalette {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return FALLBACK_PALETTE;
+  const computed = getComputedStyle(element ?? document.documentElement);
+  const read = (name: string, fallback: string) =>
+    computed.getPropertyValue(name).trim() || fallback;
+  return {
+    ink1: read('--ink-1', FALLBACK_PALETTE.ink1),
+    ink2: read('--ink-2', FALLBACK_PALETTE.ink2),
+    ink3: read('--ink-3', FALLBACK_PALETTE.ink3),
+    hairline: read('--hairline', FALLBACK_PALETTE.hairline),
+    live: read('--signal-live', FALLBACK_PALETTE.live),
+    warn: read('--signal-warn', FALLBACK_PALETTE.warn),
+    danger: read('--signal-danger', FALLBACK_PALETTE.danger),
+  };
+}
+
+/** A theme colour at an alpha, so the canvas can fade one token instead of inventing shades. */
+function withAlpha(color: string, alpha: number): string {
+  const a = Math.max(0, Math.min(1, alpha));
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!match) return color;
+  let hex = match[1] ?? '';
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((channel) => channel + channel)
+      .join('');
+  }
+  const value = parseInt(hex, 16);
+  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${a})`;
+}
+
+function roundedRectPath(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+}
+
+type JudgmentTone = 'live' | 'warn' | 'danger';
+
+const TONE_TEXT: Record<JudgmentTone, string> = {
+  live: 'text-live',
+  warn: 'text-warn',
+  danger: 'text-danger',
+};
+
+interface HudState {
+  score: number;
+  combo: number;
+  accuracy: string;
+  hype: number;
+  tier: number;
+  judgment: string;
+  judgmentTone: JudgmentTone;
+  judgmentSeq: number;
+  banner: string;
+}
+
+const EMPTY_HUD: HudState = {
+  score: 0,
+  combo: 0,
+  accuracy: '—',
+  hype: 0,
+  tier: 0,
+  judgment: '',
+  judgmentTone: 'live',
+  judgmentSeq: 0,
+  banner: '',
+};
+
+/** The one authored moment: a judgement lands at display tier and fades away. */
+function JudgmentOverlay({
+  text,
+  tone,
+  banner,
+  seq,
+}: {
+  text: string;
+  tone: JudgmentTone;
+  banner: string;
+  seq: number;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!seq) {
+      setVisible(false);
+      return;
+    }
+    setVisible(true);
+    const timer = window.setTimeout(() => setVisible(false), 480);
+    return () => window.clearTimeout(timer);
+  }, [seq]);
+
+  if (!seq || !text) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center transition-opacity duration-[400ms] ease-out motion-reduce:transition-none ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      <span className={`pd-display ${TONE_TEXT[tone]}`}>{text}</span>
+      {banner ? <span className="text-sm tabular-nums text-ink-2">{banner}</span> : null}
+    </div>
+  );
 }
 
 export interface PlayAlongGameProps {
@@ -104,6 +250,8 @@ export function PlayAlongGame({
   const flashRef = useRef<number[]>([0, 0, 0, 0, 0, 0]);
   const heldRef = useRef<boolean[]>([false, false, false, false, false, false]);
   const shakeRef = useRef(0);
+  const paletteRef = useRef<StagePalette>(FALLBACK_PALETTE);
+  const reducedMotionRef = useRef(false);
   const statsRef = useRef({
     score: 0,
     combo: 0,
@@ -115,15 +263,7 @@ export function PlayAlongGame({
     hype: 0,
   });
 
-  const [hudStats, setHudStats] = useState({
-    score: 0,
-    combo: 0,
-    accuracy: '—',
-    hype: 0,
-    tier: 0,
-    judgment: '',
-    banner: '',
-  });
+  const [hudStats, setHudStats] = useState<HudState>(EMPTY_HUD);
   const [heldKeys, setHeldKeys] = useState<boolean[]>([false, false, false, false, false, false]);
   const [difficulty, setDifficulty] = useState<RhythmDifficulty>('club');
   const [practiceRate, setPracticeRate] = useState(1);
@@ -179,6 +319,18 @@ export function PlayAlongGame({
     onJudge,
   };
 
+  /** Decorative motion (shake, sparks) is opt-out; the notes keep falling regardless. */
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionRef.current = query.matches;
+    const onChange = () => {
+      reducedMotionRef.current = query.matches;
+    };
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
   /** One score submit per run; transport stop and a difficulty change can both fire. */
   const runSubmittedRef = useRef(false);
 
@@ -198,7 +350,7 @@ export function PlayAlongGame({
     chartedIdsRef.current.clear();
     lastSentHypeRef.current = 0;
     onHypeChange?.(0);
-    setHudStats({ score: 0, combo: 0, accuracy: '—', hype: 0, tier: 0, judgment: '', banner: '' });
+    setHudStats(EMPTY_HUD);
   };
 
   /** Store the finished run for this song and difficulty. */
@@ -240,6 +392,7 @@ export function PlayAlongGame({
   }, [playing, onHypeChange]);
 
   const triggerBurst = (lane: number, grade: HitGrade, tier: number) => {
+    if (reducedMotionRef.current) return;
     const cv = canvasRef.current;
     if (!cv) return;
     const w = cv.clientWidth || 360;
@@ -247,7 +400,8 @@ export function PlayAlongGame({
     const lw = w / 6;
     const x = lane * lw + lw / 2;
     const y = h - 18;
-    const col = RHYTHM_LANE_COLORS[lane] ?? accent;
+    const pal = paletteRef.current;
+    const col = grade === 'good' ? pal.warn : pal.live;
     const count = (grade === 'perfect' ? 14 : grade === 'great' ? 9 : 5) + tier * 4;
     for (let i = 0; i < count; i += 1) {
       const a = -Math.PI * (0.1 + Math.random() * 0.8);
@@ -258,7 +412,7 @@ export function PlayAlongGame({
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v,
         life: 1,
-        col: Math.random() < 0.3 ? '#ffffff' : col,
+        col: Math.random() < 0.3 ? pal.ink1 : col,
         size: 1.5 + Math.random() * 2.5,
       });
     }
@@ -267,7 +421,7 @@ export function PlayAlongGame({
       y,
       r: 6,
       life: 1,
-      col: grade === 'perfect' ? '#ffffff' : col,
+      col,
       grow: 100 + tier * 35,
     });
     if (sparksRef.current.length > 360) {
@@ -318,9 +472,11 @@ export function PlayAlongGame({
     if (tier > beforeTier) {
       const def = COMBO_TIERS[Math.max(0, tier - 1)];
       banner = `${s.combo} COMBO · ${def?.name ?? 'HOT'} · ×${1 + tier}`;
-      shakeRef.current = 0.25;
+      shakeRef.current = reducedMotionRef.current ? 0 : 0.25;
       s.hype = Math.min(100, s.hype + 15);
-      for (let i = 0; i < 6; i += 1) triggerBurst(i, 'perfect', tier);
+      if (!reducedMotionRef.current) {
+        for (let i = 0; i < 6; i += 1) triggerBurst(i, 'perfect', tier);
+      }
     }
 
     const judged = s.perfect + s.great + s.good + s.miss;
@@ -333,7 +489,9 @@ export function PlayAlongGame({
       hype: s.hype,
       tier,
       judgment: `${grade.toUpperCase()}${s.combo > 4 ? ` ×${s.combo}` : ''}`,
-      banner: banner || prev.banner,
+      judgmentTone: grade === 'good' ? 'warn' : 'live',
+      judgmentSeq: prev.judgmentSeq + 1,
+      banner,
     }));
   };
 
@@ -417,6 +575,9 @@ export function PlayAlongGame({
     let songBarSeq = 0;
     let barStartSec = 0;
 
+    // The canvas paints tokens, not hues: sample the active skin once here.
+    paletteRef.current = readStagePalette(canvasRef.current);
+
     /** Bar index in the song, 0-based, walked across the real section lengths. */
     const sectionForBar = (bar: number, sections: { bars: number }[]): number => {
       let cursor = 0;
@@ -496,7 +657,10 @@ export function PlayAlongGame({
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
 
-      if (shakeRef.current > 0) {
+      const pal = paletteRef.current;
+      const reduced = reducedMotionRef.current;
+
+      if (!reduced && shakeRef.current > 0) {
         const k = shakeRef.current * 10;
         c.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k);
         shakeRef.current = Math.max(0, shakeRef.current - 0.02);
@@ -506,36 +670,38 @@ export function PlayAlongGame({
       const hitY = h - 18;
       const s = statsRef.current;
       const tier = tierForCombo(s.combo);
+      const gradeTone = (grade: HitGrade) => (grade === 'good' ? pal.warn : pal.live);
 
-      // Lanes
+      // Lane tint: held or just-hit warms by 4% ink, never a hue.
       for (let i = 0; i < 6; i += 1) {
-        const x = i * lw;
-        const grad = c.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, 'rgba(10,16,26,0)');
-        grad.addColorStop(1, 'rgba(10,16,26,0.65)');
-        c.fillStyle = grad;
-        c.fillRect(x + 1, 0, lw - 2, h);
-
         const fl = flashRef.current[i] ?? 0;
-        if (fl > 0) {
-          c.fillStyle = RHYTHM_LANE_COLORS[i]!;
-          c.globalAlpha = fl * 0.24;
-          c.fillRect(x + 1, 0, lw - 2, h);
-          c.globalAlpha = 1;
-          flashRef.current[i] = Math.max(0, fl - 0.08);
+        const tint = Math.max(heldRef.current[i] ? 1 : 0, fl);
+        if (tint > 0) {
+          c.fillStyle = withAlpha(pal.ink1, 0.04 * tint);
+          c.fillRect(i * lw, 0, lw, h);
         }
+        if (fl > 0) flashRef.current[i] = Math.max(0, fl - 0.08);
       }
 
-      // Hit line & receptors
-      c.fillStyle = 'rgba(223,246,255,0.85)';
-      c.fillRect(0, hitY, w, 2);
+      // Lane separators, with a stronger divider between the two hands.
+      c.fillStyle = pal.hairline;
+      for (let i = 1; i < 6; i += 1) {
+        if (i === 3) continue;
+        c.fillRect(Math.round(i * lw), 0, 1, h);
+      }
+      c.fillStyle = withAlpha(pal.ink1, 0.18);
+      c.fillRect(Math.round(3 * lw) - 1, 0, 2, h);
+
+      // Receptors, then the hit line.
+      c.lineWidth = 1;
+      c.strokeStyle = pal.ink3;
       for (let i = 0; i < 6; i += 1) {
-        c.strokeStyle = RHYTHM_LANE_COLORS[i]!;
-        c.globalAlpha = heldRef.current[i] ? 1 : 0.45;
-        c.lineWidth = 2;
-        c.strokeRect(i * lw + lw * 0.16, hitY - 7, lw * 0.68, 14);
+        c.globalAlpha = heldRef.current[i] ? 1 : 0.6;
+        c.strokeRect(i * lw + lw * 0.16 + 0.5, hitY - 7.5, lw * 0.68 - 1, 14);
         c.globalAlpha = 1;
       }
+      c.fillStyle = withAlpha(pal.ink1, 0.5);
+      c.fillRect(0, hitY, w, 2);
 
       // Falling notes
       let missed = false;
@@ -544,7 +710,7 @@ export function PlayAlongGame({
         if (!note.state && dt < -hitWindowsFor(state.difficulty).good) {
           note.state = 'miss';
           s.miss += 1;
-          if (s.combo >= 10) shakeRef.current = 0.35;
+          if (s.combo >= 10) shakeRef.current = reduced ? 0 : 0.35;
           s.combo = 0;
           s.hype = Math.max(0, s.hype - 4);
           engine.playHitSfx('miss');
@@ -560,72 +726,65 @@ export function PlayAlongGame({
         const y = hitY - (dt / TRAVEL_SEC) * hitY;
         const x = note.lane * lw + lw * 0.14;
         const nw = lw * 0.72;
-        const col = RHYTHM_LANE_COLORS[note.lane]!;
 
         if (note.state && note.state !== 'miss') {
           const k = (now - note.judgedAt) / 0.35;
-          c.globalAlpha = Math.max(0, 1 - k);
-          c.fillStyle = '#ffffff';
-          c.fillRect(x - k * 8, hitY - 7 - k * 8, nw + k * 16, 14 + k * 16);
-          c.globalAlpha = 1;
+          const grow = k * 8;
+          c.fillStyle = withAlpha(gradeTone(note.state), 0.5 * (1 - k));
+          roundedRectPath(c, x - grow, hitY - 7 - grow, nw + grow * 2, 14 + grow * 2, 3);
+          c.fill();
           continue;
         }
 
         if (tier >= 3 && !note.state) {
           const trail = c.createLinearGradient(0, y - 54, 0, y);
-          trail.addColorStop(0, 'rgba(0,0,0,0)');
-          trail.addColorStop(1, col);
-          c.globalAlpha = 0.35;
+          trail.addColorStop(0, withAlpha(pal.ink1, 0));
+          trail.addColorStop(1, withAlpha(pal.ink1, 0.18));
           c.fillStyle = trail;
           c.fillRect(x + nw * 0.2, y - 54, nw * 0.6, 50);
-          c.globalAlpha = 1;
         }
 
-        c.globalAlpha = note.state === 'miss' ? 0.25 : 1;
-        c.fillStyle = col;
-        c.fillRect(x, y - 7, nw, 14);
-        c.fillStyle = 'rgba(255,255,255,0.55)';
-        c.fillRect(x, y - 7, nw, 3);
+        c.globalAlpha = note.state === 'miss' ? 0.22 : 1;
+        c.fillStyle = withAlpha(pal.ink1, 0.92);
+        roundedRectPath(c, x, y - 7, nw, 14, 3);
+        c.fill();
+        c.fillStyle = pal.ink1;
+        c.fillRect(x + 2, y - 7, Math.max(0, nw - 4), 2);
         c.globalAlpha = 1;
       }
 
-      // Sparks & rings
-      for (let i = ringsRef.current.length - 1; i >= 0; i -= 1) {
-        const r = ringsRef.current[i]!;
-        r.r += r.grow * fdt;
-        r.life -= fdt * 2.4;
-        if (r.life <= 0) {
-          ringsRef.current.splice(i, 1);
-          continue;
+      // Sparks & rings — the only motion the game adds on top of the fall.
+      if (!reduced) {
+        for (let i = ringsRef.current.length - 1; i >= 0; i -= 1) {
+          const r = ringsRef.current[i]!;
+          r.r += r.grow * fdt;
+          r.life -= fdt * 2.4;
+          if (r.life <= 0) {
+            ringsRef.current.splice(i, 1);
+            continue;
+          }
+          c.globalAlpha = r.life;
+          c.strokeStyle = r.col;
+          c.lineWidth = 2 + r.life * 2.5;
+          c.beginPath();
+          c.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          c.stroke();
         }
-        c.globalAlpha = r.life;
-        c.strokeStyle = r.col;
-        c.lineWidth = 2 + r.life * 2.5;
-        c.beginPath();
-        c.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-        c.stroke();
-      }
-      for (let i = sparksRef.current.length - 1; i >= 0; i -= 1) {
-        const p = sparksRef.current[i]!;
-        p.x += p.vx * fdt;
-        p.y += p.vy * fdt;
-        p.vy += 360 * fdt;
-        p.life -= fdt * 1.6;
-        if (p.life <= 0) {
-          sparksRef.current.splice(i, 1);
-          continue;
+        for (let i = sparksRef.current.length - 1; i >= 0; i -= 1) {
+          const p = sparksRef.current[i]!;
+          p.x += p.vx * fdt;
+          p.y += p.vy * fdt;
+          p.vy += 360 * fdt;
+          p.life -= fdt * 1.6;
+          if (p.life <= 0) {
+            sparksRef.current.splice(i, 1);
+            continue;
+          }
+          c.globalAlpha = p.life;
+          c.fillStyle = p.col;
+          c.fillRect(p.x, p.y, p.size, p.size);
         }
-        c.globalAlpha = p.life;
-        c.fillStyle = p.col;
-        c.fillRect(p.x, p.y, p.size, p.size);
-      }
-      c.globalAlpha = 1;
-
-      if (!state.playing) {
-        c.fillStyle = 'rgba(223,246,255,0.82)';
-        c.font = '600 12px "JetBrains Mono", monospace';
-        c.textAlign = 'center';
-        c.fillText('PRESS PLAY, THEN HIT NOTES WITH S D F J K L', w / 2, h * 0.46);
+        c.globalAlpha = 1;
       }
 
       s.hype = Math.max(0, s.hype - 0.04);
@@ -647,67 +806,79 @@ export function PlayAlongGame({
           hype: s.hype,
           tier: 0,
           judgment: 'MISS',
+          judgmentTone: 'danger',
+          judgmentSeq: prev.judgmentSeq + 1,
+          banner: '',
         }));
       }
     };
 
     raf = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(raf);
+    // `accent` re-samples the canvas palette when the persona skin changes.
   }, [engine, accent]);
+
+  const bestLine = best
+    ? `BEST ${formatScore(best.score)} · ${formatAccuracy(best.accuracy)} · ${best.plays} ${
+        best.plays === 1 ? 'run' : 'runs'
+      }`
+    : 'BEST —';
 
   return (
     <div
-      className="flex flex-col gap-2 rounded-xl border border-white/[0.14] bg-[#06080f]/94 p-3 shadow-2xl backdrop-blur-md"
+      className="pd-panel flex flex-col gap-3 p-3 sm:p-4"
       role="region"
       aria-label="Play-along rhythm game"
       data-song-key={songKey}
       data-difficulty={difficulty}
     >
-      <div className="flex flex-wrap items-center gap-3.5 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-300">
-        <span>
-          SCORE <strong className="tabular-nums text-white">{hudStats.score.toLocaleString('en-US')}</strong>
-        </span>
-        <span>
-          COMBO{' '}
-          <strong className="tabular-nums" style={{ color: accent }}>
-            {hudStats.combo}
-            {hudStats.tier > 0 ? ` ×${1 + hudStats.tier}` : ''}
-          </strong>
-        </span>
-        <span>
-          ACC <strong className="tabular-nums text-white">{hudStats.accuracy}</strong>
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="text-zinc-400">HYPE</span>
-          <div className="h-2 w-20 overflow-hidden rounded-full bg-white/10">
+      <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span
+            className="pd-num-lg tabular-nums"
+            aria-label={`Score ${hudStats.score.toLocaleString('en-US')}`}
+          >
+            {hudStats.score.toLocaleString('en-US')}
+          </span>
+          <span className="pd-num tabular-nums text-ink-2" aria-label={`Combo ${hudStats.combo}`}>
+            ×{hudStats.combo}
+          </span>
+        </div>
+        <div className="ml-auto flex items-center gap-3">
+          <span
+            className="pd-num tabular-nums text-ink-2"
+            title="Accuracy"
+            aria-label={`Accuracy ${hudStats.accuracy}`}
+          >
+            {hudStats.accuracy}
+          </span>
+          <div
+            className="h-[3px] w-16 max-w-[96px] overflow-hidden rounded-full bg-ink-1/10 sm:w-24"
+            title={`Hype ${Math.round(hudStats.hype)}%`}
+            aria-hidden="true"
+          >
             <div
-              className="h-full transition-all"
-              style={{ width: `${Math.round(hudStats.hype)}%`, background: accent }}
+              className="h-full rounded-full bg-accent transition-all motion-reduce:transition-none"
+              style={{ width: `${Math.round(hudStats.hype)}%` }}
             />
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close play-along game"
+            className="flex h-8 w-8 items-center justify-center rounded-control text-ink-2 transition-colors hover:bg-ink-1/5 hover:text-ink-1"
+          >
+            <X size={16} />
+          </button>
         </div>
-        {hudStats.judgment ? (
-          <span className="rounded-md bg-white/12 px-2 py-0.5 text-[10px] font-semibold text-white">
-            {hudStats.judgment}
-          </span>
-        ) : null}
-        {hudStats.banner ? (
-          <span className="text-[10px] font-bold" style={{ color: accent }}>
-            {hudStats.banner}
-          </span>
-        ) : null}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close play-along game"
-          className="ml-auto flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
-        >
-          <X size={13} />
-        </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-400">
-        <div role="group" aria-label="Play-along difficulty" className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <div
+          role="group"
+          aria-label="Play-along difficulty"
+          className="inline-flex h-7 items-stretch overflow-hidden rounded-control bg-surface-well ring-1 ring-hairline ring-inset"
+        >
           {RHYTHM_DIFFICULTY_ORDER.map((id) => {
             const spec = RHYTHM_DIFFICULTIES[id];
             const active = difficulty === id;
@@ -718,19 +889,18 @@ export function PlayAlongGame({
                 aria-pressed={active}
                 title={`${spec.label} · ${spec.blurb} · ×${spec.scoreMultiplier} score`}
                 onClick={() => pickDifficulty(id)}
-                className="h-7 rounded-md border px-2 text-[10px] font-semibold uppercase transition-colors"
-                style={{
-                  borderColor: active ? `${accent}99` : 'rgba(255,255,255,0.14)',
-                  background: active ? `${accent}2a` : 'rgba(255,255,255,0.03)',
-                  color: active ? '#ffffff' : '#a1a1aa',
-                }}
+                className={`h-full px-2.5 text-sm font-medium transition-colors ${
+                  active ? 'bg-surface-raised text-ink-1' : 'text-ink-2 hover:text-ink-1'
+                }`}
               >
                 {spec.label}
               </button>
             );
           })}
         </div>
-        <span className="text-zinc-400">{RHYTHM_DIFFICULTIES[difficulty].blurb}</span>
+        <span className="hidden text-sm text-ink-3 sm:inline">
+          {RHYTHM_DIFFICULTIES[difficulty].blurb}
+        </span>
         <button
           type="button"
           onClick={() =>
@@ -742,55 +912,61 @@ export function PlayAlongGame({
           }
           aria-pressed={loopSection}
           title="Repeat the section the game started in"
-          className="h-7 rounded-md border px-2 text-[10px] font-medium uppercase transition-colors"
-          style={{
-            borderColor: loopSection ? `${accent}99` : 'rgba(255,255,255,0.14)',
-            backgroundColor: loopSection ? `${accent}22` : 'transparent',
-            color: loopSection ? '#ffffff' : '#a1a1aa',
-          }}
+          className={`h-7 rounded-control px-2.5 text-sm font-medium transition-colors ${
+            loopSection ? 'bg-ink-1/5 text-ink-1' : 'text-ink-2 hover:bg-ink-1/5 hover:text-ink-1'
+          }`}
         >
-          Loop section
+          Loop
         </button>
-        <span className="text-zinc-500">Speed</span>
-        {[1, 0.85, 0.7].map((rate) => (
-          <button
-            key={rate}
-            type="button"
-            onClick={() => pickPracticeRate(rate)}
-            aria-pressed={practiceRate === rate}
-            title={`Practice at ${Math.round(rate * 100)}% tempo`}
-            className="h-7 rounded-md border px-2 text-[10px] font-medium uppercase transition-colors"
-            style={{
-              borderColor: practiceRate === rate ? `${accent}99` : 'rgba(255,255,255,0.14)',
-              backgroundColor: practiceRate === rate ? `${accent}22` : 'transparent',
-              color: practiceRate === rate ? '#ffffff' : '#a1a1aa',
-            }}
-          >
-            {Math.round(rate * 100)}%
-          </button>
-        ))}
+        <span className="text-sm text-ink-3">Speed</span>
+        {[1, 0.85, 0.7].map((rate) => {
+          const active = practiceRate === rate;
+          return (
+            <button
+              key={rate}
+              type="button"
+              onClick={() => pickPracticeRate(rate)}
+              aria-pressed={active}
+              title={`Practice at ${Math.round(rate * 100)}% tempo`}
+              className={`pd-num h-7 rounded-control px-2 transition-colors ${
+                active ? 'bg-ink-1/5 text-ink-1' : 'text-ink-2 hover:bg-ink-1/5 hover:text-ink-1'
+              }`}
+            >
+              {Math.round(rate * 100)}%
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={() => void connectMidi()}
           title={midiStatus ?? 'Play the lanes from a MIDI keyboard'}
-          className="h-7 rounded-md border border-white/15 px-2 text-[10px] font-medium uppercase text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+          className={`h-7 rounded-control px-2.5 text-sm font-medium transition-colors ${
+            midiStatus ? 'bg-ink-1/5 text-ink-1' : 'text-ink-2 hover:bg-ink-1/5 hover:text-ink-1'
+          }`}
         >
           {midiStatus ? 'MIDI on' : 'MIDI'}
         </button>
-        <span className="ml-auto tabular-nums text-zinc-300">
-          {best
-            ? `BEST ${formatScore(best.score)} · ${formatAccuracy(best.accuracy)} · ${best.plays} ${
-                best.plays === 1 ? 'run' : 'runs'
-              }`
-            : 'BEST —'}
-        </span>
+        <span className="ml-auto text-sm tabular-nums text-ink-2">{bestLine}</span>
       </div>
 
-      <canvas ref={canvasRef} className="h-[180px] w-full rounded-lg border border-white/[0.06] bg-[#03050a]" />
+      <div className="pd-well relative h-[160px] overflow-hidden rounded-card sm:h-[180px]">
+        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+        {!playing ? (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center">
+            <p className="pd-body">The booth is waiting.</p>
+            <p className="text-sm text-ink-2">Press play, then hit S D F J K L.</p>
+          </div>
+        ) : null}
+        <JudgmentOverlay
+          text={hudStats.judgment}
+          tone={hudStats.judgmentTone}
+          banner={hudStats.banner}
+          seq={hudStats.judgmentSeq}
+        />
+      </div>
 
       <div className="grid grid-cols-6 gap-1.5">
         {RHYTHM_KEYS.map((keyChar, index) => {
-          const col = RHYTHM_LANE_COLORS[index]!;
           const isHeld = heldKeys[index];
           return (
             <button
@@ -802,15 +978,14 @@ export function PlayAlongGame({
               }}
               onPointerUp={() => releaseLane(index)}
               onPointerLeave={() => releaseLane(index)}
-              className="flex h-11 touch-none select-none flex-col items-center justify-center rounded-lg border font-mono text-[11px] uppercase transition-colors"
-              style={{
-                borderColor: isHeld ? col : `${col}66`,
-                background: isHeld ? `${col}38` : 'rgba(255,255,255,0.04)',
-                color: isHeld ? '#ffffff' : col,
-              }}
+              className={`flex min-h-11 touch-none select-none flex-col items-center justify-center gap-0.5 rounded-control border transition-colors ${
+                isHeld
+                  ? 'border-live bg-surface-raised'
+                  : 'border-hairline bg-transparent hover:bg-ink-1/5'
+              }`}
             >
-              <span className="font-bold">{laneLabels[index] ?? '·'}</span>
-              <kbd className="text-[9px] opacity-80">{keyChar.toUpperCase()}</kbd>
+              <span className="text-sm font-semibold text-ink-1">{laneLabels[index] ?? '·'}</span>
+              <kbd className="pd-num text-ink-3">{keyChar.toUpperCase()}</kbd>
             </button>
           );
         })}
