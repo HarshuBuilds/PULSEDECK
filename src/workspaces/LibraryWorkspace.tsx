@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Check, Flame, Play, SlidersHorizontal } from 'lucide-react';
 import type { HookVoice } from '../audio/voices/metallicHook';
 import type { Titan808Params } from '../audio/voices/titan808';
@@ -55,6 +56,8 @@ export function LibraryWorkspace({
   onHookVoice,
 }: LibraryWorkspaceProps) {
   const activeVoice = VOICES.find((voice) => voice.id === hookVoice) ?? VOICES[0];
+  const [pendingLoad, setPendingLoad] = useState<number | null>(null);
+  const pendingDeck = pendingLoad !== null ? STARTER_PRESETS[pendingLoad] : null;
 
   return (
     <div className="space-y-4">
@@ -100,14 +103,15 @@ export function LibraryWorkspace({
                 <p className="pd-num-lg mt-1 text-ink-1">
                   {entry.project.bpm} BPM · {getScale(entry.project.scale).label}
                 </p>
-                <p className="pd-num text-ink-2">
+                <p className="pd-num text-body text-ink-1">
                   {bars} bars · {hits} hits
                 </p>
 
                 <button
                   type="button"
-                  onClick={() => onLoadPreset(index)}
+                  onClick={() => setPendingLoad(index)}
                   aria-pressed={active}
+                  disabled={active}
                   className={`pd-btn pd-btn-secondary mt-3 w-full ${active ? 'text-accent-soft' : ''}`}
                 >
                   {active ? <Check size={14} aria-hidden /> : <Play size={14} aria-hidden />}
@@ -117,6 +121,35 @@ export function LibraryWorkspace({
             );
           })}
         </div>
+
+        {pendingDeck ? (
+          <div className="pd-well mt-3 flex flex-wrap items-center gap-2 p-3">
+            <p className="pd-body min-w-0 flex-1 text-ink-1">
+              Load “{pendingDeck.project.title}”? It replaces the open song, and Undo cannot
+              bring that song back.
+            </p>
+            <span className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const index = pendingLoad;
+                  setPendingLoad(null);
+                  if (index !== null) onLoadPreset(index);
+                }}
+                className="pd-btn pd-btn-secondary"
+              >
+                Replace song
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingLoad(null)}
+                className="pd-btn pd-btn-ghost"
+              >
+                Cancel
+              </button>
+            </span>
+          </div>
+        ) : null}
       </section>
 
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
@@ -134,6 +167,13 @@ export function LibraryWorkspace({
                 Press <span className="font-semibold text-ink-1">Keep</span> on a lane in the
                 studio to store its pattern here, and the agent can offer it back as taste memory.
               </p>
+              <button
+                type="button"
+                onClick={() => onSelectTrack('drums')}
+                className="pd-btn pd-btn-ghost mt-2"
+              >
+                Go to Studio lanes
+              </button>
             </div>
           ) : (
             <ul className="mt-2 flex flex-col">
