@@ -144,6 +144,8 @@ export function GhostProducerPanel({
     return () => window.clearInterval(timer);
   }, []);
 
+  const latestEvent = events.length > 0 ? events[events.length - 1] : null;
+
   const statusText =
     paused
       ? 'Paused by you'
@@ -317,7 +319,12 @@ export function GhostProducerPanel({
               </p>
             </div>
           ) : (
-            <ol aria-live="polite" aria-busy={busy} className="space-y-1">
+            <p role="status" aria-live="polite" className="sr-only">
+              {latestEvent
+                ? `Latest operation: ${latestEvent.label} — ${STATUS_LABEL[latestEvent.status]}`
+                : ''}
+            </p>
+            <ol aria-busy={busy} className="space-y-1">
               {[...events].reverse().map((event) => {
                 const open = openId === event.id;
                 const seconds = Math.max(0, Math.round((now - event.at) / 1000));
