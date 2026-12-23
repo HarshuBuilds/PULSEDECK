@@ -1,0 +1,223 @@
+{
+  "id": "10-voltage",
+  "title": "VOLTAGE",
+  "style": "phonk_rig",
+  "bpm": 152,
+  "meter": "4/4",
+  "key": "F#_minor",
+  "seed": 5010,
+  "notes": "Title track: everything at once — trap drums, 808, acid, supersaw, cowbell, pluck, distortion power chords and atmos pad.",
+  "harmony": {
+    "progression": [
+      0,
+      2,
+      5,
+      6
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Charge",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "bass",
+        "pad",
+        "cowbell"
+      ]
+    },
+    {
+      "name": "Build",
+      "bars": 7,
+      "energy": 0.66,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "cowbell",
+        "acid",
+        "saw"
+      ]
+    },
+    {
+      "name": "Surge",
+      "bars": 9,
+      "energy": 0.93,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "cowbell",
+        "acid",
+        "saw",
+        "pluck",
+        "guitar"
+      ]
+    },
+    {
+      "name": "Overload",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "pad",
+        "saw",
+        "pluck",
+        "lead",
+        "cowbell"
+      ],
+      "progression": [
+        5,
+        6,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "Voltage Drop",
+      "bars": 12,
+      "energy": 0.97,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "cowbell",
+        "acid",
+        "saw",
+        "pluck",
+        "guitar",
+        "lead"
+      ]
+    },
+    {
+      "name": "Discharge",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "bass",
+        "pad",
+        "cowbell"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.8,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "TITAN 808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.72,
+      "volume": 0.9,
+      "pan": 0,
+      "reverbSend": 0.06
+    },
+    {
+      "id": "acid",
+      "name": "ACID 303",
+      "role": "bass",
+      "instrumentId": "acid_303",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.3,
+      "volume": 0.68,
+      "pan": -0.36,
+      "reverbSend": 0.18
+    },
+    {
+      "id": "saw",
+      "name": "SUPERSAW",
+      "role": "keys",
+      "instrumentId": "supersaw",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.66,
+      "pan": 0.34,
+      "reverbSend": 0.28
+    },
+    {
+      "id": "cowbell",
+      "name": "808 COWBELL",
+      "role": "melody",
+      "instrumentId": "tr808_cowbell",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.3,
+      "volume": 0.58,
+      "pan": 0.44,
+      "reverbSend": 0.28
+    },
+    {
+      "id": "pluck",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.28,
+      "volume": 0.56,
+      "pan": -0.18,
+      "reverbSend": 0.28
+    },
+    {
+      "id": "lead",
+      "name": "SUPERSAW LEAD",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.7,
+      "pan": 0.12,
+      "reverbSend": 0.2
+    },
+    {
+      "id": "guitar",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.64,
+      "pan": -0.5,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.52,
+      "pan": 0.2,
+      "reverbSend": 0.44
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.52,
+    "sidechain": 0.4,
+    "swing": 0.02,
+    "transitions": true
+  },
+  "humanize": 0.28
+}

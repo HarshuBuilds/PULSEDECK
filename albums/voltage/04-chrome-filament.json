@@ -1,0 +1,197 @@
+{
+  "id": "04-chrome-filament",
+  "title": "CHROME FILAMENT",
+  "style": "rock_band",
+  "bpm": 150,
+  "meter": "4/4",
+  "key": "D_minor",
+  "seed": 4404,
+  "notes": "Riff-led rock band: twin guitars over a driving pick bass, organ pad and a lead guitar solo section.",
+  "harmony": {
+    "progression": [
+      0,
+      6,
+      5,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro Riff",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "organ"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.64,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Guitar Solo",
+      "bars": 8,
+      "energy": 0.78,
+      "parts": [
+        "gtr",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ],
+      "progression": [
+        5,
+        6,
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 8,
+      "energy": 0.96,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "strings",
+        "lead"
+      ]
+    },
+    {
+      "name": "Outro Riff",
+      "bars": 4,
+      "energy": 0.44,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "organ"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "gtr",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.58,
+      "volume": 0.78,
+      "pan": -0.42,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "gtr2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.64,
+      "pan": 0.4,
+      "reverbSend": 0.24
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.64,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.82,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "organ",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.3,
+      "volume": 0.56,
+      "pan": -0.18,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "strings",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.34,
+      "volume": 0.52,
+      "pan": 0.28,
+      "reverbSend": 0.4
+    },
+    {
+      "id": "lead",
+      "name": "LEAD GUITAR",
+      "role": "melody",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.8,
+      "pan": 0.14,
+      "reverbSend": 0.18
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14000,
+    "drive": 0.52,
+    "sidechain": 0.2,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.36
+}

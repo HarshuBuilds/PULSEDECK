@@ -1,0 +1,195 @@
+{
+  "id": "09-blue-hour-circuit",
+  "title": "BLUE HOUR CIRCUIT",
+  "style": "lofi_den",
+  "bpm": 118,
+  "meter": "6/8",
+  "key": "D_dorian",
+  "seed": 4909,
+  "notes": "Melodic 6/8 breather in D dorian: Rhodes chords, warm finger bass, a soft supersaw melody and a drifting pluck arp.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      6,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": true
+  },
+  "form": [
+    {
+      "name": "Dusk",
+      "bars": 5,
+      "energy": 0.4,
+      "parts": [
+        "keys",
+        "pad",
+        "bass"
+      ]
+    },
+    {
+      "name": "Circuit A",
+      "bars": 9,
+      "energy": 0.6,
+      "parts": [
+        "keys",
+        "pad",
+        "bass",
+        "drums",
+        "arp"
+      ]
+    },
+    {
+      "name": "Circuit B",
+      "bars": 9,
+      "energy": 0.84,
+      "parts": [
+        "keys",
+        "pad",
+        "bass",
+        "drums",
+        "arp",
+        "lead",
+        "counter"
+      ]
+    },
+    {
+      "name": "Drift",
+      "bars": 7,
+      "energy": 0.48,
+      "parts": [
+        "keys",
+        "pad",
+        "arp",
+        "lead"
+      ],
+      "progression": [
+        3,
+        6,
+        4,
+        0
+      ]
+    },
+    {
+      "name": "Circuit A'",
+      "bars": 9,
+      "energy": 0.94,
+      "parts": [
+        "keys",
+        "pad",
+        "bass",
+        "drums",
+        "arp",
+        "lead",
+        "counter"
+      ]
+    },
+    {
+      "name": "Dawn",
+      "bars": 5,
+      "energy": 0.38,
+      "parts": [
+        "keys",
+        "pad",
+        "bass",
+        "arp"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "name": "RHODES",
+      "role": "keys",
+      "instrumentId": "rhodes",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.66,
+      "pan": -0.3,
+      "reverbSend": 0.32
+    },
+    {
+      "id": "pad",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.56,
+      "pan": 0.24,
+      "reverbSend": 0.42
+    },
+    {
+      "id": "arp",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.3,
+      "volume": 0.54,
+      "pan": 0.38,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "bass",
+      "name": "FINGER BASS",
+      "role": "bass",
+      "instrumentId": "finger_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.6,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "shuffle",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.16
+    },
+    {
+      "id": "lead",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.42,
+      "volume": 0.66,
+      "pan": 0.12,
+      "reverbSend": 0.26
+    },
+    {
+      "id": "counter",
+      "name": "FM ANSWER",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "counter",
+      "octave": 0,
+      "density": 0.26,
+      "volume": 0.52,
+      "pan": -0.42,
+      "reverbSend": 0.34
+    }
+  ],
+  "mix": {
+    "space": "plate",
+    "filterHz": 12000,
+    "drive": 0.24,
+    "sidechain": 0.2,
+    "swing": 0.12,
+    "transitions": true
+  },
+  "humanize": 0.42
+}

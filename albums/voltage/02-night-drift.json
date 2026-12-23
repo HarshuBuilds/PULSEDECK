@@ -1,0 +1,180 @@
+{
+  "id": "02-night-drift",
+  "title": "NIGHT DRIFT",
+  "style": "trap_night",
+  "bpm": 132,
+  "meter": "3/4",
+  "key": "C_minor",
+  "seed": 4202,
+  "notes": "Triple-meter trap: hat rolls and a dark atmos pad over a slow 808, plucked answers in the hook.",
+  "harmony": {
+    "progression": [
+      0,
+      2,
+      5,
+      3
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 5,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "pad",
+        "pad2"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 9,
+      "energy": 0.62,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "pluck"
+      ]
+    },
+    {
+      "name": "Hook",
+      "bars": 9,
+      "energy": 0.88,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "pad2",
+        "pluck",
+        "lead"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 7,
+      "energy": 0.48,
+      "parts": [
+        "bass",
+        "pad",
+        "pad2",
+        "pluck",
+        "lead"
+      ],
+      "progression": [
+        5,
+        3,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "Hook II",
+      "bars": 10,
+      "energy": 0.95,
+      "parts": [
+        "drums",
+        "bass",
+        "pad",
+        "pad2",
+        "pluck",
+        "lead"
+      ]
+    },
+    {
+      "name": "Outro",
+      "bars": 6,
+      "energy": 0.4,
+      "parts": [
+        "bass",
+        "pad",
+        "pluck"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "drums",
+      "name": "TRAP DRUMS",
+      "role": "drums",
+      "instrumentId": "trap_drums",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.74,
+      "volume": 0.84,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "bass",
+      "name": "TITAN 808",
+      "role": "bass",
+      "instrumentId": "titan_808",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.58,
+      "volume": 0.9,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "pad",
+      "name": "ATMOS PAD",
+      "role": "pads",
+      "instrumentId": "atmos_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.5,
+      "volume": 0.58,
+      "pan": -0.28,
+      "reverbSend": 0.46
+    },
+    {
+      "id": "pad2",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.5,
+      "pan": 0.32,
+      "reverbSend": 0.4
+    },
+    {
+      "id": "pluck",
+      "name": "FM PLUCK",
+      "role": "melody",
+      "instrumentId": "fm_pluck",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.3,
+      "volume": 0.56,
+      "pan": 0.38,
+      "reverbSend": 0.3
+    },
+    {
+      "id": "lead",
+      "name": "SUPERSAW",
+      "role": "melody",
+      "instrumentId": "supersaw",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.38,
+      "volume": 0.68,
+      "pan": 0.14,
+      "reverbSend": 0.2
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 11000,
+    "drive": 0.42,
+    "sidechain": 0.3,
+    "swing": 0.08,
+    "transitions": true
+  },
+  "humanize": 0.32
+}
