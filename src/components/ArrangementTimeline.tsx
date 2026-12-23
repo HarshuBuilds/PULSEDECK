@@ -637,7 +637,7 @@ export function ArrangementTimeline({
                         aria-pressed={enabled}
                         aria-label={`${enabled ? 'Mute' : 'Enable'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
                         title={`${enabled ? 'Mute' : 'Unmute'} ${TRACK_FULL_LABEL[trackId]} in ${section.name}`}
-                        className={`flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
+                        className={`flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-control text-sm transition-colors hover:bg-ink-1/5 ${
                           enabled ? 'px-1.5 text-ink-1' : 'px-1 text-ink-3'
                         }`}
                       >
