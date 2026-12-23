@@ -395,12 +395,15 @@ export function ProjectsWorkspace({
                         ) : null}
                       </p>
                     )}
-                    <p className="pd-num truncate text-ink-3">
-                      {skin.short} · {entry.project.bpm} BPM · {formatWhen(entry.savedAt)}
+                    <p className="flex flex-wrap items-baseline gap-x-1.5 truncate text-sm text-ink-3">
+                      <span>{skin.short}</span>
+                      <span className="pd-num">{entry.project.bpm} BPM</span>
+                      <span aria-hidden>·</span>
+                      <span>{formatWhen(entry.savedAt)}</span>
                     </p>
                     {entry.diskPath ? (
                       <p
-                        className="pd-num flex items-center gap-1.5 truncate text-ink-3"
+                        className="flex items-center gap-1.5 truncate text-sm text-ink-3"
                         title={`Also saved as ${fileName(entry.diskPath)}`}
                       >
                         <HardDrive size={12} className="shrink-0" aria-hidden />
@@ -469,6 +472,7 @@ export function ProjectsWorkspace({
                   <button
                     type="button"
                     onClick={() => onOpen(entry)}
+                    aria-label={`Open ${entry.name}`}
                     className="pd-btn pd-btn-secondary ml-auto shrink-0"
                   >
                     Open
