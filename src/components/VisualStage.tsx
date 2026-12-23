@@ -614,6 +614,8 @@ export function VisualStage({
         data-stage-expanded={expanded ? 'true' : 'false'}
         onPointerMove={wakeChrome}
         onPointerDown={wakeChrome}
+        onKeyDown={wakeChrome}
+        onFocusCapture={wakeChrome}
         className={`deck-skin deck-panel overflow-hidden bg-surface-well ${
           expanded
             ? 'fixed inset-0 z-50 rounded-none'
@@ -786,18 +788,18 @@ export function VisualStage({
         {/* Bottom HUD: where the playhead is, what the agent said, which lanes are live. */}
         {expanded ? null : (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
-            <div className="flex shrink-0 flex-col gap-0.5">
-              <span className="text-sm font-medium text-ink-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-medium text-ink-1">
                 {livePlaying ? `${liveSectionName} · bar ${liveBar}/${liveSectionBars}` : title}
               </span>
-              <span className="text-num tabular-nums text-ink-2">
+              <span className="truncate text-num tabular-nums text-ink-2">
                 {livePlaying
                   ? `beat ${beat}/${beatsInBar} · step ${String(Math.max(0, liveStep) + 1).padStart(2, '0')}/${stepsInBar} · ${liveTotalBars} bars`
                   : `${liveTotalBars} bars · ready`}
               </span>
             </div>
 
-            <div className="flex min-w-0 flex-col items-center gap-1">
+            <div className="flex min-w-0 shrink flex-col items-center gap-1">
               {pills.map((pill) => (
                 <span
                   key={pill.id}
