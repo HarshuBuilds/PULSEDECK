@@ -1,0 +1,30 @@
+{
+  "id": "orange-horizon-07-horizon-in-orange",
+  "title": "HORIZON IN ORANGE",
+  "style": "orchestral",
+  "bpm": 76,
+  "meter": "4/4",
+  "key": "F_major",
+  "seed": 707,
+  "notes": "ORANGE HORIZON 07 — title cue: a celesta bell theme over slow strings, harp, horn and viola, swelling to full ensemble.",
+  "harmony": { "progression": [0, 3, 5, 4], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Haze", "bars": 4, "energy": 0.36, "parts": ["strings", "celesta", "bass"] },
+    { "name": "Golden Hour", "bars": 8, "energy": 0.58, "parts": ["strings", "celesta", "bass", "harp", "horn"] },
+    { "name": "Wide Sky", "bars": 8, "energy": 0.8, "parts": ["strings", "celesta", "bass", "harp", "horn", "viola"] },
+    { "name": "Orange Horizon", "bars": 8, "energy": 0.94, "parts": ["strings", "strings2", "celesta", "bass", "harp", "horn", "viola"] },
+    { "name": "Afterglow", "bars": 2, "energy": 0.56, "parts": ["strings", "celesta", "bass", "horn"], "progression": [5, 3, 0, 4] },
+    { "name": "Nightfall", "bars": 2, "energy": 0.38, "parts": ["strings", "celesta", "bass"] }
+  ],
+  "parts": [
+    { "id": "celesta", "name": "CELESTA BELLS", "role": "melody", "instrumentId": "celesta", "pattern": "lead", "octave": 1, "density": 0.5, "volume": 0.7, "pan": 0.18, "reverbSend": 0.3 },
+    { "id": "strings", "name": "STRING ENSEMBLE", "role": "strings", "instrumentId": "string_ensemble", "pattern": "sustain", "octave": 0, "density": 0.6, "volume": 0.58, "pan": -0.32, "reverbSend": 0.36 },
+    { "id": "strings2", "name": "SLOW STRINGS", "role": "strings", "instrumentId": "slow_strings", "pattern": "sustain", "octave": 0, "density": 0.5, "volume": 0.52, "pan": 0.34, "reverbSend": 0.4 },
+    { "id": "horn", "name": "FRENCH HORN", "role": "brass", "instrumentId": "french_horn", "pattern": "sustain", "octave": 0, "density": 0.46, "volume": 0.56, "pan": -0.14, "reverbSend": 0.32 },
+    { "id": "harp", "name": "CONCERT HARP", "role": "world", "instrumentId": "concert_harp", "pattern": "arp", "octave": 0, "density": 0.38, "volume": 0.54, "pan": 0.42, "reverbSend": 0.24 },
+    { "id": "bass", "name": "CONTRABASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.66, "volume": 0.78, "pan": 0, "reverbSend": 0.12 },
+    { "id": "viola", "name": "VIOLA", "role": "melody", "instrumentId": "viola", "pattern": "counter", "octave": 0, "density": 0.34, "volume": 0.54, "pan": -0.42, "reverbSend": 0.3 }
+  ],
+  "mix": { "space": "hall", "filterHz": 11500, "drive": 0.1, "sidechain": 0.03, "swing": 0, "transitions": true },
+  "humanize": 0.45
+}
