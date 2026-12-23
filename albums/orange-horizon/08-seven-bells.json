@@ -1,0 +1,30 @@
+{
+  "id": "orange-horizon-08-seven-bells",
+  "title": "SEVEN BELLS",
+  "style": "world",
+  "bpm": 100,
+  "meter": "6/8",
+  "key": "E_phrygian",
+  "seed": 808,
+  "notes": "ORANGE HORIZON 08 — 6/8 phrygian bell motif: vibraphone and celesta ring over marimba, steel guitar, kalimba and hand drums.",
+  "harmony": { "progression": [0, 3, 1, 0], "chordsPerBar": 1, "seventh": false },
+  "form": [
+    { "name": "Bell Tower", "bars": 6, "energy": 0.4, "parts": ["vibes", "marimba", "bass"] },
+    { "name": "Procession", "bars": 8, "energy": 0.62, "parts": ["vibes", "marimba", "bass", "perc"] },
+    { "name": "Bells Answer", "bars": 8, "energy": 0.82, "parts": ["vibes", "marimba", "bass", "perc", "celesta", "guitar"] },
+    { "name": "Seven Bells", "bars": 8, "energy": 0.94, "parts": ["vibes", "marimba", "bass", "perc", "celesta", "guitar", "kalimba"] },
+    { "name": "Echo", "bars": 8, "energy": 0.56, "parts": ["vibes", "marimba", "bass", "celesta"], "progression": [6, 3, 1, 0] },
+    { "name": "Last Bell", "bars": 6, "energy": 0.4, "parts": ["vibes", "marimba", "bass", "kalimba"] }
+  ],
+  "parts": [
+    { "id": "vibes", "name": "VIBRAPHONE", "role": "melody", "instrumentId": "vibraphone", "pattern": "lead", "octave": 1, "density": 0.5, "volume": 0.72, "pan": 0.16, "reverbSend": 0.34 },
+    { "id": "marimba", "name": "MARIMBA", "role": "world", "instrumentId": "marimba", "pattern": "arp", "octave": 0, "density": 0.4, "volume": 0.56, "pan": -0.34, "reverbSend": 0.26 },
+    { "id": "bass", "name": "DOUBLE BASS", "role": "bass", "instrumentId": "double_bass", "pattern": "root", "octave": -1, "density": 0.64, "volume": 0.76, "pan": 0, "reverbSend": 0.12 },
+    { "id": "perc", "name": "BELL TOWER DRUMS", "role": "drums", "instrumentId": "world_percussion", "pattern": "shuffle", "octave": 0, "density": 0.52, "volume": 0.72, "pan": -0.05, "reverbSend": 0.14 },
+    { "id": "celesta", "name": "CELESTA", "role": "melody", "instrumentId": "celesta", "pattern": "counter", "octave": 1, "density": 0.34, "volume": 0.56, "pan": 0.42, "reverbSend": 0.36 },
+    { "id": "guitar", "name": "STEEL GUITAR", "role": "guitars", "instrumentId": "steel_guitar", "pattern": "arp", "octave": 0, "density": 0.32, "volume": 0.52, "pan": -0.44, "reverbSend": 0.26 },
+    { "id": "kalimba", "name": "KALIMBA", "role": "world", "instrumentId": "kalimba", "pattern": "comp", "octave": 0, "density": 0.36, "volume": 0.5, "pan": 0.3, "reverbSend": 0.24 }
+  ],
+  "mix": { "space": "hall", "filterHz": 12000, "drive": 0.12, "sidechain": 0.04, "swing": 0.03, "transitions": true },
+  "humanize": 0.44
+}
