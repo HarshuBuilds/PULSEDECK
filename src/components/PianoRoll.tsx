@@ -612,27 +612,18 @@ export function PianoRoll({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-hairline bg-surface-panel px-3 py-2 sm:px-5">
           <div className="flex items-center gap-2">
             <span className="text-sm text-ink-2">Grid</span>
-            <div
-              role="group"
+            <select
+              value={grid}
+              onChange={(event) => setGrid(event.target.value)}
               aria-label="Note grid"
-              className="flex overflow-hidden rounded-control border border-hairline"
+              className="h-8 rounded-control border border-hairline bg-surface-well px-2 text-body text-ink-1"
             >
               {NOTE_GRIDS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setGrid(option.id)}
-                  aria-pressed={grid === option.id}
-                  className={`h-8 min-w-9 px-2 text-num transition-colors ${
-                    grid === option.id
-                      ? 'bg-surface-raised text-ink-1'
-                      : 'bg-surface-well text-ink-2 hover:bg-surface-raised hover:text-ink-1'
-                  }`}
-                >
+                <option key={option.id} value={option.id}>
                   {option.label}
-                </button>
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           <div className="flex items-center gap-2">
