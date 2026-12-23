@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, type CSSProperties } from 'react';
 import { useStudioDeck } from './hooks/useStudioDeck';
 import { exportBaseName } from './audio/wavExporter';
-import { AppHeader } from './components/AppHeader';
+import { AppHeader, WORKSPACES } from './components/AppHeader';
 import { ArrangementTimeline } from './components/ArrangementTimeline';
 import { Bass808Editor } from './components/Bass808Editor';
 import { EnsembleBar } from './components/EnsembleBar';
@@ -177,6 +177,10 @@ export default function App() {
 
         <div className="mt-3 flex flex-col gap-3.5 xl:flex-row">
           <main className="min-w-0 flex-1">
+            <h1 className="sr-only">
+              {WORKSPACES.find((entry) => entry.id === workspace)?.label ?? 'PulseDeck'} —{' '}
+              {project.title}
+            </h1>
             {workspace === 'studio' ? (
               <div className="space-y-4">
                 <PromptComposerBar
