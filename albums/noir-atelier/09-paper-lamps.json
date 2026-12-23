@@ -1,0 +1,191 @@
+{
+  "id": "noir-atelier-09-paper-lamps",
+  "title": "PAPER LAMPS",
+  "style": "ballad",
+  "bpm": 76,
+  "meter": "6/8",
+  "key": "D_dorian",
+  "seed": 9109,
+  "notes": "Lilting 6/8 ballad in D dorian: celesta hook and arpeggios glowing over strings, harp and a flute answer.",
+  "harmony": {
+    "progression": [
+      0,
+      5,
+      3,
+      4
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Intro",
+      "bars": 4,
+      "energy": 0.4,
+      "parts": [
+        "celesta",
+        "lead",
+        "strings"
+      ]
+    },
+    {
+      "name": "A",
+      "bars": 8,
+      "energy": 0.6,
+      "parts": [
+        "celesta",
+        "lead",
+        "strings",
+        "harp",
+        "bass"
+      ]
+    },
+    {
+      "name": "B",
+      "bars": 8,
+      "energy": 0.84,
+      "parts": [
+        "celesta",
+        "lead",
+        "strings",
+        "harp",
+        "flute",
+        "bass"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "bars": 6,
+      "energy": 0.5,
+      "parts": [
+        "strings",
+        "harp",
+        "pad"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "A II",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "celesta",
+        "lead",
+        "strings",
+        "harp",
+        "flute",
+        "bass",
+        "pad"
+      ]
+    },
+    {
+      "name": "Coda",
+      "bars": 4,
+      "energy": 0.42,
+      "parts": [
+        "celesta",
+        "strings"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "celesta",
+      "name": "CELESTA",
+      "role": "keys",
+      "instrumentId": "celesta",
+      "pattern": "arp",
+      "octave": 0,
+      "density": 0.44,
+      "volume": 0.58,
+      "pan": -0.3,
+      "reverbSend": 0.32
+    },
+    {
+      "id": "lead",
+      "name": "CELESTA LEAD",
+      "role": "melody",
+      "instrumentId": "celesta",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.46,
+      "volume": 0.66,
+      "pan": 0.2,
+      "reverbSend": 0.32
+    },
+    {
+      "id": "strings",
+      "name": "STRINGS",
+      "role": "strings",
+      "instrumentId": "string_ensemble",
+      "pattern": "sustain",
+      "octave": 0,
+      "density": 0.56,
+      "volume": 0.54,
+      "pan": -0.36,
+      "reverbSend": 0.42
+    },
+    {
+      "id": "harp",
+      "name": "HARP",
+      "role": "world",
+      "instrumentId": "concert_harp",
+      "pattern": "arp",
+      "octave": 1,
+      "density": 0.4,
+      "volume": 0.48,
+      "pan": 0.42,
+      "reverbSend": 0.36
+    },
+    {
+      "id": "flute",
+      "name": "FLUTE",
+      "role": "melody",
+      "instrumentId": "flute",
+      "pattern": "counter",
+      "octave": 1,
+      "density": 0.34,
+      "volume": 0.54,
+      "pan": 0.32,
+      "reverbSend": 0.34
+    },
+    {
+      "id": "bass",
+      "name": "DOUBLE BASS",
+      "role": "bass",
+      "instrumentId": "double_bass",
+      "pattern": "root",
+      "octave": -1,
+      "density": 0.64,
+      "volume": 0.78,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "pad",
+      "name": "WARM PAD",
+      "role": "pads",
+      "instrumentId": "warm_pad",
+      "pattern": "pad",
+      "octave": 0,
+      "density": 0.4,
+      "volume": 0.44,
+      "pan": 0.1,
+      "reverbSend": 0.38
+    }
+  ],
+  "mix": {
+    "space": "hall",
+    "filterHz": 12000,
+    "drive": 0.1,
+    "sidechain": 0.04,
+    "swing": 0.06,
+    "transitions": true
+  },
+  "humanize": 0.45
+}
