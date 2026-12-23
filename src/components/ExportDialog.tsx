@@ -178,7 +178,7 @@ export function ExportDialog({
       onExportCompressed?.();
       return;
     }
-    onExport(options(includeStems));
+    onExport(options(includeStems && Boolean(onExportStems)));
   };
 
   const primaryLabel =
@@ -244,7 +244,10 @@ export function ExportDialog({
                   <button
                     key={card.id}
                     type="button"
-                    onClick={() => setFormat(card.id)}
+                    onClick={() => {
+                      setFormat(card.id);
+                      setIncludeStems(card.id === 'stems');
+                    }}
                     aria-pressed={active}
                     disabled={busy}
                     className={`flex flex-col items-start gap-xs rounded-card border bg-surface-raised p-md text-left transition-colors disabled:opacity-60 ${
@@ -321,7 +324,13 @@ export function ExportDialog({
               hint="Dry channel stems + master + beats.json + .mid + manifest, on one bar grid"
               checked={includeStems}
               ariaLabel="Include stems in this export"
-              onToggle={() => setIncludeStems((value) => !value)}
+              onToggle={() =>
+                setIncludeStems((value) => {
+                  const next = !value;
+                  setFormat(next ? 'stems' : 'wav');
+                  return next;
+                })
+              }
             />
             <OptionRow
               label="Remotion beats.json"
