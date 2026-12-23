@@ -1,0 +1,181 @@
+{
+  "id": "08-redline",
+  "title": "REDLINE",
+  "style": "rock_band",
+  "bpm": 168,
+  "meter": "4/4",
+  "key": "E_major",
+  "seed": 4808,
+  "notes": "Fast punk-adjacent rock drive: hammering power chords, eighth-note pick bass, organ stabs and a soaring lead in the finale.",
+  "harmony": {
+    "progression": [
+      0,
+      3,
+      4,
+      5
+    ],
+    "chordsPerBar": 1,
+    "seventh": false
+  },
+  "form": [
+    {
+      "name": "Launch",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "gtr",
+        "bass"
+      ]
+    },
+    {
+      "name": "Verse",
+      "bars": 8,
+      "energy": 0.66,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "lead"
+      ]
+    },
+    {
+      "name": "Chorus",
+      "bars": 8,
+      "energy": 0.9,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Verse II",
+      "bars": 8,
+      "energy": 0.68,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ]
+    },
+    {
+      "name": "Finale",
+      "bars": 12,
+      "energy": 0.96,
+      "parts": [
+        "gtr",
+        "gtr2",
+        "bass",
+        "drums",
+        "organ",
+        "lead"
+      ],
+      "progression": [
+        5,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Pit Stop",
+      "bars": 4,
+      "energy": 0.46,
+      "parts": [
+        "gtr",
+        "bass",
+        "drums"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "gtr",
+      "name": "DISTORTION",
+      "role": "guitars",
+      "instrumentId": "distortion_guitar",
+      "pattern": "power",
+      "octave": 0,
+      "density": 0.6,
+      "volume": 0.78,
+      "pan": -0.44,
+      "reverbSend": 0.24
+    },
+    {
+      "id": "gtr2",
+      "name": "OVERDRIVE",
+      "role": "guitars",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "strum",
+      "octave": 0,
+      "density": 0.36,
+      "volume": 0.66,
+      "pan": 0.4,
+      "reverbSend": 0.22
+    },
+    {
+      "id": "bass",
+      "name": "PICK BASS",
+      "role": "bass",
+      "instrumentId": "pick_bass",
+      "pattern": "eighths",
+      "octave": -1,
+      "density": 0.7,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.08
+    },
+    {
+      "id": "drums",
+      "name": "ROCK KIT",
+      "role": "drums",
+      "instrumentId": "rock_kit",
+      "pattern": "kick_snare",
+      "octave": 0,
+      "density": 0.86,
+      "volume": 0.86,
+      "pan": 0,
+      "reverbSend": 0.1
+    },
+    {
+      "id": "organ",
+      "name": "ROCK ORGAN",
+      "role": "keys",
+      "instrumentId": "rock_organ",
+      "pattern": "comp",
+      "octave": 0,
+      "density": 0.22,
+      "volume": 0.55,
+      "pan": -0.18,
+      "reverbSend": 0.32
+    },
+    {
+      "id": "lead",
+      "name": "LEAD GUITAR",
+      "role": "melody",
+      "instrumentId": "overdrive_guitar",
+      "pattern": "lead",
+      "octave": 0,
+      "density": 0.3,
+      "volume": 0.8,
+      "pan": 0.14,
+      "reverbSend": 0.18
+    }
+  ],
+  "mix": {
+    "space": "studio",
+    "filterHz": 14500,
+    "drive": 0.55,
+    "sidechain": 0.2,
+    "swing": 0,
+    "transitions": true
+  },
+  "humanize": 0.34
+}
