@@ -79,7 +79,7 @@ export function MelodyStrip({
           onClick={onOpen}
           className="pd-btn pd-btn-ghost ml-auto h-8 gap-1.5 px-2.5"
         >
-          <Maximize2 size={14} /> Open piano roll
+          <Maximize2 size={14} /> Piano roll
         </button>
       </div>
 
